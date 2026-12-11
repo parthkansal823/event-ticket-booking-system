@@ -43,11 +43,11 @@ We stop for review after each step. Each test checks one behaviour. When several
 | Test | Expected | Requirement |
 |---|---|---|
 | `test_register_returns_created_user` | 201 with id, name, email and role `user` | FR-AUTH-01 |
-| `test_register_ignores_role_in_body` | Sending `role: admin` still creates a `user` | FR-AUTH-01, FR-ROLE-04 |
+| `test_register_rejects_role_in_body` | 422 when `role` is sent | FR-AUTH-01, FR-ROLE-04 |
 | `test_register_does_not_return_password` | No password or hash in the response | NFR-SEC-01 |
 | `test_register_stores_password_as_bcrypt_hash` | The stored value is a bcrypt hash that matches the password | NFR-SEC-01 |
-| `test_register_rejects_duplicate_email` | 409 `EMAIL_TAKEN` | FR-AUTH-02 |
-| `test_register_rejects_duplicate_email_in_different_case` | 409 `EMAIL_TAKEN` | FR-AUTH-02 |
+| `test_register_rejects_duplicate_email` | 409 `EMAIL_ALREADY_REGISTERED` | FR-AUTH-02 |
+| `test_register_rejects_duplicate_email_in_different_case` | 409 `EMAIL_ALREADY_REGISTERED` | FR-AUTH-02 |
 | `test_register_rejects_missing_field` | 422, for each field | FR-AUTH-03 |
 | `test_register_rejects_blank_name` | 422, for empty and only spaces | FR-AUTH-03 |
 | `test_register_rejects_invalid_email` | 422 | FR-AUTH-03 |

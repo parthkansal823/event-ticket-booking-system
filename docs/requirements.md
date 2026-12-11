@@ -14,7 +14,7 @@ Each requirement has an ID, which the [test plan](test-plan.md) refers to.
 
 ### Authentication
 
-- **FR-AUTH-01:** A visitor can register with a name, email and password. The new account always has the `user` role.
+- **FR-AUTH-01:** A visitor can register with a name, email and password. The new account always has the `user` role, and a request that sends a role is rejected.
 - **FR-AUTH-02:** Registering with an email that is already in use is rejected, ignoring upper and lower case.
 - **FR-AUTH-03:** Registering with an empty name, an invalid email, or a password shorter than 8 characters or longer than 72 bytes (the bcrypt limit) is rejected.
 - **FR-AUTH-04:** A registered user can log in with email and password and receives a JWT access token and a refresh token.

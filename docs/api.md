@@ -48,7 +48,7 @@ Cookie settings: `HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age=86400`, plu
 
 | Method | Path | Access | Body | Success |
 |---|---|---|---|---|
-| POST | `/auth/register` | public | `{ name, email, password }` | 201 user, always with role `user` |
+| POST | `/auth/register` | public | `{ name, email, password }` | 201 user, always with role `user`. Any other field, such as `role`, gets 422 |
 | POST | `/auth/login` | public | `{ email, password }` | 200 `{ access_token, user }` and sets the refresh cookie |
 | POST | `/auth/refresh` | refresh cookie | - | 200 `{ access_token }` |
 | POST | `/auth/logout` | public | - | 204, deletes the refresh token and clears the cookie |
@@ -174,14 +174,14 @@ Tests and the frontend should use `code`. `message` is for people and may change
 | 401 | `INVALID_REFRESH_TOKEN` | Refresh cookie missing, unknown or expired |
 | 403 | `FORBIDDEN` | Role not allowed, such as root opening events or an admin listing users. Also cancelling someone else's booking, even as admin |
 | 404 | `NOT_FOUND` | Event, booking or user does not exist |
-| 409 | `EMAIL_TAKEN` | Email already registered |
+| 409 | `EMAIL_ALREADY_REGISTERED` | Email already registered |
 | 409 | `EVENT_CODE_TAKEN` | Another event uses this code |
 | 409 | `NOT_ENOUGH_SEATS` | More tickets requested than seats available |
 | 409 | `EVENT_STARTED` | Booking or cancelling after the event has started |
 | 409 | `ALREADY_CANCELLED` | Booking is already cancelled |
 | 409 | `EVENT_HAS_BOOKINGS` | Deleting an event that has any booking, even a cancelled one |
 | 409 | `ROOT_ROLE_LOCKED` | Trying to change root's role |
-| 422 | `VALIDATION_ERROR` | Invalid input: missing fields, unknown category, or `tickets` of `0`, `-1`, `2.5` or `"2"` |
+| 422 | `VALIDATION_ERROR` | Invalid input: missing fields, extra fields when registering, unknown category, or `tickets` of `0`, `-1`, `2.5` or `"2"` |
 
 If several errors apply, the API returns the first one in this order:
 

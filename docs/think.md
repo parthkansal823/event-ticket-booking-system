@@ -288,6 +288,22 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Why it is good:** With the index already there, that test would pass the first time and never be seen to fail.
 - **Cost:** One more migration. Until then the database allows two roots, but nothing in the application can create one yet.
 
+### 34. Registering with a `role` is rejected
+
+- **Decided by:** Parth
+- **Choice:** The register request forbids extra fields (`extra="forbid"`), so sending `role` gives 422.
+- **Other option:** Ignore the field and create a normal user, which was the first version of the test plan.
+- **Why it is good:** The client is told its request is wrong, instead of getting a 201 and an account without the role it asked for. Misspelled field names are also caught.
+- **Cost:** A client that sends any harmless extra field is rejected too. This applies only to registering for now.
+
+### 35. The error code for a used email is `EMAIL_ALREADY_REGISTERED`
+
+- **Decided by:** Parth
+- **Choice:** 409 `EMAIL_ALREADY_REGISTERED`, replacing `EMAIL_TAKEN` in `api.md` and the test plan.
+- **Other option:** Keep `EMAIL_TAKEN`, which has the same pattern as `EVENT_CODE_TAKEN`.
+- **Why it is good:** The code says exactly what happened without reading the message.
+- **Cost:** The two "already used" codes now have different patterns.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
