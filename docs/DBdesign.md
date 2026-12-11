@@ -1,0 +1,172 @@
+# Database Design
+
+PostgreSQL, three tables: `users`, `events` and `bookings`. Requirements come from [spec.md](spec.md).
+
+```mermaid
+erDiagram
+    users ||--o{ bookings : makes
+    events ||--o{ bookings : has
+
+    users {
+        bigint id PK
+        varchar name
+        varchar email UK
+        varchar password_hash
+        varchar role
+        timestamptz created_at
+    }
+    events {
+        bigint id PK
+        varchar code UK
+        varchar name
+        varchar venue
+        varchar category
+        timestamptz starts_at
+        numeric price
+        integer seats_available
+        timestamptz created_at
+    }
+    bookings {
+        bigint id PK
+        bigint user_id FK
+        bigint event_id FK
+        integer tickets
+        numeric total_price
+        varchar status
+        timestamptz booked_at
+    }
+```
+
+## Conventions
+
+- Every column is `NOT NULL`.
+- IDs are `BIGINT GENERATED ALWAYS AS IDENTITY`.
+- Times are `TIMESTAMPTZ`, so "has this event started?" does not depend on the server's time zone.
+- Money is `NUMERIC`, never float, so totals are exact.
+- Fixed sets of values (`role`, `category`, `status`) are `VARCHAR` with a `CHECK`. These are easier to change in a migration than a PostgreSQL enum type.
+
+## Tables
+
+### users
+
+| Column | Type | Rules |
+|---|---|---|
+| id | BIGINT | Primary key |
+| name | VARCHAR(100) | |
+| email | VARCHAR(255) | Unique, must be lowercase |
+| password_hash | VARCHAR(255) | bcrypt hash, never the password itself |
+| role | VARCHAR(10) | `root`, `admin` or `user`; default `user` |
+| created_at | TIMESTAMPTZ | Default `now()` |
+
+- The application lowercases emails before saving, so `A@x.com` and `a@x.com` cannot both register.
+- A partial unique index on `role WHERE role = 'root'` allows only one root account.
+
+### events
+
+| Column | Type | Rules |
+|---|---|---|
+| id | BIGINT | Primary key |
+| code | VARCHAR(50) | Unique, must be uppercase |
+| name | VARCHAR(200) | |
+| venue | VARCHAR(200) | |
+| category | VARCHAR(20) | `concert`, `conference`, `sports`, `theatre` or `other` |
+| starts_at | TIMESTAMPTZ | Event date and time |
+| price | NUMERIC(10,2) | Price per ticket, at least 0 |
+| seats_available | INTEGER | At least 0 |
+| created_at | TIMESTAMPTZ | Default `now()` |
+
+- The application uppercases codes before saving, so `abc1` and `ABC1` count as the same code.
+- A price of 0 is allowed, for free events.
+- Only the seats still available are stored, as the spec asks. Total capacity is not stored.
+
+### bookings
+
+| Column | Type | Rules |
+|---|---|---|
+| id | BIGINT | Primary key |
+| user_id | BIGINT | References `users(id)`, `ON DELETE RESTRICT` |
+| event_id | BIGINT | References `events(id)`, `ON DELETE RESTRICT` |
+| tickets | INTEGER | At least 1 |
+| total_price | NUMERIC(20,2) | At least 0 |
+| status | VARCHAR(10) | `confirmed` or `cancelled`; default `confirmed` |
+| booked_at | TIMESTAMPTZ | Default `now()` |
+
+- `total_price` is the event's price at the time of booking multiplied by `tickets`. It is never recalculated, so later price changes do not affect existing bookings.
+- Cancelling changes `status`. The row is never deleted.
+- A user can book the same event more than once. Each booking is a separate row.
+
+## Indexes
+
+Primary keys and unique columns are indexed automatically. The others are:
+
+| Index | Used for |
+|---|---|
+| `users(role) WHERE role = 'root'`, unique | Allowing only one root |
+| `events(starts_at)` | Listing upcoming events and searching by date range |
+| `bookings(user_id, booked_at)` | "My Bookings", in date order |
+| `bookings(event_id)` | Checking for bookings before an event is deleted |
+
+Search by name or venue has no index for now. It matches text anywhere in the value, which a normal index cannot speed up. If the events table grows large, a trigram index (`pg_trgm`) would help.
+
+## Where each rule is enforced
+
+The application checks every rule so it can return a clear error. The database also enforces the rules it can, as a second line of defence.
+
+| Rule | Application | Database |
+|---|---|---|
+| Event code is unique | Yes | Unique constraint |
+| Email is unique | Yes | Unique constraint |
+| At least 1 ticket per booking | Yes | `CHECK (tickets >= 1)` |
+| Cannot book more than the seats available | Yes | `CHECK (seats_available >= 0)` |
+| Cannot book an event that has started | Yes | No |
+| Cannot cancel after the event starts | Yes | No |
+| Only the booking's owner can cancel it | Yes | No |
+| Cannot cancel twice | Yes | No |
+| Cannot delete an event that has bookings | Yes, returns 409 | `ON DELETE RESTRICT` |
+| Only one root | Yes | Partial unique index |
+
+The rules about time are only in the application because a `CHECK` cannot safely depend on the current time. An event counts as started when `starts_at <= now()`.
+
+An event with any booking cannot be deleted, even if all its bookings are cancelled, because they are part of users' booking history.
+
+## Transactions
+
+Two people may try to book the last seat at the same moment. To prevent overselling, every operation that changes an existing event or its bookings (book, cancel, add seats, update, delete) runs in one transaction and locks the event row first, using `SELECT ... FOR UPDATE`. The second request waits, then sees the updated seat count.
+
+**Book**
+
+1. Lock the event.
+2. Check that it has not started and has enough seats.
+3. Reduce `seats_available` by the number of tickets.
+4. Insert the booking with its total price.
+
+**Cancel**
+
+1. Find the booking and check that it belongs to the user.
+2. Lock the event.
+3. Re-read the booking, in case another request has just cancelled it.
+4. Check that it is still confirmed and the event has not started.
+5. Set the status to `cancelled` and add the tickets back to `seats_available`.
+
+If any step fails, the whole transaction rolls back and the seat count does not change. Always locking the event first also prevents deadlocks between these operations.
+
+## Roles
+
+| Role | Can do |
+|---|---|
+| user | View, search and book events; view and cancel own bookings |
+| admin | Everything a user can, plus add, update and delete events, and add seats |
+| root | Everything an admin can, plus change a `user` to `admin` or back |
+
+- **Creating root:** a seed script reads `ROOT_NAME`, `ROOT_EMAIL` and `ROOT_PASSWORD` from `.env`, which is not committed. If a root already exists, the script does nothing.
+- **Registering:** always creates a `user`.
+- **Changing roles:** the API can only set `admin` or `user`. It cannot create a root or change root's role.
+- **Checking roles:** the role is read from the database on each request, not from the JWT, so removing someone's admin access takes effect immediately.
+
+## Assumptions
+
+The spec does not cover these points:
+
+- `PUT /api/events/:id` does not change `seats_available`. Seats change only through book, cancel and add-seats, so an admin's edit cannot overwrite a booking made at the same time.
+- The category list is fixed. `other` is added to the spec's four examples.
+- Changing roles needs root-only endpoints that are not in the spec. They will be defined in the API document.
