@@ -336,6 +336,14 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Why it is good:** Starlette's `TestClient` now asks for `httpx2`. With no known warnings in the output, a new one is easy to notice.
 - **Cost:** None for the tests. They use only `TestClient`, so no test code changed.
 
+### 40. Validation errors name the field but not the value
+
+- **Decided by:** Parth asked for the standard format. Claude proposed the message, and Parth agreed.
+- **Choice:** One handler turns every 422 into `VALIDATION_ERROR`. The message lists each field with its reason, such as `email: Field required`.
+- **Other options:** FastAPI's default format, or one general message such as "Invalid input".
+- **Why it is good:** FastAPI's default sends the request back, so registering without an email returned the password in the response. Naming the field still tells the user what to fix.
+- **Cost:** The reasons are Pydantic's English texts. The frontend cannot tell which field failed without reading the message, so it has to check its forms itself.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
