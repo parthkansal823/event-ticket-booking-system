@@ -1,27 +1,52 @@
 # Event Ticket Booking System (Incubyte TDD Kata)
-Spec: docs/spec.md. 
-Test plan: docs/test-plan.md.
-API: docs/api.md 
-Thinking: docs/think.md
+
+## Docs
+- Spec (the assignment, never edit): docs/spec.md
+- Requirements, with IDs: docs/requirements.md
+- Test plan, in build order: docs/test-plan.md
+- API: docs/api.md
+- Database design: docs/DBdesign.md
+- Decisions and reasons: docs/think.md
+
+When a decision changes, update every doc it affects and add it to docs/think.md.
 
 ## Stack
 Backend: Python 3.12, FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL, PyJWT, bcrypt, uv.
-Backkend Tests: pytest + httpx TestClient + pytest-cov, against db_test (port 5433).
-Run tests: cd backend && uv run pytest --cov=app
+Backend tests: pytest + httpx TestClient + pytest-cov, against db_test (port 5433).
+Run backend tests: cd backend && uv run pytest --cov=app
 Frontend: React + Vite + TypeScript + Tailwind.
-Frontend Tests: Vitest + RTL.
+Frontend tests: Vitest + RTL.
+Run frontend tests: cd frontend && npm test
 
 ## Environment
-- Running claude code inside a microVM Docker. Use the sandbox's own Docker for Postgres.
-- Bind servers to localhost 0.0.0.0 (backend :8000, frontend :5173, db: 5433).
+- Running Claude Code inside a microVM Docker. Use the sandbox's own Docker for Postgres.
+- Bind servers to 0.0.0.0 (backend :8000, frontend :5173). Test database: port 5433.
 - Never run git commit or git push. I commit from the host.
+
+## Build order
+1. Register and login (access token only)
+2. Root and roles
+3. Events and search
+4. Booking and cancellation
+5. Frontend
+6. Refresh token and logout (extra)
 
 ## TDD rules (strict)
 - Never implement before a failing test exists.
-- RED: write failing test, discuss with me and then do, show the failure -> STOP and wait for me.
+- RED: discuss the test with me, then write it and show the failure -> STOP and wait for me.
 - GREEN: minimum code to pass, run ALL tests -> STOP and wait for me.
 - REFACTOR: if needed, tests stay green -> STOP.
-- One behaviour per test.
-- git every step done
+- One behaviour per test. Several inputs that break the same rule are one parametrized test.
+- No requirement IDs in test code. They are only in docs/test-plan.md.
+- After every step, give me a commit message that describes that step and ends with the AI co-author trailer (required by the spec).
 
-- If I am wrong contradict me and give better suggestion
+## Code rules
+- Keep request handling, business rules and database access in separate layers.
+- Every schema change is an Alembic migration.
+- Money is Decimal, never float. Date-times always have a time zone.
+- Anything that changes an existing event or its bookings locks the event row first (SELECT ... FOR UPDATE).
+- Errors use the format and codes in docs/api.md.
+- Event lists, search and My Bookings use limit and offset, and return exactly items, total, limit and offset.
+
+## Working with me
+- If I am wrong, contradict me and give a better suggestion.
