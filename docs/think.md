@@ -361,6 +361,7 @@ What each of us got wrong, how it was found and what we changed.
 | Parth | The session test checked `is_active`, which stays true after a session is closed | Claude ran it with a `get_db` that never closes, and it did not notice | Check `in_transaction()` after `get_db` ends |
 | Parth | Thought the `get_db` test would use the development database | Claude ran the tests with port 5432 down and they passed. Without the `DATABASE_URL` line in `conftest.py`, Parth would have been right | None needed, but decision 30 adds a second protection |
 | Parth | Called the `db_session` fixture unused | Claude searched the tests and found that one used it | Removed the fixture. That test now opens `SessionLocal` itself |
+| Parth | Thought a required field also rejects an empty name | Claude ran the schema: a missing name gives 422, but `""` and `"   "` are accepted | Keep the blank name test |
 | Parth | Used `localhost` in the links, which inside the sandbox means the sandbox itself | Claude checked the links | Use `host.docker.internal` |
 
 ## Still open

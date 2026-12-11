@@ -1,4 +1,5 @@
 import bcrypt
+import pytest
 from sqlalchemy import text
 
 from app.database import SessionLocal
@@ -62,6 +63,17 @@ def test_register_rejects_duplicate_email_in_different_case(client):
 
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "EMAIL_ALREADY_REGISTERED"
+
+
+@pytest.mark.parametrize("field", ["name", "email", "password"])
+def test_register_rejects_missing_field(client, field):
+    account = {"name": "Ananya", "email": "ananya@example.com", "password": "secret123"}
+    del account[field]
+
+    response = client.post("/api/auth/register", json=account)
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
 
 
 def test_validation_error_uses_standard_error_format(client):
