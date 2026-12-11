@@ -1,9 +1,10 @@
 # Database Design
 
-PostgreSQL, three tables: `users`, `events` and `bookings`. Requirements come from [spec.md](spec.md).
+PostgreSQL, four tables: `users`, `refresh_tokens`, `events` and `bookings`. Requirements come from [spec.md](spec.md).
 
 ```mermaid
 erDiagram
+    users ||--o{ refresh_tokens : has
     users ||--o{ bookings : makes
     events ||--o{ bookings : has
 
@@ -13,6 +14,13 @@ erDiagram
         varchar email UK
         varchar password_hash
         varchar role
+        timestamptz created_at
+    }
+    refresh_tokens {
+        bigint id PK
+        bigint user_id FK
+        char token_hash UK
+        timestamptz expires_at
         timestamptz created_at
     }
     events {
@@ -61,6 +69,23 @@ erDiagram
 - The application lowercases emails before saving, so `A@x.com` and `a@x.com` cannot both register.
 - A partial unique index on `role WHERE role = 'root'` allows only one root account.
 
+### refresh_tokens
+
+One row for each active login. It lets a user stay logged in for a day while access tokens last only 15 minutes.
+
+| Column | Type | Rules |
+|---|---|---|
+| id | BIGINT | Primary key |
+| user_id | BIGINT | References `users(id)`, `ON DELETE CASCADE` |
+| token_hash | CHAR(64) | Unique, SHA-256 hash of the token in hex |
+| expires_at | TIMESTAMPTZ | 1 day after login |
+| created_at | TIMESTAMPTZ | Default `now()` |
+
+- Only the hash is stored, so someone who reads the database cannot use the tokens. A fast hash is enough because the token is a long random value, unlike a password.
+- A user can have several rows, one for each device.
+- Logging out deletes the row. Logging in deletes that user's expired rows, so the table does not keep growing.
+- Access tokens are not stored. The server checks their signature and expiry.
+
 ### events
 
 | Column | Type | Rules |
@@ -102,6 +127,7 @@ Primary keys and unique columns are indexed automatically. The others are:
 | Index | Used for |
 |---|---|
 | `users(role) WHERE role = 'root'`, unique | Allowing only one root |
+| `refresh_tokens(user_id)` | Deleting a user's expired tokens at login |
 | `events(starts_at)` | Listing upcoming events and searching by date range |
 | `bookings(user_id, booked_at)` | "My Bookings", in date order |
 | `bookings(event_id)` | Checking for bookings before an event is deleted |
@@ -124,6 +150,7 @@ The application checks every rule so it can return a clear error. The database a
 | Cannot cancel twice | Yes | No |
 | Cannot delete an event that has bookings | Yes, returns 409 | `ON DELETE RESTRICT` |
 | Only one root | Yes | Partial unique index |
+| Expired refresh tokens do not work | Yes | No |
 
 The rules about time are only in the application because a `CHECK` cannot safely depend on the current time. An event counts as started when `starts_at <= now()`.
 
@@ -156,9 +183,10 @@ If any step fails, the whole transaction rolls back and the seat count does not 
 |---|---|
 | user | View, search and book events; view and cancel own bookings |
 | admin | Everything a user can, plus add, update and delete events, and add seats |
-| root | Everything an admin can, plus change a `user` to `admin` or back |
+| root | Only list users and change a user to admin or back. No access to events or bookings |
 
 - **Creating root:** a seed script reads `ROOT_NAME`, `ROOT_EMAIL` and `ROOT_PASSWORD` from `.env`, which is not committed. If a root already exists, the script does nothing.
+- **Limiting root:** root works only with the `users` table, apart from its own login session in `refresh_tokens`. The application enforces this, so root never has bookings.
 - **Registering:** always creates a `user`.
 - **Changing roles:** the API can only set `admin` or `user`. It cannot create a root or change root's role.
 - **Checking roles:** the role is read from the database on each request, not from the JWT, so removing someone's admin access takes effect immediately.
@@ -169,4 +197,4 @@ The spec does not cover these points:
 
 - `PUT /api/events/:id` does not change `seats_available`. Seats change only through book, cancel and add-seats, so an admin's edit cannot overwrite a booking made at the same time.
 - The category list is fixed. `other` is added to the spec's four examples.
-- Changing roles needs root-only endpoints that are not in the spec. They will be defined in the API document.
+- Changing roles needs root-only endpoints that are not in the spec. They are defined in [api.md](api.md).

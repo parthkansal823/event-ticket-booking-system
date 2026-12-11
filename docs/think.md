@@ -1,6 +1,6 @@
 # Thinking and Decisions
 
-A record of the decisions made on this project: what we chose, what else we considered, why, and what it costs us. The details are in [requirements.md](requirements.md) and [DBdesign.md](DBdesign.md).
+A record of the decisions made on this project: what we chose, what else we considered, why, and what it costs us. The details are in [requirements.md](requirements.md), [DBdesign.md](DBdesign.md) and [api.md](api.md).
 
 **Decided by** shows where each decision came from:
 
@@ -41,6 +41,7 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Other options:** Soft delete, which hides the event but keeps its row. Cascade delete, which removes the bookings too.
 - **Why it is good:** The spec says every successful booking must be stored, and cascade delete would break that. Soft delete would mean filtering out deleted events in every query.
 - **Cost:** An admin cannot remove an event once someone has booked it.
+- **Reviewed:** Parth's first draft of `api.md` blocked deletion only for confirmed bookings. We kept "any booking", because cancelled bookings are also rows that point to the event, so the database would refuse the delete anyway.
 
 ### 5. A root role above admin
 
@@ -49,6 +50,7 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Other options:** A seeded admin only, choosing a role at registration, or making the first user an admin.
 - **Why it is good:** The spec does not say how someone becomes an admin. With root, admins can be added or removed inside the application, and nobody can make themselves an admin.
 - **Cost:** Extra endpoints, an extra page and extra tests that the spec does not ask for.
+- **Updated by decision 18:** root does not have admin powers.
 
 ### 6. Store only the seats available
 
@@ -84,7 +86,7 @@ New decisions are added at the end with the next number. If a decision changes, 
 
 ### 10. Editing an event does not change its seats
 
-- **Decided by:** Claude, proposed
+- **Decided by:** Claude proposed it, and Parth confirmed it in `api.md`
 - **Choice:** `PUT` ignores seats. They change only through booking, cancelling and adding seats.
 - **Why it is good:** Suppose an admin opens the edit form at 50 seats, someone books 2, and the admin then saves. If the form included seats, it would set them back to 50 and those 2 would be sold again.
 - **Cost:** The spec has no endpoint for removing seats, so an admin cannot reduce them.
@@ -119,8 +121,62 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Why it is good:** Anyone can see what was asked and what we added. Tests can refer to the IDs.
 - **Cost:** Two files to keep consistent.
 
+### 15. Short access token with a refresh token
+
+- **Decided by:** Parth. Claude had suggested one 60-minute JWT because it is simpler and the spec asks only for token-based authentication. Parth chose refresh tokens for better security.
+- **Choice:** A 15-minute access token and a refresh token that lasts 1 day from login. Claude proposed the details: the refresh token is in an `HttpOnly` cookie, and only its hash is in the database.
+- **Other option:** One longer-lived JWT.
+- **Why it is good:** A stolen access token stops working within 15 minutes. JavaScript cannot read the refresh token, so a malicious script cannot copy it. Because it is stored on the server, logging out really ends the session.
+- **Cost:** An extra table, two more endpoints, and refresh logic in the frontend. An access token still works for up to 15 minutes after logout.
+- **Deployment:** `SameSite=Strict` means the frontend and API must be on the same site. If they are hosted on different domains, the frontend host has to forward `/api` to the backend.
+
+### 16. The refresh token is not replaced on each use
+
+- **Decided by:** Claude, proposed
+- **Choice:** The same refresh token works until it expires or the user logs out.
+- **Other option:** Rotation, which issues a new refresh token each time and can detect when an old one is reused.
+- **Why it is good:** With rotation, two tabs refreshing at the same moment can log the user out by mistake. The `HttpOnly` cookie and the fixed 1-day limit already reduce the risk.
+- **Cost:** If a refresh token is stolen, the thief can use it until it expires or the user logs out, and we would not detect it.
+
+### 17. Use 409 for every conflict with current data
+
+- **Decided by:** Claude suggested it, and Parth agreed
+- **Choice:** 409 for not enough seats, event started, already cancelled, duplicates and similar cases. 422 is for invalid input.
+- **Other option:** Parth's first draft used 400 for some of these and 409 for others.
+- **Why it is good:** One simple rule: 422 means the request itself is wrong, and 409 means the request is fine but the current data does not allow it. A separate error code says exactly what happened.
+- **Cost:** The frontend has to read the error code, because the status alone is not enough.
+
+### 18. Root only manages users
+
+- **Decided by:** Parth. Claude had recommended giving root all admin powers as well.
+- **Choice:** Root can list users and change a user to admin or back. It cannot view, manage or book events.
+- **Other option:** Root can do everything an admin can, plus manage roles.
+- **Why it is good:** Each role has one clear job. Nobody needs the root account for daily work, and someone who gets into it cannot directly change events or bookings.
+- **Cost:** This limits mistakes more than attacks, because root can still make another account an admin. A new setup also needs extra steps before the first event can be added: seed root, register a user, then have root make that user an admin.
+- **Effect on the build order:** Role management has to be built before the application can be used from start to finish.
+
+### 19. A separate API path for root
+
+- **Decided by:** Parth
+- **Choice:** Root's endpoints are under `/api/root`. The frontend shows the user management page only when root is logged in.
+- **Other option:** `/api/users`, next to the other endpoints.
+- **Why it is good:** The role check can be applied once to the whole path, so a new root endpoint cannot be added without it by mistake. Users and admins never see a page they cannot use.
+- **Cost:** Not showing the page is for convenience, not security. The role check in the backend is what protects these endpoints.
+
+### 20. Build the required features first and the refresh token last
+
+- **Decided by:** Claude suggested the order, and Parth agreed to add the refresh token as an extra
+- **Choice:** Build in this order:
+  1. Register and login, with the access token only
+  2. Root and roles
+  3. Events and search
+  4. Booking and cancellation
+  5. Frontend for all of the above
+  6. Refresh token and logout
+- **Why it is good:** Everything the spec requires is finished before time is spent on an extra.
+- **Cost:** Until step 6, users have to log in again every 15 minutes. If the project stops before step 6, the access token should last 60 minutes instead.
+
 ## Still open
 
 - Confirm or change the items marked **Proposed** in `requirements.md`.
 - Compare Parth's own plan with the requirements once it is available in `spec.md`.
-- Define the endpoints for listing users and changing roles in `api.md`.

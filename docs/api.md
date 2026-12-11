@@ -1,55 +1,185 @@
 # API
-Roles: 
- - user: View/Search event, book, view and cancel
- - admin: 
- - root
+
 Base URL: `http://localhost:8000/api`
-Auth: `Authorization: Bearer <token>` JWT(256) -- Refresh Token (1 day expire token)
-- Session Token: 15min expire time
-Errors: `{ "error": { "code": "...", "message": "..." } }`
+
+## Roles
+
+| Role | Can do |
+|---|---|
+| `user` | View, search and book events; view and cancel own bookings |
+| `admin` | Everything a user can, plus add, update and delete events, and add seats |
+| `root` | Only list users and change a user to admin or back. No access to events or bookings |
+
+In the tables below, **Access** means:
+
+| Access | Who is allowed |
+|---|---|
+| public | Anyone, no token needed |
+| any role | Anyone logged in, including root |
+| user | user and admin |
+| admin | admin only |
+| root | root only |
+
+Anyone else who is logged in gets 403.
+
+## Tokens
+
+| | Access token | Refresh token |
+|---|---|---|
+| Purpose | Sent with each API request | Gets a new access token without logging in again |
+| Lasts | 15 minutes | 1 day from login |
+| Format | JWT signed with HS256, containing `sub` (user ID), `iat` and `exp` | Random value, 256 bits |
+| Sent as | `Authorization: Bearer <token>` header | `refresh_token` cookie |
+| Frontend storage | Memory only, never `localStorage` | Browser cookie that JavaScript cannot read |
+| Database storage | Not stored | SHA-256 hash only |
+
+The refresh token is an extra that the spec does not ask for, so it is built last. Until then, login returns only the access token.
+
+How it works:
+
+1. Login returns an access token and sets the refresh cookie.
+2. When a request gets 401 `INVALID_TOKEN`, the frontend calls `/auth/refresh` once and retries the request.
+3. Reloading the page clears the access token from memory, so the frontend also calls `/auth/refresh` when it starts.
+4. If refresh fails, the user has to log in again. Refreshing does not extend the 1 day.
+
+Cookie settings: `HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age=86400`, plus `Secure` in production. `Secure` is a setting, so that local development and tests work over HTTP.
 
 ## Auth
+
 | Method | Path | Access | Body | Success |
 |---|---|---|---|---|
-| POST | `/auth/register` | public | `{ name, email, password }` | 201 user (role USER) |
-| POST | `/auth/login` | public | `{ email, password }` | 200 `{ access_token, user }` |
-| GET | `/auth/me` | user | - | 200 user |
+| POST | `/auth/register` | public | `{ name, email, password }` | 201 user, always with role `user` |
+| POST | `/auth/login` | public | `{ email, password }` | 200 `{ access_token, user }` and sets the refresh cookie |
+| POST | `/auth/refresh` | refresh cookie | - | 200 `{ access_token }` |
+| POST | `/auth/logout` | public | - | 204, deletes the refresh token and clears the cookie |
+| GET | `/auth/me` | any role | - | 200 user |
+
+- Logout returns 204 even if the cookie is missing or expired.
+- Logout ends only the session in that browser. Other devices stay logged in.
+- After logout, an access token that was already issued still works until it expires, at most 15 minutes later. The frontend discards it immediately.
+
+## Root
+
+Root's endpoints have their own path, `/root`, separate from the rest of the API.
+
+| Method | Path | Access | Body | Success |
+|---|---|---|---|---|
+| GET | `/root/users` | root | - | 200 list of users |
+| PATCH | `/root/users/{id}/role` | root | `{ role }`, either `admin` or `user` | 200 user |
+
+- Every request is checked for the root role: no valid token gets 401, and any other role gets 403.
+- The frontend shows the user management page only when root is logged in.
+- Root logs in through the same `/auth/login` as everyone else.
 
 ## Events
+
 | Method | Path | Access | Body / Query | Success |
 |---|---|---|---|---|
 | POST | `/events` | admin | `{ code, name, venue, category, starts_at, price, seats_available }` | 201 event |
-| GET | `/events` | user | - | 200 upcoming events |
-| GET | `/events/search` | user | `name, venue, category, date_from, date_to, price_min, price_max` | 200 events |
-| PUT | `/events/{id}` | admin | same as create, without seats | 200 event |
+| GET | `/events` | user | - | 200 list of upcoming events |
+| GET | `/events/search` | user | `name, venue, category, date_from, date_to, price_min, price_max`, all optional | 200 list of upcoming events that match |
+| PUT | `/events/{id}` | admin | same as create, without `seats_available` | 200 event |
 | DELETE | `/events/{id}` | admin | - | 204 |
 | POST | `/events/{id}/add-seats` | admin | `{ seats }` | 200 event |
 
+- Search filters are combined: an event must match all of them.
+- `name` and `venue` match any part of the text, ignoring upper and lower case.
+- Date and price ranges include both ends.
+
 ## Bookings
+
 | Method | Path | Access | Body | Success |
 |---|---|---|---|---|
 | POST | `/events/{id}/book` | user | `{ tickets }` | 201 booking |
-| GET | `/bookings/me` | user | - | 200 my bookings |
-| POST | `/bookings/{id}/cancel` | owner only | - | 200 booking |
+| GET | `/bookings/me` | user | - | 200 list of my bookings, newest first |
+| POST | `/bookings/{id}/cancel` | user, own booking only | - | 200 booking |
 
-## Bonus (after core)
-| Method | Path | Access | Body | Success |
-|---|---|---|---|---|
-| POST | `/events/{id}/refund` | admin | - | 200 |
-| PATCH | `/users/{id}/role` | root | `{ role }` | 200 user |
+## Response objects
 
-## Status codes
-- 400: business rule broken (not enough seats, event started, past date)
-- 401: no/invalid token, wrong login
-- 403: not admin / not your booking
-- 404: not found
-- 409: duplicate email or event code, already cancelled, event has confirmed bookings
-- 422: invalid input (tickets 0, -1, 2.5, "2", missing fields)
+**User**
+
+```json
+{ "id": 1, "name": "Asha", "email": "asha@example.com", "role": "user" }
+```
+
+**Event**
+
+```json
+{
+  "id": 7,
+  "code": "ROCK-01",
+  "name": "Rock Night",
+  "venue": "City Arena",
+  "category": "concert",
+  "starts_at": "2027-01-15T13:30:00Z",
+  "price": "4500.00",
+  "seats_available": 120
+}
+```
+
+**Booking**: includes the event details that My Bookings needs.
+
+```json
+{
+  "id": 42,
+  "event": {
+    "id": 7,
+    "code": "ROCK-01",
+    "name": "Rock Night",
+    "venue": "City Arena",
+    "starts_at": "2027-01-15T13:30:00Z"
+  },
+  "tickets": 2,
+  "total_price": "9000.00",
+  "status": "confirmed",
+  "booked_at": "2026-12-11T06:30:00Z"
+}
+```
+
+## Formats
+
+- **Money:** a decimal string with two places, such as `"4500.00"`.
+- **Date-times:** ISO 8601 with a time zone, including `date_from` and `date_to`. Responses are always in UTC, ending in `Z`.
+- **Roles, categories and statuses:** lowercase.
+- **Categories:** `concert`, `conference`, `sports`, `theatre`, `other`.
+
+## Errors
+
+Every error has the same shape, including validation errors:
+
+```json
+{ "error": { "code": "NOT_ENOUGH_SEATS", "message": "Only 3 seats are available." } }
+```
+
+Tests and the frontend should use `code`. `message` is for people and may change.
+
+| Status | Code | When |
+|---|---|---|
+| 401 | `INVALID_CREDENTIALS` | Wrong email or password. The response does not say which. |
+| 401 | `INVALID_TOKEN` | Access token missing, invalid or expired |
+| 401 | `INVALID_REFRESH_TOKEN` | Refresh cookie missing, unknown or expired |
+| 403 | `FORBIDDEN` | Role not allowed, such as root opening events or an admin listing users. Also cancelling someone else's booking, even as admin |
+| 404 | `NOT_FOUND` | Event, booking or user does not exist |
+| 409 | `EMAIL_TAKEN` | Email already registered |
+| 409 | `EVENT_CODE_TAKEN` | Another event uses this code |
+| 409 | `NOT_ENOUGH_SEATS` | More tickets requested than seats available |
+| 409 | `EVENT_STARTED` | Booking or cancelling after the event has started |
+| 409 | `ALREADY_CANCELLED` | Booking is already cancelled |
+| 409 | `EVENT_HAS_BOOKINGS` | Deleting an event that has any booking, even a cancelled one |
+| 409 | `ROOT_ROLE_LOCKED` | Trying to change root's role |
+| 422 | `VALIDATION_ERROR` | Invalid input: missing fields, unknown category, or `tickets` of `0`, `-1`, `2.5` or `"2"` |
+
+If several errors apply, the API returns the first one in this order:
+
+- **All endpoints:** 401, then 403 for role, then 422, then 404.
+- **Book:** `EVENT_STARTED`, then `NOT_ENOUGH_SEATS`.
+- **Cancel:** 403 for someone else's booking, then `ALREADY_CANCELLED`, then `EVENT_STARTED`.
 
 ## Rules
-- Roles: USER, ADMIN, ROOT. ROOT is created by a seed script.
-- Tickets: whole number ≥ 1 and ≤ seats available.
-- Past events can't be booked. Bookings can't be cancelled after the event starts.
-- Only the owner can cancel a booking (admins too get 403).
-- Delete is blocked (409) while the event has confirmed bookings.
-- Money as decimal string (`"4500.00"`), dates in UTC.
+
+- Root is created by a seed script, never through the API.
+- Root cannot view, manage or book events. It only manages users.
+- Tickets must be a whole number, at least 1 and no more than the seats available.
+- Events that have started cannot be booked, and their bookings cannot be cancelled.
+- Only the owner can cancel a booking.
+- An event with any booking cannot be deleted.

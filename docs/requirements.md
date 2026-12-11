@@ -1,6 +1,6 @@
 # Requirements
 
-What the system must do (functional) and how well it must do it (non-functional). The original assignment is in [spec.md](spec.md), and the schema is in [DBdesign.md](DBdesign.md).
+What the system must do (functional) and how well it must do it (non-functional). The original assignment is in [spec.md](spec.md), the schema is in [DBdesign.md](DBdesign.md), and the endpoints are in [api.md](api.md).
 
 Each requirement has an ID so that test cases can refer to it. **Source** shows where it comes from:
 
@@ -14,7 +14,7 @@ Each requirement has an ID so that test cases can refer to it. **Source** shows 
 |---|---|
 | user | View, search and book events; view and cancel own bookings |
 | admin | Everything a user can, plus add, update and delete events, and add seats |
-| root | Everything an admin can, plus change a user to admin or back |
+| root | Only list users and change a user to admin or back. No access to events or bookings |
 
 ## Functional requirements
 
@@ -23,21 +23,29 @@ Each requirement has an ID so that test cases can refer to it. **Source** shows 
 | ID | Requirement | Source |
 |---|---|---|
 | FR-AUTH-01 | A visitor can register with a name, email and password. The new account always has the `user` role. | Spec / Agreed |
-| FR-AUTH-02 | Registering with an email that is already in use is rejected, ignoring upper and lower case. | Proposed |
+| FR-AUTH-02 | Registering with an email that is already in use is rejected, ignoring upper and lower case. | Agreed |
 | FR-AUTH-03 | Registering with an empty name, an invalid email, or a password shorter than 8 characters or longer than 72 bytes (the bcrypt limit) is rejected. | Proposed |
-| FR-AUTH-04 | A registered user can log in with email and password and receives a JWT. | Spec |
+| FR-AUTH-04 | A registered user can log in with email and password and receives a JWT access token and a refresh token. | Spec / Agreed |
 | FR-AUTH-05 | A wrong email and a wrong password give the same error, so the response does not reveal which emails are registered. | Proposed |
-| FR-AUTH-06 | Every event, booking and user endpoint rejects a missing, invalid or expired token. | Spec |
+| FR-AUTH-06 | Every event, booking and user endpoint rejects a missing, invalid or expired access token. | Spec |
+| FR-AUTH-07 | A valid refresh token gives a new access token without logging in again. | Agreed |
+| FR-AUTH-08 | A missing, unknown or expired refresh token is rejected, and the user has to log in again. | Agreed |
+| FR-AUTH-09 | Logging out deletes the refresh token, so it cannot be used again. Sessions on other devices stay active. | Agreed |
+| FR-AUTH-10 | A logged-in user can get their own account details. | Agreed |
+
+The refresh token is an extra, built after all the features the spec requires. It covers FR-AUTH-07 to FR-AUTH-09, FR-UI-10 and NFR-SEC-06, and the refresh token parts of FR-AUTH-04 and NFR-SEC-02.
 
 ### Roles and permissions
 
 | ID | Requirement | Source |
 |---|---|---|
-| FR-ROLE-01 | Only admin and root can add, update or delete events, or add seats. | Spec / Agreed |
+| FR-ROLE-01 | Only an admin can add, update or delete events, or add seats. | Spec |
 | FR-ROLE-02 | One root account is created by a seed script, using credentials from `.env`. Running the script again changes nothing. | Agreed |
 | FR-ROLE-03 | Root can list users and change a user to admin or back. No one else can. | Agreed |
-| FR-ROLE-04 | The API cannot create a root account or change root's role. | Proposed |
+| FR-ROLE-04 | The API cannot create a root account or change root's role. | Agreed |
 | FR-ROLE-05 | A role change takes effect on the person's next request, without logging in again. | Proposed |
+| FR-ROLE-06 | Root cannot view, search, manage or book events, or use any booking endpoint. | Agreed |
+| FR-ROLE-07 | Root's endpoints are under their own path, `/api/root`, and check for the root role on every request. | Agreed |
 
 ### Events
 
@@ -49,10 +57,10 @@ Each requirement has an ID so that test cases can refer to it. **Source** shows 
 | FR-EVT-04 | Empty text, an unknown category, a negative price or negative seats are rejected. A price of 0 is allowed. | Proposed |
 | FR-EVT-05 | Category is one of concert, conference, sports, theatre or other. | Proposed |
 | FR-EVT-06 | A new event must start in the future, and an update cannot move the start time into the past. | Proposed |
-| FR-EVT-07 | A logged-in user can list all upcoming events. | Spec |
+| FR-EVT-07 | A user or admin can list all upcoming events. | Spec |
 | FR-EVT-08 | The list is ordered by start time, soonest first. | Proposed |
 | FR-EVT-09 | An admin can update an event's details. | Spec |
-| FR-EVT-10 | Updating an event does not change its seats available. Seats change only through booking, cancelling and adding seats. | Proposed |
+| FR-EVT-10 | Updating an event does not change its seats available. Seats change only through booking, cancelling and adding seats. | Agreed |
 | FR-EVT-11 | An admin can delete an event that has no bookings. | Spec |
 | FR-EVT-12 | Deleting an event that has any booking, even a cancelled one, is rejected. | Agreed |
 | FR-EVT-13 | An admin can add seats to an event, which increases its seats available by that number. | Spec |
@@ -62,7 +70,7 @@ Each requirement has an ID so that test cases can refer to it. **Source** shows 
 
 | ID | Requirement | Source |
 |---|---|---|
-| FR-SRCH-01 | A logged-in user can search events by name, venue, category, date range and price range. | Spec |
+| FR-SRCH-01 | A user or admin can search events by name, venue, category, date range and price range. | Spec |
 | FR-SRCH-02 | Name and venue match any part of the text, ignoring upper and lower case. | Proposed |
 | FR-SRCH-03 | When several filters are used, an event must match all of them. | Proposed |
 | FR-SRCH-04 | Date and price ranges include both ends, and either end can be left out. | Proposed |
@@ -74,7 +82,7 @@ Each requirement has an ID so that test cases can refer to it. **Source** shows 
 
 | ID | Requirement | Source |
 |---|---|---|
-| FR-BOOK-01 | A logged-in user can book tickets for an upcoming event, which reduces its seats available by that number. | Spec |
+| FR-BOOK-01 | A user or admin can book tickets for an upcoming event, which reduces its seats available by that number. | Spec |
 | FR-BOOK-02 | The number of tickets must be a whole number of at least 1. Otherwise the booking is rejected and the seats do not change. | Spec |
 | FR-BOOK-03 | Booking more tickets than the seats available is rejected and the seats do not change. | Spec |
 | FR-BOOK-04 | Booking an event that has started is rejected. | Spec |
@@ -89,7 +97,7 @@ Each requirement has an ID so that test cases can refer to it. **Source** shows 
 | ID | Requirement | Source |
 |---|---|---|
 | FR-CANC-01 | A user can cancel their own confirmed booking before the event starts. Its status becomes `cancelled` and its tickets return to the seats available. | Spec |
-| FR-CANC-02 | Cancelling someone else's booking is rejected. This also applies to admin and root. | Spec |
+| FR-CANC-02 | Cancelling someone else's booking is rejected. This also applies to an admin. | Spec |
 | FR-CANC-03 | Cancelling after the event has started is rejected. | Spec |
 | FR-CANC-04 | Cancelling a booking twice is rejected, and the seats are not returned a second time. | Spec |
 
@@ -98,25 +106,26 @@ Each requirement has an ID so that test cases can refer to it. **Source** shows 
 | ID | Requirement | Source |
 |---|---|---|
 | FR-UI-01 | Registration and login forms. | Spec |
-| FR-UI-02 | A logged-in user can log out. | Proposed |
+| FR-UI-02 | Anyone logged in can log out. | Agreed |
 | FR-UI-03 | A dashboard that shows all upcoming events. | Spec |
 | FR-UI-04 | Controls to search and filter events. | Spec |
 | FR-UI-05 | A Book button on each event that lets the user choose the number of tickets. | Spec |
 | FR-UI-06 | The Book button is disabled when the event is sold out or has started, including when it starts while the page is open. | Spec |
 | FR-UI-07 | A My Bookings page, with a Cancel button only on bookings that can still be cancelled. | Spec |
-| FR-UI-08 | Admin forms to add, update and delete events, and to add seats. Normal users do not see them. | Spec |
-| FR-UI-09 | A page where root can list users and change their roles. Nobody else sees it. | Proposed |
+| FR-UI-08 | Admin forms to add, update and delete events, and to add seats. Only admins see them. | Spec |
+| FR-UI-09 | After logging in, root sees only a page to list users and change their roles. Nobody else sees this page. | Agreed |
+| FR-UI-10 | The user stays logged in for up to 1 day, including after a page reload, without noticing the access token being refreshed. | Agreed |
 
 ## Error responses
 
-Proposed status codes. The exact response bodies will be defined in the API document.
+Agreed status codes. The error codes and response bodies are in [api.md](api.md).
 
 | Status | When |
 |---|---|
-| 401 | Login failed, or the token is missing, invalid or expired |
-| 403 | Logged in but not allowed, such as a user adding an event or cancelling someone else's booking |
+| 401 | Login failed, or the access or refresh token is missing, invalid or expired |
+| 403 | Logged in but not allowed, such as a user adding an event, root opening events, or cancelling someone else's booking |
 | 404 | The event, booking or user does not exist |
-| 409 | Valid request that conflicts with current data: duplicate code or email, not enough seats, event started, already cancelled, event has bookings |
+| 409 | Valid request that conflicts with current data: duplicate code or email, not enough seats, event started, already cancelled, event has bookings, changing root's role |
 | 422 | Invalid input, such as 0 tickets or an unknown category |
 
 ## Non-functional requirements
@@ -126,10 +135,12 @@ Proposed status codes. The exact response bodies will be defined in the API docu
 | ID | Requirement | Source |
 |---|---|---|
 | NFR-SEC-01 | Passwords are stored only as bcrypt hashes. Passwords and hashes never appear in responses or logs. | Proposed |
-| NFR-SEC-02 | JWTs expire after 60 minutes. | Proposed |
+| NFR-SEC-02 | Access tokens expire after 15 minutes. Refresh tokens expire 1 day after login, and refreshing does not extend this. | Agreed |
 | NFR-SEC-03 | The JWT secret, database URL and root credentials come from environment variables and are never committed. | Proposed |
 | NFR-SEC-04 | The backend checks every permission. Hiding a button in the frontend is not a security check. | Proposed |
 | NFR-SEC-05 | The API accepts browser requests only from the configured frontend address (CORS). | Proposed |
+| NFR-SEC-06 | The refresh token is sent only in an `HttpOnly`, `SameSite=Strict` cookie, which is also `Secure` in production. The database stores only its hash. | Proposed |
+| NFR-SEC-07 | The frontend keeps the access token in memory, never in `localStorage`. | Proposed |
 
 ### Data integrity
 
