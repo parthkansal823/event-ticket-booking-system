@@ -4,7 +4,7 @@ The tests to write, in the order we will build the features. Requirement IDs are
 
 ## How we work
 
-For each test or small group of related tests:
+For each test, one at a time:
 
 1. **Red:** write a failing test and run it to see it fail for the right reason.
 2. **Green:** write the minimum code to pass, then run all the tests.
@@ -42,9 +42,8 @@ We stop for review after each step. Each test checks one behaviour. When several
 
 | Test | Expected | Requirement |
 |---|---|---|
-| `test_register_returns_created_user` | 201 with id, name, email and role `user` | FR-AUTH-01 |
+| `test_register_returns_created_user` | 201 with exactly id, name, email and role `user`, so no password or hash | FR-AUTH-01, NFR-SEC-01 |
 | `test_register_rejects_role_in_body` | 422 when `role` is sent | FR-AUTH-01, FR-ROLE-04 |
-| `test_register_does_not_return_password` | No password or hash in the response | NFR-SEC-01 |
 | `test_register_stores_password_as_bcrypt_hash` | The stored value is a bcrypt hash that matches the password | NFR-SEC-01 |
 | `test_register_rejects_duplicate_email` | 409 `EMAIL_ALREADY_REGISTERED` | FR-AUTH-02 |
 | `test_register_rejects_duplicate_email_in_different_case` | 409 `EMAIL_ALREADY_REGISTERED` | FR-AUTH-02 |

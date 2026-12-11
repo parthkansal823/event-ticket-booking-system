@@ -312,6 +312,22 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Why it is good:** Two people registering the same email at the same moment could both pass a check made first. The unique constraint lets only one through. It is also one query instead of two.
 - **Cost:** The code depends on the constraint's name, which is why the naming convention (decision 29) matters. The password is hashed even when the email turns out to be used.
 
+### 37. One test per red-green cycle
+
+- **Decided by:** Parth
+- **Choice:** Each cycle adds one test. The next test is written only after the current one passes.
+- **Other option:** One test or a small group of related tests, which was the first version of the test plan.
+- **Why it is good:** Each commit shows one behaviour failing and then passing, so the history is easy to review.
+- **Cost:** More steps and more commits.
+
+### 38. No separate test that the password is not returned
+
+- **Decided by:** Claude proposed it. Parth agreed.
+- **Choice:** Remove `test_register_does_not_return_password` from the test plan.
+- **Other option:** Keep it as its own test.
+- **Why it is good:** `test_register_returns_created_user` compares the whole body (decision 32), so it already fails if a password or hash is returned.
+- **Cost:** The test name does not mention the password. The test plan says so instead.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.

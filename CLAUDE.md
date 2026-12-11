@@ -34,6 +34,7 @@ Run frontend tests: cd frontend && npm test
 
 ## TDD rules (strict)
 - Never implement before a failing test exists.
+- One test per RED/GREEN cycle.
 - RED: discuss the test with me, then write it and show the failure -> STOP and wait for me.
 - GREEN: minimum code to pass, run ALL tests -> STOP and wait for me.
 - REFACTOR: if needed, tests stay green -> STOP.

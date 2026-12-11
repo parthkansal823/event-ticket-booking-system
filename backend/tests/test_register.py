@@ -32,3 +32,13 @@ def test_register_rejects_duplicate_email(client):
 
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "EMAIL_ALREADY_REGISTERED"
+
+
+def test_register_rejects_duplicate_email_in_different_case(client):
+    account = {"name": "Ananya", "email": "ananya@example.com", "password": "secret123"}
+    client.post("/api/auth/register", json=account)
+
+    response = client.post("/api/auth/register", json=account | {"email": "ANANYA@Example.com"})
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EMAIL_ALREADY_REGISTERED"
