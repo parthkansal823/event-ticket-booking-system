@@ -344,6 +344,22 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Why it is good:** FastAPI's default sends the request back, so registering without an email returned the password in the response. Naming the field still tells the user what to fix.
 - **Cost:** The reasons are Pydantic's English texts. The frontend cannot tell which field failed without reading the message, so it has to check its forms itself.
 
+### 41. Check emails with `EmailStr`
+
+- **Decided by:** Claude proposed it. Parth agreed.
+- **Choice:** Use Pydantic's `EmailStr`, which needs the `email-validator` package.
+- **Other option:** Our own regular expression.
+- **Why it is good:** Email rules have many edge cases that a short expression gets wrong. It also rejects emails over 254 characters, so they always fit in `VARCHAR(255)`.
+- **Cost:** Two more packages. Reserved domains such as `.test` and `.local` are rejected, so test data uses `example.com`.
+
+### 42. One fixed co-author line
+
+- **Decided by:** Parth
+- **Choice:** Every commit made with AI ends with `Co-authored-by: Claude <AI@users.noreply.github.com>`. The rule is in `CLAUDE.md`.
+- **Other option:** The line Claude suggested before, with the model name and an Anthropic address.
+- **Why it is good:** It follows the format in the spec, and it stays the same if the model changes.
+- **Cost:** Earlier commits have the old line or none.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
@@ -362,6 +378,7 @@ What each of us got wrong, how it was found and what we changed.
 | Parth | Thought the `get_db` test would use the development database | Claude ran the tests with port 5432 down and they passed. Without the `DATABASE_URL` line in `conftest.py`, Parth would have been right | None needed, but decision 30 adds a second protection |
 | Parth | Called the `db_session` fixture unused | Claude searched the tests and found that one used it | Removed the fixture. That test now opens `SessionLocal` itself |
 | Parth | Thought a required field also rejects an empty name | Claude ran the schema: a missing name gives 422, but `""` and `"   "` are accepted | Keep the blank name test |
+| Parth | Put the failing test and the code for blank names in one commit (`c1bfdb9`), and left the AI co-author line out of several commits | Claude read the git history | Not fixed yet. One commit per step, with the co-author line |
 | Parth | Used `localhost` in the links, which inside the sandbox means the sandbox itself | Claude checked the links | Use `host.docker.internal` |
 
 ## Still open
