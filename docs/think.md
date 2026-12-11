@@ -328,6 +328,14 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Why it is good:** `test_register_returns_created_user` compares the whole body (decision 32), so it already fails if a password or hash is returned.
 - **Cost:** The test name does not mention the password. The test plan says so instead.
 
+### 39. `httpx2` instead of `httpx` for tests
+
+- **Decided by:** Parth
+- **Choice:** Use `httpx2` as the test dependency.
+- **Other option:** Keep `httpx`, which still worked but gave a deprecation warning in every test run.
+- **Why it is good:** Starlette's `TestClient` now asks for `httpx2`. With no known warnings in the output, a new one is easy to notice.
+- **Cost:** None for the tests. They use only `TestClient`, so no test code changed.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.

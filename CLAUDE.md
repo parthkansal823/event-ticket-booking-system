@@ -12,7 +12,7 @@ When a decision changes, update every doc it affects and add it to docs/think.md
 
 ## Stack
 Backend: Python 3.12, FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL, PyJWT, bcrypt, uv.
-Backend tests: pytest + httpx TestClient + pytest-cov, against tickets_test (port 5433).
+Backend tests: pytest + httpx2 TestClient + pytest-cov, against tickets_test (port 5433).
 Run backend tests: cd backend && uv run pytest --cov=app
 Frontend: React + Vite + TypeScript + Tailwind.
 Frontend tests: Vitest + RTL.

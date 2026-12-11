@@ -16,7 +16,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 
 | | Backend | Frontend |
 |---|---|---|
-| Tools | pytest, httpx `TestClient`, pytest-cov | Vitest, React Testing Library |
+| Tools | pytest, httpx2 `TestClient`, pytest-cov | Vitest, React Testing Library |
 | Level | Mostly through the API, as a client would use it | Components and pages, with the API client mocked |
 | Command | `cd backend && uv run pytest --cov=app` | `cd frontend && npm test` |
 
