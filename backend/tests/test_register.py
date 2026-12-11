@@ -87,6 +87,17 @@ def test_register_rejects_blank_name(client, name):
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
 
 
+@pytest.mark.parametrize("email", ["", "ananya", "ananya@", "@example.com"])
+def test_register_rejects_invalid_email(client, email):
+    response = client.post(
+        "/api/auth/register",
+        json={"name": "Ananya", "email": email, "password": "secret123"},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
 def test_validation_error_uses_standard_error_format(client):
     response = client.post("/api/auth/register", json={})
 
