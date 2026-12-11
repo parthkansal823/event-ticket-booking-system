@@ -22,10 +22,11 @@ New decisions are added at the end with the next number. If a decision changes, 
 ### 2. Tests run against real PostgreSQL
 
 - **Decided by:** Parth
-- **Choice:** A separate test database on port 5433.
+- **Choice:** A separate test database, `tickets_test`, on port 5433.
 - **Other option:** SQLite for tests, which is faster and needs no setup.
 - **Why it is good:** SQLite ignores `SELECT ... FOR UPDATE`, so tests on it could pass while the real application oversells.
 - **Cost:** Tests are slower and need Docker.
+- **Updated by decisions 27 and 28:** where PostgreSQL runs, and how tests are kept away from the development database.
 
 ### 3. Strict TDD with a stop after each step
 
@@ -228,6 +229,47 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Other option:** Targets of 90% for the backend and 80% for the frontend, with a requirement ID in each test.
 - **Why it is good:** A percentage shows which lines ran, not whether the rules are tested. Clear test names do not need an ID.
 - **Cost:** The test plan has to be kept up to date, because it is the only link between requirements and tests. The coverage report still runs, because the spec asks for high coverage, but it has no fixed target.
+
+### 27. PostgreSQL runs in Docker on the host
+
+- **Decided by:** Parth
+- **Choice:** Two databases in Docker on Parth's machine: `tickets` on port 5432 for development and `tickets_test` on port 5433 for tests. The links are in `backend/.env`, as `DATABASE_URL` and `TEST_DATABASE_URL`.
+- **Other options:** Running PostgreSQL in the sandbox's own Docker, which was the first plan in `CLAUDE.md`. Or both databases on one server on port 5432, which Claude suggested so there would be only one port to open.
+- **Why it is good:** The data is on Parth's machine, so it does not depend on the sandbox. Separate ports make it harder to mix up the two databases.
+- **Cost:** The sandbox firewall has to allow the ports, and the sandbox must use `host.docker.internal` instead of `localhost`.
+- **Status:** Not yet tested from the sandbox. On 2026-12-11 the firewall was still waiting for approval of both ports.
+
+### 28. Tests can only reach the test database
+
+- **Decided by:** Parth asked for it. Claude proposed how.
+- **Choice:** `tests/conftest.py` sets `DATABASE_URL` to the value of `TEST_DATABASE_URL` before any test imports the app. If `TEST_DATABASE_URL` is missing, the tests stop.
+- **Other option:** Let the app choose a database from a "testing" setting.
+- **Why it is good:** The app code has no special case for tests. A missing setting stops the tests instead of letting them run on development data.
+- **Cost:** The order matters: nothing in `conftest.py` may import the app before that line.
+
+### 29. Naming convention for constraints
+
+- **Decided by:** Parth. Claude corrected the placeholders.
+- **Choice:** A `NAMING_CONVENTION` on the SQLAlchemy `Base`. The names are listed in `DBdesign.md`.
+- **Other option:** Let PostgreSQL choose the names.
+- **Why it is good:** Alembic needs a constraint's name to change or drop it. The code can also tell which rule failed, such as `uq_users_email` for a duplicate email.
+- **Cost:** Every `CHECK` must be given a name. Constraints on several columns use only the first column in the name, so two of them starting with the same column need explicit names.
+
+## Mistakes and corrections
+
+What each of us got wrong, how it was found and what we changed.
+
+| Who | Mistake | How it was found | Correction |
+|---|---|---|---|
+| Claude | Said the PostgreSQL ports looked open | An unused port gave the same result, because the sandbox proxy accepts every connection | Check for a real PostgreSQL reply, not just an open port |
+| Claude | The first setup used Python 3.14 and SQLAlchemy 2.1 | Compared with the stack in `CLAUDE.md` | Pinned Python 3.12 and SQLAlchemy 2.0 |
+| Claude | Set up the backend project and wrote the first test without discussing them first | Parth asked whether it was OK | Discuss the test before writing it |
+| Claude | Told Parth to activate the virtual environment | Parth pointed out that `uv run` does it | Always use `uv run` |
+| Claude | The first test used `app.database` with nothing to keep it off the development database | Parth noticed | Decision 28 |
+| Claude | Read `backend/.env`, with passwords hidden, after Parth had added a rule against it | Claude read the updated `CLAUDE.md` afterwards | Do not open `.env`. Ask Parth for variable names |
+| Parth | Used `column_name` and `column_label` in the naming convention | Running it gave `KeyError: 'column_name'` | `column_0_name` and `column_0_label` |
+| Parth | The session test checked `is_active`, which stays true after a session is closed | Claude ran it with a `get_db` that never closes, and it did not notice | Check `in_transaction()` after `get_db` ends |
+| Parth | Used `localhost` in the links, which inside the sandbox means the sandbox itself | Claude checked the links | Use `host.docker.internal` |
 
 ## Still open
 

@@ -1,12 +1,22 @@
-import os
+from sqlalchemy import text
 
-from sqlalchemy import make_url, text
-
-from app.database import engine
+from app.database import Base, get_db
 
 
-def test_app_connects_to_test_database():
-    with engine.connect() as connection:
-        database = connection.execute(text("SELECT current_database()")).scalar_one()
+def test_session_runs_queries_on_test_database(db_session):
+    db_name = db_session.execute(text("SELECT current_database()")).scalar_one()
+    assert db_name == "tickets_test"
 
-    assert database == make_url(os.environ["TEST_DATABASE_URL"]).database
+
+def test_get_db_closes_the_session():
+    gen = get_db()
+    session = next(gen)
+    session.execute(text("SELECT 1"))
+
+    gen.close()
+
+    assert not session.in_transaction()
+
+
+def test_base_uses_constraint_naming_convention():
+    assert Base.metadata.naming_convention["uq"] == "uq_%(table_name)s_%(column_0_name)s"

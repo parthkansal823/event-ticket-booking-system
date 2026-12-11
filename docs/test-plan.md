@@ -20,11 +20,21 @@ We stop for review after each step. Each test checks one behaviour. When several
 | Level | Mostly through the API, as a client would use it | Components and pages, with the API client mocked |
 | Command | `cd backend && uv run pytest --cov=app` | `cd frontend && npm test` |
 
-- **Database:** backend tests run on the PostgreSQL test database (port 5433), with the schema created by the Alembic migrations.
+- **Database:** backend tests run on the PostgreSQL test database (`tickets_test`, port 5433), with the schema created by the Alembic migrations. `tests/conftest.py` replaces `DATABASE_URL` with `TEST_DATABASE_URL` before the app is imported, so tests never use the development database. If `TEST_DATABASE_URL` is missing, the tests stop with an error.
 - **Isolation:** all tables are emptied before each test. We do not use a rolled-back transaction, because the simultaneous booking tests need real commits.
 - **Past events:** the API refuses to create them, so tests insert them directly into the database.
 - **Roles:** fixtures create a logged-in user, admin and root directly in the database, so event tests do not depend on the role endpoints.
 - **Requirement IDs:** only in this plan, not in the test code. Test names say what is being checked.
+
+## Step 0: Database connection
+
+### Database: `tests/test_database.py`
+
+| Test | Expected | Requirement |
+|---|---|---|
+| `test_session_runs_queries_on_test_database` | The connected database is `tickets_test` | Setup |
+| `test_get_db_closes_the_session` | After a request ends, the session has no open transaction | Setup |
+| `test_base_uses_constraint_naming_convention` | Unique constraints are named `uq_<table>_<column>` | Setup |
 
 ## Step 1: Register and login
 

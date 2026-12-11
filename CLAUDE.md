@@ -12,15 +12,16 @@ When a decision changes, update every doc it affects and add it to docs/think.md
 
 ## Stack
 Backend: Python 3.12, FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL, PyJWT, bcrypt, uv.
-Backend tests: pytest + httpx TestClient + pytest-cov, against db_test (port 5433).
+Backend tests: pytest + httpx TestClient + pytest-cov, against tickets_test (port 5433).
 Run backend tests: cd backend && uv run pytest --cov=app
 Frontend: React + Vite + TypeScript + Tailwind.
 Frontend tests: Vitest + RTL.
 Run frontend tests: cd frontend && npm test
 
 ## Environment
-- Running Claude Code inside a microVM Docker. Use the sandbox's own Docker for Postgres.
-- Bind servers to 0.0.0.0 (backend :8000, frontend :5173). Test database: port 5433.
+- Running Claude Code inside a microVM Docker. Postgres runs in Docker on my host, not in the sandbox: tickets on port 5432, tickets_test on port 5433. From the sandbox, the host is host.docker.internal, not localhost.
+- Bind servers to 0.0.0.0 (backend :8000, frontend :5173). 
+- backend/.env has DATABASE_URL (development) and TEST_DATABASE_URL (tests).
 - Never run git commit or git push. I commit from the host.
 
 ## Build order

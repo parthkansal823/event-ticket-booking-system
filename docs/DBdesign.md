@@ -52,6 +52,15 @@ erDiagram
 - Times are `TIMESTAMPTZ`, so "has this event started?" does not depend on the server's time zone.
 - Money is `NUMERIC`, never float, so totals are exact.
 - Fixed sets of values (`role`, `category`, `status`) are `VARCHAR` with a `CHECK`. These are easier to change in a migration than a PostgreSQL enum type.
+- Constraints and indexes get predictable names from a naming convention on the SQLAlchemy `Base`, so a migration can refer to them by name:
+
+| Type | Name | Example |
+|---|---|---|
+| Primary key | `pk_<table>` | `pk_users` |
+| Unique | `uq_<table>_<first column>` | `uq_users_email` |
+| Foreign key | `fk_<table>_<first column>_<referred table>` | `fk_bookings_user_id_users` |
+| Check | `ck_<table>_<name>`; every check must be given a name | `ck_bookings_tickets_positive` |
+| Index | `ix_<table>_<first column>` | `ix_bookings_event_id` |
 
 ## Tables
 
