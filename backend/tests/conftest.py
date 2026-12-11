@@ -2,17 +2,55 @@ import os
 from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from dotenv import load_dotenv
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, inspect, make_url, text
+from sqlalchemy.orm import sessionmaker
 
-load_dotenv(Path(__file__).parents[1] / ".env")
+BACKEND = Path(__file__).parents[1]
+
+load_dotenv(BACKEND / ".env")
+
+TEST_DATABASE_URL = os.environ["TEST_DATABASE_URL"]
+if make_url(TEST_DATABASE_URL).database != "tickets_test":
+    pytest.exit("TEST_DATABASE_URL must point to tickets_test, because tests empty every table.", 1)
 
 # Must run before any test imports the app, so that the app never connects to the dev database.
-os.environ["DATABASE_URL"] = os.environ["TEST_DATABASE_URL"]
+os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+
+test_engine = create_engine(TEST_DATABASE_URL)
+TestSessionLocal = sessionmaker(test_engine)
+
+
+def get_test_db():
+    with TestSessionLocal() as session:
+        yield session
+
+
+@pytest.fixture(scope="session")
+def api():
+    from app.database import get_db
+    from app.main import app
+
+    app.dependency_overrides[get_db] = get_test_db
+    yield app
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture(scope="session")
+def migrated_database():
+    command.upgrade(Config(BACKEND / "alembic.ini"), "head")
 
 
 @pytest.fixture
-def db_session():
-    from app.database import SessionLocal
+def clean_database(migrated_database):
+    tables = [name for name in inspect(test_engine).get_table_names() if name != "alembic_version"]
+    with test_engine.begin() as connection:
+        connection.execute(text(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE"))
 
-    with SessionLocal() as session:
-        yield session
+
+@pytest.fixture
+def client(api, clean_database):
+    return TestClient(api)

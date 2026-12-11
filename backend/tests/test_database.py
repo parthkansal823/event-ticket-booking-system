@@ -1,10 +1,12 @@
 from sqlalchemy import text
 
-from app.database import Base, get_db
+from app.database import Base, SessionLocal, get_db
 
 
-def test_session_runs_queries_on_test_database(db_session):
-    db_name = db_session.execute(text("SELECT current_database()")).scalar_one()
+def test_session_runs_queries_on_test_database():
+    with SessionLocal() as session:
+        db_name = session.execute(text("SELECT current_database()")).scalar_one()
+
     assert db_name == "tickets_test"
 
 

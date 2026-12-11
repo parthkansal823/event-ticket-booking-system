@@ -246,6 +246,7 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Other option:** Let the app choose a database from a "testing" setting.
 - **Why it is good:** The app code has no special case for tests. A missing setting stops the tests instead of letting them run on development data.
 - **Cost:** The order matters: nothing in `conftest.py` may import the app before that line.
+- **Updated by decision 30:** API tests also override `get_db`.
 
 ### 29. Naming convention for constraints
 
@@ -254,6 +255,30 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Other option:** Let PostgreSQL choose the names.
 - **Why it is good:** Alembic needs a constraint's name to change or drop it. The code can also tell which rule failed, such as `uq_users_email` for a duplicate email.
 - **Cost:** Every `CHECK` must be given a name. Constraints on several columns use only the first column in the name, so two of them starting with the same column need explicit names.
+
+### 30. API tests override `get_db`
+
+- **Decided by:** Parth
+- **Choice:** The test client replaces `get_db` with a session on `tickets_test`, using FastAPI's `dependency_overrides`. Replacing `DATABASE_URL` (decision 28) stays, because the engine, the migrations and the tests that do not use the API need it.
+- **Other option:** Only replace `DATABASE_URL`. Claude's check showed that this already sends `get_db` to the test database.
+- **Why it is good:** It is the usual FastAPI way and is easy to see in the code. There are two separate protections, so one mistake does not reach development data.
+- **Cost:** API tests do not run the real `get_db`. `test_get_db_closes_the_session` covers it.
+
+### 31. Empty the tables with one TRUNCATE
+
+- **Decided by:** Parth
+- **Choice:** Before each API test, one `TRUNCATE ... RESTART IDENTITY CASCADE` on every table except `alembic_version`. Before anything runs, `conftest.py` checks that the database is `tickets_test`, and stops if it is not.
+- **Other options:** A `DELETE` for each table, in foreign key order. Or a rolled-back transaction, which does not work for the simultaneous booking tests.
+- **Why it is good:** The order of the tables does not matter, and IDs start from 1 in every test. The table names come from the database, so new tables are included automatically.
+- **Cost:** It is destructive if it runs on the wrong database, which is why the name is checked first.
+
+### 32. The register response has no `created_at`
+
+- **Decided by:** Parth, from options
+- **Choice:** The response has only `id`, `name`, `email` and `role`. The test compares the whole body.
+- **Other option:** Also return `created_at`.
+- **Why it is good:** The frontend does not need it. Comparing the whole body means an extra field, such as the password hash, makes the test fail.
+- **Cost:** Adding a field later means changing the test.
 
 ## Mistakes and corrections
 
@@ -269,6 +294,8 @@ What each of us got wrong, how it was found and what we changed.
 | Claude | Read `backend/.env`, with passwords hidden, after Parth had added a rule against it | Claude read the updated `CLAUDE.md` afterwards | Do not open `.env`. Ask Parth for variable names |
 | Parth | Used `column_name` and `column_label` in the naming convention | Running it gave `KeyError: 'column_name'` | `column_0_name` and `column_0_label` |
 | Parth | The session test checked `is_active`, which stays true after a session is closed | Claude ran it with a `get_db` that never closes, and it did not notice | Check `in_transaction()` after `get_db` ends |
+| Parth | Thought the `get_db` test would use the development database | Claude ran the tests with port 5432 down and they passed. Without the `DATABASE_URL` line in `conftest.py`, Parth would have been right | None needed, but decision 30 adds a second protection |
+| Parth | Called the `db_session` fixture unused | Claude searched the tests and found that one used it | Removed the fixture. That test now opens `SessionLocal` itself |
 | Parth | Used `localhost` in the links, which inside the sandbox means the sandbox itself | Claude checked the links | Use `host.docker.internal` |
 
 ## Still open
