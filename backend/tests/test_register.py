@@ -76,6 +76,17 @@ def test_register_rejects_missing_field(client, field):
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
 
 
+@pytest.mark.parametrize("name", ["", "   "])
+def test_register_rejects_blank_name(client, name):
+    response = client.post(
+        "/api/auth/register",
+        json={"name": name, "email": "ananya@example.com", "password": "secret123"},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
 def test_validation_error_uses_standard_error_format(client):
     response = client.post("/api/auth/register", json={})
 
