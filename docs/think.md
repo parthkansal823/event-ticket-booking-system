@@ -117,8 +117,8 @@ New decisions are added at the end with the next number. If a decision changes, 
 ### 14. Keep the spec and our requirements separate
 
 - **Decided by:** Claude suggested it, and Parth agreed
-- **Choice:** `spec.md` holds the assignment. `requirements.md` holds our interpretation, with an ID and a source for each item.
-- **Why it is good:** Anyone can see what was asked and what we added. Tests can refer to the IDs.
+- **Choice:** `spec.md` holds the assignment. `requirements.md` holds our interpretation, with an ID for each item. It also showed a source for each item until Parth accepted them all.
+- **Why it is good:** Anyone can see what was asked and what we added. The test plan can refer to the IDs.
 - **Cost:** Two files to keep consistent.
 
 ### 15. Short access token with a refresh token
@@ -185,6 +185,7 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Cost:** The spec asks for a list of all upcoming events, so the dashboard needs page controls to reach them all. If an event is added or starts while someone is browsing, an event can repeat or be missed between pages. Very high page numbers are slower.
 - **My Bookings:** Paginated from the start, in step 4, because the page logic already exists by then and changing the response later would break the frontend. The index `bookings(user_id, booked_at)` already supports it.
 - **Later:** Parth plans to add pages to root's user list too. It is built in step 2, before the page logic exists, so for now it returns everything. The primary key of `users` is the only index it needs. Its response will change from a list to a page object, so the frontend has to change at the same time.
+- **Updated by decision 24:** the parameters are `limit` and `offset`, not `page` and `page_size`.
 
 ### 22. Indexes for name and venue search
 
@@ -204,6 +205,30 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Cost:** Logging in on a phone logs out the laptop within 15 minutes, when its access token expires.
 - **Later:** To support several devices, login deletes only expired tokens. The table does not change.
 
+### 24. Limit and offset instead of page numbers
+
+- **Decided by:** Parth, in the pagination test rules
+- **Choice:** Requests take `limit` (1 to 100, default 20) and `offset` (default 0). Responses have exactly `items`, `total`, `limit` and `offset`.
+- **Other option:** `page` and `page_size`, which was the first version of decision 21.
+- **Why it is good:** The values match the database query directly. Previous and Next only subtract or add `limit`.
+- **Cost:** To show "Page 2 of 3", the frontend has to calculate it.
+
+### 25. Sorting events
+
+- **Decided by:** Parth asked for sorting. Claude proposed the details.
+- **Choice:** One `sort` parameter with four allowed values: `starts_at`, `-starts_at`, `price` and `-price`. A minus sign means descending, and ties are ordered by ID.
+- **Other options:** Separate `sort_by` and `order` parameters. Or sorting in the frontend, which would sort only the events on the current page.
+- **Why it is good:** One parameter fits one dropdown. The fixed list of values means user input never becomes part of the SQL.
+- **Cost:** Sorting by price has no index, which is fine at this size. My Bookings is always newest first.
+
+### 26. No coverage percentages or requirement IDs in tests
+
+- **Decided by:** Parth
+- **Choice:** The requirement is that every business rule and error code has a test, which can be checked by reading the code. Requirement IDs are only in the test plan.
+- **Other option:** Targets of 90% for the backend and 80% for the frontend, with a requirement ID in each test.
+- **Why it is good:** A percentage shows which lines ran, not whether the rules are tested. Clear test names do not need an ID.
+- **Cost:** The test plan has to be kept up to date, because it is the only link between requirements and tests. The coverage report still runs, because the spec asks for high coverage, but it has no fixed target.
+
 ## Still open
 
-- Confirm or change the items marked **Proposed** in `requirements.md`.
+Nothing in `requirements.md`. Parth accepted all the remaining proposed items on 2026-12-11, and we removed three that repeated others: NFR-SEC-04 (covered by FR-AUTH-06 and the role requirements), FR-SRCH-07 (covered by FR-EVT-18) and NFR-TEST-03 (merged into NFR-TEST-02).

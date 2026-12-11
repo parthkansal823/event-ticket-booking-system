@@ -19,13 +19,12 @@ We stop for review after each step. Each test checks one behaviour. When several
 | Tools | pytest, httpx `TestClient`, pytest-cov | Vitest, React Testing Library |
 | Level | Mostly through the API, as a client would use it | Components and pages, with the API client mocked |
 | Command | `cd backend && uv run pytest --cov=app` | `cd frontend && npm test` |
-| Coverage target | 90% | 80% |
 
 - **Database:** backend tests run on the PostgreSQL test database (port 5433), with the schema created by the Alembic migrations.
 - **Isolation:** all tables are emptied before each test. We do not use a rolled-back transaction, because the simultaneous booking tests need real commits.
 - **Past events:** the API refuses to create them, so tests insert them directly into the database.
 - **Roles:** fixtures create a logged-in user, admin and root directly in the database, so event tests do not depend on the role endpoints.
-- **Requirement IDs:** each test has its requirement ID in a short comment.
+- **Requirement IDs:** only in this plan, not in the test code. Test names say what is being checked.
 
 ## Step 1: Register and login
 
@@ -177,37 +176,50 @@ Deleting an event that has bookings is tested in step 4.
 | `test_search_combines_filters` | Only events matching all filters | FR-SRCH-03 |
 | `test_search_leaves_out_past_events` | Past events are never returned | FR-SRCH-06 |
 | `test_search_without_filters_returns_all_upcoming_events` | Same as the list | FR-SRCH-06 |
-| `test_search_without_matches_returns_empty_list` | 200 with empty `items` and `total` 0 | FR-SRCH-07 |
+| `test_search_without_matches_returns_empty_list` | 200 with empty `items` and `total` 0 | FR-EVT-18 |
 | `test_search_rejects_root` | 403 | FR-ROLE-06 |
 | `test_search_rejects_missing_token` | 401 | FR-AUTH-06 |
 
 ### Pages: `tests/test_event_pages.py`
 
-Page 2 with the default size means skipping the first 20 events (offset 20). These tests run for both the list and search.
+These run for both the list and search.
 
 | Test | Expected | Requirement |
 |---|---|---|
-| `test_page_includes_total_and_position` | `total` counts every upcoming event, with the `page` and `page_size` used | FR-EVT-15 |
-| `test_default_page_is_first_20_events` | With 21 events, the 20 soonest | FR-EVT-16 |
-| `test_second_page_returns_next_20_events` | With 45 events, page 2 has events 21 to 40, and none from page 1 | FR-EVT-15, FR-EVT-17 |
-| `test_last_page_returns_remaining_events` | With 45 events, page 3 has the last 5 | FR-EVT-15 |
-| `test_page_size_limits_number_of_events` | `page_size=2` returns 2 events | FR-EVT-16 |
-| `test_page_accepts_largest_size` | 200 for `page_size=100` | FR-EVT-16 |
-| `test_page_rejects_invalid_values` | 422, for `page` of `0`, `-1` and `abc`, and `page_size` of `0`, `-1`, `101` and `abc` | FR-EVT-16 |
-| `test_pages_show_each_event_once` | No repeats or gaps when all events start at the same time | FR-EVT-17 |
-| `test_page_after_last_is_empty` | 200 with empty `items` and the correct `total` | FR-EVT-18 |
-| `test_very_high_page_is_empty` | 200 with empty `items` for a page number too large for the database, not a 500 | FR-EVT-18 |
-| `test_page_total_leaves_out_past_events` | Past events are not counted | FR-EVT-07, FR-EVT-15 |
+| `test_page_has_exactly_the_agreed_keys` | `items`, `total`, `limit` and `offset`, and nothing else | FR-EVT-15 |
+| `test_page_uses_defaults_without_parameters` | `limit` is 20 and `offset` is 0 | FR-EVT-16 |
+| `test_default_page_is_first_20_events` | With 25 events, the 20 soonest, and `total` is 25 | FR-EVT-15, FR-EVT-16 |
+| `test_last_page_returns_remaining_events` | With 25 events, `limit=20&offset=20` returns the last 5, and `total` is 25 | FR-EVT-15 |
+| `test_limit_of_1_returns_one_event` | 1 event | FR-EVT-16 |
+| `test_limit_of_100_is_accepted` | 200 | FR-EVT-16 |
+| `test_page_rejects_invalid_limit` | 422, for `0`, `-1`, `101`, `2.5`, `abc` and empty | FR-EVT-16 |
+| `test_page_rejects_invalid_offset` | 422, for `-1`, `2.5`, `abc` and empty | FR-EVT-16 |
+| `test_offset_equal_to_total_is_empty` | 200 with empty `items` and the correct `total` | FR-EVT-18 |
+| `test_offset_past_total_is_empty` | The same, including a number too large for the database, which must not cause a 500 | FR-EVT-18 |
+| `test_pages_show_each_event_once` | When all events start at the same time, the pages are in ID order with no repeats or gaps | FR-EVT-17 |
+| `test_total_leaves_out_past_events` | Past events are not counted | FR-EVT-07, FR-EVT-15 |
 | `test_page_without_events_is_empty` | 200 with empty `items` and `total` 0 | FR-EVT-15 |
+| `test_missing_token_is_rejected_before_parameters_are_checked` | 401, not 422, for `limit=abc` without a token | FR-AUTH-06 |
 
 These run for search only, with matching and other events mixed together:
 
 | Test | Expected | Requirement |
 |---|---|---|
 | `test_search_total_counts_only_matching_events` | Events that do not match are not counted | FR-SRCH-08 |
-| `test_search_second_page_keeps_filters` | With 25 matches, page 2 has the other 5 matches and nothing else | FR-SRCH-08 |
+| `test_search_second_page_keeps_filters` | With 25 matches, `offset=20` returns the other 5 matches and nothing else | FR-SRCH-08 |
 | `test_search_pages_work_with_combined_filters` | Name, category and price together: the pages contain every match once | FR-SRCH-03, FR-SRCH-08 |
-| `test_search_page_after_last_match_is_empty` | 200 with empty `items`, even though other events exist | FR-EVT-18, FR-SRCH-08 |
+
+### Sort: `tests/test_sort_events.py`
+
+These run for both the list and search, except the last one.
+
+| Test | Expected | Requirement |
+|---|---|---|
+| `test_sort_orders_events` | The right order, for `starts_at`, `-starts_at`, `price` and `-price` | FR-EVT-19 |
+| `test_sort_orders_ties_by_id` | Events with the same price are in ID order | FR-EVT-19 |
+| `test_sort_continues_on_next_page` | Sorted by price, page 2 continues where page 1 ended | FR-EVT-17, FR-EVT-19 |
+| `test_sort_rejects_unknown_value` | 422, for `seats` and empty | FR-EVT-19 |
+| `test_search_sorts_only_matching_events` | Filters and sort work together | FR-SRCH-08, FR-EVT-19 |
 
 ## Step 4: Booking and cancellation
 
@@ -248,12 +260,14 @@ These run for search only, with matching and other events mixed together:
 | `test_my_bookings_includes_cancelled_bookings` | Both statuses are returned | FR-BOOK-08 |
 | `test_my_bookings_includes_event_details` | Event name, venue and start time | FR-BOOK-08 |
 | `test_my_bookings_is_newest_first` | Ordered by booking time | FR-BOOK-09 |
-| `test_my_bookings_total_counts_only_own_bookings` | Other users' bookings are not counted | FR-BOOK-10 |
-| `test_my_bookings_default_page_is_newest_20` | With 21 bookings, the 20 newest | FR-BOOK-10 |
-| `test_my_bookings_page_size_limits_number_of_bookings` | `page_size=2` returns 2 bookings | FR-BOOK-10 |
-| `test_my_bookings_rejects_invalid_page_values` | 422, for `page` of `0`, `-1` and `abc`, and `page_size` of `0`, `-1`, `101` and `abc` | FR-BOOK-10 |
-| `test_my_bookings_pages_show_each_booking_once` | No repeats or gaps when all bookings have the same time | FR-BOOK-10 |
-| `test_my_bookings_page_after_last_is_empty` | 200 with empty `items` and the correct `total` | FR-BOOK-10 |
+| `test_my_bookings_stay_newest_first_across_pages` | Page 2 continues where page 1 ended, with no repeats or gaps, even when bookings have the same time | FR-BOOK-09, FR-BOOK-10 |
+| `test_my_bookings_second_page_has_only_own_bookings` | Other users' bookings never appear, on any page | FR-BOOK-08, FR-BOOK-10 |
+| `test_my_bookings_total_counts_only_own_bookings` | Other users' bookings are not counted | FR-BOOK-08, FR-BOOK-10 |
+| `test_my_bookings_page_has_exactly_the_agreed_keys` | `items`, `total`, `limit` and `offset`, and nothing else | FR-BOOK-10 |
+| `test_my_bookings_uses_defaults_without_parameters` | `limit` is 20 and `offset` is 0 | FR-BOOK-10 |
+| `test_my_bookings_limit_sets_number_of_bookings` | `limit=1` returns 1 booking | FR-BOOK-10 |
+| `test_my_bookings_rejects_invalid_limit_or_offset` | 422, for the same values as events | FR-BOOK-10 |
+| `test_my_bookings_offset_equal_to_total_is_empty` | 200 with empty `items` and the correct `total` | FR-BOOK-10 |
 | `test_my_bookings_rejects_root` | 403 | FR-ROLE-06 |
 | `test_my_bookings_rejects_missing_token` | 401 | FR-AUTH-06 |
 
@@ -324,7 +338,8 @@ These write to the database directly, to prove it protects the data even if the 
 | Next and Previous load the right page | FR-UI-11 |
 | Previous is disabled on the first page and Next on the last | FR-UI-11 |
 | Changing the filters goes back to the first page | FR-UI-11 |
-| Moving to the next page keeps the filters | FR-UI-11, FR-SRCH-08 |
+| Moving to the next page keeps the filters and sort order | FR-UI-11, FR-SRCH-08 |
+| Choosing a sort order sends it and goes back to the first page | FR-UI-11, FR-UI-13 |
 
 ### Booking
 
@@ -348,6 +363,7 @@ These write to the database directly, to prove it protects the data even if the 
 | Hides Cancel when the event has started | FR-UI-07 |
 | Cancelling shows the booking as cancelled | FR-UI-07 |
 | Next and Previous load the right page of bookings | FR-UI-12 |
+| Previous is disabled on the first page of bookings and Next on the last | FR-UI-12 |
 
 ### Admin
 
@@ -404,10 +420,9 @@ These write to the database directly, to prove it protects the data even if the 
 | Requirement | How we check it |
 |---|---|
 | NFR-SEC-03 Secrets are not committed | Review `git status` and `.gitignore` before each commit, and keep a `.env.example` with no real values |
-| NFR-SEC-04 The backend checks every permission | Covered by all the 401 and 403 tests above |
 | NFR-DATA-03 Data survives a restart | Restart the database container and check that the data is still there |
 | NFR-PERF-01 Indexes support list and search | Run `EXPLAIN` on both queries with `enable_seqscan` off, because PostgreSQL skips indexes on small tables, and check that the indexes are used |
 | NFR-UX-01, NFR-UX-02 Design and responsiveness | Look at every page at 360 px, 768 px and 1280 px |
 | NFR-UX-04 Labels and keyboard use | Tests find fields by their label. Go through each form using only the keyboard. |
-| NFR-TEST-01 to NFR-TEST-04 Test process and coverage | Commit history and the coverage report |
+| NFR-TEST-01, NFR-TEST-02, NFR-TEST-04 Test process | Read the tests and the commit history, and compare the tests with this plan |
 | NFR-MAINT-01 to NFR-MAINT-03 Code quality and migrations | Review in each refactor step |

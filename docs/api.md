@@ -76,8 +76,8 @@ Root's endpoints have their own path, `/root`, separate from the rest of the API
 | Method | Path | Access | Body / Query | Success |
 |---|---|---|---|---|
 | POST | `/events` | admin | `{ code, name, venue, category, starts_at, price, seats_available }` | 201 event |
-| GET | `/events` | user | `page, page_size`, both optional | 200 page of upcoming events |
-| GET | `/events/search` | user | `name, venue, category, date_from, date_to, price_min, price_max, page, page_size`, all optional | 200 page of upcoming events that match |
+| GET | `/events` | user | `sort, limit, offset`, all optional | 200 page of upcoming events |
+| GET | `/events/search` | user | `name, venue, category, date_from, date_to, price_min, price_max, sort, limit, offset`, all optional | 200 page of upcoming events that match |
 | PUT | `/events/{id}` | admin | same as create, without `seats_available` | 200 event |
 | DELETE | `/events/{id}` | admin | - | 204 |
 | POST | `/events/{id}/add-seats` | admin | `{ seats }` | 200 event |
@@ -85,9 +85,10 @@ Root's endpoints have their own path, `/root`, separate from the rest of the API
 - Search filters are combined: an event must match all of them.
 - `name` and `venue` match any part of the text, ignoring upper and lower case.
 - Date and price ranges include both ends.
-- `page` starts at 1, which is the default. `page_size` is 1 to 100, default 20. Anything else gets 422.
-- Events are ordered by `starts_at`, then `id`, so events that start at the same time keep the same order on every page.
-- A page after the last one returns 200 with empty `items`, however high the number.
+- `limit` is 1 to 100, default 20. `offset` is 0 or more, default 0. Anything else gets 422, including an empty value.
+- `sort` is `starts_at` (soonest first, the default), `-starts_at` (latest first), `price` (cheapest first) or `-price` (most expensive first). Anything else gets 422.
+- Events that tie are ordered by `id`, so each event appears on only one page.
+- An `offset` at or past `total` returns 200 with empty `items`, however high it is.
 - Search filters apply to every page and to `total`.
 
 ## Bookings
@@ -95,10 +96,10 @@ Root's endpoints have their own path, `/root`, separate from the rest of the API
 | Method | Path | Access | Body / Query | Success |
 |---|---|---|---|---|
 | POST | `/events/{id}/book` | user | `{ tickets }` | 201 booking |
-| GET | `/bookings/me` | user | `page, page_size`, both optional | 200 page of my bookings, newest first |
+| GET | `/bookings/me` | user | `limit, offset`, both optional | 200 page of my bookings, newest first |
 | POST | `/bookings/{id}/cancel` | user, own booking only | - | 200 booking |
 
-- `page` and `page_size` follow the same rules as for events.
+- `limit` and `offset` follow the same rules as for events. The order is fixed, so there is no `sort`.
 - Bookings are ordered by `booked_at`, then `id`, both newest first.
 
 ## Response objects
@@ -127,7 +128,7 @@ Root's endpoints have their own path, `/root`, separate from the rest of the API
 **Page**: returned by the event list, event search and My Bookings. `items` holds events or bookings, and `total` counts all that match, not only those on this page.
 
 ```json
-{ "items": [ { "id": 7, "code": "ROCK-01", "...": "..." } ], "total": 45, "page": 1, "page_size": 20 }
+{ "items": [ { "id": 7, "code": "ROCK-01", "...": "..." } ], "total": 45, "limit": 20, "offset": 0 }
 ```
 
 **Booking**: includes the event details that My Bookings needs.
