@@ -348,6 +348,7 @@ What each of us got wrong, how it was found and what we changed.
 | Claude | Told Parth to activate the virtual environment | Parth pointed out that `uv run` does it | Always use `uv run` |
 | Claude | The first test used `app.database` with nothing to keep it off the development database | Parth noticed | Decision 28 |
 | Claude | Read `backend/.env`, with passwords hidden, after Parth had added a rule against it | Claude read the updated `CLAUDE.md` afterwards | Do not open `.env`. Ask Parth for variable names |
+| Claude | The first version of the bcrypt test did not check that registering worked, and a plain password would have failed it with an unclear `Invalid salt` error | Parth reviewed the test before it was saved | Check for 201 first, then that the stored value is not the password, then `checkpw` |
 | Parth | Used `column_name` and `column_label` in the naming convention | Running it gave `KeyError: 'column_name'` | `column_0_name` and `column_0_label` |
 | Parth | The session test checked `is_active`, which stays true after a session is closed | Claude ran it with a `get_db` that never closes, and it did not notice | Check `in_transaction()` after `get_db` ends |
 | Parth | Thought the `get_db` test would use the development database | Claude ran the tests with port 5432 down and they passed. Without the `DATABASE_URL` line in `conftest.py`, Parth would have been right | None needed, but decision 30 adds a second protection |

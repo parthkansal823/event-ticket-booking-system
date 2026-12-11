@@ -1,3 +1,9 @@
+import bcrypt
+from sqlalchemy import text
+
+from app.database import SessionLocal
+
+
 def test_register_returns_created_user(client):
     response = client.post(
         "/api/auth/register",
@@ -22,6 +28,20 @@ def test_register_rejects_role_in_body(client):
     )
 
     assert response.status_code == 422
+
+
+def test_register_stores_password_as_bcrypt_hash(client):
+    response = client.post(
+        "/api/auth/register",
+        json={"name": "Ananya", "email": "ananya@example.com", "password": "secret123"},
+    )
+    assert response.status_code == 201
+
+    with SessionLocal() as session:
+        stored = session.execute(text("SELECT password_hash FROM users")).scalar_one()
+
+    assert stored != "secret123"
+    assert bcrypt.checkpw(b"secret123", stored.encode())
 
 
 def test_register_rejects_duplicate_email(client):
