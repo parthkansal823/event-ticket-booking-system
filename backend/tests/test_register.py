@@ -62,3 +62,12 @@ def test_register_rejects_duplicate_email_in_different_case(client):
 
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "EMAIL_ALREADY_REGISTERED"
+
+
+def test_validation_error_uses_standard_error_format(client):
+    response = client.post("/api/auth/register", json={})
+
+    assert response.status_code == 422
+    body = response.json()
+    assert body["error"].pop("message")
+    assert body == {"error": {"code": "VALIDATION_ERROR"}}
