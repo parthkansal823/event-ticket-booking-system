@@ -280,6 +280,14 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Why it is good:** The frontend does not need it. Comparing the whole body means an extra field, such as the password hash, makes the test fail.
 - **Cost:** Adding a field later means changing the test.
 
+### 33. The "only one root" index waits for its test
+
+- **Decided by:** Claude proposed it. Parth agreed and asked for a comment in the code.
+- **Choice:** The first migration creates `users` without the partial unique index on root. It comes in its own migration in Step 2, after `test_database_rejects_second_root` fails. A comment above `role` in `app/models.py` says so.
+- **Other option:** Add the index now, because it is already in `DBdesign.md`.
+- **Why it is good:** With the index already there, that test would pass the first time and never be seen to fail.
+- **Cost:** One more migration. Until then the database allows two roots, but nothing in the application can create one yet.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
