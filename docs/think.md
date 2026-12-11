@@ -237,7 +237,7 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Other options:** Running PostgreSQL in the sandbox's own Docker, which was the first plan in `CLAUDE.md`. Or both databases on one server on port 5432, which Claude suggested so there would be only one port to open.
 - **Why it is good:** The data is on Parth's machine, so it does not depend on the sandbox. Separate ports make it harder to mix up the two databases.
 - **Cost:** The sandbox firewall has to allow the ports, and the sandbox must use `host.docker.internal` instead of `localhost`.
-- **Status:** Not yet tested from the sandbox. On 2026-12-11 the firewall was still waiting for approval of both ports.
+- **Status:** On 2026-12-11 the tests ran from the sandbox against `tickets_test` on port 5433 and passed. The app also connected to `tickets` on port 5432, which has no tables yet.
 
 ### 28. Tests can only reach the test database
 
