@@ -1,0 +1,12 @@
+class AppError(Exception):
+    """A broken business rule, returned to the client in the standard error format."""
+
+    status_code: int
+    code: str
+    message: str
+
+
+class EmailAlreadyRegistered(AppError):
+    status_code = 409
+    code = "EMAIL_ALREADY_REGISTERED"
+    message = "This email is already registered."

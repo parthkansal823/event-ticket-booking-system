@@ -304,6 +304,14 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Why it is good:** The code says exactly what happened without reading the message.
 - **Cost:** The two "already used" codes now have different patterns.
 
+### 36. The database decides whether an email is already used
+
+- **Decided by:** Claude proposed it. Parth agreed.
+- **Choice:** Insert the user and turn a `uq_users_email` error into 409 `EMAIL_ALREADY_REGISTERED`. Any other database error is passed on unchanged.
+- **Other option:** Look for the email first, and insert only if it is not there.
+- **Why it is good:** Two people registering the same email at the same moment could both pass a check made first. The unique constraint lets only one through. It is also one query instead of two.
+- **Cost:** The code depends on the constraint's name, which is why the naming convention (decision 29) matters. The password is hashed even when the email turns out to be used.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
