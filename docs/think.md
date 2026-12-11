@@ -176,7 +176,34 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Why it is good:** Everything the spec requires is finished before time is spent on an extra.
 - **Cost:** Until step 6, users have to log in again every 15 minutes. If the project stops before step 6, the access token should last 60 minutes instead.
 
+### 21. Return events and bookings in pages
+
+- **Decided by:** Parth. Claude had listed pagination as out of scope. Claude proposed the details, and Parth confirmed the page sizes.
+- **Choice:** The event list, event search and My Bookings take `page` and `page_size` (default 20, at most 100) and return `items`, `total`, `page` and `page_size`.
+- **Other options:** Return every event in one response. Or cursor pagination, which continues from the last event seen.
+- **Why it is good:** Responses stay small however many events there are. Page numbers are simple, and the total lets the dashboard show how many pages there are.
+- **Cost:** The spec asks for a list of all upcoming events, so the dashboard needs page controls to reach them all. If an event is added or starts while someone is browsing, an event can repeat or be missed between pages. Very high page numbers are slower.
+- **My Bookings:** Paginated from the start, in step 4, because the page logic already exists by then and changing the response later would break the frontend. The index `bookings(user_id, booked_at)` already supports it.
+- **Later:** Parth plans to add pages to root's user list too. It is built in step 2, before the page logic exists, so for now it returns everything. The primary key of `users` is the only index it needs. Its response will change from a list to a page object, so the frontend has to change at the same time.
+
+### 22. Indexes for name and venue search
+
+- **Decided by:** Parth. Claude had suggested leaving them until the events table grows.
+- **Choice:** Trigram indexes (`pg_trgm`) on the event name and venue, and an index on `starts_at, id` for the pages.
+- **Other option:** No index on name and venue, so each search reads all upcoming events.
+- **Why it is good:** Search matches any part of the text, which a normal index cannot speed up.
+- **Cost:** A PostgreSQL extension, and slightly slower event changes. With few events PostgreSQL does not use these indexes, so there is no visible gain at this project's size.
+- **Replaces:** The earlier target of 500 ms with 1,000 events. Claude had made up those numbers, and nothing in the spec supports them.
+
+### 23. One session at a time
+
+- **Decided by:** Parth moved support for several devices to later. Claude proposed one session until then, and Parth agreed.
+- **Choice:** Logging in deletes the user's earlier refresh token.
+- **Other option:** One refresh token for each device, which was the earlier design.
+- **Why it is good:** One simple rule, and no expired tokens to clean up separately.
+- **Cost:** Logging in on a phone logs out the laptop within 15 minutes, when its access token expires.
+- **Later:** To support several devices, login deletes only expired tokens. The table does not change.
+
 ## Still open
 
 - Confirm or change the items marked **Proposed** in `requirements.md`.
-- Compare Parth's own plan with the requirements once it is available in `spec.md`.

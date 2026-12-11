@@ -24,16 +24,17 @@ Each requirement has an ID so that test cases can refer to it. **Source** shows 
 |---|---|---|
 | FR-AUTH-01 | A visitor can register with a name, email and password. The new account always has the `user` role. | Spec / Agreed |
 | FR-AUTH-02 | Registering with an email that is already in use is rejected, ignoring upper and lower case. | Agreed |
-| FR-AUTH-03 | Registering with an empty name, an invalid email, or a password shorter than 8 characters or longer than 72 bytes (the bcrypt limit) is rejected. | Proposed |
+| FR-AUTH-03 | Registering with an empty name, an invalid email, or a password shorter than 8 characters or longer than 72 bytes (the bcrypt limit) is rejected. | Agreed |
 | FR-AUTH-04 | A registered user can log in with email and password and receives a JWT access token and a refresh token. | Spec / Agreed |
 | FR-AUTH-05 | A wrong email and a wrong password give the same error, so the response does not reveal which emails are registered. | Proposed |
 | FR-AUTH-06 | Every event, booking and user endpoint rejects a missing, invalid or expired access token. | Spec |
 | FR-AUTH-07 | A valid refresh token gives a new access token without logging in again. | Agreed |
 | FR-AUTH-08 | A missing, unknown or expired refresh token is rejected, and the user has to log in again. | Agreed |
-| FR-AUTH-09 | Logging out deletes the refresh token, so it cannot be used again. Sessions on other devices stay active. | Agreed |
+| FR-AUTH-09 | Logging out deletes the refresh token, so it cannot be used again. | Agreed |
 | FR-AUTH-10 | A logged-in user can get their own account details. | Agreed |
+| FR-AUTH-11 | A user has one session at a time. Logging in again replaces the earlier refresh token. | Agreed |
 
-The refresh token is an extra, built after all the features the spec requires. It covers FR-AUTH-07 to FR-AUTH-09, FR-UI-10 and NFR-SEC-06, and the refresh token parts of FR-AUTH-04 and NFR-SEC-02.
+The refresh token is an extra, built after all the features the spec requires. It covers FR-AUTH-07 to FR-AUTH-09, FR-AUTH-11, FR-UI-10 and NFR-SEC-06, and the refresh token parts of FR-AUTH-04 and NFR-SEC-02.
 
 ### Roles and permissions
 
@@ -56,7 +57,7 @@ The refresh token is an extra, built after all the features the spec requires. I
 | FR-EVT-03 | Event codes ignore upper and lower case: `abc1` and `ABC1` are the same code. | Proposed |
 | FR-EVT-04 | Empty text, an unknown category, a negative price or negative seats are rejected. A price of 0 is allowed. | Proposed |
 | FR-EVT-05 | Category is one of concert, conference, sports, theatre or other. | Proposed |
-| FR-EVT-06 | A new event must start in the future, and an update cannot move the start time into the past. | Proposed |
+| FR-EVT-06 | The start time must be in the future when an event is added or updated. | Agreed |
 | FR-EVT-07 | A user or admin can list all upcoming events. | Spec |
 | FR-EVT-08 | The list is ordered by start time, soonest first. | Proposed |
 | FR-EVT-09 | An admin can update an event's details. | Spec |
@@ -65,6 +66,10 @@ The refresh token is an extra, built after all the features the spec requires. I
 | FR-EVT-12 | Deleting an event that has any booking, even a cancelled one, is rejected. | Agreed |
 | FR-EVT-13 | An admin can add seats to an event, which increases its seats available by that number. | Spec |
 | FR-EVT-14 | The number of seats to add must be a whole number of at least 1. | Proposed |
+| FR-EVT-15 | The event list and search return one page of events at a time, with the total number of matching events, so every event can be reached. | Agreed |
+| FR-EVT-16 | A page has 20 events unless the request asks for another size, from 1 to 100. An invalid page or size is rejected. | Agreed |
+| FR-EVT-17 | Going through the pages shows each event once, even when several events start at the same time. | Agreed |
+| FR-EVT-18 | A page after the last one is empty, not an error, however high the page number. | Agreed |
 
 ### Search
 
@@ -77,6 +82,7 @@ The refresh token is an extra, built after all the features the spec requires. I
 | FR-SRCH-05 | A range whose start is greater than its end is rejected. | Proposed |
 | FR-SRCH-06 | Search returns upcoming events only. With no filters, it returns the same events as the list. | Proposed |
 | FR-SRCH-07 | A search with no matches returns an empty list, not an error. | Proposed |
+| FR-SRCH-08 | Search filters apply to every page and to the total. | Agreed |
 
 ### Booking
 
@@ -91,6 +97,7 @@ The refresh token is an extra, built after all the features the spec requires. I
 | FR-BOOK-07 | A user can book the same event more than once. Each booking is separate. | Proposed |
 | FR-BOOK-08 | A user can view their own bookings, confirmed and cancelled, and nobody else's. | Spec |
 | FR-BOOK-09 | My Bookings is ordered by booking time, newest first. | Proposed |
+| FR-BOOK-10 | My Bookings returns one page at a time, with the total number of the user's bookings. Page size, limits and a page after the last one work as in FR-EVT-16 to FR-EVT-18. | Agreed |
 
 ### Cancellation
 
@@ -115,6 +122,8 @@ The refresh token is an extra, built after all the features the spec requires. I
 | FR-UI-08 | Admin forms to add, update and delete events, and to add seats. Only admins see them. | Spec |
 | FR-UI-09 | After logging in, root sees only a page to list users and change their roles. Nobody else sees this page. | Agreed |
 | FR-UI-10 | The user stays logged in for up to 1 day, including after a page reload, without noticing the access token being refreshed. | Agreed |
+| FR-UI-11 | The dashboard has controls to move between pages of events. Moving between pages keeps the filters, and changing the filters goes back to the first page. | Proposed |
+| FR-UI-12 | My Bookings has controls to move between pages. | Agreed |
 
 ## Error responses
 
@@ -156,7 +165,7 @@ Agreed status codes. The error codes and response bodies are in [api.md](api.md)
 
 | ID | Requirement | Source |
 |---|---|---|
-| NFR-PERF-01 | With 1,000 events in a local setup, 95% of list and search requests finish within 500 ms. | Proposed |
+| NFR-PERF-01 | Database indexes support listing events by start time and searching by part of a name or venue. | Agreed |
 
 ### Usability
 
@@ -173,7 +182,7 @@ Agreed status codes. The error codes and response bodies are in [api.md](api.md)
 | ID | Requirement | Source |
 |---|---|---|
 | NFR-TEST-01 | Tests are written before the code, and the commit history shows red, green and refactor steps. | Spec |
-| NFR-TEST-02 | Line coverage is at least 90% for the backend and 80% for the frontend. | Proposed |
+| NFR-TEST-02 | Line coverage is at least 90% for the backend and 80% for the frontend. | Agreed |
 | NFR-TEST-03 | Every functional requirement has at least one test that refers to its ID. | Proposed |
 | NFR-TEST-04 | Backend tests run against a real PostgreSQL test database, including a test of simultaneous bookings. | Agreed / Proposed |
 
@@ -196,6 +205,13 @@ All from the spec:
 - The complete, unedited AI chat history of every session in `prompts/`.
 - Optional: a link to the deployed application.
 
+## Planned for later
+
+Agreed, but not part of the first version:
+
+- Pagination for root's user list.
+- Staying logged in on several devices at once.
+
 ## Out of scope
 
-Proposed, because the spec does not ask for them: payments and refunds, choosing specific seats, waiting lists, email notifications, password reset, email verification, and pagination.
+Proposed, because the spec does not ask for them: payments and refunds, choosing specific seats, waiting lists, email notifications, password reset, and email verification.

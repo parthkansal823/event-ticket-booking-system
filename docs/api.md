@@ -55,7 +55,7 @@ Cookie settings: `HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age=86400`, plu
 | GET | `/auth/me` | any role | - | 200 user |
 
 - Logout returns 204 even if the cookie is missing or expired.
-- Logout ends only the session in that browser. Other devices stay logged in.
+- A user has one session at a time. Logging in on another device replaces the refresh token, so the first device has to log in again once its access token expires.
 - After logout, an access token that was already issued still works until it expires, at most 15 minutes later. The frontend discards it immediately.
 
 ## Root
@@ -76,8 +76,8 @@ Root's endpoints have their own path, `/root`, separate from the rest of the API
 | Method | Path | Access | Body / Query | Success |
 |---|---|---|---|---|
 | POST | `/events` | admin | `{ code, name, venue, category, starts_at, price, seats_available }` | 201 event |
-| GET | `/events` | user | - | 200 list of upcoming events |
-| GET | `/events/search` | user | `name, venue, category, date_from, date_to, price_min, price_max`, all optional | 200 list of upcoming events that match |
+| GET | `/events` | user | `page, page_size`, both optional | 200 page of upcoming events |
+| GET | `/events/search` | user | `name, venue, category, date_from, date_to, price_min, price_max, page, page_size`, all optional | 200 page of upcoming events that match |
 | PUT | `/events/{id}` | admin | same as create, without `seats_available` | 200 event |
 | DELETE | `/events/{id}` | admin | - | 204 |
 | POST | `/events/{id}/add-seats` | admin | `{ seats }` | 200 event |
@@ -85,14 +85,21 @@ Root's endpoints have their own path, `/root`, separate from the rest of the API
 - Search filters are combined: an event must match all of them.
 - `name` and `venue` match any part of the text, ignoring upper and lower case.
 - Date and price ranges include both ends.
+- `page` starts at 1, which is the default. `page_size` is 1 to 100, default 20. Anything else gets 422.
+- Events are ordered by `starts_at`, then `id`, so events that start at the same time keep the same order on every page.
+- A page after the last one returns 200 with empty `items`, however high the number.
+- Search filters apply to every page and to `total`.
 
 ## Bookings
 
-| Method | Path | Access | Body | Success |
+| Method | Path | Access | Body / Query | Success |
 |---|---|---|---|---|
 | POST | `/events/{id}/book` | user | `{ tickets }` | 201 booking |
-| GET | `/bookings/me` | user | - | 200 list of my bookings, newest first |
+| GET | `/bookings/me` | user | `page, page_size`, both optional | 200 page of my bookings, newest first |
 | POST | `/bookings/{id}/cancel` | user, own booking only | - | 200 booking |
+
+- `page` and `page_size` follow the same rules as for events.
+- Bookings are ordered by `booked_at`, then `id`, both newest first.
 
 ## Response objects
 
@@ -115,6 +122,12 @@ Root's endpoints have their own path, `/root`, separate from the rest of the API
   "price": "4500.00",
   "seats_available": 120
 }
+```
+
+**Page**: returned by the event list, event search and My Bookings. `items` holds events or bookings, and `total` counts all that match, not only those on this page.
+
+```json
+{ "items": [ { "id": 7, "code": "ROCK-01", "...": "..." } ], "total": 45, "page": 1, "page_size": 20 }
 ```
 
 **Booking**: includes the event details that My Bookings needs.

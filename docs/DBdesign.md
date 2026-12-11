@@ -71,7 +71,7 @@ erDiagram
 
 ### refresh_tokens
 
-One row for each active login. It lets a user stay logged in for a day while access tokens last only 15 minutes.
+One row for each logged-in user. It lets a user stay logged in for a day while access tokens last only 15 minutes.
 
 | Column | Type | Rules |
 |---|---|---|
@@ -82,8 +82,8 @@ One row for each active login. It lets a user stay logged in for a day while acc
 | created_at | TIMESTAMPTZ | Default `now()` |
 
 - Only the hash is stored, so someone who reads the database cannot use the tokens. A fast hash is enough because the token is a long random value, unlike a password.
-- A user can have several rows, one for each device.
-- Logging out deletes the row. Logging in deletes that user's expired rows, so the table does not keep growing.
+- Logging in deletes the user's earlier row and adds a new one, so a user has one session at a time and the table does not keep growing. Logging out deletes the row.
+- `user_id` is not unique, so several devices can be supported later without changing the table.
 - Access tokens are not stored. The server checks their signature and expiry.
 
 ### events
@@ -127,12 +127,18 @@ Primary keys and unique columns are indexed automatically. The others are:
 | Index | Used for |
 |---|---|
 | `users(role) WHERE role = 'root'`, unique | Allowing only one root |
-| `refresh_tokens(user_id)` | Deleting a user's expired tokens at login |
-| `events(starts_at)` | Listing upcoming events and searching by date range |
+| `refresh_tokens(user_id)` | Deleting a user's earlier token at login |
+| `events(starts_at, id)` | Listing upcoming events in page order and searching by date range |
+| `events(name)`, trigram (GIN) | Searching by part of a name |
+| `events(venue)`, trigram (GIN) | Searching by part of a venue |
 | `bookings(user_id, booked_at)` | "My Bookings", in date order |
 | `bookings(event_id)` | Checking for bookings before an event is deleted |
 
-Search by name or venue has no index for now. It matches text anywhere in the value, which a normal index cannot speed up. If the events table grows large, a trigram index (`pg_trgm`) would help.
+Search by name or venue matches text anywhere in the value (`ILIKE '%rock%'`), which a normal index cannot speed up. A trigram index can, because it stores every group of three characters. It needs the `pg_trgm` extension, which comes with PostgreSQL and is enabled in the migration.
+
+- PostgreSQL decides when to use an index. With few events it reads the whole table, because that is faster.
+- Searches of one or two characters gain little from a trigram index.
+- Category and price have no index. There are only five categories, and price is usually combined with other filters.
 
 ## Where each rule is enforced
 
