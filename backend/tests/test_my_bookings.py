@@ -6,6 +6,7 @@ from tests.helpers import (
     MY_BOOKINGS_URL,
     auth_header,
     event_details,
+    root_token,
     save_booking,
     save_event,
     token_for_role,
@@ -192,3 +193,10 @@ def test_my_bookings_offset_past_total_is_empty(client, offset):
     (page,) = get_my_pages(client, token, {"offset": offset})
 
     assert (page["items"], page["total"], page["offset"]) == ([], 3, offset)
+
+
+def test_my_bookings_rejects_root(client):
+    response = client.get(MY_BOOKINGS_URL, headers=auth_header(root_token(client)))
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "FORBIDDEN"
