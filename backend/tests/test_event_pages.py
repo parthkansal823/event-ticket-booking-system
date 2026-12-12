@@ -152,3 +152,9 @@ def test_total_leaves_out_past_events(client, url):
     page = get_page(client, url)
 
     assert page["total"] == 2
+
+
+def test_page_without_events_is_empty(client, url):
+    page = get_page(client, url)
+
+    assert page == {"items": [], "total": 0, "limit": 20, "offset": 0}
