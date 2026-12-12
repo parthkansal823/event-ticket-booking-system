@@ -48,13 +48,14 @@ def token_for_role(client, role: str) -> str:
     The role is set in the database, because tests use this before or apart from the
     endpoint that changes roles.
     """
-    assert register(client).status_code == 201
+    registered = register(client)
+    assert registered.status_code == 201, registered.json()
     if role != "user":
         with SessionLocal() as db:
             db.execute(update(User).where(User.email == account()["email"]).values(role=role))
             db.commit()
     response = login(client)
-    assert response.status_code == 200
+    assert response.status_code == 200, response.json()
     assert response.json()["user"]["role"] == role
     return response.json()["access_token"]
 
