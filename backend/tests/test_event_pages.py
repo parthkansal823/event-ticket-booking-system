@@ -89,3 +89,13 @@ def test_page_rejects_invalid_limit(client, url, limit):
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+@pytest.mark.parametrize("offset", ["-1", "2.5", "abc", ""])
+def test_page_rejects_invalid_offset(client, url, offset):
+    token = token_for_role(client, "user")
+
+    response = client.get(url, params={"offset": offset}, headers=auth_header(token))
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
