@@ -890,6 +890,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_search_combines_filters`: passed at once, because every condition goes into one `WHERE` and SQLAlchemy joins them with `AND`. On a copy that joined the filters with `OR`, it failed with all three events returned.
 - `test_search_leaves_out_past_events`: passed at once, because `search_conditions` always starts with `starts_at > now`. On a copy without that condition, it failed with `['PAST-01', 'SOON-01'] == ['SOON-01']`.
 - **REFACTOR:** `f3b4038` (refactor: list upcoming events as a search with no filters). The list service calls `upcoming_page` with empty `SearchFilters`, the same function search uses, and the repository's own list and count functions are gone. All 192 tests stayed green.
+- `test_search_without_filters_returns_all_upcoming_events`: passed at once, because after the refactor the list is a search with no filters. It checks the codes and that the whole page equals `GET /events`. On a copy where a search with no filters returned an empty page, it failed with `[] == ['SOON-01', 'LATE-01']`, and the blank text test failed too, since blank text is no filter.
 <!-- end of decision 106 -->
 
 ### 107. The frontend is built in parallel, on its own branch

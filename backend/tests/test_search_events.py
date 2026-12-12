@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from tests.helpers import EVENTS_URL, auth_header, save_event, token_for_role
+from tests.helpers import EVENTS_URL, auth_header, login, save_event, token_for_role
 
 SEARCH_URL = f"{EVENTS_URL}/search"
 
@@ -194,3 +194,15 @@ def test_search_leaves_out_past_events(client):
 
     assert codes(page) == ["SOON-01"]
     assert page["total"] == 1
+
+
+def test_search_without_filters_returns_all_upcoming_events(client):
+    save_event(code="PAST-01", starts_at=datetime.now(UTC) - timedelta(days=1))
+    save_event(code="SOON-01", starts_at=datetime.now(UTC) + timedelta(days=1))
+    save_event(code="LATE-01", starts_at=datetime.now(UTC) + timedelta(days=2))
+
+    page = search(client)
+
+    assert codes(page) == ["SOON-01", "LATE-01"]
+    token = login(client).json()["access_token"]
+    assert page == client.get(EVENTS_URL, headers=auth_header(token)).json()
