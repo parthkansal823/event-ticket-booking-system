@@ -450,7 +450,7 @@ The client:
 
 1. Builds each URL from `import.meta.env.VITE_API_BASE_URL`, such as `http://localhost:8000/api`. `frontend/.env.example` lists the variable with that example value. If the variable is missing, the app shows a clear error at start instead of calling the wrong address.
 2. Adds `Authorization: Bearer <token>` when the session has a token.
-3. Sends and reads JSON. Leaves out empty query values, because the API rejects an empty `limit` or `offset`, and an empty filter means "no filter".
+3. Sends the method, and a body as JSON with `Content-Type: application/json`, next to `Authorization`. Reads JSON. Leaves out empty query values, because the API rejects an empty `limit` or `offset`, and an empty filter means "no filter".
 4. On success, returns the parsed body, or nothing for 204.
 5. On failure, throws an `ApiError` with `status`, `code` and `message`, taken from `{ error: { code, message } }`.
 6. If the server cannot be reached, throws an `ApiError` with the client-only code `NETWORK_ERROR`. If the body is not in the error format (such as a 500 from a proxy), the code is `UNKNOWN_ERROR`.
