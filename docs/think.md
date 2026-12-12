@@ -1164,6 +1164,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_database_rejects_negative_seats`: committed in `5e762c5` (test: check the database refuses negative seats) after passing at once. Copy without `ck_events_seats_available_not_negative`: `Failed: DID NOT RAISE IntegrityError`. `alembic check` after: no differences.
 - `test_database_rejects_booking_without_tickets` (null, zero): committed in `35943f4` (test: check the database refuses a booking without tickets) after passing at once. Each case checks the kind of refusal and what it names. Copies: without `NOT NULL` on `tickets`, the null case gave `DID NOT RAISE IntegrityError` (the check passes a NULL); without `ck_bookings_tickets_positive`, the zero case did the same. The harness with nothing removed passed. `alembic check` after: no differences.
 - `test_database_rejects_deleting_event_with_booking`: committed in `8eb76b9` (test: check the database refuses deleting an event with a booking) after passing at once. Copy without `fk_bookings_event_id_events`: `DID NOT RAISE IntegrityError`, the event was deleted under its booking. `alembic check` after: no differences.
+- `test_database_rejects_unknown_booking_status` (new, decision 122): committed in `5c51fbc` (test: check the database refuses an unknown booking status) after passing at once. Copy without `ck_bookings_status_valid`: `DID NOT RAISE IntegrityError`, a `canceled` booking was saved. `alembic check` after: no differences.
 <!-- end of decision 122 -->
 
 ## Mistakes and corrections
