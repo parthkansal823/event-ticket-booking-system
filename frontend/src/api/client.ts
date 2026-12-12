@@ -19,7 +19,8 @@ function queryString(query: Record<string, QueryValue> = {}): string {
 
 // Every request goes through here. The base URL is read on each call, not when the module loads.
 export async function apiRequest(path: string, options: RequestOptions = {}): Promise<void> {
-  const baseUrl = import.meta.env.VITE_API_BASE_URL
+  // A trailing "/" would give "//events", since every path starts with "/".
+  const baseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '')
   // Without it, requests would go to "undefined/..." or to the frontend's own address.
   if (!baseUrl) throw new Error('VITE_API_BASE_URL is not set. Copy .env.example to .env.')
   const token = getToken()
