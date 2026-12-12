@@ -37,3 +37,7 @@ export function formatEventPrice(price: string): string {
 export function isMinPriceAfterMax(min: string, max: string): boolean {
   return toCents(min) > toCents(max)
 }
+
+export function isValidPrice(price: string): boolean {
+  return /^\d+(\.\d{1,2})?$/.test(price)
+}
