@@ -1,4 +1,13 @@
-from tests.helpers import MY_BOOKINGS_URL, auth_header, save_booking, save_event, token_for_role
+from datetime import datetime
+
+from tests.helpers import (
+    MY_BOOKINGS_URL,
+    auth_header,
+    event_details,
+    save_booking,
+    save_event,
+    token_for_role,
+)
 
 OTHER = "someone.else@example.com"
 
@@ -27,3 +36,21 @@ def test_my_bookings_includes_cancelled_bookings(client):
     assert response.status_code == 200, response.json()
     statuses = sorted(booking["status"] for booking in response.json()["items"])
     assert statuses == ["cancelled", "confirmed"]
+
+
+def test_my_bookings_includes_event_details(client):
+    details = event_details()
+    event_id = save_event(starts_at=datetime.fromisoformat(details["starts_at"]))
+    token = token_for_role(client, "user")
+    save_booking(event_id)
+
+    response = client.get(MY_BOOKINGS_URL, headers=auth_header(token))
+
+    assert response.status_code == 200, response.json()
+    assert response.json()["items"][0]["event"] == {
+        "id": event_id,
+        "code": details["code"],
+        "name": details["name"],
+        "venue": details["venue"],
+        "starts_at": details["starts_at"],
+    }
