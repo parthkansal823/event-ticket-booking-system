@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { validateName } from './validation'
+import { validateEmail, validateName } from './validation'
 
 test.each([
   { id: 'empty', name: '', error: 'Enter your name.' },
@@ -15,4 +15,12 @@ test.each([
   { id: '101 characters', name: 'a'.repeat(101), error: 'Use at most 100 characters.' },
 ])('validateName for $id gives $error', ({ name, error }) => {
   expect(validateName(name)).toBe(error)
+})
+
+// '@example.com' is 12 characters, so a 242 character local part gives 254 in all.
+test.each([
+  { id: '254 characters', email: `${'a'.repeat(242)}@example.com`, error: undefined },
+  { id: '255 characters', email: `${'a'.repeat(243)}@example.com`, error: 'Use at most 254 characters.' },
+])('validateEmail for $id gives $error', ({ email, error }) => {
+  expect(validateEmail(email)).toBe(error)
 })
