@@ -811,7 +811,16 @@ Each test, with its commit and how it was shown to fail:
 Each test, with its commit and how it was shown to fail:
 - `test_unknown_path_uses_standard_error_format`: RED `{'detail': 'Not Found'}` in `c808714` (test: add failing test for the error format of an unknown path). The first draft failed with a bare `KeyError: 'error'`, so an `assert "error" in body, body` was added first to show the body. GREEN in `8068870` (feat: give an unknown path the standard 404 error): a handler for Starlette's `HTTPException` gives `NotFound` for 404 and passes other statuses to FastAPI's own handler.
 - `test_wrong_method_uses_standard_error_format`: RED `{'detail': 'Method Not Allowed'}` in `2f58506` (test: add failing test for the error format of a wrong method). GREEN: `MethodNotAllowed` (405 `METHOD_NOT_ALLOWED`) in `errors.py`, and the handler gives it for 405. It keeps Starlette's headers, `Allow` included, until the `Allow` test (decision 102).
+- `test_wrong_method_lists_allowed_methods`: RED `{'POST'} == {'GET', 'POST'}` in `20761f0` (test: add failing test for the methods listed on a 405). GREEN: `allowed_methods` in `main.py` (decision 102).
 <!-- end of decision 101 -->
+
+### 102. A 405 lists every method the path accepts
+
+- **Decided by:** Parth chose to build the full `Allow` header, if it took no more than 15 to 20 lines. Otherwise the header would be dropped and this entry would say that the RFC's MUST is broken.
+- **Found:** A probe showed `DELETE /api/events` got `Allow: POST`, though `GET` works too. Starlette's router builds `Allow` from the first route whose path matches, and the list and create routes are separate routes. RFC 9110 says a 405 MUST list the methods the resource supports.
+- **Choice:** `allowed_methods(request)` tries `GET`, `POST`, `PUT`, `PATCH` and `DELETE` on the request's path with each route's `matches()`, and lists those that fully match. The function is 14 lines with its docstring, so the header is kept and the RFC is followed.
+- **First try:** Claude's first version looped over the routes and joined the `methods` of each partial match. It failed with `AttributeError: '_IncludedRouter' object has no attribute 'methods'`: in FastAPI 0.167, `include_router` wraps a router's routes in a private `_IncludedRouter`. Reading its private attributes would break on a FastAPI update, so the second version uses only the public `matches()`.
+- **Limit:** Only these five methods are tried. `HEAD` and `OPTIONS` are not offered by any route, so they are never listed.
 
 ## Mistakes and corrections
 

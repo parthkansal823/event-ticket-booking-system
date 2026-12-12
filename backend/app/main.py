@@ -3,6 +3,7 @@ from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.routing import Match
 
 from app.errors import AppError, MethodNotAllowed, NotFound
 from app.routers import auth, events, root
@@ -41,6 +42,23 @@ def handle_validation_error(request: Request, error: RequestValidationError) -> 
     return error_response(422, "VALIDATION_ERROR", message)
 
 
+def allowed_methods(request: Request) -> str:
+    """Every method the request's path accepts. Starlette names only the first route's.
+
+    Each method is tried with the public matches(), because included routers keep their
+    routes' methods in private attributes.
+    """
+    allowed = [
+        method
+        for method in ("GET", "POST", "PUT", "PATCH", "DELETE")
+        if any(
+            route.matches({**request.scope, "method": method})[0] == Match.FULL
+            for route in request.app.router.routes
+        )
+    ]
+    return ", ".join(allowed)
+
+
 @app.exception_handler(StarletteHTTPException)
 async def handle_http_error(request: Request, error: StarletteHTTPException) -> Response:
     """Errors from the web framework itself, such as a path the API does not have."""
@@ -51,6 +69,6 @@ async def handle_http_error(request: Request, error: StarletteHTTPException) -> 
             MethodNotAllowed.status_code,
             MethodNotAllowed.code,
             MethodNotAllowed.message,
-            error.headers,
+            {"Allow": allowed_methods(request)},
         )
     return await http_exception_handler(request, error)
