@@ -2,8 +2,8 @@ from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
-from app.errors import EventStarted, NotFound
-from app.limits import PAGE_LIMIT_DEFAULT
+from app.errors import EventStarted, NotFound, SeatsLimitExceeded
+from app.limits import PAGE_LIMIT_DEFAULT, SEATS_MAX
 from app.models import Event
 from app.repositories import events
 from app.schemas import AddSeatsRequest, EventCreateRequest, EventPage, EventUpdateRequest
@@ -66,6 +66,8 @@ def delete_event(db: Session, event_id: int) -> None:
 
 def add_seats(db: Session, event_id: int, request: AddSeatsRequest) -> Event:
     event = get_event_to_change(db, event_id)
+    if event.seats_available + request.seats > SEATS_MAX:
+        raise SeatsLimitExceeded
     event.seats_available += request.seats
     db.commit()
     return event

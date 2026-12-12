@@ -857,6 +857,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_add_seats_rejects_missing_token`: passed at once. On the same copy it failed with `200 == 401`.
 - `test_add_seats_rejects_invalid_number` (`0`, `-1`, `2.5`, `"5"`, `100001`, missing): RED in `5a8438f` (test: add failing test for an invalid number of seats to add), GREEN in `cd32087` (feat: accept only a whole number from 1 to 100000 seats to add): four cases failed with `200 == 422`. `2.5` and a missing `seats` already got 422 from `int` and the required field. GREEN: `seats` is `Field(strict=True, ge=1, le=SEATS_MAX)`.
 - `test_add_seats_rejects_started_event`: passed at once, because add seats starts with `get_event_to_change`. On a copy that only locked the row, it failed with `200 == 409`.
+- `test_add_seats_rejects_total_over_100000`: RED `200 == 409` in `63dccbf` (test: add failing test for adding seats past 100000 in total): 120 + 99881 = 100001 seats were saved. GREEN: `SeatsLimitExceeded` (409 `SEATS_LIMIT_EXCEEDED`), checked after `get_event_to_change`, so after the lock and the start check.
 <!-- end of decision 105 -->
 
 ## Mistakes and corrections

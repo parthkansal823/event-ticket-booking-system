@@ -48,6 +48,12 @@ class EventStarted(AppError):
     message = "This event has already started."
 
 
+class SeatsLimitExceeded(AppError):
+    status_code = 409
+    code = "SEATS_LIMIT_EXCEEDED"
+    message = "An event cannot have more than 100000 seats."
+
+
 class NotFound(AppError):
     status_code = 404
     code = "NOT_FOUND"
