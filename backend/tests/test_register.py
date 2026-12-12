@@ -1,9 +1,15 @@
+import subprocess
+import sys
+from pathlib import Path
+
 import bcrypt
 import pytest
 from sqlalchemy import text
 
 from app.database import SessionLocal
 from tests.helpers import REGISTER_URL, account, register
+
+BACKEND = Path(__file__).parents[1]
 
 
 def test_register_returns_created_user(client):
@@ -30,6 +36,20 @@ def test_register_stores_password_as_bcrypt_hash(client):
 
     assert stored != "secret123"
     assert bcrypt.checkpw(b"secret123", stored.encode())
+
+
+def test_app_hashes_passwords_with_12_rounds():
+    # The tests hash with 4 rounds to run fast (conftest.py). A fresh process does not run
+    # conftest.py, so it shows the cost the app really uses.
+    code = (
+        "from app.security import DUMMY_PASSWORD_HASH, hash_password;"
+        "print(hash_password('secret123')[:7], DUMMY_PASSWORD_HASH[:7])"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", code], cwd=BACKEND, capture_output=True, text=True, check=True
+    )
+
+    assert result.stdout.split() == ["$2b$12$", "$2b$12$"]
 
 
 def test_register_rejects_duplicate_email(client):

@@ -1015,6 +1015,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_user_can_book_same_event_twice`: passed at once, because each booking is a new row. On a copy that added a second booking of the same event to the first, it failed with `1 != 1`: both responses were the same booking.
 - `test_failed_booking_rolls_back_seats`: passed at once, because the seats and the booking are committed together, and the request's session rolls back on an error. The test makes the repository's `add_booking` raise and uses `TestClient(raise_server_exceptions=False)` to get the 500. On a copy that committed the seats before saving the booking, it failed with `8 == 10`.
 - **Book section done.** Parth then asked Claude again to keep looking for improvements and to write that into CLAUDE.md so it is not forgotten. CLAUDE.md "Working with me" now says to check, at each GREEN and copy check, concurrency, data leaks, docs, frontend use and test speed, and to stop when something feels off.
+- `test_app_hashes_passwords_with_12_rounds` (decision 117): passed at once, because bcrypt's default cost is 12. On a copy hashing with cost 10 it failed with `['$2b$10$', '$2b$10$'] == ['$2b$12$', '$2b$12$']`. Committed before the change, so it guards the cost while the tests switch to 4.
 <!-- end of decision 114 -->
 
 ### 115. Four improvements from the booking work

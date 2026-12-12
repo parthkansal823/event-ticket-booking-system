@@ -48,7 +48,7 @@ Claude works through a whole section without stopping when each step follows thi
 | `test_register_returns_created_user` | 201 with exactly id, name, email and role `user`, so no password or hash | FR-AUTH-01, NFR-SEC-01 | Done |
 | `test_register_rejects_role_in_body` | 422 when `role` is sent | FR-AUTH-01, FR-ROLE-04 | Done |
 | `test_register_stores_password_as_bcrypt_hash` | The stored value is a bcrypt hash that matches the password | NFR-SEC-01 | Done |
-| `test_app_hashes_passwords_with_12_rounds` | In a fresh process, without the tests' 4 rounds, a password hash and the dummy login hash both have cost 12 (decision 117) | NFR-SEC-01 | |
+| `test_app_hashes_passwords_with_12_rounds` | In a fresh process, without the tests' 4 rounds, a password hash and the dummy login hash both have cost 12 (decision 117) | NFR-SEC-01 | Done |
 | `test_register_rejects_duplicate_email` | 409 `EMAIL_ALREADY_REGISTERED` | FR-AUTH-02 | Done |
 | `test_register_rejects_duplicate_email_in_different_case` | 409 `EMAIL_ALREADY_REGISTERED` | FR-AUTH-02 | Done |
 | `test_register_rejects_missing_field` | 422, for each field | FR-AUTH-03 | Done |
