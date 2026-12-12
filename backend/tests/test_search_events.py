@@ -23,3 +23,13 @@ def test_search_by_part_of_name(client):
 
     assert codes(page) == ["ROCK-01"]
     assert page["total"] == 1
+
+
+def test_search_by_part_of_venue(client):
+    save_event(code="ROCK-01", venue="City Arena")
+    save_event(code="JAZZ-01", venue="Town Hall")
+
+    page = search(client, venue="WN h")
+
+    assert codes(page) == ["JAZZ-01"]
+    assert page["total"] == 1
