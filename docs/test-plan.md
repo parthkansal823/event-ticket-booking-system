@@ -303,7 +303,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | `test_booking_all_remaining_seats` | 201, and 0 seats are left | FR-BOOK-01 | |
 | `test_admin_can_book` | 201 | FR-BOOK-01 | Done |
 | `test_booking_rejects_root` | 403 | FR-ROLE-06 | Done |
-| `test_booking_rejects_missing_token` | 401 | FR-AUTH-06 | |
+| `test_booking_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
 | `test_booking_rejects_invalid_ticket_number` | 422, for `0`, `-1`, `2.5`, `"2"`, `100001` and missing | FR-BOOK-02 | |
 | `test_invalid_ticket_number_does_not_change_seats` | Seats stay the same | FR-BOOK-02 | |
 | `test_booking_rejects_more_tickets_than_seats` | 409 `NOT_ENOUGH_SEATS` | FR-BOOK-03 | |

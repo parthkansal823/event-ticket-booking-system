@@ -999,6 +999,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_booking_reduces_seats`: RED in `fbee547` (test: add failing test for booking reducing seats), GREEN in `75547aa` (feat: take booked tickets off the seats available): `10 == 7`. GREEN: the service takes the tickets off `seats_available` on the locked event row, in the same transaction as the booking.
 - `test_admin_can_book`: passed at once, because `require_member` lets in users and admins. On a copy that let in only users it failed with the 403 `FORBIDDEN` body.
 - `test_booking_rejects_root`: passed at once. On a copy where root counted as a member it failed with `201 == 403`.
+- `test_booking_rejects_missing_token`: passed at once. On a copy that booked for the first user in the database instead of checking the token, the first version of the test failed only with `AttributeError`, because there was no user. The test now registers a user and sends no token, and the copy fails with `201 == 401`: the booking went through without a token.
 <!-- end of decision 114 -->
 
 ## Mistakes and corrections
