@@ -59,6 +59,21 @@ test.each([
   expect(new Headers(init?.headers).get('Authorization')).toBe(header)
 })
 
+test('apiRequest sends the method and a JSON body, and keeps Authorization', async () => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  const fetchMock = stubFetch()
+  setToken('abc.def.ghi')
+
+  await apiRequest('/events/7/book', { method: 'POST', body: { tickets: 2 } })
+
+  const init = fetchMock.mock.calls[0][1]
+  const headers = new Headers(init?.headers)
+  expect(init?.method).toBe('POST')
+  expect(init?.body).toBe('{"tickets":2}')
+  expect(headers.get('Content-Type')).toBe('application/json')
+  expect(headers.get('Authorization')).toBe('Bearer abc.def.ghi')
+})
+
 test('apiRequest leaves out empty query values but keeps 0', async () => {
   vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
   const fetchMock = stubFetch()
