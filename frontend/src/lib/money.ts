@@ -33,3 +33,7 @@ export function multiplyMoney(price: string, tickets: number): string {
 export function formatEventPrice(price: string): string {
   return toCents(price) === 0n ? 'Free' : formatMoney(price)
 }
+
+export function isMinPriceAfterMax(min: string, max: string): boolean {
+  return toCents(min) > toCents(max)
+}
