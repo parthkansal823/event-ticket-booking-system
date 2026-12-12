@@ -384,95 +384,216 @@ The frontend is built in parallel with Steps 3 and 4, on the `frontend` branch (
 | `test_cors_allows_frontend_address` | The allow-origin header is the frontend address | NFR-SEC-05 | |
 | `test_cors_does_not_allow_other_addresses` | No allow-origin header | NFR-SEC-05 | |
 
-### Login and navigation
+### Frontend tests
+
+One row is one test and one RED/GREEN cycle, in build order. "Now" sections use endpoints that are built. "Later" sections wait for their backend sections. From decision 110 on, only the frontend session changes these rows.
+
+### 0. Scaffold (Now)
 
 | Test | Requirement | Status |
 |---|---|---|
-| Register form sends the name, email and password | FR-UI-01 | |
-| Register form shows the server's error, such as an email already in use | FR-UI-01, NFR-UX-03 | |
-| Login form logs in and opens the dashboard | FR-UI-01 | |
-| Login form shows an error for wrong details | FR-UI-01, NFR-UX-03 | |
-| A visitor who is not logged in is sent to the login page | FR-UI-01 | |
-| Logging out returns to the login page | FR-UI-02 | |
-| The access token is not saved in `localStorage` | NFR-SEC-07 | |
+| Renders the app name "Event Ticket Booking" in the header | Setup | Done |
 
-### Dashboard and search
+### 1. lib/money (Now)
 
 | Test | Requirement | Status |
 |---|---|---|
-| Shows the upcoming events | FR-UI-03 | |
+| Formats a price with ₹ and two decimals: "4500.00" -> "₹4,500.00" | NFR-DATA-04 | |
+| Groups thousands the Indian way: "4500000.00" -> "₹45,00,000.00" | NFR-DATA-04 | |
+| Formats the largest price: "99999999.99" -> "₹9,99,99,999.99" | NFR-DATA-04 | |
+| Formats a small price without a comma: "99.99" -> "₹99.99" | NFR-DATA-04 | |
+| Shows "Free" for an event price of "0.00" | NFR-DATA-04 | |
+| Multiplies a price by tickets exactly: "99.99" x 3 -> "299.97" | NFR-DATA-04, FR-BOOK-06 | |
+| Multiplies the largest price by 100000 tickets without losing a paisa | NFR-DATA-04 | |
+| Says min price is after max price when it is ("500.00" vs "499.99") | FR-SRCH-05 | |
+| Treats equal min and max price as a valid range | FR-SRCH-04 | |
+| Accepts a price with up to two decimals and rejects three ("10.001") | FR-EVT-23 | |
+
+### 2. lib/dates (Now)
+
+| Test | Requirement | Status |
+|---|---|---|
+| Shows an API time in local time: "2027-01-15T13:30:00Z" -> "Fri, 15 Jan 2027, 7:00 pm" (TZ Asia/Kolkata) | NFR-DATA-05 | |
+| Turns a datetime-local value into ISO with Z: "2027-01-15T19:00" -> "2027-01-15T13:30:00.000Z" | NFR-DATA-05 | |
+| Start of a local day for date_from: "2027-01-15" -> "2027-01-14T18:30:00.000Z" | FR-SRCH-04, NFR-DATA-05 | |
+| End of a local day for date_to: "2027-01-15" -> "2027-01-15T18:29:59.999Z" | FR-SRCH-04, NFR-DATA-05 | |
+| An event has started when starts_at equals now, and not one second before | FR-UI-06 | |
+
+### 3. lib/validation, built on lib/limits (Now)
+
+| Test | Requirement | Status |
+|---|---|---|
+| Name is required after trimming spaces | FR-AUTH-03 | |
+| Name is at most 100 characters after trimming | FR-AUTH-03 | |
+| Email is at most 254 characters | FR-AUTH-03 | |
+| Password needs at least 8 characters | FR-AUTH-03 | |
+| Password over 72 bytes is too long, counted in bytes ("क" x 24 ok, "क" x 25 too long) | FR-AUTH-03 | |
+| Event code is 1 to 50, name and venue 1 to 200 characters after trimming | FR-EVT-04, FR-EVT-23 | |
+| Event seats are a whole number from 0 to 100000 | FR-EVT-04, FR-EVT-23 | |
+| Tickets are a whole number from 1 to the smaller of seats left and 100000 | FR-BOOK-02, FR-BOOK-03 | |
+| Seats to add keep the new total at most 100000 | FR-EVT-14, FR-EVT-22 | |
+
+### 4. API client (Now)
+
+| Test | Requirement | Status |
+|---|---|---|
+| Builds the URL from VITE_API_BASE_URL | Setup | |
+| Sends Authorization: Bearer when the session has a token, and none when it does not | FR-AUTH-06 | |
+| Leaves out empty query values | FR-UI-04 | |
+| Returns the parsed body | Setup | |
+| Returns nothing for 204 | Setup | |
+| Throws ApiError with status, code and message from the error body | NFR-UX-03 | |
+| A network failure throws NETWORK_ERROR | NFR-UX-03 | |
+| A body not in the error format throws UNKNOWN_ERROR | NFR-UX-03 | |
+| Never writes the token or request body to the console | NFR-SEC-07 | |
+
+### 5. errorMessages (Now)
+
+| Test | Requirement | Status |
+|---|---|---|
+| Every error code in api.md maps to a message | NFR-UX-03 | |
+| An unknown code gets the general message | NFR-UX-03 | |
+| METHOD_NOT_ALLOWED and HTTP_ERROR get the general message | NFR-UX-03 | |
+| INTERNAL_ERROR gets "Something went wrong on our side. Please try again." | NFR-UX-03 | |
+| VALIDATION_ERROR shows the default text, then each server problem on its own line | NFR-UX-03 | |
+| NOT_ENOUGH_SEATS adds the server's message as a second line | NFR-UX-03 | |
+
+### 6. Session and routes (Now)
+
+| Test | Requirement | Status |
+|---|---|---|
+| After login, localStorage and sessionStorage stay empty | NFR-SEC-07 | |
+| A visitor on a protected page is sent to /login | FR-UI-01 | |
+| After login the visitor returns to the page they were sent from, with its query | FR-UI-01 | |
+| A return address that is not a plain relative path ("//evil.com") is ignored | FR-UI-01 | |
+| A logged-in person who opens /login goes to their home page | FR-UI-01 | |
+| Root who opens / or /bookings is sent to /users | FR-ROLE-06, FR-UI-09 | |
+| A user or admin who opens /users is sent to / | FR-UI-09 | |
+| An unknown address shows the Not found page with a link home | NFR-UX-03 | |
+| A 401 INVALID_TOKEN clears the session and opens login with "Your session has ended. Please log in again." | FR-AUTH-06 | |
+| Several 401s at once log out only once | FR-AUTH-06 | |
+| A 403 shows "You no longer have permission for this action." | FR-ROLE-05, NFR-UX-03 | |
+| A 403 reloads the user with /auth/me and hides the controls the role lost | FR-ROLE-05 | |
+
+### 7. Register page (Now)
+
+| Test | Requirement | Status |
+|---|---|---|
+| Sends exactly name (trimmed), email and password | FR-UI-01, FR-AUTH-01 | |
+| Shows field errors and sends nothing when the form is not valid | FR-AUTH-03 | |
+| Shows "An account with this email already exists." on 409 | FR-AUTH-02, NFR-UX-03 | |
+| On success opens /login with the email filled in and "Your account is ready. Please log in." | FR-UI-01 | |
+| The button is disabled and says "Creating account…" while the request runs | NFR-UX-05 | |
+
+### 8. Login page (Now)
+
+| Test | Requirement | Status |
+|---|---|---|
+| A user logs in and lands on the dashboard | FR-UI-01 | |
+| Root logs in and lands on /users | FR-UI-09 | |
+| Wrong details show "The email or password is wrong.", clear and focus the password | FR-AUTH-05, NFR-UX-03 | |
+| Shows the "session ended" message when sent here after a 401 | FR-AUTH-06 | |
+| The button is disabled and says "Logging in…" while the request runs | NFR-UX-05 | |
+
+### 9. Header and log out (Now)
+
+| Test | Requirement | Status |
+|---|---|---|
+| A user sees Events, My Bookings and Log out | FR-UI-02, FR-UI-07 | |
+| Root sees only Users and Log out | FR-UI-09 | |
+| An admin sees an Admin badge | FR-UI-08 | |
+| Log out clears the session and loaded data and opens /login | FR-UI-02 | |
+
+### 10. Root users page (Now)
+
+| Test | Requirement | Status |
+|---|---|---|
+| Lists the users with role badges, root first | FR-UI-09 | |
+| Shows a loading state | NFR-UX-03 | |
+| Shows "No other users yet. People appear here after they register." when only root exists | NFR-UX-03 | |
+| Shows an error when the users cannot be loaded | NFR-UX-03 | |
+| "Make admin" changes a user to admin and shows a toast | FR-UI-09, FR-ROLE-03 | |
+| "Make user" asks for confirmation first, then changes the role | FR-UI-09 | |
+| Root's own row has no role button | FR-ROLE-04 | |
+| The row's button is disabled and says "Saving…" while the request runs | NFR-UX-05 | |
+
+### 11. Dashboard (Later: after the backend Step 3 sections)
+
+| Test | Requirement | Status |
+|---|---|---|
+| Shows the upcoming events, with ₹ price | FR-UI-03 | |
 | Shows the start time in the user's local time | NFR-DATA-05 | |
 | Shows a loading state | NFR-UX-03 | |
-| Shows a message when there are no events | NFR-UX-03 | |
-| Shows an error when events cannot be loaded | NFR-UX-03 | |
+| "No upcoming events yet." and "No events match your search." are different messages | NFR-UX-03 | |
+| Shows an error with Try again when events cannot load | NFR-UX-03 | |
 | Searching sends the chosen filters | FR-UI-04 | |
+| A reversed date or price range shows an error and is not sent | FR-SRCH-05 | |
 | Clearing the filters shows all upcoming events | FR-UI-04 | |
 | Next and Previous load the right page | FR-UI-11 | |
 | Previous is disabled on the first page and Next on the last | FR-UI-11 | |
 | Changing the filters goes back to the first page | FR-UI-11 | |
 | Moving to the next page keeps the filters and sort order | FR-UI-11, FR-SRCH-08 | |
 | Choosing a sort order sends it and goes back to the first page | FR-UI-11, FR-UI-13 | |
+| A page past the end loads the last page with events | FR-EVT-18 | |
 
-### Booking
+### 12. Admin controls (Later: after the backend Step 3 sections)
 
 | Test | Requirement | Status |
 |---|---|---|
-| The user can choose the number of tickets and book | FR-UI-05 | |
+| An admin sees Add event, Edit, Add seats and Delete | FR-UI-08 | |
+| A user does not see them | FR-UI-08 | |
+| The add form checks the limits, then creates an event | FR-UI-08, FR-EVT-23 | |
+| A code that is taken shows next to the Code field | FR-EVT-02 | |
+| The edit form opens with the current details and has no seats field | FR-UI-08, FR-EVT-10 | |
+| Edit, Add seats and Delete are disabled on a started event | FR-EVT-11, FR-EVT-20, FR-EVT-21 | |
+| Deleting asks for confirmation first | FR-UI-08 | |
+| Shows why an event with bookings cannot be deleted | FR-EVT-12, NFR-UX-03 | |
+| Add seats updates the seats shown on the card | FR-EVT-13 | |
+| Add seats does not allow a total over 100000 | FR-EVT-22 | |
+
+### 13. Booking (Later: after backend Step 4)
+
+| Test | Requirement | Status |
+|---|---|---|
+| The user chooses the number of tickets and books | FR-UI-05 | |
+| The estimated total updates exactly as tickets change | NFR-DATA-04, FR-BOOK-06 | |
+| The dialog does not allow more tickets than seats left | FR-BOOK-03 | |
 | The seats shown go down after booking | FR-UI-05 | |
 | Shows the server's error, such as not enough seats | NFR-UX-03 | |
-| Book is disabled when the event is sold out | FR-UI-06 | |
-| Book is disabled when the event has started | FR-UI-06 | |
-| Book becomes disabled when the event starts while the page is open | FR-UI-06 | |
-| The submit button is disabled while the request is running | NFR-UX-05 | |
+| Book is disabled and says "Sold out" when no seats are left | FR-UI-06 | |
+| Book is disabled and says "Started" when the event has started | FR-UI-06 | |
+| Book becomes disabled when the event starts while the page is open (30-second clock) | FR-UI-06 | |
+| Confirm is disabled and says "Booking…" while the request runs | NFR-UX-05 | |
 
-### My Bookings
+### 14. My Bookings (Later: after backend Step 4)
 
 | Test | Requirement | Status |
 |---|---|---|
-| Lists the user's bookings | FR-UI-07 | |
+| Lists the user's bookings, newest first | FR-UI-07, FR-BOOK-09 | |
 | Shows Cancel on a confirmed booking for an upcoming event | FR-UI-07 | |
 | Hides Cancel on a cancelled booking | FR-UI-07 | |
 | Hides Cancel when the event has started | FR-UI-07 | |
-| Cancelling shows the booking as cancelled | FR-UI-07 | |
+| Cancelling asks for confirmation first | FR-UI-07 | |
+| Cancelling shows the booking as cancelled | FR-UI-07, FR-CANC-01 | |
 | Next and Previous load the right page of bookings | FR-UI-12 | |
 | Previous is disabled on the first page of bookings and Next on the last | FR-UI-12 | |
 
-### Admin
+### 15. Extras (only if time is left)
 
 | Test | Requirement | Status |
 |---|---|---|
-| An admin sees the event management controls | FR-UI-08 | |
-| A normal user does not see them | FR-UI-08 | |
-| The add form creates an event | FR-UI-08 | |
-| The edit form opens with the current details and has no seats field | FR-UI-08, FR-EVT-10 | |
-| Deleting asks for confirmation first | FR-UI-08 | |
-| Shows why an event with bookings cannot be deleted | FR-UI-08, NFR-UX-03 | |
-| The add seats form updates the seats shown | FR-UI-08 | |
+| Cancel disappears when an event starts while My Bookings is open | FR-UI-07 | |
+| Filters, sort and page are read from the URL when the page opens | FR-UI-11 | |
+| A dialog returns focus to the button that opened it, and Escape closes it | NFR-UX-04 | |
 
-### Root
+### 16. Refresh token (Later: after backend Step 6)
 
 | Test | Requirement | Status |
 |---|---|---|
-| Root sees only the user management page after logging in | FR-UI-09 | |
-| A user or admin cannot open the user management page | FR-UI-09 | |
-| Root can change a user to admin and back | FR-UI-09 | |
-| Root's own row has no role control | FR-UI-09, FR-ROLE-04 | |
-
-### Added from the frontend design
-
-Kept from the suggestions in `frontend-design.md` section 10 (decisions 87 and 88).
-
-| Test | Requirement | Status |
-|---|---|---|
-| Money is formatted and multiplied from strings without floats (`"99.99"` × 3 = `"299.97"`) | NFR-DATA-04 | |
-| A local date-time is sent with a time zone, and date filters cover the whole local day | NFR-DATA-05, FR-SRCH-04 | |
-| Before Step 6, a 401 `INVALID_TOKEN` clears the session and opens login with "Your session has ended" | FR-AUTH-06, NFR-UX-03 | |
-| After login, the user returns to the page they were sent from | FR-UI-01 | |
-| Root who opens `/` is sent to `/users` | FR-ROLE-06 | |
-| Every error code gets its message, and an unknown code gets the general one | NFR-UX-03 | |
-| A network failure shows "We could not reach the server" | NFR-UX-03 | |
-| A reversed date or price range shows an error and is not sent | FR-SRCH-05 | |
-| A 403 reloads the current user and hides controls the role lost | FR-ROLE-05 | |
+| A request that gets 401 `INVALID_TOKEN` refreshes once and is retried | FR-UI-10 | |
+| Several failed requests at once cause only one refresh | FR-UI-10 | |
+| Reloading the page keeps the user logged in | FR-UI-10 | |
+| The user is sent to the login page when refresh fails | FR-UI-10, FR-AUTH-08 | |
 
 ## Step 6: Refresh token and logout (extra)
 
@@ -496,12 +617,7 @@ Kept from the suggestions in `frontend-design.md` section 10 (decisions 87 and 8
 
 ### Frontend
 
-| Test | Requirement | Status |
-|---|---|---|
-| A request that gets 401 `INVALID_TOKEN` refreshes once and is retried | FR-UI-10 | |
-| Several failed requests at once cause only one refresh | FR-UI-10 | |
-| Reloading the page keeps the user logged in | FR-UI-10 | |
-| The user is sent to the login page when refresh fails | FR-UI-10, FR-AUTH-08 | |
+The frontend tests for Step 6 are in Step 5, section 16, so that every frontend test is in one list.
 
 ## Checked without automated tests
 

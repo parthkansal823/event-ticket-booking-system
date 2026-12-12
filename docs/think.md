@@ -921,8 +921,22 @@ Each test, with its commit and how it was shown to fail:
 
 Each test, with its commit and how it was shown to fail:
 - `test_reversed_range_message_names_the_query`: RED `'body: price_min must not be after price_max' == 'query: …'` in `6145d2f` (test: add failing test for the location in a whole-query error). GREEN in `03047d0` (feat: label a whole-query error with query, not body): the validation handler labels an error with no field by its location, `loc[0]`, instead of the fixed word `body`. A whole-body error has `loc[0] == "body"`, so it reads as before.
-- `test_search_rejects_price_filter_over_limits` (`price_min`, `price_max`; negative, over the maximum, three decimals): RED in `466348b` (test: add failing test for price filters over the limits): all six failed with `200 == 422`. GREEN: one type, `EventPrice`, for an event's price and both price filters, so the rules are written once.
+- `test_search_rejects_price_filter_over_limits` (`price_min`, `price_max`; negative, over the maximum, three decimals): RED in `466348b` (test: add failing test for price filters over the limits), GREEN in `9611118` (feat: apply the event price rules to price filters): all six failed with `200 == 422`. GREEN: one type, `EventPrice`, for an event's price and both price filters, so the rules are written once.
 <!-- end of decision 109 -->
+
+### 110. One list of frontend tests
+
+- **Decided by:** Parth. He and ChatGPT wrote a frontend checklist (16 sections, 0 Scaffold to 15 Extras). Claude matched it against the docs and suggested changes. Parth agreed to all of them.
+- **What changed from the checklist:**
+  - Sort order and "Book becomes disabled when the event starts while the page is open" moved out of Extras, into Dashboard and Booking. They are requirements (FR-UI-11, FR-UI-13, FR-UI-06), not extras.
+  - "Moving to the next page keeps the filters" also keeps the sort order (FR-UI-11).
+  - `INTERNAL_ERROR` keeps its own message, "Something went wrong on our side. Please try again.", as decided with decision 101. Only `METHOD_NOT_ALLOWED` and `HTTP_ERROR` get the general message.
+  - "Every error code has its own message" became "maps to a message", since some codes share the general one.
+  - Lines with two behaviours were split: the parsed body and 204; loading, "only root" and error on the users page; an admin sees the controls and a user does not; Next/Previous loading and being disabled; the local start time on the dashboard; the 403 message and the 403 reload. The last keeps "hides the controls the role lost", which Parth had asked to keep before.
+  - Step 6's four frontend tests are section 16 of Step 5. Step 6 only points there.
+- **Kept from the checklist and new to the plan:** several 401s log out once, no token in the console, the Not found page, `/login` sends a logged-in person home, and the `lib` tests.
+- **Where the list lives:** `test-plan.md` Step 5 is the only list. The checklist is not committed, and Parth deletes it. `frontend-design.md` section 10 keeps its component mapping with a note that points to the plan.
+- **Who changes it:** from now on only the frontend session changes the Step 5 rows. The backend session does not touch them, so the `main` and `frontend` branches do not conflict in `test-plan.md`.
 
 ## Mistakes and corrections
 
