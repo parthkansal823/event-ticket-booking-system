@@ -145,7 +145,7 @@ Primary keys and unique columns are indexed automatically. The others are:
 | `ix_events_name`: `events(name)`, trigram (GIN) | Searching by part of a name |
 | `ix_events_venue`: `events(venue)`, trigram (GIN) | Searching by part of a venue |
 | `ix_bookings_user_id`: `bookings(user_id, booked_at, id)` | "My Bookings", newest first, with ties in ID order so pages are stable. PostgreSQL reads it backwards for `booked_at DESC, id DESC` (decisions 115, 119) |
-| `bookings(event_id)` | Checking for bookings before an event is deleted |
+| `ix_bookings_event_id`: `bookings(event_id)` | Adding up an event's confirmed tickets when seats are added (decision 121), and checking for bookings before an event is deleted |
 
 Search by name or venue matches text anywhere in the value (`ILIKE '%rock%'`), which a normal index cannot speed up. A trigram index can, because it stores every group of three characters. It needs the `pg_trgm` extension, which comes with PostgreSQL and is enabled in the migration.
 
@@ -164,7 +164,7 @@ The application checks every rule so it can return a clear error. The database a
 | At least 1 ticket per booking | Yes | `CHECK (tickets >= 1)` |
 | Cannot book more than the seats available | Yes | `CHECK (seats_available >= 0)` |
 | Values fit their columns (text length, price size) | Yes, returns 422 | Column types |
-| Seats available at most 100000 | Yes, 422 when adding an event, 409 when adding seats | No |
+| Seats available plus confirmed tickets at most 100000 | Yes, 422 when adding an event, 409 when adding seats | No |
 | Cannot book an event that has started | Yes | No |
 | Cannot update an event or add seats after it starts | Yes, returns 409 | No |
 | Cannot cancel after the event starts | Yes | No |
@@ -191,17 +191,17 @@ Two people may try to book the last seat at the same moment. To prevent oversell
 
 **Cancel**
 
-1. Find the booking and check that it belongs to the user.
+1. Find the booking by its ID and the user's ID in one query. No match, whether the booking does not exist or is someone else's, gives 404.
 2. Lock the event.
-3. Re-read the booking, in case another request has just cancelled it.
-4. Check that it is still confirmed and the event has not started.
+3. Re-read the booking fresh (`populate_existing`), in case another request has just cancelled it.
+4. Check that it is still confirmed, then that the event has not started, in that order (api.md).
 5. Set the status to `cancelled` and add the tickets back to `seats_available`.
 
 **Update** and **Add seats**
 
 1. Lock the event.
 2. Check that it has not started.
-3. For add seats, check that the new total is at most 100000.
+3. For add seats, check that the new seats available plus the event's confirmed tickets are at most 100000. The tickets are added up after the lock, so no booking or cancellation can change them meanwhile.
 4. Save the change.
 
 If any step fails, the whole transaction rolls back and the seat count does not change. Always locking the event first also prevents deadlocks between these operations.

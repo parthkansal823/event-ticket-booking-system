@@ -227,7 +227,7 @@ Authorization: Bearer eyJ...
 
 - `starts_at` must be in the future when an event is added or updated. A past or current time gets 422 `VALIDATION_ERROR`.
 - An event that has started cannot be updated, deleted or given more seats: 409 `EVENT_STARTED`.
-- Adding seats that would make `seats_available` more than 100000 gets 409 `SEATS_LIMIT_EXCEEDED`, and the seats do not change.
+- Adding seats gets 409 `SEATS_LIMIT_EXCEEDED`, and the seats do not change, if `seats_available` plus the tickets of confirmed bookings would be more than 100000. Booked tickets count, because cancelling gives them back.
 - Search filters are combined: an event must match all of them.
 - `name` and `venue` match any part of the text, ignoring upper and lower case. `%`, `_` and `\` are matched as plain characters. Spaces at both ends are removed, and an empty `name` or `venue` is no filter.
 - `date_from` and `date_to` must have a time zone. A date-time without one gets 422.
@@ -436,7 +436,7 @@ Authorization: Bearer eyJ...
   "seats_available": 150
 }
 ```
-`409 Conflict`, the new total would be over 100000:
+`409 Conflict`, the seats plus the confirmed tickets would be over 100000:
 ```json
 { "error": { "code": "SEATS_LIMIT_EXCEEDED", "message": "An event cannot have more than 100000 seats." } }
 ```
@@ -645,7 +645,7 @@ Every value that is stored is checked before it reaches the database, so a value
 | Event `name`, `venue` | 1 to 200 characters, after removing spaces at both ends | `VARCHAR(200)` |
 | `price` | 0 to 99999999.99, at most two decimal places | `NUMERIC(10,2)` |
 | `seats_available` when adding an event | 0 to 100000 | Business rule |
-| `seats` in add-seats | 1 to 100000, and the new total at most 100000 | Business rule. A total over 100000 gets 409 `SEATS_LIMIT_EXCEEDED` |
+| `seats` in add-seats | 1 to 100000, and the new seats available plus confirmed tickets at most 100000 | Business rule. Over that gets 409 `SEATS_LIMIT_EXCEEDED` |
 | `tickets` | 1 to 100000 | Business rule |
 
 100000 is a business rule, not a database limit. `INTEGER` could hold more.
@@ -672,7 +672,7 @@ Tests and the frontend should use `code`. `message` is for people and may change
 | 409 | `EVENT_CODE_TAKEN` | Another event uses this code |
 | 409 | `NOT_ENOUGH_SEATS` | More tickets requested than seats available. The message gives the seats left: "Only 3 seats are available.", "Only 1 seat is available." or "No seats are left." |
 | 409 | `EVENT_STARTED` | Booking, cancelling, updating or deleting the event, or adding seats, after the event has started |
-| 409 | `SEATS_LIMIT_EXCEEDED` | Adding seats would make `seats_available` more than 100000 |
+| 409 | `SEATS_LIMIT_EXCEEDED` | Adding seats would make `seats_available` plus the tickets of confirmed bookings more than 100000 |
 | 409 | `ALREADY_CANCELLED` | Booking is already cancelled |
 | 409 | `EVENT_HAS_BOOKINGS` | Deleting an event that has any booking, even a cancelled one |
 | 409 | `ROOT_ROLE_LOCKED` | Trying to change root's role |
@@ -728,6 +728,6 @@ If several errors apply, the API returns the first one in this order:
 - Root cannot view, manage or book events. It only manages users.
 - Tickets must be a whole number, at least 1 and no more than the seats available.
 - Events that have started cannot be booked, updated, deleted or given more seats, and their bookings cannot be cancelled.
-- `seats_available` is never more than 100000.
+- `seats_available` plus the tickets of confirmed bookings is never more than 100000, so `seats_available` alone never is either, even after a cancellation.
 - Only the owner can cancel a booking.
 - An event with any booking cannot be deleted.

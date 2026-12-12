@@ -1081,7 +1081,6 @@ Each test, with its commit and how it was shown to fail:
   - "Count first, then the page" is in two places, `upcoming_page` and `my_bookings`. No shared helper yet: two places, both tested. Agreed.
   - One full run took 64 s; the rerun took 36.56 s, with the same slowest tests, so it was the machine. Agreed.
 - **Count and page can disagree (accepted, not fixed):** `my_bookings` and `upcoming_page` both count in one statement and read the page in another. A booking or event saved or removed in between can make `total` differ by one from what the page holds, for example an empty page with `total` above 0. The frontend already handles that case: an empty page with `total` above 0 loads the last page that has items (frontend-design.md). Parth: do not fix it with `count(*) OVER ()` in the page query, because a page past the end has no rows, so it would lose `total` exactly when the frontend needs it.
-<!-- end of decision 119 -->
 
 ### 120. Examples in api.md
 
@@ -1109,6 +1108,21 @@ Each test, with its commit and how it was shown to fail:
   - A heading, "Which error comes first", for the error order.
 - **Parth's correction:** the first wording said the frontend shows its own texts, not the API's. In fact it adds the server's `message` for `VALIDATION_ERROR` and `NOT_ENOUGH_SEATS`; the line now says so.
 - **Not changed:** the code's messages. Messages are for people and may change; the frontend maps codes to its own texts, so the API texts do not need to match them.
+
+### 121. Seat limit counts booked tickets, and the cancel design
+
+- **Found by Claude before Cancel:** api.md says `seats_available` is never more than 100000, but cancelling could break it. An event made with 100000 seats, a booking of 10 (99990 left), 10 seats added (100000, allowed), then the booking cancelled: 100010. The database checks only `>= 0`, so nothing would stop it.
+- **Options:** (A) add seats checks the seats available plus the confirmed tickets, the event's capacity; (B) cancel stops at 100000, which loses tickets; (C) allow over 100000 after a cancel, which makes the add-seats limit meaningless. **Parth chose A.**
+- **What changes:** add seats adds up the event's confirmed tickets after locking the event, so no booking or cancel can change them meanwhile. Cancelled bookings are not counted, because their tickets are already back in the seats. `ix_bookings_event_id` moves here from the Delete section, for that sum. requirements FR-EVT-22, api.md, DBdesign.md and a note in frontend-design.md (the page cannot see booked tickets, so it can still get 409) are updated.
+- **Frontend (for the frontend session, not changed here):** test-plan Step 5 rows on the seats-to-add limit still say "new total at most 100000"; the frontend check stays as a quick check, and 409 is the real guard.
+- **Cancel design (agreed with Parth's additions):**
+  - Find the booking by ID **and** user ID in one query, so an unknown booking and someone else's reach the same 404 by the same path.
+  - Lock the event with the repository's `get_event_for_update`, not `get_event_to_change`, which would give `EVENT_STARTED` before `ALREADY_CANCELLED`.
+  - Re-read the booking with `populate_existing` after the lock, then check confirmed, then started.
+  - `test_simultaneous_cancels_return_seats_once`: each cancel waits between finding the booking and locking the event. Copy checks, three runs each: the re-read without `populate_existing`, and no re-read. In both, the seats must come back twice.
+
+Each test, with its commit and how it was shown to fail:
+<!-- end of decision 121 -->
 
 ## Mistakes and corrections
 
