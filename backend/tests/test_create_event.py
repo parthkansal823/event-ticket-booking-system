@@ -302,3 +302,16 @@ def test_create_event_rejects_negative_seats(client):
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
     assert event_count() == 0
+
+
+def test_create_event_rejects_past_start(client):
+    token = token_for_role(client, "admin")
+    a_minute_ago = (datetime.now(UTC) - timedelta(minutes=1)).isoformat()
+
+    response = client.post(
+        EVENTS_URL, json=event_details(starts_at=a_minute_ago), headers=auth_header(token)
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert event_count() == 0
