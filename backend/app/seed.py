@@ -5,7 +5,10 @@ Run from backend/ with: uv run --env-file .env python -m app.seed
 
 import os
 
+from pydantic import ValidationError
+
 from app.database import SessionLocal
+from app.schemas import RegisterRequest
 from app.services import auth
 
 
@@ -18,12 +21,28 @@ def read_setting(name: str) -> str:
     return value
 
 
+def check_settings(name: str, email: str, password: str) -> RegisterRequest:
+    """Check the settings with the register rules. Stops the script if one is broken."""
+    try:
+        return RegisterRequest(name=name, email=email, password=password)
+    except ValidationError as error:
+        # Only the setting and the reason. The value is left out because it can be a password.
+        problems = "; ".join(
+            f"ROOT_{str(problem['loc'][0]).upper()}: {problem['msg']}" for problem in error.errors()
+        )
+        raise SystemExit(problems) from None
+
+
 def main() -> None:
-    name = read_setting("ROOT_NAME")
-    email = read_setting("ROOT_EMAIL")
-    password = read_setting("ROOT_PASSWORD")
+    settings = check_settings(
+        name=read_setting("ROOT_NAME"),
+        email=read_setting("ROOT_EMAIL"),
+        password=read_setting("ROOT_PASSWORD"),
+    )
     with SessionLocal() as db:
-        root = auth.create_root(db, name=name, email=email, password=password)
+        root = auth.create_root(
+            db, name=settings.name, email=settings.email, password=settings.password
+        )
     print("Root account created." if root else "Root already exists. Nothing changed.")
 
 
