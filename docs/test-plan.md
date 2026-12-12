@@ -185,7 +185,7 @@ Done after the update event tests (decisions 99 and 101).
 | `test_wrong_method_uses_standard_error_format` | 405 `METHOD_NOT_ALLOWED` in the standard error format | NFR-UX-03 | Done |
 | `test_wrong_method_lists_allowed_methods` | `DELETE /api/events` gets an `Allow` header with exactly `GET` and `POST` | NFR-UX-03 | Done |
 | `test_other_http_error_uses_standard_error_format` | A framework error with another status, such as 400, keeps its status and gets `HTTP_ERROR` | NFR-UX-03 | Done |
-| `test_unexpected_error_gives_internal_error_without_details` | A `RuntimeError` in a service gives 500 `INTERNAL_ERROR`, and the body has no traceback or exception text | NFR-UX-03 | |
+| `test_unexpected_error_gives_internal_error_without_details` | A `RuntimeError` in a service gives 500 `INTERNAL_ERROR`, and the body has no traceback or exception text | NFR-UX-03 | Done |
 
 ### Delete event: `tests/test_delete_event.py`
 

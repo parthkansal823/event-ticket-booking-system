@@ -74,3 +74,10 @@ def handle_http_error(request: Request, error: StarletteHTTPException) -> JSONRe
     return error_response(
         error.status_code, "HTTP_ERROR", "The request could not be handled.", error.headers
     )
+
+
+@app.exception_handler(Exception)
+def handle_unexpected_error(request: Request, error: Exception) -> JSONResponse:
+    # Nothing from the exception is sent: it can hold internal details. The server still logs
+    # the traceback, because Starlette raises the exception again after this response.
+    return error_response(500, "INTERNAL_ERROR", "Something went wrong on the server.")
