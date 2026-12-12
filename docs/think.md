@@ -722,6 +722,11 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 - **GREEN:** `.order_by(Event.starts_at)` in `list_upcoming_events`, in `3ea6605` (feat: list events soonest first).
 - **Not yet:** Ties ordered by `id` (`api.md`) wait for `test_sort_orders_ties_by_id`. The GREEN orders by `starts_at` only.
 - **Index name:** `ix_events_starts_at`, from the naming convention `ix_<table>_<first column>` in `DBdesign.md`.
+- **Index:** `0398b35` (perf: index events by start time for the upcoming list). Migration `0004` and an `Index` on the model. `alembic check` found no differences, and downgrade to `0003` and upgrade to head both worked.
+- **EXPLAIN** of the list query on `tickets_test`, with `enable_seqscan = off`:
+  - Without the index: `Limit` → `Sort` (key `starts_at`) → `Seq Scan on events` with the `starts_at > now` filter.
+  - With the index: `Limit` → `Index Scan using ix_events_starts_at`, with `starts_at > now` as the index condition and no `Sort`.
+  - With the index, PostgreSQL used it even with `enable_seqscan = on`, because the emptied test table has no statistics. With real data and few rows it can still choose a sequence scan, so the check in the test plan keeps `enable_seqscan = off`.
 
 ## Mistakes and corrections
 

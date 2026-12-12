@@ -141,7 +141,7 @@ Primary keys and unique columns are indexed automatically. The others are:
 |---|---|
 | `uq_users_one_root`: `users(role) WHERE role = 'root'`, unique | Allowing only one root |
 | `refresh_tokens(user_id)` | Deleting a user's earlier token at login |
-| `events(starts_at, id)` | Listing upcoming events in page order and searching by date range |
+| `ix_events_starts_at`: `events(starts_at, id)` | Listing upcoming events in page order and searching by date range |
 | `events(name)`, trigram (GIN) | Searching by part of a name |
 | `events(venue)`, trigram (GIN) | Searching by part of a venue |
 | `bookings(user_id, booked_at)` | "My Bookings", in date order |
