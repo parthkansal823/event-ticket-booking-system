@@ -47,3 +47,14 @@ test.each([
   const init = fetchMock.mock.calls[0][1]
   expect(new Headers(init?.headers).get('Authorization')).toBe(header)
 })
+
+test('apiRequest leaves out empty query values but keeps 0', async () => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  const fetchMock = stubFetch()
+
+  await apiRequest('/events/search', {
+    query: { name: 'rock', venue: '', category: undefined, price_min: null, limit: 20, offset: 0 },
+  })
+
+  expect(fetchMock.mock.calls[0][0]).toBe('http://api.test/api/events/search?name=rock&limit=20&offset=0')
+})
