@@ -73,3 +73,13 @@ def test_search_by_category(client):
     page = search(client, category="conference")
 
     assert codes(page) == ["TALK-01"]
+
+
+@pytest.mark.parametrize("category", ["festival", "Concert"])
+def test_search_rejects_unknown_category(client, category):
+    token = token_for_role(client, "user")
+
+    response = client.get(SEARCH_URL, params={"category": category}, headers=auth_header(token))
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
