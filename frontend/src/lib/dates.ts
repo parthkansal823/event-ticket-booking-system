@@ -16,12 +16,21 @@ export function localInputToIso(value: string): string {
 }
 
 // new Date("2027-01-15") would read the day as UTC, so the parts are passed one by one.
-export function startOfLocalDay(day: string): string {
+function localTimeOnDay(
+  day: string,
+  hours: number,
+  minutes: number,
+  seconds: number,
+  ms: number,
+): string {
   const [year, month, date] = day.split('-').map(Number)
-  return new Date(year, month - 1, date).toISOString()
+  return new Date(year, month - 1, date, hours, minutes, seconds, ms).toISOString()
+}
+
+export function startOfLocalDay(day: string): string {
+  return localTimeOnDay(day, 0, 0, 0, 0)
 }
 
 export function endOfLocalDay(day: string): string {
-  const [year, month, date] = day.split('-').map(Number)
-  return new Date(year, month - 1, date, 23, 59, 59, 999).toISOString()
+  return localTimeOnDay(day, 23, 59, 59, 999)
 }
