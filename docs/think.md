@@ -1147,7 +1147,20 @@ Each test, with its commit and how it was shown to fail:
 - `test_delete_event_with_confirmed_booking_is_rejected`: RED in `43068b7` (test: add failing test for deleting an event with a booking), GREEN in `9c41afe` (feat: refuse to delete an event that has bookings): the RESTRICT foreign key refused the delete with `ForeignKeyViolation`, which the API would send as a 500. GREEN: after the lock, `event_has_bookings` (an EXISTS query, using `ix_bookings_event_id`) gives 409 `EVENT_HAS_BOOKINGS`. The foreign key stays as the database's own guard.
 - `test_delete_event_with_only_cancelled_booking_is_rejected`: committed in `b9f0023` (test: check an event with only a cancelled booking cannot be deleted) after passing at once. On a clean tree, a copy that counted only confirmed bookings let the delete through to the database, where the RESTRICT foreign key refused it with `ForeignKeyViolation`, a 500 instead of 409.
 - `test_delete_started_event_with_bookings_checks_start_first`: committed in `0c27f45` (test: check deleting a started event with bookings gives EVENT_STARTED first) after passing at once, because the bookings are checked after `get_event_to_change`. On a clean tree, a copy that checked bookings first failed with `'EVENT_HAS_BOOKINGS' == 'EVENT_STARTED'`.
-<!-- end of decision 121 -->
+
+### 122. Database rules section
+
+- **Approach (agreed):** each test writes straight to the database, skipping the API, and expects the database to refuse.
+- **Parth's additions:** every test checks the constraint's name as well as `IntegrityError`, or a refusal for another reason (such as a foreign key) would pass the test and the copy check would prove nothing. The `NULL` case checks for `NotNullViolation` on `tickets`.
+- **Copy checks:** inside one transaction on tickets_test, drop the constraint, bind `SessionLocal` to that connection, and call the test function (its own commits become savepoints). The test must fail because nothing refused. Then roll back, and `alembic check` confirms the schema is unchanged.
+- **Grep of every constraint (Parth: add a row only where the constraint is the only guard):**
+  - Already tested by name: `uq_users_one_root` (test_seed_root), `ck_events_code_uppercase` (test_create_event).
+  - The only guard, and tested through the API: `uq_users_email` and `uq_events_code`. The app catches their `IntegrityError` to give 409; without them the duplicate tests fail.
+  - A backup behind the app's own checks, so no row: `email_lowercase`, `role_valid`, `category_valid`, `price_not_negative`, `total_price_not_negative` (follows from a price of at least 0 and at least 1 ticket), the bookings foreign keys on insert.
+  - **The only guard, with no test:** `ck_bookings_status_valid`. A status never comes from input; the code writes it. Only the constraint would stop a typo such as `"canceled"`. New row: `test_database_rejects_unknown_booking_status`.
+
+Each test, with its commit and how it was shown to fail:
+<!-- end of decision 122 -->
 
 ## Mistakes and corrections
 
