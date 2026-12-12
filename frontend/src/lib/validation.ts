@@ -7,6 +7,7 @@ import {
   PASSWORD_MIN,
   PRICE_MAX,
   SEATS_MAX,
+  TICKETS_MAX,
 } from './limits'
 import { isMinPriceAfterMax, isValidPrice } from './money'
 
@@ -73,5 +74,14 @@ export function validateEventSeats(seats: string): string | undefined {
   if (!/^\d+$/.test(seats) || Number(seats) > SEATS_MAX) {
     return `Enter a whole number from 0 to ${SEATS_MAX}.`
   }
+  return undefined
+}
+
+export function validateTickets(tickets: string, seatsLeft: number): string | undefined {
+  if (!/^\d+$/.test(tickets) || Number(tickets) < 1) return 'Enter a whole number of tickets, at least 1.'
+  const count = Number(tickets)
+  if (count > seatsLeft) return seatsLeft === 1 ? 'Only 1 seat is left.' : `Only ${seatsLeft} seats are left.`
+  // Seats left never pass 100000 today, but the API also caps tickets on their own.
+  if (count > TICKETS_MAX) return `Book at most ${TICKETS_MAX} tickets.`
   return undefined
 }

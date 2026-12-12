@@ -441,7 +441,7 @@ One row is one test and one RED/GREEN cycle, in build order. "Now" sections use 
 | Event code is 1 to 50, name and venue 1 to 200 characters after trimming | FR-EVT-04, FR-EVT-23 | Done |
 | Event price is 0 to 99999999.99 with at most two decimals ("0" ok, "99999999.99" ok, "100000000.00" too big) | FR-EVT-04, FR-EVT-23 | Done |
 | Event seats are a whole number from 0 to 100000 | FR-EVT-04, FR-EVT-23 | Done |
-| Tickets are a whole number from 1 to the smaller of seats left and 100000 (today seats left never pass 100000, but the cap is kept and tested with 150000 seats left: "Book at most 100000 tickets.") | FR-BOOK-02, FR-BOOK-03 | |
+| Tickets are a whole number from 1 to the smaller of seats left and 100000 (today seats left never pass 100000, but the cap is kept and tested with 150000 seats left: "Book at most 100000 tickets.") | FR-BOOK-02, FR-BOOK-03 | Done |
 | Seats to add keep the new total at most 100000 | FR-EVT-14, FR-EVT-22 | |
 
 ### 4. API client (Now)

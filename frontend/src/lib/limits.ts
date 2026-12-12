@@ -10,3 +10,4 @@ export const EVENT_TEXT_MAX = 200
 // A string, because money never goes through Number.
 export const PRICE_MAX = '99999999.99'
 export const SEATS_MAX = 100000
+export const TICKETS_MAX = 100000
