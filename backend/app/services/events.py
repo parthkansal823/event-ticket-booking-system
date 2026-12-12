@@ -38,5 +38,6 @@ def update_event(db: Session, event_id: int, details: EventUpdateRequest) -> Eve
     for field, value in details.model_dump(exclude={"code"}).items():
         setattr(event, field, value)
     event.code = normalize_code(details.code)
+    events.save_changes(db)
     db.commit()
     return event

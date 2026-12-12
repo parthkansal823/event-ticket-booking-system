@@ -29,13 +29,18 @@ def add_event(
         seats_available=seats_available,
     )
     db.add(event)
+    save_changes(db)
+    return event
+
+
+def save_changes(db: Session) -> None:
+    """Send the session's changes to the database. A code another event uses is EventCodeTaken."""
     try:
         db.flush()
     except IntegrityError as error:
         if error.orig.diag.constraint_name == "uq_events_code":
             raise EventCodeTaken from error
         raise
-    return event
 
 
 def list_upcoming_events(db: Session, now: datetime, limit: int, offset: int) -> list[Event]:
