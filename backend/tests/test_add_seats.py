@@ -38,3 +38,19 @@ def test_add_seats_rejects_missing_token(client):
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "INVALID_TOKEN"
     assert saved_event(event_id).seats_available == 120
+
+
+@pytest.mark.parametrize(
+    "body",
+    [{"seats": 0}, {"seats": -1}, {"seats": 2.5}, {"seats": "5"}, {"seats": 100001}, {}],
+    ids=["zero", "negative", "fraction", "text", "over_100000", "missing"],
+)
+def test_add_seats_rejects_invalid_number(client, body):
+    event_id = save_event()
+    token = token_for_role(client, "admin")
+
+    response = client.post(add_seats_url(event_id), json=body, headers=auth_header(token))
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert saved_event(event_id).seats_available == 120
