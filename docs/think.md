@@ -658,6 +658,7 @@ What each of us got wrong, how it was found and what we changed.
 | Parth | Committed the chat exports as `f796d37` with the message "Implement code changes to enhance functionality and improve performance", which has no code, and without the co-author trailer | Claude checked the commit | Already pushed, so left as it is. Commits should say what they contain |
 | Claude | Wrote `test_root_lists_users` so that Ananya registered before root was made, but expected root first in `id` order. The RED failed with 404, which hid the wrong order | The GREEN run failed on the order, not on the code | The test makes root first, as the seed does. A copy that listed newest first still failed the test |
 | Claude | Left extra or missing blank lines in `app/errors.py` and `app/security.py`, and one line over 100 characters in `tests/test_seed_root.py` | The first `ruff format --check` | Fixed with `ruff format` in a separate chore commit (decision 75) |
+| Claude | Drafted `test_demoted_admin_cannot_create_event_with_same_token` so that the admin's token was first used after the demotion. It passed even on a copy that cached the user per token, because nothing was cached yet. The next copy failed, but with `DetachedInstanceError`, not on the role | Running the test against copies that should fail, and reading why they failed | The token now creates an event before the demotion. The cache copy keeps the user out of the session and fails with `201 == 403`. A failure only counts when its reason is the rule under test |
 
 ## Still open
 

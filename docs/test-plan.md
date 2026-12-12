@@ -124,7 +124,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_create_event_rejects_missing_token` | 401 | FR-AUTH-06 |
 | `test_create_event_without_token_and_with_bad_body_gives_401` | 401, not 422 (general error order in api.md) | FR-AUTH-06 |
 | `test_create_event_as_user_with_bad_body_gives_403` | 403, not 422 (general error order in api.md) | FR-ROLE-01 |
-| `test_demoted_admin_cannot_create_event_with_same_token` | 403 on the next request | FR-ROLE-05 |
+| `test_demoted_admin_cannot_create_event_with_same_token` | The token creates an event (201), root makes the admin a user, and the same token then gets 403 | FR-ROLE-05 |
 | `test_create_event_rejects_duplicate_code` | 409 `EVENT_CODE_TAKEN` | FR-EVT-02 |
 | `test_create_event_rejects_duplicate_code_in_different_case` | 409 `EVENT_CODE_TAKEN` | FR-EVT-03 |
 | `test_create_event_saves_code_in_uppercase` | `abc1` becomes `ABC1` | FR-EVT-03 |

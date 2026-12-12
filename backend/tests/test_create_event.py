@@ -1,6 +1,14 @@
 import pytest
 
-from tests.helpers import EVENTS_URL, auth_header, event_count, event_details, token_for_role
+from tests.helpers import (
+    EVENTS_URL,
+    auth_header,
+    event_count,
+    event_details,
+    login,
+    root_token,
+    token_for_role,
+)
 
 
 def test_admin_creates_event(client):
@@ -58,3 +66,24 @@ def test_create_event_as_user_with_bad_body_gives_403(client):
 
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "FORBIDDEN"
+
+
+def test_demoted_admin_cannot_create_event_with_same_token(client):
+    root = root_token(client)
+    admin = token_for_role(client, "admin")
+    # The token works before the change, so a 403 later can only come from the new role.
+    before = client.post(EVENTS_URL, json=event_details(), headers=auth_header(admin))
+    assert before.status_code == 201
+    admin_id = login(client).json()["user"]["id"]
+    demoted = client.patch(
+        f"/api/root/users/{admin_id}/role", json={"role": "user"}, headers=auth_header(root)
+    )
+    assert demoted.status_code == 200
+
+    response = client.post(
+        EVENTS_URL, json=event_details(code="ROCK-02"), headers=auth_header(admin)
+    )
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "FORBIDDEN"
+    assert event_count() == 1
