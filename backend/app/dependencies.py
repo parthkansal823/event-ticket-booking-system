@@ -5,6 +5,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.errors import InvalidToken
 from app.models import User
 from app.services import auth
 
@@ -16,6 +17,8 @@ def get_current_user(
     db: Annotated[Session, Depends(get_db)],
 ) -> User:
     """The logged-in user, read from the database on every request so role changes apply at once."""
+    if credentials is None:
+        raise InvalidToken
     return auth.get_current_user(db, credentials.credentials)
 
 

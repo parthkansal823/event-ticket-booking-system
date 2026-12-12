@@ -4,6 +4,7 @@ class AppError(Exception):
     status_code: int
     code: str
     message: str
+    headers: dict[str, str] = {}
 
 
 class EmailAlreadyRegistered(AppError):
@@ -16,3 +17,10 @@ class InvalidCredentials(AppError):
     status_code = 401
     code = "INVALID_CREDENTIALS"
     message = "Email or password is incorrect."
+
+
+class InvalidToken(AppError):
+    status_code = 401
+    code = "INVALID_TOKEN"
+    message = "Log in again."
+    headers = {"WWW-Authenticate": "Bearer"}
