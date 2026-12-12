@@ -13,6 +13,7 @@ test.each([
   { id: '100 characters', name: 'a'.repeat(100), error: undefined },
   { id: '100 characters with spaces around them', name: `  ${'a'.repeat(100)}  `, error: undefined },
   { id: '101 characters', name: 'a'.repeat(101), error: 'Use at most 100 characters.' },
+  { id: '100 emoji, 200 UTF-16 units', name: '😀'.repeat(100), error: undefined },
 ])('validateName for $id gives $error', ({ name, error }) => {
   expect(validateName(name)).toBe(error)
 })
