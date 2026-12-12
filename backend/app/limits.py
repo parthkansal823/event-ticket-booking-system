@@ -9,6 +9,9 @@ USER_NAME_MAX_LENGTH = 100
 EMAIL_MAX_LENGTH = 255
 PASSWORD_MIN_LENGTH = 8
 PASSWORD_MAX_BYTES = 72  # bcrypt uses at most 72 bytes of a password.
+# bcrypt cost: 2**12 rounds, about 0.25 s a hash, so guessing passwords is slow. The tests
+# set it to 4 in conftest.py; never lower it here.
+BCRYPT_ROUNDS = 12
 EVENT_CODE_MAX_LENGTH = 50
 EVENT_NAME_MAX_LENGTH = 200
 EVENT_VENUE_MAX_LENGTH = 200
