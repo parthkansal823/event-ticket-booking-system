@@ -27,9 +27,10 @@ def book_event(db: Session, user: User, event_id: int, request: BookingRequest) 
 
 def my_bookings(db: Session, user: User, page: PageQuery) -> BookingPage:
     """The user's own bookings, confirmed and cancelled, one page at a time."""
-    return BookingPage(
-        items=bookings.list_user_bookings(db, user.id, page.limit, page.offset),
-        total=bookings.count_user_bookings(db, user.id),
-        limit=page.limit,
-        offset=page.offset,
-    )
+    total = bookings.count_user_bookings(db, user.id)
+    # A page past the end is empty. Not asking the database for it also keeps an offset
+    # too large for PostgreSQL's bigint away from it.
+    items = []
+    if page.offset < total:
+        items = bookings.list_user_bookings(db, user.id, page.limit, page.offset)
+    return BookingPage(items=items, total=total, limit=page.limit, offset=page.offset)

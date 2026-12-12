@@ -1073,6 +1073,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_my_bookings_limit_sets_number_of_bookings`: passed at once. On a copy whose query ignored `limit` it failed with `(3, 1, 3) == (1, 1, 3)`.
 - `test_my_bookings_rejects_invalid_limit_or_offset`: one parametrized test with the values the event page tests use. Passed at once, ten cases, because My Bookings uses the shared `PageQuery`. On a copy whose `limit` and `offset` were plain `int` with no range, the four range cases failed (`limit` `0`, `-1`, `101`, `offset` `-1`); `2.5`, `abc` and empty stayed 422, since the `int` type itself rejects them.
 - `test_my_bookings_offset_equal_to_total_is_empty`: passed at once. On a copy whose offset was one short it failed: the page held the oldest booking instead of nothing.
+- `test_my_bookings_offset_past_total_is_empty` (decision 119): RED in `fc96772` (test: add failing test for My Bookings with an offset too large for the database): the `past_total` case passed, and `2**63` failed with `bigint out of range`, a 500. GREEN: `my_bookings` counts first and asks for the page only when `offset < total`, as `upcoming_page` does for events.
 <!-- end of decision 119 -->
 
 ### 120. Examples in api.md

@@ -343,7 +343,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | `test_my_bookings_limit_sets_number_of_bookings` | `limit=1` returns 1 booking | FR-BOOK-10 | Done |
 | `test_my_bookings_rejects_invalid_limit_or_offset` | 422, for the same values as events | FR-BOOK-10 | Done |
 | `test_my_bookings_offset_equal_to_total_is_empty` | 200 with empty `items` and the correct `total` | FR-BOOK-10 | Done |
-| `test_my_bookings_offset_past_total_is_empty` | The same, including `2**63`, too large for the database, which must not cause a 500 (decision 119) | FR-BOOK-10 | |
+| `test_my_bookings_offset_past_total_is_empty` | The same, including `2**63`, too large for the database, which must not cause a 500 (decision 119) | FR-BOOK-10 | Done |
 | `test_my_bookings_rejects_root` | 403 | FR-ROLE-06 | |
 | `test_my_bookings_rejects_missing_token` | 401 | FR-AUTH-06 | |
 
