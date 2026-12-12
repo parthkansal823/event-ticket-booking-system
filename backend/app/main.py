@@ -1,13 +1,16 @@
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.routing import Match
 
+from app.config import settings
 from app.errors import AppError, MethodNotAllowed, NotFound
 from app.routers import auth, events, root
 
 app = FastAPI(title="Event Ticket Booking System")
+app.add_middleware(CORSMiddleware, allow_origins=[settings.frontend_origin])
 app.include_router(auth.router, prefix="/api")
 app.include_router(root.router, prefix="/api")
 app.include_router(events.router, prefix="/api")

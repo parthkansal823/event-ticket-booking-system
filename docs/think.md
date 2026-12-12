@@ -984,6 +984,7 @@ Each test, with its commit and how it was shown to fail:
 - **Not yet:** credentials for the refresh cookie (frontend-design C3) come with Step 6.
 
 Each test, with its commit and how it was shown to fail:
+- `test_cors_allows_frontend_address`: RED in `189e8dd` (test: add failing test for CORS from the frontend address): `None == 'http://localhost:5173'`. GREEN: `Settings.frontend_origin` from `FRONTEND_ORIGIN`, and `CORSMiddleware` with only that origin. Methods and headers are left at their defaults until the preflight test asks for them.
 <!-- end of decision 113 -->
 
 ## Mistakes and corrections
@@ -1025,6 +1026,7 @@ What each of us got wrong, how it was found and what we changed.
 | Claude | Took the RED commit's hash as "the latest commit" when writing think.md, so the blank text line named `9d84406` (docs: add frontend rules for Claude Code), a commit Parth made in between | Claude checked the history after an unknown commit appeared | Fixed to `4aff085`. With work going on in parallel, hashes are taken from the commit itself, not from `git log -1` later |
 | Claude | In decision 111, wrote the failure of a copy check into think.md before running it, and guessed wrong (`'JAZZ-11' != 'ROCK-21'`) | The run showed `'ROCK-11' != 'ROCK-21'` | Fixed in the next commit. Failures are copied from the run, never written ahead. Claude did it again in decision 112 (`test_sort_rejects_unknown_value`: wrote `KeyError`, the run gave `200 == 422`) and fixed it the same way. Now the mark script runs only after the copy's output is read |
 | Claude | When a commit failed on a stray `.git/index.lock`, the script still wrote `git rev-parse HEAD` into think.md as the GREEN hash, which was the RED commit `c1bdc39` | `git status` after the failed commit; the lock had already gone | Undone before the commit. The hash is now written only if `git log -1` shows the commit just made |
+| Claude | Wrote the check that stops the app without `FRONTEND_ORIGIN` in the GREEN of the first CORS test, with no test for it | Coverage showed the `raise` line never ran | Taken out before the commit. It gets its own RED and GREEN: `test_settings_reject_missing_frontend_origin` |
 
 ## Still open
 

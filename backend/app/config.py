@@ -7,6 +7,7 @@ from app.limits import JWT_SECRET_MIN_LENGTH
 @dataclass(frozen=True)
 class Settings:
     jwt_secret: str
+    frontend_origin: str
 
 
 def load_settings() -> Settings:
@@ -16,7 +17,9 @@ def load_settings() -> Settings:
         raise RuntimeError(
             f"JWT_SECRET must be set and at least {JWT_SECRET_MIN_LENGTH} characters long."
         )
-    return Settings(jwt_secret=secret)
+    # The only address browsers may call the API from (CORS).
+    frontend_origin = os.environ.get("FRONTEND_ORIGIN", "")
+    return Settings(jwt_secret=secret, frontend_origin=frontend_origin)
 
 
 settings = load_settings()

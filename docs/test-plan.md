@@ -286,8 +286,9 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
-| `test_cors_allows_frontend_address` | The allow-origin header is the frontend address | NFR-SEC-05 | |
+| `test_cors_allows_frontend_address` | The allow-origin header is the frontend address | NFR-SEC-05 | Done |
 | `test_cors_does_not_allow_other_addresses` | No allow-origin header | NFR-SEC-05 | |
+| `test_settings_reject_missing_frontend_origin` (in `tests/test_settings.py`) | Loading the settings fails when `FRONTEND_ORIGIN` is missing or empty | NFR-SEC-05 | |
 | `test_cors_allows_preflight_with_authorization` | A preflight `OPTIONS` from the frontend, asking for `Authorization` and `Content-Type`, gets 200 with the allow headers, not our 405. For each method the frontend sends: `GET`, `POST`, `PUT`, `DELETE` and `PATCH` | NFR-SEC-05 | |
 
 ## Step 4: Booking and cancellation
