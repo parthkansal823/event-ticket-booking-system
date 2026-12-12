@@ -1,12 +1,18 @@
+import pytest
+
 from app.seed import main
 from tests.helpers import login
 
 
-def test_seed_creates_root_from_environment(client, monkeypatch):
+@pytest.fixture
+def root_settings(monkeypatch):
+    """Valid ROOT_ settings. A test changes one with monkeypatch.setenv."""
     monkeypatch.setenv("ROOT_NAME", "Root")
     monkeypatch.setenv("ROOT_EMAIL", "root@example.com")
     monkeypatch.setenv("ROOT_PASSWORD", "root-secret-123")
 
+
+def test_seed_creates_root_from_environment(client, root_settings):
     main()
 
     response = login(client, email="root@example.com", password="root-secret-123")
@@ -16,10 +22,7 @@ def test_seed_creates_root_from_environment(client, monkeypatch):
     assert user == {"name": "Root", "email": "root@example.com", "role": "root"}
 
 
-def test_seed_twice_changes_nothing(client, monkeypatch):
-    monkeypatch.setenv("ROOT_NAME", "Root")
-    monkeypatch.setenv("ROOT_EMAIL", "root@example.com")
-    monkeypatch.setenv("ROOT_PASSWORD", "root-secret-123")
+def test_seed_twice_changes_nothing(client, root_settings, monkeypatch):
     main()
 
     monkeypatch.setenv("ROOT_PASSWORD", "another-secret-456")
