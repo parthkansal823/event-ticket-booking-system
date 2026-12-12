@@ -917,7 +917,7 @@ Each test, with its commit and how it was shown to fail:
 - **Decided by:** Parth, from two questions in the search summary.
 - **Where a whole-request error is:** an error that belongs to no single field, such as a reversed range, was labelled `body:` even when it came from the query string. The handler now uses the error's own location (`query` or `body`) in that case. Errors in a body read the same as before. Test: `test_reversed_range_message_names_the_query`.
 - **Price filters:** `price_min` and `price_max` take the event price rules: 0 to 99999999.99, at most two decimals. `frontend-design.md` Q15 already expects this. One parametrized test: `test_search_rejects_price_filter_over_limits`.
-- **Open:** Q15 also gives `name` and `venue` a 200 character limit. Parth asked only about prices, so Claude asks before adding it.
+- **Text filters:** Q15 also gives `name` and `venue` a 200 character limit. Claude asked, and Parth agreed: the same limit as an event's name and venue, counted after trimming. One parametrized test: `test_search_rejects_text_over_limit`.
 
 Each test, with its commit and how it was shown to fail:
 - `test_reversed_range_message_names_the_query`: RED `'body: price_min must not be after price_max' == 'query: …'` in `6145d2f` (test: add failing test for the location in a whole-query error). GREEN in `03047d0` (feat: label a whole-query error with query, not body): the validation handler labels an error with no field by its location, `loc[0]`, instead of the fixed word `body`. A whole-body error has `loc[0] == "body"`, so it reads as before.
