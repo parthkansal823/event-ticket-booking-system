@@ -179,3 +179,16 @@ def test_my_bookings_offset_equal_to_total_is_empty(client):
     (page,) = get_my_pages(client, token, {"offset": 3})
 
     assert (page["items"], page["total"], page["offset"]) == ([], 3, 3)
+
+
+# The second offset is too large for PostgreSQL's bigint, which ends at 2**63 - 1.
+@pytest.mark.parametrize("offset", [4, 2**63], ids=["past_total", "too_large_for_database"])
+def test_my_bookings_offset_past_total_is_empty(client, offset):
+    event_id = save_event()
+    token = token_for_role(client, "user")
+    for _ in range(3):
+        save_booking(event_id)
+
+    (page,) = get_my_pages(client, token, {"offset": offset})
+
+    assert (page["items"], page["total"], page["offset"]) == ([], 3, offset)
