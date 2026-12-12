@@ -52,6 +52,8 @@ class Event(Base):
         ),
         CheckConstraint("price >= 0", name="price_not_negative"),
         CheckConstraint("seats_available >= 0", name="seats_available_not_negative"),
+        # id after starts_at gives events with the same start a fixed order across pages.
+        Index("ix_events_starts_at", "starts_at", "id"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
