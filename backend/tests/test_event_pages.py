@@ -165,3 +165,34 @@ def test_missing_token_is_rejected_before_parameters_are_checked(client, url):
 
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "INVALID_TOKEN"
+
+
+def save_in_turn(*kinds: dict, count: int) -> list[str]:
+    """Save count rounds of events, one hour apart, one event of each kind per round.
+
+    Each kind is the fields of an event, with a code prefix under "code". Returns the codes of
+    the first kind, soonest first: the tests make that kind the one that matches.
+    """
+    start = datetime.now(UTC) + timedelta(days=1)
+    first_kind = []
+    for number in range(1, count + 1):
+        for place, kind in enumerate(kinds):
+            fields = dict(kind)
+            code = f"{fields.pop('code')}-{number:02}"
+            hours = (number - 1) * len(kinds) + place
+            save_event(code=code, starts_at=start + timedelta(hours=hours), **fields)
+            if place == 0:
+                first_kind.append(code)
+    return first_kind
+
+
+ROCK = {"code": "ROCK", "name": "Rock Night"}
+JAZZ = {"code": "JAZZ", "name": "Jazz Evening"}
+
+
+def test_search_total_counts_only_matching_events(client):
+    save_in_turn(ROCK, JAZZ, count=3)
+
+    page = get_page(client, SEARCH_URL, name="rock")
+
+    assert page["total"] == 3
