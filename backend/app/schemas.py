@@ -8,7 +8,7 @@ class RegisterRequest(BaseModel):
 
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
     email: EmailStr
-    password: str
+    password: Annotated[str, StringConstraints(min_length=8)]
 
 
 class UserResponse(BaseModel):
