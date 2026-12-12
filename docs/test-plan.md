@@ -379,7 +379,7 @@ These write to the database directly, to prove it protects the data even if the 
 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
-| `test_database_rejects_duplicate_event_code` | `IntegrityError` from `uq_events_code` | FR-EVT-02 | |
+| `test_database_rejects_duplicate_event_code` | `IntegrityError` from `uq_events_code` | FR-EVT-02 | Done |
 | `test_database_rejects_negative_seats` | `IntegrityError` from `ck_events_seats_available_not_negative` | NFR-DATA-01 | |
 | `test_database_rejects_booking_without_tickets` | `NULL` tickets: `NotNullViolation` on `tickets`. `0` tickets: `IntegrityError` from `ck_bookings_tickets_positive` | FR-BOOK-02 | |
 | `test_database_rejects_deleting_event_with_booking` | `IntegrityError` from `fk_bookings_event_id_events` | FR-EVT-12 | |

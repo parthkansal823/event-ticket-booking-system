@@ -1160,6 +1160,7 @@ Each test, with its commit and how it was shown to fail:
   - **The only guard, with no test:** `ck_bookings_status_valid`. A status never comes from input; the code writes it. Only the constraint would stop a typo such as `"canceled"`. New row: `test_database_rejects_unknown_booking_status`.
 
 Each test, with its commit and how it was shown to fail:
+- `test_database_rejects_duplicate_event_code`: committed in `983fe3a` (test: check the database refuses a duplicate event code) after passing at once. Copy, in a rolled-back transaction without `uq_events_code`: `Failed: DID NOT RAISE IntegrityError`. The same harness with nothing removed passed, so the failure comes from the missing rule. `alembic check` after: no differences.
 <!-- end of decision 122 -->
 
 ## Mistakes and corrections
