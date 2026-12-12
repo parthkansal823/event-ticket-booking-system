@@ -1,8 +1,8 @@
 from sqlalchemy.orm import Session
 
-from app.errors import NotEnoughSeats
+from app.errors import NotEnoughSeats, NotFound
 from app.models import Booking, User
-from app.repositories import bookings
+from app.repositories import bookings, events
 from app.schemas import BookingPage, BookingRequest, PageQuery
 from app.services.events import get_event_to_change
 
@@ -34,3 +34,17 @@ def my_bookings(db: Session, user: User, page: PageQuery) -> BookingPage:
     if page.offset < total:
         items = bookings.list_user_bookings(db, user.id, page.limit, page.offset)
     return BookingPage(items=items, total=total, limit=page.limit, offset=page.offset)
+
+
+def cancel_booking(db: Session, user: User, booking_id: int) -> Booking:
+    """Cancel the user's own booking."""
+    booking = bookings.find_user_booking(db, booking_id, user.id)
+    if booking is None:
+        raise NotFound
+    # Every change to an event's seats or bookings locks the event first. Its bookings'
+    # foreign key is RESTRICT, so the event of an existing booking is always there.
+    events.get_event_for_update(db, booking.event_id)
+    booking = bookings.reread_booking(db, booking.id)
+    booking.status = "cancelled"
+    db.commit()
+    return booking

@@ -32,3 +32,12 @@ def my_bookings(
     db: Annotated[Session, Depends(get_db)],
 ) -> BookingPage:
     return bookings.my_bookings(db, user, page)
+
+
+@router.post("/bookings/{booking_id}/cancel", response_model=BookingResponse)
+def cancel_booking(
+    booking_id: int,
+    user: Annotated[User, Depends(require_member)],
+    db: Annotated[Session, Depends(get_db)],
+) -> Booking:
+    return bookings.cancel_booking(db, user, booking_id)

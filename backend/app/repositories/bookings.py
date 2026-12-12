@@ -39,3 +39,17 @@ def confirmed_tickets(db: Session, event_id: int) -> int:
         Booking.event_id == event_id, Booking.status == "confirmed"
     )
     return db.scalar(query)
+
+
+def find_user_booking(db: Session, booking_id: int, user_id: int) -> Booking | None:
+    """The booking if it is this user's. Someone else's is not found, like an unknown one."""
+    query = select(Booking).where(Booking.id == booking_id, Booking.user_id == user_id)
+    return db.scalar(query)
+
+
+def reread_booking(db: Session, booking_id: int) -> Booking:
+    """Read the booking again, replacing the values the session already holds.
+
+    Called after the event is locked, so a cancel that finished meanwhile is seen.
+    """
+    return db.get(Booking, booking_id, populate_existing=True)
