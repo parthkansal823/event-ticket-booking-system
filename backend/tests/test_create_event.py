@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 from decimal import Decimal
 
 import pytest
@@ -328,3 +328,16 @@ def test_create_event_rejects_start_without_time_zone(client):
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
     assert event_count() == 0
+
+
+def test_create_event_returns_start_in_utc(client):
+    token = token_for_role(client, "admin")
+    starts_at = (datetime.now(UTC) + timedelta(days=30)).replace(microsecond=0)
+    in_india = starts_at.astimezone(timezone(timedelta(hours=5, minutes=30))).isoformat()
+
+    response = client.post(
+        EVENTS_URL, json=event_details(starts_at=in_india), headers=auth_header(token)
+    )
+
+    assert response.status_code == 201
+    assert response.json()["starts_at"] == starts_at.isoformat().replace("+00:00", "Z")
