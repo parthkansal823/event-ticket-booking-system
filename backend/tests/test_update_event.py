@@ -92,3 +92,19 @@ def test_update_event_can_keep_its_own_code(client, code):
     assert response.status_code == 200
     assert response.json()["code"] == "ROCK-01"
     assert saved_event(event_id).name == "Rock Night Live"
+
+
+def test_update_event_rejects_seats(client):
+    event_id = save_event()
+    token = token_for_role(client, "admin")
+
+    response = client.put(
+        f"{EVENTS_URL}/{event_id}",
+        json=update_details(seats_available=5),
+        headers=auth_header(token),
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    event = saved_event(event_id)
+    assert (event.seats_available, event.name) == (120, "Rock Night")
