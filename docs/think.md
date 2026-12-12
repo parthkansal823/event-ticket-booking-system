@@ -823,6 +823,16 @@ Each test, with its commit and how it was shown to fail:
 - **First try:** Claude's first version looped over the routes and joined the `methods` of each partial match. It failed with `AttributeError: '_IncludedRouter' object has no attribute 'methods'`: in FastAPI 0.167, `include_router` wraps a router's routes in a private `_IncludedRouter`. Reading its private attributes would break on a FastAPI update, so the second version uses only the public `matches()`.
 - **Limit:** Only these five methods are tried. No API route offers `HEAD` or `OPTIONS`, so they are never listed.
 
+### 103. The delete event tests, and one function for the checks before any change
+
+- **Decided by:** Parth.
+- **Choice:** Delete gets `require_admin` and the row lock from its first GREEN. After the GREEN of `test_delete_event_rejects_started_event`, a REFACTOR step moves the lock, the `NotFound` check and the `EventStarted` check into one service function, `get_event_to_change(db, event_id)`, used by update and delete. Add seats uses it from its first GREEN.
+- **Why then:** Before that, only update has the checks. After it, the same three checks would otherwise be written a second time, and a third time in add seats.
+- **Not here:** deleting an event that has bookings waits for the bookings table in Step 4.
+
+Each test, with its commit and how it was shown to fail:
+<!-- end of decision 103 -->
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
