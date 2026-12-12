@@ -19,6 +19,8 @@ if make_url(TEST_DATABASE_URL).database != "tickets_test":
 
 # Must run before any test imports the app, so that the app never connects to the dev database.
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+# A fixed secret, so tests never depend on or reveal the real one in .env.
+os.environ["JWT_SECRET"] = "test-only-secret-that-is-at-least-32-characters-long"
 
 test_engine = create_engine(TEST_DATABASE_URL)
 TestSessionLocal = sessionmaker(test_engine)
