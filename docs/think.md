@@ -1007,6 +1007,15 @@ Each test, with its commit and how it was shown to fail:
 - `test_booking_all_remaining_seats`: passed at once. Claude moved it after `test_booking_rejects_more_tickets_than_seats`, so its copy could be the real off-by-one: with `>=` instead of `>`, booking the last 5 of 5 seats failed with the 409 `NOT_ENOUGH_SEATS` body.
 <!-- end of decision 114 -->
 
+### 115. Four improvements from the booking work
+
+- **Decided by:** Parth, "Charon haan", after he asked Claude to look for improvements. Claude had worked through Step 4 without suggesting any, which CLAUDE.md asks for.
+- **1. My Bookings index with `id`:** api.md orders bookings by `booked_at`, then `id`, both newest first, but DBdesign planned `bookings(user_id, booked_at)`. Bookings saved in one transaction share `booked_at`, so, as with events (decision 111), the tie order must not depend on the plan. The index is `ix_bookings_user_id`: `(user_id, booked_at DESC, id DESC)`. It comes as a `perf:` commit in the My Bookings section.
+- **2. Someone else's booking is 404, not 403, for admins too.** This closes an IDOR (insecure direct object reference) leak. Booking IDs count up, so with 403 anyone logged in could try IDs one by one: 403 would say "this booking exists, it is someone else's" and 404 "no such booking". That tells how many bookings there are and which IDs are real, which a stranger has no right to know. With 404 for both, the answer gives nothing away. The owner check still happens; only the status changes. An admin gets 404 too: admins manage events, not other people's bookings, and FR-CANC-02 already refused them. The UI never shows another person's booking ID, so no honest user sees this 404. Changed: FR-CANC-02, api.md (403 and 404 rows, cancel error order), frontend-design 4.5, and two cancel tests renamed.
+- **3. `NOT_ENOUGH_SEATS` message:** "Only 1 seats are available." and "Only 0 seats are available." read badly in the frontend's second line. Now: "Only N seats are available.", "Only 1 seat is available." or "No seats are left.". Test: `test_not_enough_seats_message_gives_seats_left`.
+- **4. Alembic loads `.env`:** `migrations/env.py` calls `load_dotenv(override=False)`, so `uv run alembic upgrade head` works without `--env-file`. `override=False` keeps a `DATABASE_URL` that is already set, so the tests still migrate `tickets_test`. Added to CLAUDE.md's commands.
+- **Not suggested:** an Idempotency-Key against double bookings. The disabled submit button (NFR-UX-05) covers double clicks, and retries are out of scope.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.

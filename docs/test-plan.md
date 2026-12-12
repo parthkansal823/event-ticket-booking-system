@@ -309,6 +309,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | `test_booking_rejects_more_tickets_than_seats` | 409 `NOT_ENOUGH_SEATS` | FR-BOOK-03 | Done |
 | `test_booking_too_many_tickets_does_not_change_seats` | Seats stay the same | FR-BOOK-03 | Done |
 | `test_booking_rejects_started_event` | 409 `EVENT_STARTED` | FR-BOOK-04 | |
+| `test_not_enough_seats_message_gives_seats_left` | The message is "Only 5 seats are available.", "Only 1 seat is available." or "No seats are left." | FR-BOOK-03, NFR-UX-03 | |
 | `test_booking_started_event_checks_start_before_seats` | 409 `EVENT_STARTED` for a started event when there are not enough seats (error order in api.md) | FR-BOOK-04 | |
 | `test_booking_unknown_event` | 404 | FR-BOOK-01 | |
 | `test_total_price_is_price_times_tickets` | 3 × `99.99` = `"299.97"` | FR-BOOK-06, NFR-DATA-04 | |
@@ -348,13 +349,13 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 |---|---|---|---|
 | `test_owner_cancels_booking` | 200 with status `cancelled` | FR-CANC-01 | |
 | `test_cancel_returns_seats` | Seats go up by the number of tickets | FR-CANC-01 | |
-| `test_cancel_rejects_booking_of_someone_else` | 403, for another user and for an admin | FR-CANC-02 | |
+| `test_cancel_booking_of_someone_else_is_not_found` | 404 `NOT_FOUND`, for another user and for an admin, the same as an unknown booking | FR-CANC-02 | |
 | `test_cancel_rejects_root` | 403 | FR-ROLE-06 | |
 | `test_cancel_rejects_missing_token` | 401 | FR-AUTH-06 | |
 | `test_cancel_rejects_started_event` | 409 `EVENT_STARTED` | FR-CANC-03 | |
 | `test_cancel_twice_is_rejected` | 409 `ALREADY_CANCELLED` | FR-CANC-04 | |
 | `test_cancel_twice_returns_seats_once` | Seats do not go up again | FR-CANC-04 | |
-| `test_cancel_someone_elses_cancelled_booking_gives_403` | 403, not 409 `ALREADY_CANCELLED` (error order in api.md) | FR-CANC-02 | |
+| `test_cancel_someone_elses_cancelled_booking_gives_404` | 404, not 409 `ALREADY_CANCELLED` (error order in api.md) | FR-CANC-02 | |
 | `test_cancel_cancelled_booking_of_started_event_gives_already_cancelled` | 409 `ALREADY_CANCELLED`, not `EVENT_STARTED` (error order in api.md) | FR-CANC-04 | |
 | `test_cancel_unknown_booking` | 404 | FR-CANC-01 | |
 

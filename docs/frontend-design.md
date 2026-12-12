@@ -334,7 +334,7 @@ The same clock as the dashboard hides Cancel when an event starts while the page
 | Cancel running | Both buttons in the confirm dialog disabled, text "Cancelling…" |
 | 409 `ALREADY_CANCELLED` | Alert: "This booking was already cancelled." The list reloads. |
 | 409 `EVENT_STARTED` | Alert: "This event has started, so the booking can no longer be cancelled." The list reloads. |
-| 403 `FORBIDDEN` | Alert: "You can only cancel your own bookings." This should not happen from this page. |
+| 404 `NOT_FOUND` | Alert: "This booking could not be found." The list reloads. Someone else's booking also gives 404 (decision 115), and should not happen from this page. |
 
 ### 4.6 Admin event forms
 

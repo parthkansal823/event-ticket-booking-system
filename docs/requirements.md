@@ -92,7 +92,7 @@ The limit of 100000 seats is a business rule, chosen so that numbers stay realis
 ### Cancellation
 
 - **FR-CANC-01:** A user can cancel their own confirmed booking before the event starts. Its status becomes `cancelled` and its tickets return to the seats available.
-- **FR-CANC-02:** Cancelling someone else's booking is rejected. This also applies to an admin.
+- **FR-CANC-02:** Cancelling someone else's booking is rejected with 404, as if it did not exist, so nobody can find out which booking IDs exist. This also applies to an admin.
 - **FR-CANC-03:** Cancelling after the event has started is rejected.
 - **FR-CANC-04:** Cancelling a booking twice is rejected, and the seats are not returned a second time.
 
