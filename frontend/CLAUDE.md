@@ -103,8 +103,9 @@ Folders as in frontend-design.md section 9.
 - Dates: show with `Intl` in local time. Send with `toISOString()` (ends in Z).
 - Token and user live in memory only. Never localStorage, sessionStorage or a JS cookie.
 - Messages come from `error.code` through `api/errorMessages.ts`. Unknown codes
-  get the general message. `METHOD_NOT_ALLOWED`, `HTTP_ERROR` and `INTERNAL_ERROR`
-  also get the general message.
+  get the general message. `METHOD_NOT_ALLOWED` and `HTTP_ERROR` also get the general
+  message. `INTERNAL_ERROR` has its own: "Something went wrong on our side. Please try
+  again." (decision 110, F-51).
 - Limits live in `lib/limits.ts` and must match api.md.
 - Request bodies send exactly the fields api.md lists (register: name, email,
   password; edit event: no seats). The API rejects any extra field with 422.
