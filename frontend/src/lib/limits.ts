@@ -6,3 +6,5 @@ export const PASSWORD_MIN = 8
 export const PASSWORD_MAX_BYTES = 72
 export const EVENT_CODE_MAX = 50
 export const EVENT_TEXT_MAX = 200
+// A string, because money never goes through Number.
+export const PRICE_MAX = '99999999.99'

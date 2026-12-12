@@ -5,7 +5,9 @@ import {
   NAME_MAX,
   PASSWORD_MAX_BYTES,
   PASSWORD_MIN,
+  PRICE_MAX,
 } from './limits'
+import { isMinPriceAfterMax, isValidPrice } from './money'
 
 // Counts characters (code points), as the API's Python len() does; .length would count an emoji twice.
 function charCount(text: string): number {
@@ -49,4 +51,12 @@ export function validateEventName(name: string): string | undefined {
 
 export function validateVenue(venue: string): string | undefined {
   return checkTrimmedText(venue, EVENT_TEXT_MAX, 'Enter the venue.')
+}
+
+// The format check also refuses a minus sign, so the price cannot be below 0.
+export function validateEventPrice(price: string): string | undefined {
+  if (!isValidPrice(price) || isMinPriceAfterMax(price, PRICE_MAX)) {
+    return `Enter a price from 0 to ${PRICE_MAX}, with at most two decimals.`
+  }
+  return undefined
 }

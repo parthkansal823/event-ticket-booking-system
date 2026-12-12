@@ -438,7 +438,7 @@ One row is one test and one RED/GREEN cycle, in build order. "Now" sections use 
 | Name length counts characters like the API, not UTF-16 units ("😀" x 100 is ok) | FR-AUTH-03 | Done |
 | Password over 72 bytes is too long, counted in bytes ("क" x 24 ok, "क" x 25 too long) | FR-AUTH-03 | Done |
 | Event code is 1 to 50, name and venue 1 to 200 characters after trimming | FR-EVT-04, FR-EVT-23 | Done |
-| Event price is 0 to 99999999.99 with at most two decimals ("0" ok, "99999999.99" ok, "100000000.00" too big) | FR-EVT-04, FR-EVT-23 | |
+| Event price is 0 to 99999999.99 with at most two decimals ("0" ok, "99999999.99" ok, "100000000.00" too big) | FR-EVT-04, FR-EVT-23 | Done |
 | Event seats are a whole number from 0 to 100000 | FR-EVT-04, FR-EVT-23 | |
 | Tickets are a whole number from 1 to the smaller of seats left and 100000 | FR-BOOK-02, FR-BOOK-03 | |
 | Seats to add keep the new total at most 100000 | FR-EVT-14, FR-EVT-22 | |
