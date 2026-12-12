@@ -40,3 +40,9 @@ def test_page_has_exactly_the_agreed_keys(client, url):
     page = get_page(client, url)
 
     assert set(page) == {"items", "total", "limit", "offset"}
+
+
+def test_page_uses_defaults_without_parameters(client, url):
+    page = get_page(client, url)
+
+    assert (page["limit"], page["offset"]) == (20, 0)

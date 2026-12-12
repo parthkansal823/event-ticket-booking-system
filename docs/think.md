@@ -944,6 +944,7 @@ Each test, with its commit and how it was shown to fail:
 
 Each test, with its commit and how it was shown to fail:
 - `test_page_has_exactly_the_agreed_keys`: passed at once, because `EventPage` was built with the four keys in the list section. On a copy with an extra `page` key it failed for both URLs with `{…, 'page'} == {…}`.
+- `test_page_uses_defaults_without_parameters`: passed at once, because the fixed page of the list section used `PAGE_LIMIT_DEFAULT` and offset 0. On a copy with a default of 10 it failed with `(10, 0) == (20, 0)`.
 <!-- end of decision 111 -->
 
 ## Mistakes and corrections
