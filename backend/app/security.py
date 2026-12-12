@@ -22,8 +22,9 @@ def verify_password(password: str, password_hash: str) -> bool:
     return bcrypt.checkpw(password.encode(), password_hash.encode())
 
 
-def create_access_token(user_id: int) -> str:
-    issued_at = datetime.now(UTC)
+def create_access_token(user_id: int, now: datetime | None = None) -> str:
+    """Pass `now` only in tests, to make a token as if at another time."""
+    issued_at = now or datetime.now(UTC)
     claims = {"sub": str(user_id), "iat": issued_at, "exp": issued_at + ACCESS_TOKEN_LIFETIME}
     return jwt.encode(claims, settings.jwt_secret, algorithm="HS256")
 
@@ -32,6 +33,6 @@ def read_access_token(token: str) -> int:
     """Check the token's signature and expiry, and return the user ID it was made for."""
     try:
         claims = jwt.decode(token, settings.jwt_secret, algorithms=["HS256"])
-    except jwt.InvalidSignatureError as error:
+    except (jwt.InvalidSignatureError, jwt.ExpiredSignatureError) as error:
         raise InvalidToken from error
     return int(claims["sub"])
