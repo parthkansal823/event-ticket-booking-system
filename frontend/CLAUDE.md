@@ -1,0 +1,113 @@
+# Frontend rules (Event Ticket Booking System)
+
+This file is for the frontend session. It adds to the root CLAUDE.md.
+
+Read first:
+- docs/frontend-design.md: how the app looks and works
+- docs/api.md: the API contract (endpoints, fields, error codes)
+- docs/test-plan.md, Step 5: the frontend tests, including "Added from the frontend design"
+- the root CLAUDE.md
+
+## Where we work
+- This is the `frontend` branch, in its own worktree. The backend is built in parallel
+  on `main`. Parth merges `main` into `frontend` after each backend section.
+- Code: work only in `frontend/`. Never edit `backend/`.
+- Keep the docs up to date as the backend does, with these limits so the two
+  branches merge cleanly:
+  - `docs/think.md`: add frontend decisions only in the "Frontend decisions" section
+    at the end of the file (create it if missing), numbered F-1, F-2, ... Never
+    change the backend's numbered decisions. Mistakes go in the same section.
+  - `docs/test-plan.md`: change only Step 5 rows (status, names, new frontend tests).
+  - `docs/frontend-design.md`: yours; keep it matching the code.
+  - `docs/api.md`, `docs/requirements.md`, `docs/DBdesign.md`: the API contract.
+    Never change them yourself. If the frontend needs something the API does not
+    give, stop and ask Parth.
+
+## What to build now (in this order)
+1. Scaffold: Vite, React, TypeScript, Tailwind v4, router, Vitest, one smoke test
+2. `lib/`: money, dates, limits
+3. API client and errorMessages
+4. Session, Register, Login, Header, Logout, ProtectedRoute
+5. Root users page
+
+Do NOT start the dashboard, admin forms, booking or My Bookings yet. Their backend
+is still being built. Wait until Parth says so.
+Extras (sort, the 30-second clock, filters in the URL) come last, only when asked.
+
+## Workflow (TDD)
+- One test, one cycle. RED: write the test, run it, check it fails for the right
+  reason, commit `test: ...`. GREEN: minimum code, run the tests, commit `feat: ...`.
+  REFACTOR only if needed, tests stay green, commit `refactor: ...`.
+- During a cycle run only the test file you are working on. Run the whole suite,
+  lint and type check at the end of each section.
+- A test that passes at once: for auth, session, money and dates, break the code
+  in a copy to prove the test can fail, then restore it. Say so in the commit.
+- Keep going without asking while RED and GREEN follow the plan.
+  Stop only for: a design question, docs that disagree, a change that alters
+  behaviour or docs, or an unexpected failure.
+- At the end of each section, give a short summary: tests, commits, decisions, what is left.
+- Record every test like the backend does: mark it "Done" in the test plan, and write
+  in think.md (Frontend decisions) the RED reason, the commit hashes and subjects, and
+  for tests that passed at once, how the copy check failed.
+
+## Git
+- Commit after every step yourself. Never `git push`: Parth pushes to GitHub.
+- `git add` only the files you changed, by name. Never `git add .` or a whole folder.
+- Every commit ends with one blank line, then exactly:
+  `Co-authored-by: Claude <noreply@anthropic.com>`
+
+## Stack
+React, Vite, TypeScript (strict), Tailwind v4 (`@theme`, no config file),
+react-router-dom, Vitest, React Testing Library, user-event, jsdom.
+No other UI, form, state or date library without asking.
+
+## Structure and layers
+Folders as in frontend-design.md section 9.
+- `api/` knows HTTP only. `session/` knows who is logged in.
+- `features/` holds pages. `components/` and `lib/` never call the API.
+- Every request goes through `api/client.ts`. Pages never call `fetch`.
+
+## Tests
+- Mock the `api/` modules in component tests. Mock `fetch` only in client tests.
+- Find elements by role and label (`getByRole`, `getByLabelText`), never by class or test id.
+- No snapshot tests. Test what the user sees and does.
+- Check the mapped error text, never the server's `message`.
+- Fixed time zone in the test setup. Pass the clock in; never rely on the real time.
+- With fake timers: `userEvent.setup({ advanceTimers: vi.advanceTimersByTime })`.
+- Shared sample data in `src/test/fixtures.ts`.
+
+## Code rules
+- Money: prices stay strings. Use BigInt cents in `lib/money.ts`.
+  Never `Number()` or `parseFloat()` on money. Show ₹ with Indian grouping.
+- Dates: show with `Intl` in local time. Send with `toISOString()` (ends in Z).
+- Token and user live in memory only. Never localStorage, sessionStorage or a JS cookie.
+- Messages come from `error.code` through `api/errorMessages.ts`. Unknown codes
+  get the general message. `METHOD_NOT_ALLOWED`, `HTTP_ERROR` and `INTERNAL_ERROR`
+  also get the general message.
+- Limits live in `lib/limits.ts` and must match api.md.
+- Request bodies send exactly the fields api.md lists (register: name, email,
+  password; edit event: no seats). The API rejects any extra field with 422.
+- Return address after login only through `location.state`, and only a path that
+  starts with "/" and not "//".
+- On 401 `INVALID_TOKEN`: clear the session and open login with
+  "Your session has ended. Please log in again."
+- On 403: show "You no longer have permission for this action." and reload the
+  user with `GET /auth/me`.
+- Never `dangerouslySetInnerHTML`. Never log tokens, headers or request bodies.
+- Small components, clear names, comments only for "why".
+
+## UI rules
+- Tailwind classes only, colours from the design's palette.
+- Every field has a visible label. Error alerts use `role="alert"`.
+- Visible focus ring on everything. Never `outline-none` without a replacement.
+- Disabled buttons keep text that says why ("Sold out", "Started").
+- Buttons at least 44px. Mobile first. No sideways scroll at 360px.
+
+## Commands (from frontend/)
+- `npm test`, `npm run build`, `npm run lint`, `npx tsc --noEmit`: all must pass at
+  the end of a section.
+- Dev server on `0.0.0.0:5173`. API address from `VITE_API_BASE_URL`
+  (`.env.example` has `http://localhost:8000/api`).
+
+## History
+At the end of every session, Parth runs `/export` into `prompts/`.
