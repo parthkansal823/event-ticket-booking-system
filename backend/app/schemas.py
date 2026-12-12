@@ -11,6 +11,7 @@ from pydantic import (
     PlainSerializer,
     StringConstraints,
     field_validator,
+    model_validator,
 )
 
 from app.limits import (
@@ -46,6 +47,8 @@ EventVenue = Annotated[
 
 
 # Lowercase only, the same five as the ck_events_category_valid check.
+# An event's price, and a price to search by.
+EventPrice = Annotated[Decimal, Field(ge=0, le=EVENT_PRICE_MAX, decimal_places=2)]
 EventCategory = Literal["concert", "conference", "sports", "theatre", "other"]
 
 
@@ -104,7 +107,7 @@ class EventUpdateRequest(BaseModel):
     venue: EventVenue
     category: EventCategory
     starts_at: AwareDatetime
-    price: Annotated[Decimal, Field(ge=0, le=EVENT_PRICE_MAX, decimal_places=2)]
+    price: EventPrice
 
     @field_validator("starts_at")
     @classmethod
@@ -130,6 +133,11 @@ class EventSearchQuery(BaseModel):
 
     name: str | None = None
     venue: str | None = None
+    category: EventCategory | None = None
+    date_from: AwareDatetime | None = None
+    date_to: AwareDatetime | None = None
+    price_min: EventPrice | None = None
+    price_max: EventPrice | None = None
 
     @field_validator("name", "venue")
     @classmethod
@@ -139,6 +147,15 @@ class EventSearchQuery(BaseModel):
         Pydantic runs this only for a value that was sent, never for the default None.
         """
         return text.strip() or None
+
+    @model_validator(mode="after")
+    def ranges_not_reversed(self) -> "EventSearchQuery":
+        # "is not None", because a price of 0 is a real end of a range.
+        for low, high in (("date_from", "date_to"), ("price_min", "price_max")):
+            low_value, high_value = getattr(self, low), getattr(self, high)
+            if low_value is not None and high_value is not None and low_value > high_value:
+                raise ValueError(f"{low} must not be after {high}")
+        return self
 
 
 class EventResponse(BaseModel):

@@ -843,6 +843,8 @@ frontend/
 
 ## 10. Test mapping
 
+**The list of frontend tests is `test-plan.md` Step 5 (decision 110).** It is the only list, and only the frontend session changes it. The tables below say which component or module each kind of test uses. Their test names are older and may not match the plan word for word.
+
 Frontend tests use Vitest and React Testing Library, with the API modules mocked (test-plan "Test setup"). They find elements by role and label. Each admin button is found by its own accessible name, such as `getByRole("button", { name: "Delete Rock Night" })`, which stays the same when it is disabled. Book is found by its visible text: "Book", "Sold out" or "Started".
 
 ### Step 5 tests from the plan

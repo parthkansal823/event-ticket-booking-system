@@ -879,7 +879,21 @@ Each test, with its commit and how it was shown to fail:
   - A search of one or two characters has no trigram to look up, so it gains nothing from these indexes (`DBdesign.md`).
 - `test_search_treats_wildcards_as_text` (`%`, `_`, `\`): RED in `688f449` (test: add failing test for search wildcards treated as text), GREEN in `d21eef6` (feat: match search wildcards as plain text). `%` and `_` returned every event. `\` returned no event: the pattern `%\%` escaped its last `%`, so it looked for names ending in `%`. Claude had expected names containing `%`, but either way the cause is the unescaped `\`. GREEN: `contains()` in the repository escapes `\` first, then `%` and `_`, and `ILIKE` gets `escape="\"`. Escaping `\` first keeps the backslashes added for `%` and `_` single.
 - `test_search_treats_blank_text_as_no_filter` (name, venue; empty, spaces): RED in `4aff085` (test: add failing test for blank search text), GREEN in `f28b17c` (feat: treat blank search text as no filter): the two spaces cases failed with `[] == ['ROCK-01', 'JAZZ-01']`, because they searched for three spaces. The empty cases already passed, since `ILIKE '%%'` matches every name. GREEN: a `field_validator` on `name` and `venue` strips the text and turns empty text into `None`. Its first version also had an `if text is None` branch, which coverage showed never runs: Pydantic does not validate a default, and a query string cannot send `None`. It was removed before the commit.
-<!-- end of decision 106 -->
+- `test_search_by_category`: RED `['ROCK-01', 'TALK-01'] == ['TALK-01']` in `6fdd350` (test: add failing test for searching events by category). GREEN in `f16efda` (feat: search upcoming events by category): `category` in `EventSearchQuery` uses the same `EventCategory` type as create, and `SearchFilters.category` is an exact match.
+- `test_search_rejects_unknown_category` (`festival`, `Concert`): passed at once, because search uses `EventCategory`. On a copy where `category` was any text, both failed with `200 == 422`.
+- `test_search_by_date_range_includes_both_ends`: RED `['EARLY-01', …, 'LATE-01'] == ['FROM-01', 'TO-01']` in `01491ed` (test: add failing test for searching events by date range), GREEN in `965ae05` (feat: search upcoming events by date range). Events one second outside each end show the ends are exact. GREEN: `date_from` and `date_to` as `AwareDatetime`, and `>=` and `<=` on `starts_at`.
+- `test_search_rejects_date_without_time_zone` (`date_from`, `date_to`): passed at once, because both are `AwareDatetime`. On a copy where they were plain `datetime`, both failed with `200 == 422`: PostgreSQL would have read the time in the session's time zone.
+- `test_search_accepts_date_to_with_milliseconds`: passed at once. On a copy that accepted only whole seconds in `date_to`, it failed with the 422 `date_to: must be whole seconds`. An event one second after the end is left out, so the end is still exact.
+- `test_search_by_price_range_includes_both_ends`: RED `['CHEAP-01', …, 'DEAR-01'] == ['MIN-01', 'MAX-01']` in `3f9cb6e` (test: add failing test for searching events by price range), GREEN in `7003948` (feat: search upcoming events by price range). Prices one cent outside each end show the ends are exact. GREEN: `price_min` and `price_max` as `Decimal`, and `>=` and `<=` on `price`.
+- `test_search_accepts_one_end_of_a_range` (`date_from`, `date_to`, `price_min`, `price_max`): passed at once, because each end is its own condition. On a copy that used a range only when both ends were given, all four failed with both events returned. The milliseconds test failed too, since it sends only `date_to`. The two tests with both ends still passed.
+- `test_search_rejects_reversed_range` (dates, prices): RED `200 == 422` in `b4a750b` (test: add failing test for a reversed search range). GREEN in `0e43375` (feat: reject a reversed search range): a `model_validator` on `EventSearchQuery` refuses a low end after the high end. Equal ends are allowed. It checks `is not None`, because a `price_min` of 0 is falsy in Python and would otherwise be skipped. The 422 message reads `body: price_min must not be after price_max`: the handler labels an error with no field as `body`, though this one is in the query string. Left for Parth to decide (API message).
+- `test_search_combines_filters`: passed at once, because every condition goes into one `WHERE` and SQLAlchemy joins them with `AND`. On a copy that joined the filters with `OR`, it failed with all three events returned.
+- `test_search_leaves_out_past_events`: passed at once, because `search_conditions` always starts with `starts_at > now`. On a copy without that condition, it failed with `['PAST-01', 'SOON-01'] == ['SOON-01']`.
+- **REFACTOR:** `f3b4038` (refactor: list upcoming events as a search with no filters). The list service calls `upcoming_page` with empty `SearchFilters`, the same function search uses, and the repository's own list and count functions are gone. All 192 tests stayed green.
+- `test_search_without_filters_returns_all_upcoming_events`: passed at once, because after the refactor the list is a search with no filters. It checks the codes and that the whole page equals `GET /events`. On a copy where a search with no filters returned an empty page, it failed with `[] == ['SOON-01', 'LATE-01']`, and the blank text test failed too, since blank text is no filter.
+- `test_search_without_matches_returns_empty_list`: passed at once, and checks the whole page. On a copy that raised `NotFound` when nothing matched, it failed with the 404 `NOT_FOUND` body.
+- `test_search_rejects_root`: passed at once, because the route had `require_member` from the start (decision 94). On a copy without it, it failed with `200 == 403`.
+- `test_search_rejects_missing_token`: passed at once. On the same copy it failed with `200 == 401`.
 
 ### 107. The frontend is built in parallel, on its own branch
 
@@ -890,6 +904,39 @@ Each test, with its commit and how it was shown to fail:
 - **Why a separate worktree:** two people committing in one working tree can mix each other's changes into a commit, and can collide on git's `index.lock`. On OneDrive, git has already shown one passing error (decision 105 section).
 - **Also:** from now on Claude's `git add` names each file, never a whole folder. `CLAUDE.md` says so.
 - **Cost:** the build order in `CLAUDE.md` no longer runs strictly one step after another, so it now says how the frontend fits in.
+
+### 108. The repository gets its own search filters, and which choices Claude asks about
+
+- **Decided by:** Parth, after Claude listed the choices it had made alone in the search section.
+- **Layers:** the router reads `EventSearchQuery` from the query string. The service builds a `SearchFilters` dataclass from it, and the repository takes only `SearchFilters`. The database layer should not know the API's request schema. Done as a refactor in `c1f8b2f` (refactor: give the repository its own search filters), with all 176 tests green. Until then the repository imported `EventSearchQuery`, from `e460dfe` (feat: search upcoming events by part of the venue).
+- **Which choices Claude asks about:** only those about layers, the API, the docs, data or security. Claude makes smaller choices itself, such as a helper's shape or which validator to use, and lists them in the section summary. `CLAUDE.md` says so.
+- **Why:** Claude had made a layer choice (the repository taking an API schema) without asking, while asking about small things would slow every section down.
+
+### 109. Two fixes after the search section
+
+- **Decided by:** Parth, from two questions in the search summary.
+- **Where a whole-request error is:** an error that belongs to no single field, such as a reversed range, was labelled `body:` even when it came from the query string. The handler now uses the error's own location (`query` or `body`) in that case. Errors in a body read the same as before. Test: `test_reversed_range_message_names_the_query`.
+- **Price filters:** `price_min` and `price_max` take the event price rules: 0 to 99999999.99, at most two decimals. `frontend-design.md` Q15 already expects this. One parametrized test: `test_search_rejects_price_filter_over_limits`.
+- **Open:** Q15 also gives `name` and `venue` a 200 character limit. Parth asked only about prices, so Claude asks before adding it.
+
+Each test, with its commit and how it was shown to fail:
+- `test_reversed_range_message_names_the_query`: RED `'body: price_min must not be after price_max' == 'query: …'` in `6145d2f` (test: add failing test for the location in a whole-query error). GREEN in `03047d0` (feat: label a whole-query error with query, not body): the validation handler labels an error with no field by its location, `loc[0]`, instead of the fixed word `body`. A whole-body error has `loc[0] == "body"`, so it reads as before.
+- `test_search_rejects_price_filter_over_limits` (`price_min`, `price_max`; negative, over the maximum, three decimals): RED in `466348b` (test: add failing test for price filters over the limits), GREEN in `9611118` (feat: apply the event price rules to price filters): all six failed with `200 == 422`. GREEN: one type, `EventPrice`, for an event's price and both price filters, so the rules are written once.
+<!-- end of decision 109 -->
+
+### 110. One list of frontend tests
+
+- **Decided by:** Parth. He and ChatGPT wrote a frontend checklist (16 sections, 0 Scaffold to 15 Extras). Claude matched it against the docs and suggested changes. Parth agreed to all of them.
+- **What changed from the checklist:**
+  - Sort order and "Book becomes disabled when the event starts while the page is open" moved out of Extras, into Dashboard and Booking. They are requirements (FR-UI-11, FR-UI-13, FR-UI-06), not extras.
+  - "Moving to the next page keeps the filters" also keeps the sort order (FR-UI-11).
+  - `INTERNAL_ERROR` keeps its own message, "Something went wrong on our side. Please try again.", as decided with decision 101. Only `METHOD_NOT_ALLOWED` and `HTTP_ERROR` get the general message.
+  - "Every error code has its own message" became "maps to a message", since some codes share the general one.
+  - Lines with two behaviours were split: the parsed body and 204; loading, "only root" and error on the users page; an admin sees the controls and a user does not; Next/Previous loading and being disabled; the local start time on the dashboard; the 403 message and the 403 reload. The last keeps "hides the controls the role lost", which Parth had asked to keep before.
+  - Step 6's four frontend tests are section 16 of Step 5. Step 6 only points there.
+- **Kept from the checklist and new to the plan:** several 401s log out once, no token in the console, the Not found page, `/login` sends a logged-in person home, and the `lib` tests.
+- **Where the list lives:** `test-plan.md` Step 5 is the only list. The checklist is not committed, and Parth deletes it. `frontend-design.md` section 10 keeps its component mapping with a note that points to the plan.
+- **Who changes it:** from now on only the frontend session changes the Step 5 rows. The backend session does not touch them, so the `main` and `frontend` branches do not conflict in `test-plan.md`.
 
 ## Mistakes and corrections
 

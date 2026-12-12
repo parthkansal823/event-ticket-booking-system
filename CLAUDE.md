@@ -42,6 +42,7 @@ The frontend runs in parallel with Steps 3 and 4, on the `frontend` branch in it
 - RED: write the test and show the failure. GREEN: minimum code to pass, run ALL tests. REFACTOR: if needed, tests stay green. Commit after each step.
 - When the RED and GREEN follow the test plan and the docs, do not stop between tests: work through the whole section of the test plan, one test per cycle, and show each failure.
 - Stop and ask only for: a design question (an improvement Claude wants to suggest counts as one), a conflict between docs, or a test that fails or passes for an unexpected reason.
+- A design question is one about layers, the API, the docs, data or security. Claude makes smaller choices itself, such as a helper's shape or which validator to use, and lists them in the section summary.
 - At the end of each section, stop and give a summary: every test with its RED, GREEN and commits, what was checked on a copy, and anything found.
 - A test that passes as soon as it is written must be checked on a temporary copy of the code that breaks the rule. It must fail there for that reason. Restore the code afterwards.
 - One behaviour per test. Several inputs that break the same rule are one parametrized test.
