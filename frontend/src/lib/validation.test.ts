@@ -33,3 +33,11 @@ test.each([
 ])('validatePassword for $id gives $error', ({ password, error }) => {
   expect(validatePassword(password)).toBe(error)
 })
+
+// "क" is 3 bytes in UTF-8: 24 of them are 72 bytes, 25 are 75.
+test.each([
+  { id: '72 bytes', password: 'क'.repeat(24), error: undefined },
+  { id: '75 bytes', password: 'क'.repeat(25), error: 'This password is too long.' },
+])('validatePassword for $id gives $error', ({ password, error }) => {
+  expect(validatePassword(password)).toBe(error)
+})
