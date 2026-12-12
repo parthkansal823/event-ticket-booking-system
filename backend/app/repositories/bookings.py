@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.models import Booking, Event
 
@@ -19,6 +19,8 @@ def list_user_bookings(db: Session, user_id: int, limit: int, offset: int) -> li
     query = (
         select(Booking)
         .where(Booking.user_id == user_id)
+        # The page's events in one more query, not one query per booking.
+        .options(selectinload(Booking.event))
         # Bookings made in one transaction share booked_at; the ID keeps their order fixed.
         .order_by(Booking.booked_at.desc(), Booking.id.desc())
         .limit(limit)
