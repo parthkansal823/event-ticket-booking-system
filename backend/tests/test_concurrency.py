@@ -108,6 +108,34 @@ def test_simultaneous_booking_and_add_seats_keep_both(api, clean_database, monke
     assert stored_tickets(event_id) == (5, 5)
 
 
+def test_simultaneous_booking_and_add_seats_keep_the_limit(api, clean_database, monkeypatch):
+    # 99990 seats and no bookings. After a booking of 10: 99980 seats + 10 tickets = 99990,
+    # so 11 more would make 100001.
+    event_id = save_event(seats_available=99990)
+    setup = TestClient(api)
+    user = token_for_role(setup, "user")
+    admin = token_for_role(setup, "admin", email="admin@example.com")
+    slow_down_saving_bookings(monkeypatch)
+
+    def book_ten(client):
+        url = f"{EVENTS_URL}/{event_id}/book"
+        return client.post(url, json={"tickets": 10}, headers=auth_header(user))
+
+    def add_eleven_seats(client):
+        # Sent while the booking holds the row and waits, so the booked tickets are only
+        # visible to a count made after the lock.
+        time.sleep(0.1)
+        url = f"{EVENTS_URL}/{event_id}/add-seats"
+        return client.post(url, json={"seats": 11}, headers=auth_header(admin))
+
+    booked, added = run_together(api, [book_ten, add_eleven_seats])
+
+    assert booked.status_code == 201, booked.json()
+    assert added.status_code == 409, added.json()
+    assert added.json()["error"]["code"] == "SEATS_LIMIT_EXCEEDED"
+    assert saved_event(event_id).seats_available == 99980
+
+
 def test_simultaneous_cancels_return_seats_once(api, clean_database, monkeypatch):
     event_id = save_event(seats_available=10)
     setup = TestClient(api)
