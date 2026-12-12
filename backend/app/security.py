@@ -32,7 +32,13 @@ def create_access_token(user_id: int, now: datetime | None = None) -> str:
 def read_access_token(token: str) -> int:
     """Check the token's signature and expiry, and return the user ID it was made for."""
     try:
-        claims = jwt.decode(token, settings.jwt_secret, algorithms=["HS256"])
-    except (jwt.InvalidSignatureError, jwt.ExpiredSignatureError, jwt.DecodeError) as error:
+        claims = jwt.decode(
+            token,
+            settings.jwt_secret,
+            # Only HS256, so a token cannot choose "none" or another algorithm.
+            algorithms=["HS256"],
+            options={"require": ["sub", "exp", "iat"]},
+        )
+        return int(claims["sub"])
+    except (jwt.InvalidTokenError, ValueError) as error:  # ValueError: a sub that is not a number.
         raise InvalidToken from error
-    return int(claims["sub"])
