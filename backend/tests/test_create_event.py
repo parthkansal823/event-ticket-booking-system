@@ -290,3 +290,15 @@ def test_create_event_accepts_values_at_the_limits(client):
     body = response.json()
     body.pop("id")
     assert body == details
+
+
+def test_create_event_rejects_negative_seats(client):
+    token = token_for_role(client, "admin")
+
+    response = client.post(
+        EVENTS_URL, json=event_details(seats_available=-1), headers=auth_header(token)
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert event_count() == 0
