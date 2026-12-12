@@ -190,3 +190,13 @@ def test_booking_rejects_started_event(client):
 
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "EVENT_STARTED"
+
+
+def test_booking_started_event_checks_start_before_seats(client):
+    event_id = save_event(starts_at=datetime.now(UTC) - timedelta(minutes=1), seats_available=1)
+    token = token_for_role(client, "user")
+
+    response = client.post(book_url(event_id), json={"tickets": 2}, headers=auth_header(token))
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EVENT_STARTED"
