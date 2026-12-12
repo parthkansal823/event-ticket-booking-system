@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.errors import EventCodeTaken
 from app.models import Event
+from app.schemas import EventSearchQuery
 
 
 def add_event(
@@ -69,11 +70,11 @@ def delete_event(db: Session, event: Event) -> None:
 
 
 def search_upcoming_events(
-    db: Session, now: datetime, limit: int, offset: int, name: str | None
+    db: Session, now: datetime, limit: int, offset: int, filters: EventSearchQuery
 ) -> list[Event]:
     query = (
         select(Event)
-        .where(*search_conditions(now, name))
+        .where(*search_conditions(now, filters))
         .order_by(Event.starts_at)
         .limit(limit)
         .offset(offset)
@@ -81,13 +82,15 @@ def search_upcoming_events(
     return list(db.scalars(query))
 
 
-def count_search_upcoming_events(db: Session, now: datetime, name: str | None) -> int:
-    query = select(func.count()).select_from(Event).where(*search_conditions(now, name))
+def count_search_upcoming_events(db: Session, now: datetime, filters: EventSearchQuery) -> int:
+    query = select(func.count()).select_from(Event).where(*search_conditions(now, filters))
     return db.scalar(query)
 
 
-def search_conditions(now: datetime, name: str | None) -> list:
+def search_conditions(now: datetime, filters: EventSearchQuery) -> list:
     conditions = [Event.starts_at > now]
-    if name is not None:
-        conditions.append(Event.name.ilike(f"%{name}%"))
+    if filters.name is not None:
+        conditions.append(Event.name.ilike(f"%{filters.name}%"))
+    if filters.venue is not None:
+        conditions.append(Event.venue.ilike(f"%{filters.venue}%"))
     return conditions

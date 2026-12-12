@@ -84,8 +84,8 @@ def search_upcoming_events(db: Session, filters: EventSearchQuery) -> EventPage:
     now = datetime.now(UTC)
     limit, offset = PAGE_LIMIT_DEFAULT, 0
     return EventPage(
-        items=events.search_upcoming_events(db, now, limit, offset, filters.name),
-        total=events.count_search_upcoming_events(db, now, filters.name),
+        items=events.search_upcoming_events(db, now, limit, offset, filters),
+        total=events.count_search_upcoming_events(db, now, filters),
         limit=limit,
         offset=offset,
     )

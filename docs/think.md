@@ -871,7 +871,8 @@ Each test, with its commit and how it was shown to fail:
 - **Plan for the section:** the route has `require_member` from the start (decision 94), results are ordered by start time, and the page is 20 from 0 until the pages section. The trigram indexes come in a `perf:` commit after the venue test, with `EXPLAIN` and `enable_seqscan = off`. When search without filters is the list's query, the list calls search (FR-SRCH-06).
 
 Each test, with its commit and how it was shown to fail:
-- `test_search_by_part_of_name`: RED `405 == 200` in `450d018` (test: add failing test for searching events by part of the name), because `/events/search` matched `/events/{event_id}`, which has only `PUT` and `DELETE`. GREEN: `EventSearchQuery` read from the query string with `Query()`, `GET /events/search` with `require_member`, and `search_conditions` in the repository with `ILIKE` on the name. The search route comes before the `/{event_id}` routes. `save_event` now takes other fields too.
+- `test_search_by_part_of_name`: RED `405 == 200` in `450d018` (test: add failing test for searching events by part of the name), GREEN in `2e36498` (feat: search upcoming events by part of the name), because `/events/search` matched `/events/{event_id}`, which has only `PUT` and `DELETE`. GREEN: `EventSearchQuery` read from the query string with `Query()`, `GET /events/search` with `require_member`, and `search_conditions` in the repository with `ILIKE` on the name. The search route comes before the `/{event_id}` routes. `save_event` now takes other fields too.
+- `test_search_by_part_of_venue`: RED `['ROCK-01', 'JAZZ-01'] == ['JAZZ-01']` in `5759835` (test: add failing test for searching events by part of the venue), because the venue was ignored. GREEN: a `venue` filter. The repository now takes the whole `EventSearchQuery`, since more filters are coming.
 <!-- end of decision 106 -->
 
 ## Mistakes and corrections

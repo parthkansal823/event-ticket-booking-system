@@ -129,6 +129,7 @@ class EventSearchQuery(BaseModel):
     """Search filters, read from the query string. Every filter is optional."""
 
     name: str | None = None
+    venue: str | None = None
 
 
 class EventResponse(BaseModel):
