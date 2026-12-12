@@ -64,9 +64,9 @@ Extras (sort, the 30-second clock, filters in the URL) come last, only when aske
   Conflicts: Step 5 rows of `test-plan.md`, the Frontend decisions in `think.md`,
   `frontend-design.md` and `frontend/` keep the frontend side; everything else takes
   `main`. Show the merge commit in the summary.
-- `frontend` -> `main`: only once, at the very end, by Claude, as a GitHub pull
-  request merged with "Create a merge commit". Opening it needs a push, which the
-  rule above forbids: ask Parth then (F-25).
+- `frontend` -> `main`: only once, at the very end. Parth pushes and opens the
+  GitHub pull request from the host ("Create a merge commit"). Claude never pushes
+  and does not ask about it (F-25).
 - `git add` only the files you changed, by name. Never `git add .` or a whole folder.
 - Every commit ends with one blank line, then exactly:
   `Co-authored-by: Claude <noreply@anthropic.com>`
