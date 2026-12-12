@@ -64,6 +64,7 @@ Extras (sort, the 30-second clock, filters in the URL) come last, only when aske
 ## Stack
 React, Vite, TypeScript (strict), Tailwind v4 (`@theme`, no config file),
 react-router-dom, Vitest, React Testing Library, user-event, jsdom.
+Lint: oxlint (`npm run lint`), not ESLint (think.md F-6).
 No other UI, form, state or date library without asking.
 
 ## Structure and layers
@@ -109,6 +110,8 @@ Folders as in frontend-design.md section 9.
 - Buttons at least 44px. Mobile first. No sideways scroll at 360px.
 
 ## Commands (from frontend/)
+- In the sandbox, after every restart and before any npm command:
+  `bash scripts/sandbox-node-modules.sh` (think.md F-7).
 - `npm test`, `npm run build`, `npm run lint`, `npx tsc --noEmit`: all must pass at
   the end of a section.
 - Dev server on `0.0.0.0:5173`. API address from `VITE_API_BASE_URL`
