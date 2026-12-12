@@ -57,3 +57,24 @@ def test_seed_fails_when_a_setting_is_missing(client, root_settings, monkeypatch
 
     with SessionLocal() as db:
         assert not users.root_exists(db)
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [
+        pytest.param("ROOT_NAME", "   ", id="blank_name"),
+        pytest.param("ROOT_NAME", "a" * 101, id="name_over_100_characters"),
+        pytest.param("ROOT_EMAIL", "not-an-email", id="invalid_email"),
+        pytest.param("ROOT_PASSWORD", "short12", id="password_of_7_characters"),
+        pytest.param("ROOT_PASSWORD", "a" * 73, id="password_over_72_bytes"),
+    ],
+)
+def test_seed_rejects_invalid_settings(client, root_settings, monkeypatch, name, value):
+    monkeypatch.setenv(name, value)
+
+    with pytest.raises(SystemExit, match=name) as error:
+        main()
+
+    assert value not in str(error.value)
+    with SessionLocal() as db:
+        assert not users.root_exists(db)
