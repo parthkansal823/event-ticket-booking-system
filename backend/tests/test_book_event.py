@@ -1,5 +1,6 @@
 from datetime import UTC, datetime, timedelta
 
+import pytest
 from sqlalchemy import select
 
 from app.database import SessionLocal
@@ -101,3 +102,18 @@ def test_booking_rejects_missing_token(client):
 
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "INVALID_TOKEN"
+
+
+@pytest.mark.parametrize(
+    "body",
+    [{"tickets": 0}, {"tickets": -1}, {"tickets": 2.5}, {"tickets": "2"}, {"tickets": 100001}, {}],
+    ids=["zero", "negative", "fraction", "text", "over_maximum", "missing"],
+)
+def test_booking_rejects_invalid_ticket_number(client, body):
+    event_id = save_event(seats_available=100000)
+    token = token_for_role(client, "user")
+
+    response = client.post(book_url(event_id), json=body, headers=auth_header(token))
+
+    assert response.status_code == 422, response.json()
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
