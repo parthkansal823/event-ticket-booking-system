@@ -6,7 +6,7 @@ from app.errors import EventStarted, NotFound
 from app.limits import PAGE_LIMIT_DEFAULT
 from app.models import Event
 from app.repositories import events
-from app.schemas import EventCreateRequest, EventPage, EventUpdateRequest
+from app.schemas import AddSeatsRequest, EventCreateRequest, EventPage, EventUpdateRequest
 
 
 def normalize_code(code: str) -> str:
@@ -62,3 +62,10 @@ def delete_event(db: Session, event_id: int) -> None:
     event = get_event_to_change(db, event_id)
     events.delete_event(db, event)
     db.commit()
+
+
+def add_seats(db: Session, event_id: int, request: AddSeatsRequest) -> Event:
+    event = get_event_to_change(db, event_id)
+    event.seats_available += request.seats
+    db.commit()
+    return event

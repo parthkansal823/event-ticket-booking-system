@@ -118,6 +118,12 @@ class EventCreateRequest(EventUpdateRequest):
     seats_available: Annotated[int, Field(ge=0, le=SEATS_MAX)]
 
 
+class AddSeatsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    seats: int
+
+
 class EventResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
