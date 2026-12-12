@@ -272,3 +272,21 @@ def test_create_event_rejects_seats_over_100000(client):
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
     assert event_count() == 0
+
+
+def test_create_event_accepts_values_at_the_limits(client):
+    token = token_for_role(client, "admin")
+    details = event_details(
+        code="C" * 50,
+        name="N" * 200,
+        venue="V" * 200,
+        price="99999999.99",
+        seats_available=100000,
+    )
+
+    response = client.post(EVENTS_URL, json=details, headers=auth_header(token))
+
+    assert response.status_code == 201
+    body = response.json()
+    body.pop("id")
+    assert body == details
