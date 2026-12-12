@@ -1121,6 +1121,11 @@ Each test, with its commit and how it was shown to fail:
   - Re-read the booking with `populate_existing` after the lock, then check confirmed, then started.
   - `test_simultaneous_cancels_return_seats_once`: each cancel waits between finding the booking and locking the event. Copy checks, three runs each: the re-read without `populate_existing`, and no re-read. In both, the seats must come back twice.
 
+- **Parth's corrections to the plan:**
+  - The add-seats test must also hold a cancelled booking that the limit does not count, or a GREEN that adds up every booking would pass too. One request cannot show both, so the test sends two at the edge: with 99980 seats, 10 confirmed and 10 cancelled tickets, adding 11 must fail (confirmed tickets count) and adding 10 must succeed (cancelled ones do not). The two planned rows became one, `test_add_seats_limit_counts_confirmed_tickets_only`.
+  - Order: the test and GREEN, then a `perf:` commit for `ix_bookings_event_id` with EXPLAIN.
+  - Cancel has no 404 branch for a missing event after the lock: `bookings.event_id` is a RESTRICT foreign key, so the event of an existing booking cannot be gone. The branch would never run.
+
 Each test, with its commit and how it was shown to fail:
 <!-- end of decision 121 -->
 

@@ -212,8 +212,7 @@ Deleting an event that has bookings is tested in step 4.
 | `test_add_seats_rejects_total_over_100000` | 409 `SEATS_LIMIT_EXCEEDED`, and the seats do not change | FR-EVT-22 | Done |
 | `test_add_seats_to_started_event_checks_start_before_limit` | 409 `EVENT_STARTED` for a started event when the total would be over 100000 (error order in api.md) | FR-EVT-21 | Done |
 | `test_add_seats_accepts_total_of_100000` | 200 with 100000 seats | FR-EVT-22 | Done |
-| `test_add_seats_counts_booked_tickets_in_limit` | With 99990 seats left after a booking of 10, adding 10 gets 409 `SEATS_LIMIT_EXCEEDED` and the seats do not change (decision 121) | FR-EVT-22 | |
-| `test_add_seats_limit_ignores_cancelled_bookings` | A cancelled booking's tickets are already back in the seats, so they are not counted again: adding up to 100000 succeeds (decision 121) | FR-EVT-22 | |
+| `test_add_seats_limit_counts_confirmed_tickets_only` | 99980 seats, a confirmed booking of 10 and a cancelled booking of 10: adding 11 gets 409 `SEATS_LIMIT_EXCEEDED` and the seats do not change; adding 10 gives 100000 (decision 121) | FR-EVT-22 | |
 | `test_add_seats_to_unknown_event` | 404 | FR-EVT-13 | Done |
 
 ### Search: `tests/test_search_events.py`
