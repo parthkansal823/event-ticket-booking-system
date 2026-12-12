@@ -124,3 +124,14 @@ def test_cancel_twice_returns_seats_once(client):
         client.post(cancel_url(booking_id), headers=auth_header(token))
 
     assert saved_event(event_id).seats_available == 10
+
+
+def test_cancel_someone_elses_cancelled_booking_gives_404(client):
+    token_for_role(client, "user")
+    booking_id = save_booking(save_event(), status="cancelled")
+    other = token_for_role(client, "user", email="someone.else@example.com")
+
+    response = client.post(cancel_url(booking_id), headers=auth_header(other))
+
+    assert response.status_code == 404, response.json()
+    assert response.json()["error"]["code"] == "NOT_FOUND"
