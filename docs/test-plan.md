@@ -313,7 +313,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | `test_booking_started_event_checks_start_before_seats` | 409 `EVENT_STARTED` for a started event when there are not enough seats (error order in api.md) | FR-BOOK-04 | Done |
 | `test_booking_unknown_event` | 404 | FR-BOOK-01 | Done |
 | `test_total_price_is_price_times_tickets` | 3 × `99.99` = `"299.97"` | FR-BOOK-06, NFR-DATA-04 | Done |
-| `test_price_change_does_not_affect_existing_booking` | The total stays the same | FR-BOOK-06 | |
+| `test_price_change_does_not_affect_existing_booking` | The total stays the same | FR-BOOK-06 | Done |
 | `test_user_can_book_same_event_twice` | Two separate bookings | FR-BOOK-07 | |
 | `test_failed_booking_rolls_back_seats` | If saving the booking fails, seats stay the same | NFR-DATA-02 | |
 

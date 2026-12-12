@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 
 import pytest
 from sqlalchemy import select
@@ -219,3 +220,22 @@ def test_total_price_is_price_times_tickets(client):
 
     assert response.status_code == 201, response.json()
     assert response.json()["total_price"] == "299.97"
+
+
+def test_price_change_does_not_affect_existing_booking(client):
+    details = event_details(price="4500.00")
+    event_id = save_event(starts_at=datetime.fromisoformat(details["starts_at"]))
+    token = token_for_role(client, "user")
+    booked = client.post(book_url(event_id), json={"tickets": 2}, headers=auth_header(token))
+    assert booked.status_code == 201, booked.json()
+    admin = token_for_role(client, "admin", email="admin@example.com")
+    new_details = {key: value for key, value in details.items() if key != "seats_available"}
+    changed = client.put(
+        f"{EVENTS_URL}/{event_id}",
+        json=new_details | {"price": "5000.00"},
+        headers=auth_header(admin),
+    )
+    assert changed.status_code == 200, changed.json()
+
+    with SessionLocal() as db:
+        assert db.get(Booking, booked.json()["id"]).total_price == Decimal("9000.00")
