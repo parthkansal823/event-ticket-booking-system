@@ -79,6 +79,8 @@ class SearchFilters:
     category: str | None = None
     date_from: datetime | None = None
     date_to: datetime | None = None
+    price_min: Decimal | None = None
+    price_max: Decimal | None = None
 
 
 def search_upcoming_events(
@@ -111,6 +113,10 @@ def search_conditions(now: datetime, filters: SearchFilters) -> list:
         conditions.append(Event.starts_at >= filters.date_from)
     if filters.date_to is not None:
         conditions.append(Event.starts_at <= filters.date_to)
+    if filters.price_min is not None:
+        conditions.append(Event.price >= filters.price_min)
+    if filters.price_max is not None:
+        conditions.append(Event.price <= filters.price_max)
     return conditions
 
 

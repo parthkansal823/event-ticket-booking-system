@@ -89,6 +89,8 @@ def search_upcoming_events(db: Session, filters: EventSearchQuery) -> EventPage:
         category=filters.category,
         date_from=filters.date_from,
         date_to=filters.date_to,
+        price_min=filters.price_min,
+        price_max=filters.price_max,
     )
     return EventPage(
         items=events.search_upcoming_events(db, now, limit, offset, search),

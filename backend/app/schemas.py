@@ -133,6 +133,8 @@ class EventSearchQuery(BaseModel):
     category: EventCategory | None = None
     date_from: AwareDatetime | None = None
     date_to: AwareDatetime | None = None
+    price_min: Decimal | None = None
+    price_max: Decimal | None = None
 
     @field_validator("name", "venue")
     @classmethod
