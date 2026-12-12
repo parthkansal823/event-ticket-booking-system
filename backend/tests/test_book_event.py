@@ -239,3 +239,16 @@ def test_price_change_does_not_affect_existing_booking(client):
 
     with SessionLocal() as db:
         assert db.get(Booking, booked.json()["id"]).total_price == Decimal("9000.00")
+
+
+def test_user_can_book_same_event_twice(client):
+    event_id = save_event(seats_available=10)
+    token = token_for_role(client, "user")
+
+    first = client.post(book_url(event_id), json={"tickets": 2}, headers=auth_header(token))
+    second = client.post(book_url(event_id), json={"tickets": 3}, headers=auth_header(token))
+
+    assert (first.status_code, second.status_code) == (201, 201), (first.json(), second.json())
+    assert first.json()["id"] != second.json()["id"]
+    assert (first.json()["tickets"], second.json()["tickets"]) == (2, 3)
+    assert saved_event(event_id).seats_available == 5
