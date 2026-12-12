@@ -891,6 +891,13 @@ Each test, with its commit and how it was shown to fail:
 - **Also:** from now on Claude's `git add` names each file, never a whole folder. `CLAUDE.md` says so.
 - **Cost:** the build order in `CLAUDE.md` no longer runs strictly one step after another, so it now says how the frontend fits in.
 
+### 108. The repository gets its own search filters, and which choices Claude asks about
+
+- **Decided by:** Parth, after Claude listed the choices it had made alone in the search section.
+- **Layers:** the router reads `EventSearchQuery` from the query string. The service builds a `SearchFilters` dataclass from it, and the repository takes only `SearchFilters`. The database layer should not know the API's request schema. Done as a refactor in `c1f8b2f` (refactor: give the repository its own search filters), with all 176 tests green. Until then the repository imported `EventSearchQuery`, from `e460dfe` (feat: search upcoming events by part of the venue).
+- **Which choices Claude asks about:** only those about layers, the API, the docs, data or security. Claude makes smaller choices itself, such as a helper's shape or which validator to use, and lists them in the section summary. `CLAUDE.md` says so.
+- **Why:** Claude had made a layer choice (the repository taking an API schema) without asking, while asking about small things would slow every section down.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
