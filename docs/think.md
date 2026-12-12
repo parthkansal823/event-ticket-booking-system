@@ -973,7 +973,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_sort_orders_ties_by_id` (all four sorts; list and search): RED in `c1bdc39` (test: add failing test for sorting tied events by id), GREEN in `0624025` (feat: order tied events by id in every sort), with all events at the same time and price and the even IDs stored last. As decision 111 expected: `starts_at` passed through the index; `-starts_at` read the index backwards and gave `EV-10` first; `price` and `-price` gave storage order, `'EV-03' != 'EV-02'`. GREEN: `Event.id` after the sort column, always ascending. This also settles the tie order that `test_pages_show_each_event_once` relied on the index for.
 - `test_sort_continues_on_next_page`: passed at once. Price order is the reverse of start order, with pages of three. On a copy that dropped the sort after the first page, page two was `['EV-04', 'EV-05', 'EV-06']` instead of `['EV-03', 'EV-02', 'EV-01']`.
 - `test_sort_rejects_unknown_value` (`seats`, empty): passed at once, because `sort` was a `Literal` from its GREEN. On a copy where `sort` was any text, all four cases failed with `200 == 422`: the value was taken. With no events the items query is skipped, so the column lookup that would raise `KeyError` never ran.
-<!-- end of decision 112 -->
+- `test_search_sorts_only_matching_events`: passed at once. Rock and Jazz events are mixed, with the dearest event a Jazz one. On a copy whose items query used only the time condition, it failed with `'JAZZ-01' != 'ROCK-02'` at index 0.
 
 ## Mistakes and corrections
 

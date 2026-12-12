@@ -3,6 +3,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from tests.helpers import (
+    SEARCH_URL,
     auth_header,
     codes,
     get_page,
@@ -76,3 +77,21 @@ def test_sort_rejects_unknown_value(client, url, sort):
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_search_sorts_only_matching_events(client):
+    start = datetime.now(UTC) + timedelta(days=1)
+    for hours, (code, name, price) in enumerate(
+        [
+            ("ROCK-01", "Rock Night", "100.00"),
+            ("JAZZ-01", "Jazz Evening", "900.00"),
+            ("ROCK-02", "Rock Night", "300.00"),
+            ("JAZZ-02", "Jazz Evening", "200.00"),
+            ("ROCK-03", "Rock Night", "200.00"),
+        ]
+    ):
+        save_event(code=code, name=name, price=price, starts_at=start + timedelta(hours=hours))
+
+    page = get_page(client, SEARCH_URL, name="rock", sort="-price")
+
+    assert codes(page) == ["ROCK-02", "ROCK-03", "ROCK-01"]
