@@ -20,3 +20,8 @@ export function startOfLocalDay(day: string): string {
   const [year, month, date] = day.split('-').map(Number)
   return new Date(year, month - 1, date).toISOString()
 }
+
+export function endOfLocalDay(day: string): string {
+  const [year, month, date] = day.split('-').map(Number)
+  return new Date(year, month - 1, date, 23, 59, 59, 999).toISOString()
+}
