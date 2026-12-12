@@ -596,6 +596,12 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Choice:** `RoleChangeRequest.role` is a plain `str` for now. The plan in chat said `Literal["admin", "user"]`. The limit comes with `test_change_role_rejects_root_as_new_role`.
 - **Why:** Strict TDD: the first test only sends `admin`, so the limit is not needed yet. Adding it now would make the 422 test pass at once, and it would never be seen failing. Until then `root` or an unknown role reaches the database, where the one-root index or the `role_valid` check stops it with a 500.
 
+### 75. Ruff checks and formats the backend
+
+- **Decided by:** Parth asked for ruff. Claude chose the settings.
+- **Choice:** `ruff` is a dev dependency. `[tool.ruff]` in `pyproject.toml` sets only `line-length = 100`, the width the code already used. The rules are ruff's defaults. `AppError.headers` is now `ClassVar[dict[str, str]]`, because ruff warns about a mutable value shared by every instance (RUF012). Nothing changes it, so behaviour stays the same.
+- **Why:** The code had no linter, and small format slips (extra blank lines, one line too long) went unnoticed. Check with `uv run ruff check .` and `uv run ruff format --check .` in `backend`.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
@@ -626,6 +632,7 @@ What each of us got wrong, how it was found and what we changed.
 | Parth | Asked to reuse `normalize_email` and `hash_password`, which do not exist yet | Claude searched the code | A refactor adds them before the seed's GREEN (decision 70) |
 | Parth | Committed the chat exports as `f796d37` with the message "Implement code changes to enhance functionality and improve performance", which has no code, and without the co-author trailer | Claude checked the commit | Already pushed, so left as it is. Commits should say what they contain |
 | Claude | Wrote `test_root_lists_users` so that Ananya registered before root was made, but expected root first in `id` order. The RED failed with 404, which hid the wrong order | The GREEN run failed on the order, not on the code | The test makes root first, as the seed does. A copy that listed newest first still failed the test |
+| Claude | Left extra or missing blank lines in `app/errors.py` and `app/security.py`, and one line over 100 characters in `tests/test_seed_root.py` | The first `ruff format --check` | Fixed with `ruff format` in a separate chore commit (decision 75) |
 
 ## Still open
 

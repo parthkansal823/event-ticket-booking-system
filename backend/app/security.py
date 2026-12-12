@@ -11,7 +11,6 @@ from app.limits import PASSWORD_MAX_BYTES
 ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)
 
 
-
 def hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 

@@ -42,7 +42,9 @@ def test_seed_twice_with_another_email_changes_nothing(client, root_settings, mo
     main()
 
     assert login(client, email="root@example.com", password="root-secret-123").status_code == 200
-    assert login(client, email="other-root@example.com", password="root-secret-123").status_code == 401
+    assert (
+        login(client, email="other-root@example.com", password="root-secret-123").status_code == 401
+    )
 
 
 @pytest.mark.parametrize("value", [None, ""], ids=["missing", "empty"])

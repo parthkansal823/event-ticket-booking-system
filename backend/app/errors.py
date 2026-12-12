@@ -1,10 +1,14 @@
+from typing import ClassVar
+
+
 class AppError(Exception):
     """A broken business rule, returned to the client in the standard error format."""
 
     status_code: int
     code: str
     message: str
-    headers: dict[str, str] = {}
+    # Shared by every error of the class, and never changed.
+    headers: ClassVar[dict[str, str]] = {}
 
 
 class EmailAlreadyRegistered(AppError):
@@ -23,14 +27,14 @@ class InvalidToken(AppError):
     status_code = 401
     code = "INVALID_TOKEN"
     message = "Log in again."
-    headers = {"WWW-Authenticate": "Bearer"}
-
+    headers: ClassVar[dict[str, str]] = {"WWW-Authenticate": "Bearer"}
 
 
 class Forbidden(AppError):
     status_code = 403
     code = "FORBIDDEN"
     message = "You do not have permission for this action."
+
 
 class RootEmailTaken(Exception):
     """The root email already belongs to another account. Only the seed script raises it."""
