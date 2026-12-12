@@ -7,3 +7,10 @@ htmlcov/
 .env
 node_modules/
 dist/
+# Frontend (Vite)
+*.local
+dist-ssr/
+*.tsbuildinfo
+coverage/
+*.log
+.DS_Store
