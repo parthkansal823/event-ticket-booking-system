@@ -14,3 +14,16 @@ def test_my_bookings_returns_only_own_bookings(client):
 
     assert response.status_code == 200, response.json()
     assert [booking["id"] for booking in response.json()["items"]] == [mine]
+
+
+def test_my_bookings_includes_cancelled_bookings(client):
+    event_id = save_event()
+    token = token_for_role(client, "user")
+    save_booking(event_id, status="confirmed")
+    save_booking(event_id, status="cancelled")
+
+    response = client.get(MY_BOOKINGS_URL, headers=auth_header(token))
+
+    assert response.status_code == 200, response.json()
+    statuses = sorted(booking["status"] for booking in response.json()["items"])
+    assert statuses == ["cancelled", "confirmed"]

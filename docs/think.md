@@ -1059,7 +1059,8 @@ Each test, with its commit and how it was shown to fail:
 - **Planned as decision 115 said:** a `perf:` commit for the index `(user_id, booked_at DESC, id DESC)`, and the event of each booking loaded with `selectinload`, so a page of bookings needs two queries, not one per booking.
 
 Each test, with its commit and how it was shown to fail:
-- `test_my_bookings_returns_only_own_bookings`: RED in `7bdd618` (test: add failing test for My Bookings showing only own bookings): 404, the path did not exist. GREEN: `GET /bookings/me` for members; `PageQuery` (`limit`, `offset`) became the base that `EventPageQuery` adds `sort` to, since My Bookings has a fixed order; `BookingPage`; the repository filters by the logged-in user and counts the same way. Not yet: the order, the event loaded with `selectinload`, and the skip past the end. A new helper, `save_booking`, saves a booking for a registered email with a chosen time and status.
+- `test_my_bookings_returns_only_own_bookings`: RED in `7bdd618` (test: add failing test for My Bookings showing only own bookings), GREEN in `2505161` (feat: list the logged-in user's own bookings): 404, the path did not exist. GREEN: `GET /bookings/me` for members; `PageQuery` (`limit`, `offset`) became the base that `EventPageQuery` adds `sort` to, since My Bookings has a fixed order; `BookingPage`; the repository filters by the logged-in user and counts the same way. Not yet: the order, the event loaded with `selectinload`, and the skip past the end. A new helper, `save_booking`, saves a booking for a registered email with a chosen time and status.
+- `test_my_bookings_includes_cancelled_bookings`: passed at once, because the query filters only by user. On a copy that listed only confirmed bookings it failed with `['confirmed'] == ['cancelled', 'confirmed']`.
 <!-- end of decision 119 -->
 
 ## Mistakes and corrections
