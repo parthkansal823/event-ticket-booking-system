@@ -1,11 +1,28 @@
 import { getToken } from '../session/sessionStore'
 
+type QueryValue = string | number | null | undefined
+
+export interface RequestOptions {
+  query?: Record<string, QueryValue>
+}
+
+// The API rejects an empty limit or offset, and an empty filter means "no filter", so empty values
+// are left out. 0 is kept: offset=0 is a real value.
+function queryString(query: Record<string, QueryValue> = {}): string {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== '' && value !== undefined && value !== null) params.append(key, String(value))
+  }
+  const text = params.toString()
+  return text ? `?${text}` : ''
+}
+
 // Every request goes through here. The base URL is read on each call, not when the module loads.
-export async function apiRequest(path: string): Promise<void> {
+export async function apiRequest(path: string, options: RequestOptions = {}): Promise<void> {
   const baseUrl = import.meta.env.VITE_API_BASE_URL
   // Without it, requests would go to "undefined/..." or to the frontend's own address.
   if (!baseUrl) throw new Error('VITE_API_BASE_URL is not set. Copy .env.example to .env.')
   const token = getToken()
   const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {}
-  await fetch(`${baseUrl}${path}`, { headers })
+  await fetch(`${baseUrl}${path}${queryString(options.query)}`, { headers })
 }
