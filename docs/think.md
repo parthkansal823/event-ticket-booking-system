@@ -1139,6 +1139,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_cancel_twice_returns_seats_once`: passed at once. On a copy without the already-cancelled check it failed with `12 == 10`: the second cancel gave the seats back again.
 - `test_cancel_someone_elses_cancelled_booking_gives_404`: passed at once, because nothing is checked before the booking is found by ID and user ID. On a copy that checked the status before ownership it failed with `409 == 404`: `ALREADY_CANCELLED` would tell a stranger the booking exists.
 - `test_cancel_cancelled_booking_of_started_event_gives_already_cancelled`: passed at once, because the GREEN of `test_cancel_twice_is_rejected` put the status check first. On a copy with the start checked first it failed with `'EVENT_STARTED' == 'ALREADY_CANCELLED'`.
+- `test_cancel_unknown_booking`: passed at once. On a copy without the 404 for a booking that is not found, it crashed with `AttributeError: 'NoneType' object has no attribute 'event_id'`, which the API would turn into a 500.
 <!-- end of decision 121 -->
 
 ## Mistakes and corrections

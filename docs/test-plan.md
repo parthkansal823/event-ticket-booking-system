@@ -362,7 +362,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | `test_cancel_twice_returns_seats_once` | Seats do not go up again | FR-CANC-04 | Done |
 | `test_cancel_someone_elses_cancelled_booking_gives_404` | 404, not 409 `ALREADY_CANCELLED` (error order in api.md) | FR-CANC-02 | Done |
 | `test_cancel_cancelled_booking_of_started_event_gives_already_cancelled` | 409 `ALREADY_CANCELLED`, not `EVENT_STARTED` (error order in api.md) | FR-CANC-04 | Done |
-| `test_cancel_unknown_booking` | 404 | FR-CANC-01 | |
+| `test_cancel_unknown_booking` | 404 | FR-CANC-01 | Done |
 
 ### Delete an event with bookings: added to `tests/test_delete_event.py`
 

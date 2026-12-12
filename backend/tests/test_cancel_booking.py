@@ -144,3 +144,12 @@ def test_cancel_cancelled_booking_of_started_event_gives_already_cancelled(clien
 
     assert response.status_code == 409, response.json()
     assert response.json()["error"]["code"] == "ALREADY_CANCELLED"
+
+
+def test_cancel_unknown_booking(client):
+    token = token_for_role(client, "user")
+
+    response = client.post(cancel_url(999999), headers=auth_header(token))
+
+    assert response.status_code == 404, response.json()
+    assert response.json()["error"]["code"] == "NOT_FOUND"
