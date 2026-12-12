@@ -61,7 +61,12 @@ class NotEnoughSeats(AppError):
     def __init__(self, available: int) -> None:
         # The message gives the number left, so the frontend can show it as a second line.
         super().__init__()
-        self.message = f"Only {available} seats are available."
+        if available == 0:
+            self.message = "No seats are left."
+        elif available == 1:
+            self.message = "Only 1 seat is available."
+        else:
+            self.message = f"Only {available} seats are available."
 
 
 class NotFound(AppError):

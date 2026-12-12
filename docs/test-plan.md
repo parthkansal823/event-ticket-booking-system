@@ -309,7 +309,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | `test_booking_rejects_more_tickets_than_seats` | 409 `NOT_ENOUGH_SEATS` | FR-BOOK-03 | Done |
 | `test_booking_too_many_tickets_does_not_change_seats` | Seats stay the same | FR-BOOK-03 | Done |
 | `test_booking_rejects_started_event` | 409 `EVENT_STARTED` | FR-BOOK-04 | |
-| `test_not_enough_seats_message_gives_seats_left` | The message is "Only 5 seats are available.", "Only 1 seat is available." or "No seats are left." | FR-BOOK-03, NFR-UX-03 | |
+| `test_not_enough_seats_message_gives_seats_left` | The message is "Only 5 seats are available.", "Only 1 seat is available." or "No seats are left." | FR-BOOK-03, NFR-UX-03 | Done |
 | `test_booking_started_event_checks_start_before_seats` | 409 `EVENT_STARTED` for a started event when there are not enough seats (error order in api.md) | FR-BOOK-04 | |
 | `test_booking_unknown_event` | 404 | FR-BOOK-01 | |
 | `test_total_price_is_price_times_tickets` | 3 × `99.99` = `"299.97"` | FR-BOOK-06, NFR-DATA-04 | |
