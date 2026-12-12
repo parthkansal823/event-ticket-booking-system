@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 
 from tests.helpers import (
     MY_BOOKINGS_URL,
@@ -54,3 +54,17 @@ def test_my_bookings_includes_event_details(client):
         "venue": details["venue"],
         "starts_at": details["starts_at"],
     }
+
+
+def test_my_bookings_is_newest_first(client):
+    event_id = save_event()
+    token = token_for_role(client, "user")
+    now = datetime.now(UTC)
+    middle = save_booking(event_id, booked_at=now - timedelta(hours=2))
+    newest = save_booking(event_id, booked_at=now - timedelta(hours=1))
+    oldest = save_booking(event_id, booked_at=now - timedelta(hours=3))
+
+    response = client.get(MY_BOOKINGS_URL, headers=auth_header(token))
+
+    assert response.status_code == 200, response.json()
+    assert [booking["id"] for booking in response.json()["items"]] == [newest, middle, oldest]
