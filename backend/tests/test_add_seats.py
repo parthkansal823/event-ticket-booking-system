@@ -28,3 +28,13 @@ def test_add_seats_rejects_other_roles(client, role):
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "FORBIDDEN"
     assert saved_event(event_id).seats_available == 120
+
+
+def test_add_seats_rejects_missing_token(client):
+    event_id = save_event()
+
+    response = client.post(add_seats_url(event_id), json={"seats": 30})
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "INVALID_TOKEN"
+    assert saved_event(event_id).seats_available == 120
