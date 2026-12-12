@@ -12,7 +12,14 @@ from pydantic import (
     field_validator,
 )
 
-from app.limits import PASSWORD_MAX_BYTES, PASSWORD_MIN_LENGTH, USER_NAME_MAX_LENGTH
+from app.limits import (
+    EVENT_CODE_MAX_LENGTH,
+    EVENT_NAME_MAX_LENGTH,
+    EVENT_VENUE_MAX_LENGTH,
+    PASSWORD_MAX_BYTES,
+    PASSWORD_MIN_LENGTH,
+    USER_NAME_MAX_LENGTH,
+)
 
 # PostgreSQL returns times in the connection's time zone, so every response converts them to UTC.
 UtcDatetime = Annotated[
@@ -20,8 +27,12 @@ UtcDatetime = Annotated[
 ]
 
 
-# Spaces at both ends are removed first, so a value of only spaces counts as empty.
-EventText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+def event_text(max_length: int):
+    """Event text. Spaces at both ends are removed first, so a value of only spaces is empty."""
+    return Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=max_length)
+    ]
+
 
 # Lowercase only, the same five as the ck_events_category_valid check.
 EventCategory = Literal["concert", "conference", "sports", "theatre", "other"]
@@ -76,9 +87,9 @@ class LoginResponse(BaseModel):
 class EventCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    code: EventText
-    name: EventText
-    venue: EventText
+    code: event_text(EVENT_CODE_MAX_LENGTH)
+    name: event_text(EVENT_NAME_MAX_LENGTH)
+    venue: event_text(EVENT_VENUE_MAX_LENGTH)
     category: EventCategory
     starts_at: datetime
     price: Annotated[Decimal, Field(ge=0, decimal_places=2)]
