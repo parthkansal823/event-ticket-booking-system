@@ -2,6 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 import jwt
 
+from app.security import create_access_token
 from tests.helpers import login, register
 
 
@@ -36,6 +37,17 @@ def test_me_rejects_token_with_wrong_signature(client):
     )
 
     response = client.get("/api/auth/me", headers={"Authorization": f"Bearer {forged}"})
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "INVALID_TOKEN"
+
+
+def test_me_rejects_expired_token(client):
+    assert register(client).status_code == 201
+    user_id = login(client).json()["user"]["id"]
+    token = create_access_token(user_id, now=datetime.now(UTC) - timedelta(minutes=16))
+
+    response = client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
 
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "INVALID_TOKEN"
