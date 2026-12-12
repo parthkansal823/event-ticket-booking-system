@@ -1,5 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
+import pytest
+
 from tests.helpers import (
     MY_BOOKINGS_URL,
     auth_header,
@@ -149,3 +151,20 @@ def test_my_bookings_limit_sets_number_of_bookings(client):
     (page,) = get_my_pages(client, token, {"limit": 1})
 
     assert (len(page["items"]), page["limit"], page["total"]) == (1, 1, 3)
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        *({"limit": limit} for limit in ["0", "-1", "101", "2.5", "abc", ""]),
+        *({"offset": offset} for offset in ["-1", "2.5", "abc", ""]),
+    ],
+    ids=repr,
+)
+def test_my_bookings_rejects_invalid_limit_or_offset(client, params):
+    token = token_for_role(client, "user")
+
+    response = client.get(MY_BOOKINGS_URL, params=params, headers=auth_header(token))
+
+    assert response.status_code == 422, response.json()
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
