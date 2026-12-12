@@ -633,6 +633,13 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Choice:** `test_add_event_passes_on_other_database_errors` calls `events.add_event` directly with the lowercase code `rock-01` and expects the `IntegrityError` for `ck_events_code_uppercase`.
 - **Why:** `add_event` turns only `uq_events_code` into `EVENT_CODE_TAKEN` and raises every other database error as it is. Once the API validates its input, no request can reach that line, so only a direct call can test it. The test also shows that the uppercase check from decision 78 works. It passed at once. On a copy that turned every `IntegrityError` into `EventCodeTaken`, it failed with `EventCodeTaken`.
 
+### 81. Event text is trimmed, and only spaces counts as empty
+
+- **Decided by:** Parth, from Claude's suggestion.
+- **Choice:** Event `code`, `name` and `venue` lose the spaces at both ends before they are checked and saved. A value that is empty or only spaces gets 422. `api.md` says this in its Limits table.
+- **Why:** It is the rule user names already follow. `"   "` is no more a name than `""`. Trimming also stops `"ROCK-01 "` from being saved as a different code from `"ROCK-01"`.
+- **Cost:** `" Rock Night "` is saved as `"Rock Night"`, so the API does not keep spaces at the ends that an admin typed.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.

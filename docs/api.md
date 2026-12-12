@@ -167,8 +167,8 @@ Every value that is stored is checked before it reaches the database, so a value
 | User `name` | 1 to 100 characters, after removing spaces at both ends | `VARCHAR(100)` |
 | `email` | A valid address of at most 254 characters | Email standard, and fits `VARCHAR(255)` |
 | `password` | 8 characters to 72 bytes | bcrypt uses only 72 bytes |
-| Event `code` | 1 to 50 characters | `VARCHAR(50)` |
-| Event `name`, `venue` | 1 to 200 characters | `VARCHAR(200)` |
+| Event `code` | 1 to 50 characters, after removing spaces at both ends | `VARCHAR(50)` |
+| Event `name`, `venue` | 1 to 200 characters, after removing spaces at both ends | `VARCHAR(200)` |
 | `price` | 0 to 99999999.99, at most two decimal places | `NUMERIC(10,2)` |
 | `seats_available` when adding an event | 0 to 100000 | Business rule |
 | `seats` in add-seats | 1 to 100000, and the new total at most 100000 | Business rule. A total over 100000 gets 409 `SEATS_LIMIT_EXCEEDED` |

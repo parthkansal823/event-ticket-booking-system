@@ -129,7 +129,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_add_event_passes_on_other_database_errors` | Calling the repository with the lowercase code `rock-01` raises the database's `IntegrityError` for `ck_events_code_uppercase`, not `EVENT_CODE_TAKEN` | FR-EVT-02, FR-EVT-03 |
 | `test_create_event_rejects_duplicate_code_in_different_case` | 409 `EVENT_CODE_TAKEN` | FR-EVT-03 |
 | `test_create_event_saves_code_in_uppercase` | `abc1` becomes `ABC1` | FR-EVT-03 |
-| `test_create_event_rejects_blank_text` | 422, for code, name and venue | FR-EVT-04 |
+| `test_create_event_rejects_blank_text` | 422 and nothing saved, for code, name and venue, each empty or only spaces | FR-EVT-04 |
 | `test_create_event_accepts_each_category` | 201, for all five | FR-EVT-05 |
 | `test_create_event_rejects_unknown_category` | 422 | FR-EVT-05 |
 | `test_create_event_rejects_negative_price` | 422 | FR-EVT-04 |

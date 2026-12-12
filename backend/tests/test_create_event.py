@@ -150,3 +150,17 @@ def test_create_event_saves_code_in_uppercase(client):
 
     assert response.status_code == 201
     assert response.json()["code"] == "ROCK-01"
+
+
+@pytest.mark.parametrize("field", ["code", "name", "venue"])
+@pytest.mark.parametrize("value", ["", "   "], ids=["empty", "spaces"])
+def test_create_event_rejects_blank_text(client, field, value):
+    token = token_for_role(client, "admin")
+
+    response = client.post(
+        EVENTS_URL, json=event_details(**{field: value}), headers=auth_header(token)
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert event_count() == 0
