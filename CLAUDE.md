@@ -39,6 +39,8 @@ Run frontend tests: cd frontend && npm test
 - RED: discuss the test with me, then write it and show the failure -> STOP and wait for me.
 - GREEN: minimum code to pass, run ALL tests -> STOP and wait for me.
 - REFACTOR: if needed, tests stay green -> STOP.
+- Exception: tests that only check validation, limits or an error response run without stopping: RED, commit, GREEN, commit, then the next such test. Still one test per cycle, and the failure is still shown. Stop and ask when a test needs a design choice, fails for an unexpected reason, or when the section of the test plan ends.
+- A test that passes as soon as it is written must be checked on a temporary copy of the code that breaks the rule. It must fail there for that reason. Restore the code afterwards.
 - One behaviour per test. Several inputs that break the same rule are one parametrized test.
 - No requirement IDs in test code. They are only in docs/test-plan.md.
 - After every step, commit only that step's files, with a message that describes that step and ends with the AI co-author trailer (required by the spec). Always use exactly: `Co-authored-by: Claude <noreply@anthropic.com>`. Show me the commit in the reply.

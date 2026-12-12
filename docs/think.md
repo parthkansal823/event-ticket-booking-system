@@ -667,6 +667,12 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 - **Why:** `noreply@anthropic.com` is the address Claude's commits use, so GitHub can link the co-author to Claude. The spec's example address is a placeholder next to "AI Tool Name", and the spec only asks that the AI is named as a co-author.
 - **Cost:** Commits up to `97b3a2f` keep the old line. The README's "My AI Usage" section should mention both.
 
+### 86. Validation and error tests run without stopping
+
+- **Decided by:** Parth.
+- **Choice:** Tests that only check validation, limits or an error response go RED, commit, GREEN, commit, and on to the next, without waiting for Parth between steps. Claude still stops when a test needs a design choice, fails for an unexpected reason, or a section of the test plan ends. A test that passes at once is still checked on a temporary copy of the code that breaks its rule. Both rules are in `CLAUDE.md`.
+- **Why:** These tests follow the plan and `api.md` closely, so stopping after each step added waiting without adding decisions. Each step is still its own commit, so every step can be reviewed in the history.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
