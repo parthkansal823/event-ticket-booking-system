@@ -2,7 +2,14 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from tests.helpers import EVENTS_URL, auth_header, save_event, saved_event, token_for_role
+from tests.helpers import (
+    EVENTS_URL,
+    auth_header,
+    save_booking,
+    save_event,
+    saved_event,
+    token_for_role,
+)
 
 
 def add_seats_url(event_id: int) -> str:
@@ -80,6 +87,27 @@ def test_add_seats_rejects_total_over_100000(client):
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "SEATS_LIMIT_EXCEEDED"
     assert saved_event(event_id).seats_available == 120
+
+
+def test_add_seats_limit_counts_confirmed_tickets_only(client):
+    # Capacity is 99980 seats + 10 confirmed tickets = 99990. The cancelled tickets are
+    # already back in the seats, so counting them again would be wrong.
+    event_id = save_event(seats_available=99980)
+    token_for_role(client, "user")
+    save_booking(event_id, tickets=10)
+    save_booking(event_id, tickets=10, status="cancelled")
+    token = token_for_role(client, "admin", email="admin@example.com")
+
+    over = client.post(add_seats_url(event_id), json={"seats": 11}, headers=auth_header(token))
+
+    assert over.status_code == 409, over.json()
+    assert over.json()["error"]["code"] == "SEATS_LIMIT_EXCEEDED"
+    assert saved_event(event_id).seats_available == 99980
+
+    at_limit = client.post(add_seats_url(event_id), json={"seats": 10}, headers=auth_header(token))
+
+    assert at_limit.status_code == 200, at_limit.json()
+    assert saved_event(event_id).seats_available == 99990
 
 
 def test_add_seats_to_started_event_checks_start_before_limit(client):
