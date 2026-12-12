@@ -94,3 +94,17 @@ def test_my_bookings_stay_newest_first_across_pages(client):
     pages = get_my_pages(client, token, *({"limit": 2, "offset": offset} for offset in (0, 2, 4)))
 
     assert [booking_id for page in pages for booking_id in ids(page)] == saved[::-1]
+
+
+def test_my_bookings_second_page_has_only_own_bookings(client):
+    event_id = save_event()
+    token = token_for_role(client, "user")
+    token_for_role(client, "user", email=OTHER)
+    mine = []
+    for _ in range(3):
+        mine.append(save_booking(event_id))
+        save_booking(event_id, email=OTHER)
+
+    (second_page,) = get_my_pages(client, token, {"limit": 2, "offset": 2})
+
+    assert ids(second_page) == mine[:1]
