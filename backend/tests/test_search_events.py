@@ -174,3 +174,13 @@ def test_search_rejects_reversed_range(client, low, high, values):
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_search_combines_filters(client):
+    save_event(code="ROCK-01", name="Rock Night", category="concert")
+    save_event(code="ROCK-02", name="Rock History", category="conference")
+    save_event(code="JAZZ-01", name="Jazz Evening", category="concert")
+
+    page = search(client, name="rock", category="concert")
+
+    assert codes(page) == ["ROCK-01"]

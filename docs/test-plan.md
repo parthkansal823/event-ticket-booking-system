@@ -229,7 +229,7 @@ Deleting an event that has bookings is tested in step 4.
 | `test_search_by_price_range_includes_both_ends` | Events exactly at each end are returned | FR-SRCH-01, FR-SRCH-04 | Done |
 | `test_search_accepts_one_end_of_a_range` | Works for each of the four range filters alone | FR-SRCH-04 | Done |
 | `test_search_rejects_reversed_range` | 422, for dates and prices | FR-SRCH-05 | Done |
-| `test_search_combines_filters` | Only events matching all filters | FR-SRCH-03 | |
+| `test_search_combines_filters` | Only events matching all filters | FR-SRCH-03 | Done |
 | `test_search_leaves_out_past_events` | Past events are never returned | FR-SRCH-06 | |
 | `test_search_without_filters_returns_all_upcoming_events` | Same as the list | FR-SRCH-06 | |
 | `test_search_without_matches_returns_empty_list` | 200 with empty `items` and `total` 0 | FR-EVT-18 | |
