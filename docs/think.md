@@ -613,6 +613,7 @@ What each of us got wrong, how it was found and what we changed.
 | Claude | Made started events read-only (decision 64) but left two `api.md` lines that still said a started event can be deleted | The frontend audit agent | Removed one line and fixed the other. Searched every doc for the old rule |
 | Parth | Asked to reuse `normalize_email` and `hash_password`, which do not exist yet | Claude searched the code | A refactor adds them before the seed's GREEN (decision 70) |
 | Parth | Committed the chat exports as `f796d37` with the message "Implement code changes to enhance functionality and improve performance", which has no code, and without the co-author trailer | Claude checked the commit | Already pushed, so left as it is. Commits should say what they contain |
+| Claude | Wrote `test_root_lists_users` so that Ananya registered before root was made, but expected root first in `id` order. The RED failed with 404, which hid the wrong order | The GREEN run failed on the order, not on the code | The test makes root first, as the seed does. A copy that listed newest first still failed the test |
 
 ## Still open
 
