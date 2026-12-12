@@ -52,8 +52,38 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
   }
   // 204 has no body, so there is nothing to parse (logout, delete).
   if (response.status === 204) return undefined as T
-  const body = await response.json()
-  // Every API error has the format { error: { code, message } } (api.md).
-  if (!response.ok) throw new ApiError(response.status, body.error.code, body.error.message)
-  return body as T
+  if (!response.ok) throw await errorFrom(response)
+  return response.json() as Promise<T>
+}
+
+interface ErrorBody {
+  error: { code: string; message: string }
+}
+
+// The API's error format (api.md). A proxy or gateway can answer in another one.
+function isErrorBody(body: unknown): body is ErrorBody {
+  if (typeof body !== 'object' || body === null || !('error' in body)) return false
+  const { error } = body
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    typeof error.code === 'string' &&
+    'message' in error &&
+    typeof error.message === 'string'
+  )
+}
+
+// Any error body not in the API's format, such as a proxy's HTML 502, is UNKNOWN_ERROR. The
+// status is kept, so a later log can say what came back.
+async function errorFrom(response: Response): Promise<ApiError> {
+  let body: unknown
+  // Only reading the body is inside the try: a body that is not JSON is expected here.
+  try {
+    body = await response.json()
+  } catch {
+    body = undefined
+  }
+  if (isErrorBody(body)) return new ApiError(response.status, body.error.code, body.error.message)
+  return new ApiError(response.status, 'UNKNOWN_ERROR', 'The server sent an error in an unknown format.')
 }
