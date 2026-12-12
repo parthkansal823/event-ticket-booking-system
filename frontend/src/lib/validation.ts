@@ -21,8 +21,9 @@ export function validateName(name: string): string | undefined {
 }
 
 // The browser's type="email" checks the format; this checks only the length.
+// The API's email-validator counts UTF-8 bytes, so an "é" counts twice.
 export function validateEmail(email: string): string | undefined {
-  if (email.length > EMAIL_MAX) return `Use at most ${EMAIL_MAX} characters.`
+  if (new TextEncoder().encode(email).length > EMAIL_MAX) return 'This email is too long.'
   return undefined
 }
 
