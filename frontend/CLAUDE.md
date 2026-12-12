@@ -26,7 +26,7 @@ Read first:
 
 ## What to build now (in this order)
 1. Scaffold: Vite, React, TypeScript, Tailwind v4, router, Vitest, one smoke test
-2. `lib/`: money, dates, limits
+2. `lib/`: money, dates, limits, numbers, validation
 3. API client and errorMessages
 4. Session, Register, Login, Header, Logout, ProtectedRoute
 5. Root users page
@@ -39,8 +39,8 @@ Extras (sort, the 30-second clock, filters in the URL) come last, only when aske
 - One test, one cycle. RED: write the test, run it, check it fails for the right
   reason, commit `test: ...`. GREEN: minimum code, run the tests, commit `feat: ...`.
   REFACTOR only if needed, tests stay green, commit `refactor: ...`.
-- During a cycle run only the test file you are working on. Run the whole suite,
-  lint and type check at the end of each section.
+- At every GREEN, run the whole suite and `npx tsc -b` (F-58). During a RED, the test
+  file you are working on is enough. Run lint and the build at the end of each section.
 - A test that passes at once: for auth, session, money and dates, break the code
   in a copy to prove the test can fail, then restore it. Say so in the commit.
 - Step by step, with Parth's "go" (F-1). This replaces the root CLAUDE.md rule
