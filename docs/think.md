@@ -295,6 +295,7 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Other option:** Ignore the field and create a normal user, which was the first version of the test plan.
 - **Why it is good:** The client is told its request is wrong, instead of getting a 201 and an account without the role it asked for. Misspelled field names are also caught.
 - **Cost:** A client that sends any harmless extra field is rejected too. This applies only to registering for now.
+- **Changed by decision 96:** every request body now forbids extra fields, and `api.md` says so.
 
 ### 35. The error code for a used email is `EMAIL_ALREADY_REGISTERED`
 
@@ -748,6 +749,22 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 - **Decided by:** Parth asked for the plan to be kept up to date. Claude chose the form.
 - **Choice:** Every test table in `test-plan.md` has a **Status** column, which says "Done" when the test is written and passing. It is updated with each test's commit.
 - **How it was filled:** The test names in `backend/tests` were compared with the plan. All 77 are in the plan and were marked. No test in the code is missing from the plan.
+
+### 96. Every request body rejects unknown fields, and updating an event with seats gets 422
+
+- **Decided by:** Parth, from Claude's recommendation.
+- **Found by:** Claude, while drafting the update event tests. The plan said seats sent to `PUT /events/{id}` are ignored, but every request schema in the code uses `extra="forbid"`: register, login, role change and create event. `api.md` and decision 34 still said only registering does.
+- **Choice:** `PUT /events/{id}` with `seats_available` in the body gets 422, and the seats stay the same. The test is now `test_update_event_rejects_seats`. `api.md` says extra fields in any request body get 422.
+- **Why:** The same rule on every endpoint. An admin who sends seats learns they were not changed and that Add seats is the way to change them. Ignoring them would look like the change worked.
+- **Other option:** Ignore the field, with `extra="ignore"` on this one schema. Quiet, and different from every other request.
+- **Also:** `test_create_event_rejects_unknown_field` is added. The create schema already forbade extra fields, but no test checked it. Behaviour in the code needs a test.
+
+### 97. The update lock is checked by review, and tested with booking
+
+- **Decided by:** Parth, from Claude's recommendation.
+- **Choice:** Updating an event locks its row first (`SELECT ... FOR UPDATE`), as `CLAUDE.md` says. No update test checks the lock. It is checked by reading the code.
+- **Why:** The real race is in booking, where two requests can take the last seats. The simultaneous booking tests in Step 4 use the same repository function, so they will cover the lock.
+- **Cost:** Until Step 4, removing the lock would not fail any test.
 
 ## Mistakes and corrections
 

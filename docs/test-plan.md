@@ -135,6 +135,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_create_event_rejects_blank_text` | 422 and nothing saved, for code, name and venue, each empty or only spaces | FR-EVT-04 | Done |
 | `test_create_event_trims_text` | 201, and `"  ROCK-01  "`, `"  Rock Night  "` and `"  City Arena  "` come back without the spaces at the ends | FR-EVT-04 | Done |
 | `test_create_event_rejects_unknown_category` | 422 and nothing saved, for `festival`, the wrong case `Concert` and an empty category | FR-EVT-05 | Done |
+| `test_create_event_rejects_unknown_field` | 422 and nothing saved when the body has a field the API does not know | FR-EVT-01 | |
 | `test_create_event_accepts_each_category` | 201, for all five | FR-EVT-05 | Done |
 | `test_create_event_rejects_negative_price` | 422 | FR-EVT-04 | Done |
 | `test_create_event_accepts_free_event` | 201 with price `"0.00"` | FR-EVT-04 | Done |
@@ -167,7 +168,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_update_event_rejects_missing_token` | 401 | FR-AUTH-06 | |
 | `test_update_event_rejects_code_of_another_event` | 409 `EVENT_CODE_TAKEN` | FR-EVT-02 | |
 | `test_update_event_can_keep_its_own_code` | 200 | FR-EVT-02 | |
-| `test_update_event_does_not_change_seats` | Seats stay the same even if sent in the body | FR-EVT-10 | |
+| `test_update_event_rejects_seats` | 422 when the body has `seats_available`, and the seats stay the same | FR-EVT-10 | |
 | `test_update_event_rejects_past_start` | 422 | FR-EVT-06 | |
 | `test_update_event_rejects_started_event` | 409 `EVENT_STARTED` | FR-EVT-20 | |
 | `test_update_started_event_checks_start_before_code` | 409 `EVENT_STARTED` for a started event whose new code is taken (error order in api.md) | FR-EVT-20 | |

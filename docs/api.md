@@ -76,7 +76,7 @@ Root's endpoints have their own path, `/root`, separate from the rest of the API
 | POST | `/events` | admin | `{ code, name, venue, category, starts_at, price, seats_available }` | 201 event |
 | GET | `/events` | member | `sort, limit, offset`, all optional | 200 page of upcoming events |
 | GET | `/events/search` | member | `name, venue, category, date_from, date_to, price_min, price_max, sort, limit, offset`, all optional | 200 page of upcoming events that match |
-| PUT | `/events/{id}` | admin | same as create, without `seats_available` | 200 event |
+| PUT | `/events/{id}` | admin | same as create, without `seats_available`. Sending it gets 422 | 200 event |
 | DELETE | `/events/{id}` | admin | - | 204 |
 | POST | `/events/{id}/add-seats` | admin | `{ seats }` | 200 event |
 
@@ -201,7 +201,7 @@ Tests and the frontend should use `code`. `message` is for people and may change
 | 409 | `ALREADY_CANCELLED` | Booking is already cancelled |
 | 409 | `EVENT_HAS_BOOKINGS` | Deleting an event that has any booking, even a cancelled one |
 | 409 | `ROOT_ROLE_LOCKED` | Trying to change root's role |
-| 422 | `VALIDATION_ERROR` | Invalid input: missing fields, extra fields when registering, a new role other than `admin` or `user`, unknown category, a value over its [limit](#limits), a `starts_at` that is not in the future, or `tickets` of `0`, `-1`, `2.5` or `"2"` |
+| 422 | `VALIDATION_ERROR` | Invalid input: missing fields, extra fields in any request body (such as `seats_available` when updating an event), a new role other than `admin` or `user`, unknown category, a value over its [limit](#limits), a `starts_at` that is not in the future, or `tickets` of `0`, `-1`, `2.5` or `"2"` |
 
 If several errors apply, the API returns the first one in this order:
 
