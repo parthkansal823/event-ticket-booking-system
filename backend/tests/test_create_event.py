@@ -164,3 +164,16 @@ def test_create_event_rejects_blank_text(client, field, value):
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
     assert event_count() == 0
+
+
+@pytest.mark.parametrize("field", ["code", "name", "venue"])
+def test_create_event_trims_text(client, field):
+    token = token_for_role(client, "admin")
+    value = event_details()[field]
+
+    response = client.post(
+        EVENTS_URL, json=event_details(**{field: f"  {value}  "}), headers=auth_header(token)
+    )
+
+    assert response.status_code == 201
+    assert response.json()[field] == value

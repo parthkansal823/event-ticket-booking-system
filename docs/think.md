@@ -640,6 +640,12 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Why:** It is the rule user names already follow. `"   "` is no more a name than `""`. Trimming also stops `"ROCK-01 "` from being saved as a different code from `"ROCK-01"`.
 - **Cost:** `" Rock Night "` is saved as `"Rock Night"`, so the API does not keep spaces at the ends that an admin typed.
 
+### 82. Trimming has its own tests
+
+- **Decided by:** Parth, from Claude's suggestion.
+- **Choice:** `test_create_event_trims_text` (code, name and venue) and `test_register_trims_name` check that spaces at both ends are removed from what is saved and returned.
+- **Why:** The blank tests only check that a value of spaces is rejected. A validator that rejected blank values but saved the rest untrimmed would pass them. Both tests passed at once. On a copy with exactly that validator, all eight blank cases still passed and all four trim cases failed, such as `'  ROCK-01  ' == 'ROCK-01'`.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.

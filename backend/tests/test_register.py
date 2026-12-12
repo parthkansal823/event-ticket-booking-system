@@ -69,6 +69,13 @@ def test_register_rejects_blank_name(client, name):
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
 
 
+def test_register_trims_name(client):
+    response = register(client, name="  Ananya  ")
+
+    assert response.status_code == 201
+    assert response.json()["name"] == "Ananya"
+
+
 def test_register_rejects_name_over_100_characters(client):
     response = register(client, name="a" * 101)
 

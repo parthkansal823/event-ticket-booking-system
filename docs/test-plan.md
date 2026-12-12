@@ -50,6 +50,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_register_rejects_duplicate_email_in_different_case` | 409 `EMAIL_ALREADY_REGISTERED` | FR-AUTH-02 |
 | `test_register_rejects_missing_field` | 422, for each field | FR-AUTH-03 |
 | `test_register_rejects_blank_name` | 422, for empty and only spaces | FR-AUTH-03 |
+| `test_register_trims_name` | 201, and `"  Ananya  "` comes back as `"Ananya"` | FR-AUTH-03 |
 | `test_register_rejects_name_over_100_characters` | 422 for 101 characters | FR-AUTH-03 |
 | `test_register_rejects_invalid_email` | 422 | FR-AUTH-03 |
 | `test_register_rejects_password_of_7_characters` | 422 | FR-AUTH-03 |
@@ -130,6 +131,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_create_event_rejects_duplicate_code_in_different_case` | 409 `EVENT_CODE_TAKEN` | FR-EVT-03 |
 | `test_create_event_saves_code_in_uppercase` | `abc1` becomes `ABC1` | FR-EVT-03 |
 | `test_create_event_rejects_blank_text` | 422 and nothing saved, for code, name and venue, each empty or only spaces | FR-EVT-04 |
+| `test_create_event_trims_text` | 201, and `"  ROCK-01  "`, `"  Rock Night  "` and `"  City Arena  "` come back without the spaces at the ends | FR-EVT-04 |
 | `test_create_event_accepts_each_category` | 201, for all five | FR-EVT-05 |
 | `test_create_event_rejects_unknown_category` | 422 | FR-EVT-05 |
 | `test_create_event_rejects_negative_price` | 422 | FR-EVT-04 |
