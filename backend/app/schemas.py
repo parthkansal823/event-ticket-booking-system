@@ -3,6 +3,7 @@ from decimal import Decimal
 from typing import Annotated, Literal
 
 from pydantic import (
+    AwareDatetime,
     BaseModel,
     ConfigDict,
     EmailStr,
@@ -99,7 +100,7 @@ class EventCreateRequest(BaseModel):
     name: EventName
     venue: EventVenue
     category: EventCategory
-    starts_at: datetime
+    starts_at: AwareDatetime
     price: Annotated[Decimal, Field(ge=0, le=EVENT_PRICE_MAX, decimal_places=2)]
     seats_available: Annotated[int, Field(ge=0, le=SEATS_MAX)]
 
