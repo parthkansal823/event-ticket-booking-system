@@ -155,3 +155,22 @@ def test_search_accepts_one_end_of_a_range(client, field, value, expected):
     page = search(client, **{field: moments.get(value, value)})
 
     assert codes(page) == expected
+
+
+@pytest.mark.parametrize(
+    ("low", "high", "values"),
+    [
+        ("date_from", "date_to", ("2027-01-02T00:00:00Z", "2027-01-01T00:00:00Z")),
+        ("price_min", "price_max", ("2000.00", "1000.00")),
+    ],
+    ids=["dates", "prices"],
+)
+def test_search_rejects_reversed_range(client, low, high, values):
+    token = token_for_role(client, "user")
+
+    response = client.get(
+        SEARCH_URL, params={low: values[0], high: values[1]}, headers=auth_header(token)
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
