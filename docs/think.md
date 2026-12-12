@@ -1052,7 +1052,14 @@ Each test, with its commit and how it was shown to fail:
 Each test, with its commit and how it was shown to fail:
 - `test_simultaneous_bookings_do_not_oversell`: passed at once, three runs out of three (about 1.5 to 2.5 s each, since the five bookings that win wait 0.2 s each, one after another, behind the lock). On a copy without `FOR UPDATE`, and on a copy that took the lock but used seats read before it, all ten bookings went through, three runs out of three each: `Counter({201: 10}) == {201: 5, 409: 5}`, ten tickets sold for five seats.
 - `test_simultaneous_booking_and_add_seats_keep_both` (decision 118): passed at once, three runs out of three. The first version sent the add with the bookings, and its copy without the lock in `add_seats` failed only two runs out of three (`15 == 10`, `14 == 10`): when the add read the seats before any booking had locked the row, the sums came out right by luck. The add now waits 0.1 s, so it always arrives while the first booking holds the row. Then the copy failed five runs out of five with `15 == 10`: the add wrote back a count read before the bookings, and their five tickets vanished from the seats (a lost update).
-<!-- end of decision 118 -->
+
+### 119. My Bookings section
+
+- **Added test (Claude, from api.md):** api.md says My Bookings' `limit` and `offset` follow the event rules, which include any offset past the end giving 200. The plan had no test for an offset too large for the database, so `test_my_bookings_offset_past_total_is_empty` was added, like `test_offset_past_total_is_empty` for events.
+- **Planned as decision 115 said:** a `perf:` commit for the index `(user_id, booked_at DESC, id DESC)`, and the event of each booking loaded with `selectinload`, so a page of bookings needs two queries, not one per booking.
+
+Each test, with its commit and how it was shown to fail:
+<!-- end of decision 119 -->
 
 ## Mistakes and corrections
 
