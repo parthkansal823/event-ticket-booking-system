@@ -1,4 +1,7 @@
+from sqlalchemy import update
+
 from app.database import SessionLocal
+from app.models import User
 from app.services import auth
 
 REGISTER_URL = "/api/auth/register"
@@ -27,4 +30,21 @@ def root_token(client) -> str:
         auth.create_root(db, name="Root", email="root@example.com", password="root-secret-123")
     response = login(client, email="root@example.com", password="root-secret-123")
     assert response.status_code == 200
+    return response.json()["access_token"]
+
+
+def token_for_role(client, role: str) -> str:
+    """Register account() with the given role and return its access token.
+
+    The role is set in the database, because tests use this before or apart from the
+    endpoint that changes roles.
+    """
+    assert register(client).status_code == 201
+    if role != "user":
+        with SessionLocal() as db:
+            db.execute(update(User).where(User.email == account()["email"]).values(role=role))
+            db.commit()
+    response = login(client)
+    assert response.status_code == 200
+    assert response.json()["user"]["role"] == role
     return response.json()["access_token"]
