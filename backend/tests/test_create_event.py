@@ -235,3 +235,16 @@ def test_create_event_rejects_price_with_three_decimals(client):
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
     assert event_count() == 0
+
+
+@pytest.mark.parametrize(("field", "length"), [("code", 51), ("name", 201), ("venue", 201)])
+def test_create_event_rejects_text_over_limit(client, field, length):
+    token = token_for_role(client, "admin")
+
+    response = client.post(
+        EVENTS_URL, json=event_details(**{field: "A" * length}), headers=auth_header(token)
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert event_count() == 0
