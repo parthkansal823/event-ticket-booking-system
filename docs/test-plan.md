@@ -466,7 +466,7 @@ Added by think.md F-49, for large numbers in messages.
 | A base URL ending in "/" gives no double slash | Setup | Done |
 | Sends Authorization: Bearer when the session has a token, and none when it does not | FR-AUTH-06 | Done |
 | Leaves out empty query values | FR-UI-04 | Done |
-| Returns the parsed body | Setup | |
+| Returns the parsed body | Setup | Done |
 | Returns nothing for 204 | Setup | |
 | Throws ApiError with status, code and message from the error body | NFR-UX-03 | |
 | A network failure throws NETWORK_ERROR | NFR-UX-03 | |
