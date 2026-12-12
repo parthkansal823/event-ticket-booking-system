@@ -10,6 +10,7 @@ from app.services import auth
 REGISTER_URL = "/api/auth/register"
 LOGIN_URL = "/api/auth/login"
 EVENTS_URL = "/api/events"
+SEARCH_URL = f"{EVENTS_URL}/search"
 
 
 def account(**changes: str) -> dict[str, str]:
@@ -42,19 +43,22 @@ def root_token(client) -> str:
     return response.json()["access_token"]
 
 
-def token_for_role(client, role: str) -> str:
-    """Register account() with the given role and return its access token.
+def token_for_role(client, role: str, email: str | None = None) -> str:
+    """Register account() with the given role and return its access token. Pass an email
+    to make a second person, such as someone whose booking another user tries to cancel.
 
     The role is set in the database, because tests use this before or apart from the
     endpoint that changes roles.
     """
-    registered = register(client)
+    changes = {"email": email} if email else {}
+    registered = register(client, **changes)
     assert registered.status_code == 201, registered.json()
     if role != "user":
         with SessionLocal() as db:
-            db.execute(update(User).where(User.email == account()["email"]).values(role=role))
+            person = User.email == account(**changes)["email"]
+            db.execute(update(User).where(person).values(role=role))
             db.commit()
-    response = login(client)
+    response = login(client, **changes)
     assert response.status_code == 200, response.json()
     assert response.json()["user"]["role"] == role
     return response.json()["access_token"]
@@ -101,3 +105,31 @@ def saved_event(event_id: int) -> Event:
     """Read an event from the database, to check what a request saved or left alone."""
     with SessionLocal() as db:
         return db.get(Event, event_id)
+
+
+def get_pages(client, url, *params: dict) -> list[dict]:
+    """Get one page for each set of params, as one user. Checks each request worked."""
+    token = token_for_role(client, "user")
+    pages = []
+    for page_params in params:
+        response = client.get(url, params=page_params, headers=auth_header(token))
+        assert response.status_code == 200, response.json()
+        pages.append(response.json())
+    return pages
+
+
+def get_page(client, url, **params) -> dict:
+    return get_pages(client, url, params)[0]
+
+
+def codes(page: dict) -> list[str]:
+    return [event["code"] for event in page["items"]]
+
+
+def store_even_ids_last() -> None:
+    """PostgreSQL writes an updated row as a new row at the end of the table. Rewriting the
+    even IDs stores them after the odd ones, so a test of ID order cannot pass by storage order.
+    """
+    with SessionLocal() as db:
+        db.execute(update(Event).where(Event.id % 2 == 0).values(name=Event.name))
+        db.commit()

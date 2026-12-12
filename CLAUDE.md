@@ -15,6 +15,7 @@ Backend: Python 3.12, FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL, PyJWT, bcryp
 Backend tests: pytest + httpx2 TestClient + pytest-cov, against tickets_test (port 5433).
 Run backend tests: cd backend && uv run pytest --cov=app
 Lint backend: cd backend && uv run ruff check . && uv run ruff format --check .
+Migrate the dev database: cd backend, then uv run alembic upgrade head (Alembic loads backend/.env itself).
 Frontend: React + Vite + TypeScript + Tailwind v4 + react-router-dom.
 Frontend tests: Vitest + RTL.
 Run frontend tests: cd frontend && npm test

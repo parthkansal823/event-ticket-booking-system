@@ -334,7 +334,7 @@ The same clock as the dashboard hides Cancel when an event starts while the page
 | Cancel running | Both buttons in the confirm dialog disabled, text "Cancelling…" |
 | 409 `ALREADY_CANCELLED` | Alert: "This booking was already cancelled." The list reloads. |
 | 409 `EVENT_STARTED` | Alert: "This event has started, so the booking can no longer be cancelled." The list reloads. |
-| 403 `FORBIDDEN` | Alert: "You can only cancel your own bookings." This should not happen from this page. |
+| 404 `NOT_FOUND` | Alert: "This booking could not be found." The list reloads. Someone else's booking also gives 404 (decision 115), and should not happen from this page. |
 
 ### 4.6 Admin event forms
 
@@ -981,7 +981,7 @@ Parth answered every question on 2026-12-12, so none is open. The owner question
 |---|---|---|---|
 | C1 (owner) | FR-EVT-11 against FR-EVT-07 and FR-SRCH-06 | An admin may delete a started event that has no bookings, but list and search return only upcoming events. The UI can never show a started event, so this rule cannot be used from the frontend. | **Decided:** started events are read-only. FR-EVT-11 now forbids deleting them: 409 `EVENT_STARTED` (decision 64, which replaces 63) |
 | C2 | test-plan Step 5 note | It says to remove the `Value error, ` prefix "with its own test", but no such test is named in any table. | **Done:** `test_validation_error_message_has_no_value_error_prefix` is in the plan (decision 87) |
-| C3 | test-plan Step 5, `tests/test_cors.py` | The CORS tests check only the allow-origin header. Step 6 also needs credentials to be allowed (Q9), or the refresh cookie will not be sent. | Add a CORS credentials test to Step 6, or decide on the dev proxy |
+| C3 | test-plan Step 3 (moved from Step 5, decision 113), `tests/test_cors.py` | The CORS tests check only the allow-origin header. Step 6 also needs credentials to be allowed (Q9), or the refresh cookie will not be sent. | Add a CORS credentials test to Step 6, or decide on the dev proxy |
 | C4 | FR-UI-06 and the Step 5 test "Book becomes disabled when the event starts while the page is open" | After an event starts it is no longer upcoming, so the next load removes it. The docs do not say whether the card should stay (disabled) or go at once. | Keep it, disabled, until the next load (as designed). Removing it would shift the page under the user. |
 | C5 | FR-AUTH-04 against api.md "Tokens" | FR-AUTH-04 says login returns a refresh token. api.md says login returns only the access token until Step 6. requirements.md explains this under Authentication, so it is only a wording issue. | None needed. The Step 5 frontend reads only `access_token` and `user` |
 | C6 | api.md Auth table | `POST /auth/logout` is listed as available, but it is built in Step 6. | The Step 5 frontend must not call it (section 3) |

@@ -21,6 +21,8 @@ if make_url(TEST_DATABASE_URL).database != "tickets_test":
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 # A fixed secret, so tests never depend on or reveal the real one in .env.
 os.environ["JWT_SECRET"] = "test-only-secret-that-is-at-least-32-characters-long"
+# A fixed frontend address, so the CORS tests never depend on .env.
+os.environ["FRONTEND_ORIGIN"] = "http://localhost:5173"
 
 test_engine = create_engine(TEST_DATABASE_URL)
 TestSessionLocal = sessionmaker(test_engine)
@@ -75,3 +77,9 @@ def database_in_kolkata(api, monkeypatch):
     monkeypatch.setitem(api.dependency_overrides, get_db, get_db_in_kolkata)
     yield
     engine.dispose()
+
+
+@pytest.fixture(params=["/api/events", "/api/events/search"], ids=["list", "search"])
+def url(request) -> str:
+    """For rules that hold for the event list and for search: the test runs once for each."""
+    return request.param

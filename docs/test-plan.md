@@ -274,11 +274,22 @@ These run for both the list and search, except the last one.
 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
-| `test_sort_orders_events` | The right order, for `starts_at`, `-starts_at`, `price` and `-price` | FR-EVT-19 | |
-| `test_sort_orders_ties_by_id` | Events with the same price are in ID order. Its GREEN adds `id` after every sort column, `starts_at` too (decision 111) | FR-EVT-19 | |
-| `test_sort_continues_on_next_page` | Sorted by price, page 2 continues where page 1 ended | FR-EVT-17, FR-EVT-19 | |
-| `test_sort_rejects_unknown_value` | 422, for `seats` and empty | FR-EVT-19 | |
-| `test_search_sorts_only_matching_events` | Filters and sort work together | FR-SRCH-08, FR-EVT-19 | |
+| `test_sort_orders_events` | The right order, for `starts_at`, `-starts_at`, `price` and `-price` | FR-EVT-19 | Done |
+| `test_sort_orders_ties_by_id` | Events with the same price are in ID order. Its GREEN adds `id` after every sort column, `starts_at` too (decision 111) | FR-EVT-19 | Done |
+| `test_sort_continues_on_next_page` | Sorted by price, page 2 continues where page 1 ended | FR-EVT-17, FR-EVT-19 | Done |
+| `test_sort_rejects_unknown_value` | 422, for `seats` and empty | FR-EVT-19 | Done |
+| `test_search_sorts_only_matching_events` | Filters and sort work together | FR-SRCH-08, FR-EVT-19 | Done |
+
+### CORS: `tests/test_cors.py`
+
+Moved here from Step 5 (decision 113), because it is backend code on `main`. The frontend address comes from `FRONTEND_ORIGIN` in `.env`. Tests set their own value.
+
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_cors_allows_frontend_address` | The allow-origin header is the frontend address | NFR-SEC-05 | Done |
+| `test_cors_does_not_allow_other_addresses` | No allow-origin header | NFR-SEC-05 | Done |
+| `test_settings_reject_missing_frontend_origin` (in `tests/test_settings.py`) | Loading the settings fails when `FRONTEND_ORIGIN` is missing or empty | NFR-SEC-05 | Done |
+| `test_cors_allows_preflight_with_authorization` | A preflight `OPTIONS` from the frontend, asking for `Authorization` and `Content-Type`, gets 200 with the allow headers, not our 405. For each method the frontend sends: `GET`, `POST`, `PUT`, `DELETE` and `PATCH` | NFR-SEC-05 | Done |
 
 ## Step 4: Booking and cancellation
 
@@ -286,18 +297,19 @@ These run for both the list and search, except the last one.
 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
-| `test_booking_returns_created_booking` | 201 with event, tickets, total price, time and status `confirmed` | FR-BOOK-01, FR-BOOK-05 | |
-| `test_booking_is_stored_for_logged_in_user` | The row has the right user and event | FR-BOOK-05 | |
-| `test_booking_reduces_seats` | Seats go down by the number of tickets | FR-BOOK-01 | |
-| `test_booking_all_remaining_seats` | 201, and 0 seats are left | FR-BOOK-01 | |
-| `test_admin_can_book` | 201 | FR-BOOK-01 | |
-| `test_booking_rejects_root` | 403 | FR-ROLE-06 | |
-| `test_booking_rejects_missing_token` | 401 | FR-AUTH-06 | |
-| `test_booking_rejects_invalid_ticket_number` | 422, for `0`, `-1`, `2.5`, `"2"`, `100001` and missing | FR-BOOK-02 | |
-| `test_invalid_ticket_number_does_not_change_seats` | Seats stay the same | FR-BOOK-02 | |
-| `test_booking_rejects_more_tickets_than_seats` | 409 `NOT_ENOUGH_SEATS` | FR-BOOK-03 | |
-| `test_booking_too_many_tickets_does_not_change_seats` | Seats stay the same | FR-BOOK-03 | |
+| `test_booking_returns_created_booking` | 201 with event, tickets, total price, time and status `confirmed` | FR-BOOK-01, FR-BOOK-05 | Done |
+| `test_booking_is_stored_for_logged_in_user` | The row has the right user and event | FR-BOOK-05 | Done |
+| `test_booking_reduces_seats` | Seats go down by the number of tickets | FR-BOOK-01 | Done |
+| `test_booking_all_remaining_seats` | 201, and 0 seats are left | FR-BOOK-01 | Done |
+| `test_admin_can_book` | 201 | FR-BOOK-01 | Done |
+| `test_booking_rejects_root` | 403 | FR-ROLE-06 | Done |
+| `test_booking_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
+| `test_booking_rejects_invalid_ticket_number` | 422, for `0`, `-1`, `2.5`, `"2"`, `100001` and missing | FR-BOOK-02 | Done |
+| `test_invalid_ticket_number_does_not_change_seats` | Seats stay the same | FR-BOOK-02 | Done |
+| `test_booking_rejects_more_tickets_than_seats` | 409 `NOT_ENOUGH_SEATS` | FR-BOOK-03 | Done |
+| `test_booking_too_many_tickets_does_not_change_seats` | Seats stay the same | FR-BOOK-03 | Done |
 | `test_booking_rejects_started_event` | 409 `EVENT_STARTED` | FR-BOOK-04 | |
+| `test_not_enough_seats_message_gives_seats_left` | The message is "Only 5 seats are available.", "Only 1 seat is available." or "No seats are left." | FR-BOOK-03, NFR-UX-03 | |
 | `test_booking_started_event_checks_start_before_seats` | 409 `EVENT_STARTED` for a started event when there are not enough seats (error order in api.md) | FR-BOOK-04 | |
 | `test_booking_unknown_event` | 404 | FR-BOOK-01 | |
 | `test_total_price_is_price_times_tickets` | 3 × `99.99` = `"299.97"` | FR-BOOK-06, NFR-DATA-04 | |
@@ -337,13 +349,13 @@ These run for both the list and search, except the last one.
 |---|---|---|---|
 | `test_owner_cancels_booking` | 200 with status `cancelled` | FR-CANC-01 | |
 | `test_cancel_returns_seats` | Seats go up by the number of tickets | FR-CANC-01 | |
-| `test_cancel_rejects_booking_of_someone_else` | 403, for another user and for an admin | FR-CANC-02 | |
+| `test_cancel_booking_of_someone_else_is_not_found` | 404 `NOT_FOUND`, for another user and for an admin, the same as an unknown booking | FR-CANC-02 | |
 | `test_cancel_rejects_root` | 403 | FR-ROLE-06 | |
 | `test_cancel_rejects_missing_token` | 401 | FR-AUTH-06 | |
 | `test_cancel_rejects_started_event` | 409 `EVENT_STARTED` | FR-CANC-03 | |
 | `test_cancel_twice_is_rejected` | 409 `ALREADY_CANCELLED` | FR-CANC-04 | |
 | `test_cancel_twice_returns_seats_once` | Seats do not go up again | FR-CANC-04 | |
-| `test_cancel_someone_elses_cancelled_booking_gives_403` | 403, not 409 `ALREADY_CANCELLED` (error order in api.md) | FR-CANC-02 | |
+| `test_cancel_someone_elses_cancelled_booking_gives_404` | 404, not 409 `ALREADY_CANCELLED` (error order in api.md) | FR-CANC-02 | |
 | `test_cancel_cancelled_booking_of_started_event_gives_already_cancelled` | 409 `ALREADY_CANCELLED`, not `EVENT_STARTED` (error order in api.md) | FR-CANC-04 | |
 | `test_cancel_unknown_booking` | 404 | FR-CANC-01 | |
 
@@ -377,13 +389,6 @@ The frontend is built in parallel with Steps 3 and 4, on the `frontend` branch (
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
 | `test_validation_error_message_has_no_value_error_prefix` | A password over 72 bytes gets the message `password: must be at most 72 bytes`, without `Value error, ` | NFR-UX-03 | Done |
-
-### CORS, on the backend: `tests/test_cors.py`
-
-| Test | Expected | Requirement | Status |
-|---|---|---|---|
-| `test_cors_allows_frontend_address` | The allow-origin header is the frontend address | NFR-SEC-05 | |
-| `test_cors_does_not_allow_other_addresses` | No allow-origin header | NFR-SEC-05 | |
 
 ### Frontend tests
 

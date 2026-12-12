@@ -54,6 +54,16 @@ class SeatsLimitExceeded(AppError):
     message = "An event cannot have more than 100000 seats."
 
 
+class NotEnoughSeats(AppError):
+    status_code = 409
+    code = "NOT_ENOUGH_SEATS"
+
+    def __init__(self, available: int) -> None:
+        # The message gives the number left, so the frontend can show it as a second line.
+        super().__init__()
+        self.message = f"Only {available} seats are available."
+
+
 class NotFound(AppError):
     status_code = 404
     code = "NOT_FOUND"

@@ -24,6 +24,7 @@ from app.limits import (
     PASSWORD_MAX_BYTES,
     PASSWORD_MIN_LENGTH,
     SEATS_MAX,
+    TICKETS_MAX,
     USER_NAME_MAX_LENGTH,
 )
 
@@ -140,9 +141,14 @@ SearchVenue = Annotated[
 ]
 
 
-class EventPageQuery(BaseModel):
-    """Which page of events to return, read from the query string."""
+# A minus sign sorts the other way: latest first, or most expensive first.
+EventSort = Literal["starts_at", "-starts_at", "price", "-price"]
 
+
+class EventPageQuery(BaseModel):
+    """Which page of events to return, and its order, read from the query string."""
+
+    sort: EventSort = "starts_at"
     limit: Annotated[int, Field(ge=1, le=PAGE_LIMIT_MAX)] = PAGE_LIMIT_DEFAULT
     offset: Annotated[int, Field(ge=0)] = 0
 
@@ -196,3 +202,33 @@ class EventPage(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+class BookingRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # Strict, so the text "2" is refused instead of turned into a number.
+    tickets: Annotated[int, Field(strict=True, ge=1, le=TICKETS_MAX)]
+
+
+class BookedEvent(BaseModel):
+    """The event details a booking shows, so My Bookings needs no second request."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    code: str
+    name: str
+    venue: str
+    starts_at: UtcDatetime
+
+
+class BookingResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    event: BookedEvent
+    tickets: int
+    total_price: Decimal
+    status: str
+    booked_at: UtcDatetime

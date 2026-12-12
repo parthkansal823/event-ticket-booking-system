@@ -18,6 +18,13 @@ In the tables below, **Access** means:
 
 Anyone else who is logged in gets 403.
 
+## Browser access (CORS)
+
+- The API accepts browser requests only from the frontend address set in `FRONTEND_ORIGIN` (NFR-SEC-05). The app does not start without it.
+- A preflight `OPTIONS` request from that address gets 200, for the methods `GET`, `POST`, `PUT`, `PATCH` and `DELETE` and the headers `Authorization` and `Content-Type`. It never gets the 405 error body.
+- Other addresses get no `Access-Control-Allow-Origin` header, so the browser blocks the response.
+- Credentials (the refresh cookie) are not allowed yet. Step 6 adds them (frontend-design C3).
+
 ## Tokens
 
 | | Access token | Refresh token |
@@ -194,12 +201,12 @@ Tests and the frontend should use `code`. `message` is for people and may change
 | 401 | `INVALID_CREDENTIALS` | Wrong email or password. The response does not say which. |
 | 401 | `INVALID_TOKEN` | Access token missing, invalid or expired. The response also has the header `WWW-Authenticate: Bearer` |
 | 401 | `INVALID_REFRESH_TOKEN` | Refresh cookie missing, unknown or expired |
-| 403 | `FORBIDDEN` | Role not allowed, such as root opening events or an admin listing users. Also cancelling someone else's booking, even as admin |
-| 404 | `NOT_FOUND` | Event, booking or user does not exist. Also a path the API does not have |
+| 403 | `FORBIDDEN` | Role not allowed, such as root opening events or an admin listing users |
+| 404 | `NOT_FOUND` | Event, booking or user does not exist. Also someone else's booking, even for an admin, so other people's booking IDs cannot be probed. Also a path the API does not have |
 | 405 | `METHOD_NOT_ALLOWED` | The path exists but not with this method, such as `DELETE /api/events` |
 | 409 | `EMAIL_ALREADY_REGISTERED` | Email already registered |
 | 409 | `EVENT_CODE_TAKEN` | Another event uses this code |
-| 409 | `NOT_ENOUGH_SEATS` | More tickets requested than seats available |
+| 409 | `NOT_ENOUGH_SEATS` | More tickets requested than seats available. The message gives the seats left: "Only 3 seats are available.", "Only 1 seat is available." or "No seats are left." |
 | 409 | `EVENT_STARTED` | Booking, cancelling, updating or deleting the event, or adding seats, after the event has started |
 | 409 | `SEATS_LIMIT_EXCEEDED` | Adding seats would make `seats_available` more than 100000 |
 | 409 | `ALREADY_CANCELLED` | Booking is already cancelled |
@@ -213,7 +220,7 @@ If several errors apply, the API returns the first one in this order:
 
 - **All endpoints:** 401, then 403 for role, then 422, then 404.
 - **Book:** `EVENT_STARTED`, then `NOT_ENOUGH_SEATS`.
-- **Cancel:** 403 for someone else's booking, then `ALREADY_CANCELLED`, then `EVENT_STARTED`.
+- **Cancel:** 404 for an unknown booking or someone else's, then `ALREADY_CANCELLED`, then `EVENT_STARTED`.
 - **Update event:** `EVENT_STARTED`, then `EVENT_CODE_TAKEN`.
 - **Delete event:** `EVENT_STARTED`, then `EVENT_HAS_BOOKINGS`.
 - **Add seats:** `EVENT_STARTED`, then `SEATS_LIMIT_EXCEEDED`.

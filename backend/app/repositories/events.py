@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
+from typing import Literal
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -68,13 +69,31 @@ class SearchFilters:
     price_max: Decimal | None = None
 
 
+@dataclass(frozen=True)
+class SortOrder:
+    """Which column a page is sorted by, and in which direction."""
+
+    column: Literal["starts_at", "price"] = "starts_at"
+    descending: bool = False
+
+
+SORT_COLUMNS = {"starts_at": Event.starts_at, "price": Event.price}
+
+
 def search_upcoming_events(
-    db: Session, now: datetime, limit: int, offset: int, filters: SearchFilters
+    db: Session,
+    now: datetime,
+    limit: int,
+    offset: int,
+    filters: SearchFilters,
+    sort: SortOrder,
 ) -> list[Event]:
+    column = SORT_COLUMNS[sort.column]
     query = (
         select(Event)
         .where(*search_conditions(now, filters))
-        .order_by(Event.starts_at)
+        # Ties are in ID order, whichever way the column is sorted, so every page is stable.
+        .order_by(column.desc() if sort.descending else column.asc(), Event.id)
         .limit(limit)
         .offset(offset)
     )
