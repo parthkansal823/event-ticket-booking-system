@@ -49,6 +49,10 @@ Extras (sort, the 30-second clock, filters in the URL) come last, only when aske
   - After every GREEN (code written, tests pass, committed): stop and wait for "go".
   - After a REFACTOR, if there is one: stop and wait for "go".
   - Never start the next step without Parth's "go".
+- Always look for improvements (F-42): after every step, check the code, the tests,
+  the docs and the way we work, and list each improvement found in the reply,
+  with a recommendation. Never apply one without Parth's decision. If none is
+  found, say so in one line.
 - Also stop and ask for: a design question, docs that disagree, a change that alters
   behaviour or docs, or an unexpected failure.
 - At the end of each section, give a short summary: tests, commits, decisions, what is left.
