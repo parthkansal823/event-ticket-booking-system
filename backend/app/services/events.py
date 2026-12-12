@@ -47,3 +47,9 @@ def update_event(db: Session, event_id: int, details: EventUpdateRequest) -> Eve
     events.save_changes(db)
     db.commit()
     return event
+
+
+def delete_event(db: Session, event_id: int) -> None:
+    event = events.get_event_for_update(db, event_id)
+    events.delete_event(db, event)
+    db.commit()

@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -33,3 +33,13 @@ def update_event(
     event_id: int, body: EventUpdateRequest, db: Annotated[Session, Depends(get_db)]
 ) -> Event:
     return events.update_event(db, event_id, body)
+
+
+@router.delete(
+    "/{event_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+    dependencies=[Depends(require_admin)],
+)
+def delete_event(event_id: int, db: Annotated[Session, Depends(get_db)]) -> None:
+    events.delete_event(db, event_id)

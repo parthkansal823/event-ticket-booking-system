@@ -61,3 +61,8 @@ def count_upcoming_events(db: Session, now: datetime) -> int:
 def get_event_for_update(db: Session, event_id: int) -> Event | None:
     """Read an event and lock its row until the transaction ends, so changes to it never mix."""
     return db.get(Event, event_id, with_for_update=True)
+
+
+def delete_event(db: Session, event: Event) -> None:
+    db.delete(event)
+    db.flush()

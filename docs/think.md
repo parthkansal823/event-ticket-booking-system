@@ -832,6 +832,7 @@ Each test, with its commit and how it was shown to fail:
 - **Not here:** deleting an event that has bookings waits for the bookings table in Step 4.
 
 Each test, with its commit and how it was shown to fail:
+- `test_admin_deletes_event_without_bookings`: RED `405 == 204` in `ace7927` (test: add failing test for an admin deleting an event), since `/events/{id}` had only `PUT`. GREEN: `DELETE /events/{id}` with status 204 and an empty body, `require_admin`, the row lock from `get_event_for_update`, and `delete_event` in the repository.
 <!-- end of decision 103 -->
 
 ### 104. Whole sections run without stopping
