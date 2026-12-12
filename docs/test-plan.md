@@ -252,7 +252,7 @@ These run for both the list and search.
 | `test_limit_of_1_returns_one_event` | 1 event | FR-EVT-16 | Done |
 | `test_limit_of_100_is_accepted` | 200 | FR-EVT-16 | Done |
 | `test_page_rejects_invalid_limit` | 422, for `0`, `-1`, `101`, `2.5`, `abc` and empty | FR-EVT-16 | Done |
-| `test_page_rejects_invalid_offset` | 422, for `-1`, `2.5`, `abc` and empty | FR-EVT-16 | |
+| `test_page_rejects_invalid_offset` | 422, for `-1`, `2.5`, `abc` and empty | FR-EVT-16 | Done |
 | `test_offset_equal_to_total_is_empty` | 200 with empty `items` and the correct `total` | FR-EVT-18 | |
 | `test_offset_past_total_is_empty` | The same, including a number too large for the database, which must not cause a 500 | FR-EVT-18 | |
 | `test_pages_show_each_event_once` | When all events start at the same time, the pages are in ID order with no repeats or gaps | FR-EVT-17 | |

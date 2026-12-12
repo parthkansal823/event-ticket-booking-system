@@ -144,7 +144,7 @@ class EventPageQuery(BaseModel):
     """Which page of events to return, read from the query string."""
 
     limit: Annotated[int, Field(ge=1, le=PAGE_LIMIT_MAX)] = PAGE_LIMIT_DEFAULT
-    offset: int = 0
+    offset: Annotated[int, Field(ge=0)] = 0
 
 
 class EventSearchQuery(EventPageQuery):
