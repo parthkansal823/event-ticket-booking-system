@@ -1041,6 +1041,18 @@ Each test, with its commit and how it was shown to fail:
 - **The check:** `test_app_hashes_passwords_with_12_rounds` runs a fresh Python process, which `conftest.py` cannot touch, and checks that both a password hash and the dummy hash start with `$2b$12$`.
 - **Times, in `0402927` (perf: hash passwords with 4 bcrypt rounds in tests only), full run without coverage on the same machine:** before, 313 tests in 189.36 s. After, 314 tests in 43.60 s, about 4.3 times faster (47.05 s with coverage). On a copy with `BCRYPT_ROUNDS = 11` in `limits.py`, the fresh-process test failed with `['$2b$11$', '$2b$11$'] == ['$2b$12$', '$2b$12$']`, so it guards the constant itself.
 
+### 118. Simultaneous requests
+
+- **Draft agreed by Parth, with one more assert:** the stored bookings must hold 5 tickets in all, not only 5 rows.
+- **Making the race real:** ten requests in threads overlap only by chance, so a test could pass without the lock and its copy check would prove nothing. The test makes `add_booking` wait 0.2 s, after the seat check and before saving, and starts all ten threads together with a `threading.Barrier`. Each thread has its own `TestClient`. `pool.map(..., timeout=30)` makes a deadlock fail instead of hang.
+- **Copy checks, each run three times so a failure is not luck:** without `FOR UPDATE`, and with the lock taken but the seats checked from a read made before it.
+- **Added (Claude, agreed):** `test_simultaneous_booking_and_add_seats_keep_both`. Add seats also locks the row; if it ever stopped, a booking and an add could overwrite each other's seat count, which the booking test would not see.
+- **Cancel:** `test_simultaneous_cancels_return_seats_once` waits for the Cancel section, which builds the endpoint.
+- **`.git/index.lock`:** commits failed twice on a lock that was gone a moment later. Parth turned off VS Code's git auto-refresh on the host. Claude reports it if it happens again; the repo inside OneDrive is the other likely cause.
+
+Each test, with its commit and how it was shown to fail:
+<!-- end of decision 118 -->
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
