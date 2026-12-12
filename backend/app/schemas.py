@@ -19,6 +19,8 @@ from app.limits import (
     EVENT_NAME_MAX_LENGTH,
     EVENT_PRICE_MAX,
     EVENT_VENUE_MAX_LENGTH,
+    PAGE_LIMIT_DEFAULT,
+    PAGE_LIMIT_MAX,
     PASSWORD_MAX_BYTES,
     PASSWORD_MIN_LENGTH,
     SEATS_MAX,
@@ -128,11 +130,28 @@ class AddSeatsRequest(BaseModel):
     seats: Annotated[int, Field(strict=True, ge=1, le=SEATS_MAX)]
 
 
-class EventSearchQuery(BaseModel):
-    """Search filters, read from the query string. Every filter is optional."""
+# Search text has the length limits of an event's name and venue, counted after trimming.
+# Unlike them it may be empty, which means no filter.
+SearchName = Annotated[
+    str, StringConstraints(strip_whitespace=True, max_length=EVENT_NAME_MAX_LENGTH)
+]
+SearchVenue = Annotated[
+    str, StringConstraints(strip_whitespace=True, max_length=EVENT_VENUE_MAX_LENGTH)
+]
 
-    name: str | None = None
-    venue: str | None = None
+
+class EventPageQuery(BaseModel):
+    """Which page of events to return, read from the query string."""
+
+    limit: Annotated[int, Field(ge=1, le=PAGE_LIMIT_MAX)] = PAGE_LIMIT_DEFAULT
+    offset: Annotated[int, Field(ge=0)] = 0
+
+
+class EventSearchQuery(EventPageQuery):
+    """Search filters and the page, read from the query string. Every filter is optional."""
+
+    name: SearchName | None = None
+    venue: SearchVenue | None = None
     category: EventCategory | None = None
     date_from: AwareDatetime | None = None
     date_to: AwareDatetime | None = None
@@ -142,11 +161,12 @@ class EventSearchQuery(BaseModel):
     @field_validator("name", "venue")
     @classmethod
     def blank_is_no_filter(cls, text: str) -> str | None:
-        """Spaces at both ends are removed, and text that is then empty is no filter.
+        """Text that is empty once spaces at both ends are removed is no filter.
 
-        Pydantic runs this only for a value that was sent, never for the default None.
+        The field's constraints have already removed the spaces. Pydantic runs this only
+        for a value that was sent, never for the default None.
         """
-        return text.strip() or None
+        return text or None
 
     @model_validator(mode="after")
     def ranges_not_reversed(self) -> "EventSearchQuery":

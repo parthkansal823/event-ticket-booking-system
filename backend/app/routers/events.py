@@ -10,6 +10,7 @@ from app.schemas import (
     AddSeatsRequest,
     EventCreateRequest,
     EventPage,
+    EventPageQuery,
     EventResponse,
     EventSearchQuery,
     EventUpdateRequest,
@@ -31,8 +32,10 @@ def create_event(body: EventCreateRequest, db: Annotated[Session, Depends(get_db
 
 
 @router.get("", response_model=EventPage, dependencies=[Depends(require_member)])
-def list_events(db: Annotated[Session, Depends(get_db)]) -> EventPage:
-    return events.list_upcoming_events(db)
+def list_events(
+    page: Annotated[EventPageQuery, Query()], db: Annotated[Session, Depends(get_db)]
+) -> EventPage:
+    return events.list_upcoming_events(db, page)
 
 
 @router.get("/search", response_model=EventPage, dependencies=[Depends(require_member)])

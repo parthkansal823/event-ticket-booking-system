@@ -230,6 +230,7 @@ Deleting an event that has bookings is tested in step 4.
 | `test_search_accepts_one_end_of_a_range` | Works for each of the four range filters alone | FR-SRCH-04 | Done |
 | `test_search_rejects_reversed_range` | 422, for dates and prices | FR-SRCH-05 | Done |
 | `test_reversed_range_message_names_the_query` | The 422 message is `query: price_min must not be after price_max`, not `body: …` | NFR-UX-03 | Done |
+| `test_search_rejects_text_over_limit` | 422, for a `name` or `venue` over 200 characters after trimming | FR-SRCH-01 | Done |
 | `test_search_rejects_price_filter_over_limits` | 422, for `price_min` and `price_max` that are negative, over 99999999.99 or have three decimals | FR-SRCH-01 | Done |
 | `test_search_combines_filters` | Only events matching all filters | FR-SRCH-03 | Done |
 | `test_search_leaves_out_past_events` | Past events are never returned | FR-SRCH-06 | Done |
@@ -244,28 +245,28 @@ These run for both the list and search.
 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
-| `test_page_has_exactly_the_agreed_keys` | `items`, `total`, `limit` and `offset`, and nothing else | FR-EVT-15 | |
-| `test_page_uses_defaults_without_parameters` | `limit` is 20 and `offset` is 0 | FR-EVT-16 | |
-| `test_default_page_is_first_20_events` | With 25 events, the 20 soonest, and `total` is 25 | FR-EVT-15, FR-EVT-16 | |
-| `test_last_page_returns_remaining_events` | With 25 events, `limit=20&offset=20` returns the last 5, and `total` is 25 | FR-EVT-15 | |
-| `test_limit_of_1_returns_one_event` | 1 event | FR-EVT-16 | |
-| `test_limit_of_100_is_accepted` | 200 | FR-EVT-16 | |
-| `test_page_rejects_invalid_limit` | 422, for `0`, `-1`, `101`, `2.5`, `abc` and empty | FR-EVT-16 | |
-| `test_page_rejects_invalid_offset` | 422, for `-1`, `2.5`, `abc` and empty | FR-EVT-16 | |
-| `test_offset_equal_to_total_is_empty` | 200 with empty `items` and the correct `total` | FR-EVT-18 | |
-| `test_offset_past_total_is_empty` | The same, including a number too large for the database, which must not cause a 500 | FR-EVT-18 | |
-| `test_pages_show_each_event_once` | When all events start at the same time, the pages are in ID order with no repeats or gaps | FR-EVT-17 | |
-| `test_total_leaves_out_past_events` | Past events are not counted | FR-EVT-07, FR-EVT-15 | |
-| `test_page_without_events_is_empty` | 200 with empty `items` and `total` 0 | FR-EVT-15 | |
-| `test_missing_token_is_rejected_before_parameters_are_checked` | 401, not 422, for `limit=abc` without a token | FR-AUTH-06 | |
+| `test_page_has_exactly_the_agreed_keys` | `items`, `total`, `limit` and `offset`, and nothing else | FR-EVT-15 | Done |
+| `test_page_uses_defaults_without_parameters` | `limit` is 20 and `offset` is 0 | FR-EVT-16 | Done |
+| `test_default_page_is_first_20_events` | With 25 events, the 20 soonest, and `total` is 25 | FR-EVT-15, FR-EVT-16 | Done |
+| `test_last_page_returns_remaining_events` | With 25 events, `limit=20&offset=20` returns the last 5, and `total` is 25 | FR-EVT-15 | Done |
+| `test_limit_of_1_returns_one_event` | 1 event | FR-EVT-16 | Done |
+| `test_limit_of_100_is_accepted` | 200 | FR-EVT-16 | Done |
+| `test_page_rejects_invalid_limit` | 422, for `0`, `-1`, `101`, `2.5`, `abc` and empty | FR-EVT-16 | Done |
+| `test_page_rejects_invalid_offset` | 422, for `-1`, `2.5`, `abc` and empty | FR-EVT-16 | Done |
+| `test_offset_equal_to_total_is_empty` | 200 with empty `items` and the correct `total` | FR-EVT-18 | Done |
+| `test_offset_past_total_is_empty` | The same, including a number too large for the database, which must not cause a 500 | FR-EVT-18 | Done |
+| `test_pages_show_each_event_once` | When all events start at the same time, the pages are in ID order with no repeats or gaps | FR-EVT-17 | Done |
+| `test_total_leaves_out_past_events` | Past events are not counted | FR-EVT-07, FR-EVT-15 | Done |
+| `test_page_without_events_is_empty` | 200 with empty `items` and `total` 0 | FR-EVT-15 | Done |
+| `test_missing_token_is_rejected_before_parameters_are_checked` | 401, not 422, for `limit=abc` without a token | FR-AUTH-06 | Done |
 
 These run for search only, with matching and other events mixed together:
 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
-| `test_search_total_counts_only_matching_events` | Events that do not match are not counted | FR-SRCH-08 | |
-| `test_search_second_page_keeps_filters` | With 25 matches, `offset=20` returns the other 5 matches and nothing else | FR-SRCH-08 | |
-| `test_search_pages_work_with_combined_filters` | Name, category and price together: the pages contain every match once | FR-SRCH-03, FR-SRCH-08 | |
+| `test_search_total_counts_only_matching_events` | Events that do not match are not counted | FR-SRCH-08 | Done |
+| `test_search_second_page_keeps_filters` | With 25 matches, `offset=20` returns the other 5 matches and nothing else | FR-SRCH-08 | Done |
+| `test_search_pages_work_with_combined_filters` | Name, category and price together: the pages contain every match once | FR-SRCH-03, FR-SRCH-08 | Done |
 
 ### Sort: `tests/test_sort_events.py`
 
@@ -274,7 +275,7 @@ These run for both the list and search, except the last one.
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
 | `test_sort_orders_events` | The right order, for `starts_at`, `-starts_at`, `price` and `-price` | FR-EVT-19 | |
-| `test_sort_orders_ties_by_id` | Events with the same price are in ID order | FR-EVT-19 | |
+| `test_sort_orders_ties_by_id` | Events with the same price are in ID order. Its GREEN adds `id` after every sort column, `starts_at` too (decision 111) | FR-EVT-19 | |
 | `test_sort_continues_on_next_page` | Sorted by price, page 2 continues where page 1 ended | FR-EVT-17, FR-EVT-19 | |
 | `test_sort_rejects_unknown_value` | 422, for `seats` and empty | FR-EVT-19 | |
 | `test_search_sorts_only_matching_events` | Filters and sort work together | FR-SRCH-08, FR-EVT-19 | |

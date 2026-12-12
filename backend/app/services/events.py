@@ -3,13 +3,14 @@ from datetime import UTC, datetime
 from sqlalchemy.orm import Session
 
 from app.errors import EventStarted, NotFound, SeatsLimitExceeded
-from app.limits import PAGE_LIMIT_DEFAULT, SEATS_MAX
+from app.limits import SEATS_MAX
 from app.models import Event
 from app.repositories import events
 from app.schemas import (
     AddSeatsRequest,
     EventCreateRequest,
     EventPage,
+    EventPageQuery,
     EventSearchQuery,
     EventUpdateRequest,
 )
@@ -28,9 +29,9 @@ def create_event(db: Session, details: EventCreateRequest) -> Event:
     return event
 
 
-def list_upcoming_events(db: Session) -> EventPage:
+def list_upcoming_events(db: Session, page: EventPageQuery) -> EventPage:
     """Events that have not started yet, one page at a time: a search with no filters."""
-    return upcoming_page(db, events.SearchFilters())
+    return upcoming_page(db, events.SearchFilters(), page)
 
 
 def get_event_to_change(db: Session, event_id: int) -> Event:
@@ -83,16 +84,16 @@ def search_upcoming_events(db: Session, filters: EventSearchQuery) -> EventPage:
         price_min=filters.price_min,
         price_max=filters.price_max,
     )
-    return upcoming_page(db, search)
+    return upcoming_page(db, search, filters)
 
 
-def upcoming_page(db: Session, search: events.SearchFilters) -> EventPage:
+def upcoming_page(db: Session, search: events.SearchFilters, page: EventPageQuery) -> EventPage:
     """One page of upcoming events that match the filters, and how many match in all."""
     now = datetime.now(UTC)
-    limit, offset = PAGE_LIMIT_DEFAULT, 0
-    return EventPage(
-        items=events.search_upcoming_events(db, now, limit, offset, search),
-        total=events.count_search_upcoming_events(db, now, search),
-        limit=limit,
-        offset=offset,
-    )
+    total = events.count_search_upcoming_events(db, now, search)
+    # A page past the end is empty. Not asking the database for it also keeps an offset
+    # too large for PostgreSQL's bigint away from it.
+    items = []
+    if page.offset < total:
+        items = events.search_upcoming_events(db, now, page.limit, page.offset, search)
+    return EventPage(items=items, total=total, limit=page.limit, offset=page.offset)
