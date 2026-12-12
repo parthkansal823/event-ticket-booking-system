@@ -1,5 +1,11 @@
 import { expect, test } from 'vitest'
-import { formatEventPrice, formatMoney, isMinPriceAfterMax, multiplyMoney } from './money'
+import {
+  formatEventPrice,
+  formatMoney,
+  isMinPriceAfterMax,
+  isValidPrice,
+  multiplyMoney,
+} from './money'
 
 test.each([
   { id: 'price with ₹ and two decimals', amount: '4500.00', shown: '₹4,500.00' },
@@ -36,4 +42,13 @@ test.each([
   { id: 'typed min with one decimal', min: '10.5', max: '10.49', after: true },
 ])('isMinPriceAfterMax says $after for $id: $min vs $max', ({ min, max, after }) => {
   expect(isMinPriceAfterMax(min, max)).toBe(after)
+})
+
+test.each([
+  { id: 'no decimals', price: '10', valid: true },
+  { id: 'one decimal', price: '10.5', valid: true },
+  { id: 'two decimals', price: '10.01', valid: true },
+  { id: 'three decimals', price: '10.001', valid: false },
+])('isValidPrice says $valid for a price with $id: $price', ({ price, valid }) => {
+  expect(isValidPrice(price)).toBe(valid)
 })
