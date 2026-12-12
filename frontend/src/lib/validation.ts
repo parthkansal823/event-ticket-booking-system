@@ -14,10 +14,7 @@ function charCount(text: string): number {
 
 // Each check returns the message to show under the field, or undefined when the value is fine.
 export function validateName(name: string): string | undefined {
-  const trimmed = name.trim()
-  if (trimmed === '') return 'Enter your name.'
-  if (charCount(trimmed) > NAME_MAX) return `Use at most ${NAME_MAX} characters.`
-  return undefined
+  return checkTrimmedText(name, NAME_MAX, 'Enter your name.')
 }
 
 // The browser's type="email" checks the format; this checks only the length.
