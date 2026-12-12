@@ -594,7 +594,7 @@ New decisions are added at the end with the next number. If a decision changes, 
 
 - **Decided by:** Claude, during GREEN for `test_root_makes_user_an_admin`.
 - **Choice:** `RoleChangeRequest.role` is a plain `str` for now. The plan in chat said `Literal["admin", "user"]`. The limit comes with `test_change_role_rejects_root_as_new_role`.
-- **Why:** Strict TDD: the first test only sends `admin`, so the limit is not needed yet. Adding it now would make the 422 test pass at once, and it would never be seen failing. Until then `root` or an unknown role reaches the database, where the one-root index or the `role_valid` check stops it with a 500.
+- **Why:** Strict TDD: the first test only sends `admin`, so the limit is not needed yet. Adding it now would make the 422 test pass at once, and it would never be seen failing. Until then `root` or an unknown role reaches the database, where the one-root index or the `ck_users_role_valid` check stops it with a 500.
 
 ### 75. Ruff checks and formats the backend
 
@@ -607,6 +607,12 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Decided by:** Parth, from Claude's suggestion.
 - **Choice:** `test_root_makes_user_an_admin` and `test_root_makes_admin_a_user` are now one test, `test_root_changes_role`, with two cases: user to admin and admin to user.
 - **Why:** Both check one rule, that root sets the role it is sent. Only the input differs, and CLAUDE.md asks for one parametrized test then. The second case passed at once, so it was checked on a copy of the code that always saved `admin`: the admin to user case failed there.
+
+### 77. One test for every role root cannot set
+
+- **Decided by:** Parth, from Claude's suggestion.
+- **Choice:** `test_change_role_rejects_root_as_new_role` became `test_change_role_rejects_invalid_new_role`, with four cases: `root`, an unknown role (`manager`), the wrong case (`Admin`) and an empty role. Each gets 422 `VALIDATION_ERROR`, and the role stays `user`. `api.md` now lists this among the 422 causes.
+- **Why:** They all break one rule: the new role is `admin` or `user`. Testing only `root` would let an unknown role still reach the database and give 500 (decision 74).
 
 ## Mistakes and corrections
 

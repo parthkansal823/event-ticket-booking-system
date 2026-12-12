@@ -80,3 +80,22 @@ def test_change_role_rejects_other_roles(client, role):
     still = login(client, email="ravi@example.com")
     assert still.status_code == 200
     assert still.json()["user"]["role"] == "user"
+
+
+@pytest.mark.parametrize("new_role", ["root", "manager", "Admin", ""])
+def test_change_role_rejects_invalid_new_role(client, new_role):
+    token = root_token(client)
+    target = register(client)
+    assert target.status_code == 201
+
+    response = client.patch(
+        f"/api/root/users/{target.json()['id']}/role",
+        json={"role": new_role},
+        headers=auth_header(token),
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    still = login(client)
+    assert still.status_code == 200
+    assert still.json()["user"]["role"] == "user"

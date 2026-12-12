@@ -201,7 +201,7 @@ Tests and the frontend should use `code`. `message` is for people and may change
 | 409 | `ALREADY_CANCELLED` | Booking is already cancelled |
 | 409 | `EVENT_HAS_BOOKINGS` | Deleting an event that has any booking, even a cancelled one |
 | 409 | `ROOT_ROLE_LOCKED` | Trying to change root's role |
-| 422 | `VALIDATION_ERROR` | Invalid input: missing fields, extra fields when registering, unknown category, a value over its [limit](#limits), a `starts_at` that is not in the future, or `tickets` of `0`, `-1`, `2.5` or `"2"` |
+| 422 | `VALIDATION_ERROR` | Invalid input: missing fields, extra fields when registering, a new role other than `admin` or `user`, unknown category, a value over its [limit](#limits), a `starts_at` that is not in the future, or `tickets` of `0`, `-1`, `2.5` or `"2"` |
 
 If several errors apply, the API returns the first one in this order:
 
