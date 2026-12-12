@@ -92,7 +92,8 @@ def search_upcoming_events(
     query = (
         select(Event)
         .where(*search_conditions(now, filters))
-        .order_by(column.desc() if sort.descending else column.asc())
+        # Ties are in ID order, whichever way the column is sorted, so every page is stable.
+        .order_by(column.desc() if sort.descending else column.asc(), Event.id)
         .limit(limit)
         .offset(offset)
     )
