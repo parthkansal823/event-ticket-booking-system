@@ -56,3 +56,22 @@ def clean_database(migrated_database):
 @pytest.fixture
 def client(api, clean_database):
     return TestClient(api)
+
+
+@pytest.fixture
+def database_in_kolkata(api, monkeypatch):
+    """The API's database sessions use Asia/Kolkata instead of the server's UTC."""
+    from app.database import get_db
+
+    engine = create_engine(TEST_DATABASE_URL, connect_args={"options": "-c timezone=Asia/Kolkata"})
+    with engine.connect() as connection:
+        assert connection.scalar(text("SHOW TimeZone")) == "Asia/Kolkata"
+    kolkata_session = sessionmaker(engine)
+
+    def get_db_in_kolkata():
+        with kolkata_session() as session:
+            yield session
+
+    monkeypatch.setitem(api.dependency_overrides, get_db, get_db_in_kolkata)
+    yield
+    engine.dispose()
