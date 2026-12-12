@@ -5,6 +5,7 @@ import bcrypt
 import jwt
 
 from app.config import settings
+from app.errors import InvalidToken
 from app.limits import PASSWORD_MAX_BYTES
 
 ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)
@@ -29,5 +30,8 @@ def create_access_token(user_id: int) -> str:
 
 def read_access_token(token: str) -> int:
     """Check the token's signature and expiry, and return the user ID it was made for."""
-    claims = jwt.decode(token, settings.jwt_secret, algorithms=["HS256"])
+    try:
+        claims = jwt.decode(token, settings.jwt_secret, algorithms=["HS256"])
+    except jwt.InvalidSignatureError as error:
+        raise InvalidToken from error
     return int(claims["sub"])
