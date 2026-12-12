@@ -106,3 +106,38 @@ def test_simultaneous_booking_and_add_seats_keep_both(api, clean_database, monke
     assert [response.status_code for response in responses] == [201] * 5 + [200]
     assert saved_event(event_id).seats_available == 10
     assert stored_tickets(event_id) == (5, 5)
+
+
+def test_simultaneous_cancels_return_seats_once(api, clean_database, monkeypatch):
+    event_id = save_event(seats_available=10)
+    setup = TestClient(api)
+    token = token_for_role(setup, "user")
+    booked = setup.post(
+        f"{EVENTS_URL}/{event_id}/book", json={"tickets": 2}, headers=auth_header(token)
+    )
+    assert booked.status_code == 201, booked.json()
+    assert saved_event(event_id).seats_available == 8
+
+    # Each cancel waits after finding the booking, before locking the event, so both find it
+    # confirmed. Only the re-read after the lock shows the second one that the first is done.
+    real_find = bookings.find_user_booking
+
+    def slow_find(*args):
+        booking = real_find(*args)
+        time.sleep(0.2)
+        return booking
+
+    monkeypatch.setattr(bookings, "find_user_booking", slow_find)
+
+    def cancel(client):
+        url = f"/api/bookings/{booked.json()['id']}/cancel"
+        return client.post(url, headers=auth_header(token))
+
+    responses = run_together(api, [cancel, cancel])
+
+    assert sorted(response.status_code for response in responses) == [200, 409]
+    refused = [
+        response.json()["error"]["code"] for response in responses if response.status_code == 409
+    ]
+    assert refused == ["ALREADY_CANCELLED"]
+    assert saved_event(event_id).seats_available == 10
