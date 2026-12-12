@@ -46,3 +46,12 @@ def test_page_uses_defaults_without_parameters(client, url):
     page = get_page(client, url)
 
     assert (page["limit"], page["offset"]) == (20, 0)
+
+
+def test_default_page_is_first_20_events(client, url):
+    saved = save_events(25)
+
+    page = get_page(client, url)
+
+    assert codes(page) == saved[:20]
+    assert page["total"] == 25
