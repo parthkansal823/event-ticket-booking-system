@@ -89,3 +89,10 @@ export function validateTickets(tickets: string, seatsLeft: number): string | un
   if (count > TICKETS_MAX) return `Book at most ${TICKETS_MAX} tickets.`
   return undefined
 }
+
+export function validateSeatsToAdd(seats: string, seatsNow: number): string | undefined {
+  const count = wholeNumber(seats)
+  if (count === undefined || count < 1) return 'Enter a whole number of seats, at least 1.'
+  if (seatsNow + count > SEATS_MAX) return 'The total cannot be more than 100,000 seats.'
+  return undefined
+}
