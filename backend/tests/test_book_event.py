@@ -117,3 +117,14 @@ def test_booking_rejects_invalid_ticket_number(client, body):
 
     assert response.status_code == 422, response.json()
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_invalid_ticket_number_does_not_change_seats(client):
+    event_id = save_event(seats_available=10)
+    token = token_for_role(client, "user")
+
+    # Taking -1 tickets off the seats would add a seat.
+    response = client.post(book_url(event_id), json={"tickets": -1}, headers=auth_header(token))
+
+    assert response.status_code == 422
+    assert saved_event(event_id).seats_available == 10
