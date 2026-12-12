@@ -131,6 +131,8 @@ class EventSearchQuery(BaseModel):
     name: str | None = None
     venue: str | None = None
     category: EventCategory | None = None
+    date_from: AwareDatetime | None = None
+    date_to: AwareDatetime | None = None
 
     @field_validator("name", "venue")
     @classmethod

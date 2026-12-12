@@ -77,6 +77,8 @@ class SearchFilters:
     name: str | None = None
     venue: str | None = None
     category: str | None = None
+    date_from: datetime | None = None
+    date_to: datetime | None = None
 
 
 def search_upcoming_events(
@@ -105,6 +107,10 @@ def search_conditions(now: datetime, filters: SearchFilters) -> list:
         conditions.append(Event.venue.ilike(contains(filters.venue), escape="\\"))
     if filters.category is not None:
         conditions.append(Event.category == filters.category)
+    if filters.date_from is not None:
+        conditions.append(Event.starts_at >= filters.date_from)
+    if filters.date_to is not None:
+        conditions.append(Event.starts_at <= filters.date_to)
     return conditions
 
 

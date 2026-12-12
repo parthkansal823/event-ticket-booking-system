@@ -83,7 +83,13 @@ def search_upcoming_events(db: Session, filters: EventSearchQuery) -> EventPage:
     """Upcoming events that match every filter given, one page at a time."""
     now = datetime.now(UTC)
     limit, offset = PAGE_LIMIT_DEFAULT, 0
-    search = events.SearchFilters(name=filters.name, venue=filters.venue, category=filters.category)
+    search = events.SearchFilters(
+        name=filters.name,
+        venue=filters.venue,
+        category=filters.category,
+        date_from=filters.date_from,
+        date_to=filters.date_to,
+    )
     return EventPage(
         items=events.search_upcoming_events(db, now, limit, offset, search),
         total=events.count_search_upcoming_events(db, now, search),
