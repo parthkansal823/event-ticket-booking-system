@@ -14,9 +14,9 @@ from tests.helpers import (
 
 def update_details(**changes) -> dict:
     """A valid update request: the create request without seats. Pass a field to change it."""
-    details = event_details(**({"name": "Rock Night Live"} | changes))
+    details = event_details(name="Rock Night Live")
     del details["seats_available"]
-    return details
+    return details | changes
 
 
 def test_admin_updates_event(client):

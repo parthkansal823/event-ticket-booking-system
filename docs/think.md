@@ -829,6 +829,7 @@ What each of us got wrong, how it was found and what we changed.
 | Claude | Planned the index commit before the ordering test, so its `EXPLAIN` would show the index only for the filter and would have to be run again later | Parth | Ordering test first, then one `perf:` commit (decision 92) |
 | Claude | Called the index `ix_events_starts_at_id`, which does not follow the naming convention | Claude checked `DBdesign.md` before writing the migration | `ix_events_starts_at` |
 | Claude | Suggested leaving `require_member` off the search route at first, only so that its root test would fail | Parth | Use `require_member` from the start and check pass-at-once tests on a copy (decision 94) |
+| Claude | Wrote `update_details` so that it applied the changes first and then removed `seats_available`, so `update_details(seats_available=5)` sent no seats. `test_update_event_rejects_seats` got 200 and failed before any copy of the code was made | The test was expected to pass at once and did not, so Claude stopped and found the reason in the helper, not the app | The helper removes seats first and adds the changes after. Fixed in its own commit, before the test |
 
 ## Still open
 
