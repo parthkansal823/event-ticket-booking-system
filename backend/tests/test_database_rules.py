@@ -86,3 +86,12 @@ def test_database_rejects_deleting_event_with_booking(clean_database):
         db.commit()
 
     assert broken_constraint(error) == "fk_bookings_event_id_events"
+
+
+def test_database_rejects_unknown_booking_status(clean_database):
+    event_id = save_event()
+
+    with pytest.raises(IntegrityError) as error:
+        save_raw_booking(event_id, save_user(), status="canceled")
+
+    assert broken_constraint(error) == "ck_bookings_status_valid"
