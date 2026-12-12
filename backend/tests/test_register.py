@@ -121,3 +121,10 @@ def test_validation_error_uses_standard_error_format(client):
     body = response.json()
     assert body["error"].pop("message")
     assert body == {"error": {"code": "VALIDATION_ERROR"}}
+
+
+def test_validation_error_message_has_no_value_error_prefix(client):
+    response = register(client, password="a" * 73)
+
+    assert response.status_code == 422
+    assert response.json()["error"]["message"] == "password: must be at most 72 bytes"
