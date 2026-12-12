@@ -50,6 +50,7 @@ erDiagram
 - Every column is `NOT NULL`.
 - IDs are `BIGINT GENERATED ALWAYS AS IDENTITY`.
 - Times are `TIMESTAMPTZ`, so "has this event started?" does not depend on the server's time zone.
+- PostgreSQL returns a `TIMESTAMPTZ` in the time zone of the connection, which depends on the server's settings. The API converts every date-time to UTC when it builds a response, so responses do not depend on it.
 - Money is `NUMERIC`, never float, so totals are exact.
 - The API checks every column limit before saving, such as the length of a `VARCHAR` or the size of a `NUMERIC`, and returns 422 if a value does not fit. A value that is too large never reaches the database as a server error. The limits are listed in [api.md](api.md#limits).
 - Fixed sets of values (`role`, `category`, `status`) are `VARCHAR` with a `CHECK`. These are easier to change in a migration than a PostgreSQL enum type.

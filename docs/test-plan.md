@@ -119,6 +119,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 | Test | Expected | Requirement |
 |---|---|---|
 | `test_admin_creates_event` | 201 with every field | FR-EVT-01 |
+| `test_create_event_returns_utc_when_database_time_zone_differs` | With the database session in `Asia/Kolkata`, `starts_at` still comes back as the same moment, ending in `Z` | NFR-DATA-05 |
 | `test_create_event_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 |
 | `test_create_event_rejects_missing_token` | 401 | FR-AUTH-06 |
 | `test_create_event_without_token_and_with_bad_body_gives_401` | 401, not 422 (general error order in api.md) | FR-AUTH-06 |

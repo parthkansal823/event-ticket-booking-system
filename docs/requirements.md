@@ -133,7 +133,7 @@ The status codes, error codes and response format are in [api.md](api.md#errors)
 - **NFR-DATA-02:** Booking and cancelling either complete fully or change nothing.
 - **NFR-DATA-03:** Data is stored in PostgreSQL and survives a restart.
 - **NFR-DATA-04:** Money is calculated with exact decimals, never floating point.
-- **NFR-DATA-05:** Date-times sent to the API must include a time zone. The frontend shows them in the user's local time.
+- **NFR-DATA-05:** Date-times sent to the API must include a time zone. The API always returns them in UTC, whatever the database's time zone. The frontend shows them in the user's local time.
 
 ### Performance
 

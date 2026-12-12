@@ -614,6 +614,19 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Choice:** `test_change_role_rejects_root_as_new_role` became `test_change_role_rejects_invalid_new_role`, with four cases: `root`, an unknown role (`manager`), the wrong case (`Admin`) and an empty role. Each gets 422 `VALIDATION_ERROR`, and the role stays `user`. `api.md` now lists this among the 422 causes.
 - **Why:** They all break one rule: the new role is `admin` or `user`. Testing only `root` would let an unknown role still reach the database and give 500 (decision 74).
 
+### 78. The events table gets its database checks from the start
+
+- **Decided by:** Parth, from Claude's suggestion.
+- **Choice:** The migration that creates `events` also adds `uq_events_code` and the checks `ck_events_code_uppercase`, `ck_events_category_valid`, `ck_events_price_not_negative` and `ck_events_seats_available_not_negative`. They do not each wait for a failing test. The indexes for listing and search come later, each in its own migration with its step.
+- **Why:** The checks are the database design in `DBdesign.md`, a second line of defence, not behaviour the API shows. The users table got its checks the same way. Every rule the API returns as an error still comes with its own test.
+
+### 79. Responses convert date-times to UTC
+
+- **Decided by:** Parth asked that `starts_at` always comes back in UTC with `Z`, whatever the database's time zone. Claude chose where.
+- **Choice:** The response schema converts every date-time to UTC. The connection's time zone is not set. `test_create_event_returns_utc_when_database_time_zone_differs` runs the API with a database session in `Asia/Kolkata` and expects `Z`. NFR-DATA-05 and `DBdesign.md` now say this.
+- **Why:** PostgreSQL returns a `TIMESTAMPTZ` in the connection's time zone. The test database is in UTC, so without this test a server in another time zone would return `+05:30` and no test would notice. Converting in the response covers every source in one place: values read from the database, and also a `+05:30` time the request sent (`test_create_event_returns_start_in_utc`). Setting the connection to UTC would cover only the first, and only for connections made by our engine.
+- **Cost:** Every response schema with a date-time must use the converting type.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
