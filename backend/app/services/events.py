@@ -93,7 +93,10 @@ def upcoming_page(db: Session, search: events.SearchFilters, page: EventPageQuer
     total = events.count_search_upcoming_events(db, now, search)
     # A page past the end is empty. Not asking the database for it also keeps an offset
     # too large for PostgreSQL's bigint away from it.
+    sort = events.SortOrder(
+        column=page.sort.removeprefix("-"), descending=page.sort.startswith("-")
+    )
     items = []
     if page.offset < total:
-        items = events.search_upcoming_events(db, now, page.limit, page.offset, search)
+        items = events.search_upcoming_events(db, now, page.limit, page.offset, search, sort)
     return EventPage(items=items, total=total, limit=page.limit, offset=page.offset)

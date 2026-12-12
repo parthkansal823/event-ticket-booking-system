@@ -140,9 +140,14 @@ SearchVenue = Annotated[
 ]
 
 
-class EventPageQuery(BaseModel):
-    """Which page of events to return, read from the query string."""
+# A minus sign sorts the other way: latest first, or most expensive first.
+EventSort = Literal["starts_at", "-starts_at", "price", "-price"]
 
+
+class EventPageQuery(BaseModel):
+    """Which page of events to return, and its order, read from the query string."""
+
+    sort: EventSort = "starts_at"
     limit: Annotated[int, Field(ge=1, le=PAGE_LIMIT_MAX)] = PAGE_LIMIT_DEFAULT
     offset: Annotated[int, Field(ge=0)] = 0
 

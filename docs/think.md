@@ -967,6 +967,7 @@ Each test, with its commit and how it was shown to fail:
 - **Shared test helpers:** `get_pages`, `get_page`, `codes`, `SEARCH_URL` and `store_even_ids_last` moved to `tests/helpers.py`, and the `url` fixture (list and search) to `conftest.py`, because the sort tests need them too.
 
 Each test, with its commit and how it was shown to fail:
+- `test_sort_orders_events` (`starts_at`, `-starts_at`, `price`, `-price`; list and search): RED in `89067c2` (test: add failing test for sorting events): `sort` was not read, so six of the eight cases got the start order. GREEN: `sort` in `EventPageQuery` is a `Literal` of the four values, default `starts_at`. The service turns it into the repository's own `SortOrder(column, descending)`, as decision 108 did for filters, and the repository maps the column name to the model column. The `Literal` already refuses other values; `test_sort_rejects_unknown_value` will check that on a copy.
 <!-- end of decision 112 -->
 
 ## Mistakes and corrections
