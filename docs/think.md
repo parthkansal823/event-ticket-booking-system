@@ -1133,6 +1133,7 @@ Decisions are in the table. The record of each test (its RED reason, commits and
 
 | F-50 | think.md keeps frontend decisions in the table and moves test records to a "Frontend test log" list, each with its F-number. A row that holds both a decision and a record stays in the table. `frontend/CLAUDE.md` says where new records go | Decided by Parth (2026-12-12), improvement 4 after F-42, done at the end of `lib/validation`: 49 rows mixed decisions with test records, so a decision was hard to find |
 | F-51 | `frontend/CLAUDE.md` now says `INTERNAL_ERROR` has its own message, "Something went wrong on our side. Please try again."; only `METHOD_NOT_ALLOWED` and `HTTP_ERROR` get the general one | Decided by Parth (2026-12-12). The rule still listed `INTERNAL_ERROR` with the general message, against decision 110, the `errorMessages` rows of Step 5 and `frontend-design.md` section 5 |
+| F-53 | `src/vite-env.d.ts` types `VITE_API_BASE_URL` as an optional string and turns on Vite's `strictImportMetaEnv`, so a misspelt env name is a type error. `tsconfig.test.json` includes the file too | Decided by Parth (2026-12-12), improvement 2 after F-52. A first version without `strictImportMetaEnv` still compiled `VITE_API_BASE_UR`, because Vite types every key as `any`; the probe caught it. With it, `tsc -b` gives TS2551 "Did you mean 'VITE_API_BASE_URL'?". Optional, because the client must handle a missing value |
 
 ### Frontend test log
 
