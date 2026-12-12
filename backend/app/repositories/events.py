@@ -1,8 +1,10 @@
 from datetime import datetime
 from decimal import Decimal
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.errors import EventCodeTaken
 from app.models import Event
 
 
@@ -26,5 +28,10 @@ def add_event(
         seats_available=seats_available,
     )
     db.add(event)
-    db.flush()
+    try:
+        db.flush()
+    except IntegrityError as error:
+        if error.orig.diag.constraint_name == "uq_events_code":
+            raise EventCodeTaken from error
+        raise
     return event

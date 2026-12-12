@@ -36,6 +36,12 @@ class Forbidden(AppError):
     message = "You do not have permission for this action."
 
 
+class EventCodeTaken(AppError):
+    status_code = 409
+    code = "EVENT_CODE_TAKEN"
+    message = "Another event uses this code."
+
+
 class NotFound(AppError):
     status_code = 404
     code = "NOT_FOUND"
