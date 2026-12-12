@@ -58,3 +58,12 @@ def test_me_rejects_malformed_token(client):
 
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "INVALID_TOKEN"
+
+
+def test_me_rejects_token_of_unknown_user(client):
+    token = create_access_token(999)
+
+    response = client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "INVALID_TOKEN"
