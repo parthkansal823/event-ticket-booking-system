@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, StringConstraints, field_validator
 
@@ -33,7 +33,8 @@ class LoginRequest(BaseModel):
 class RoleChangeRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    role: str
+    # Root cannot be given by the API: there is only one, made by the seed.
+    role: Literal["admin", "user"]
 
 
 class UserResponse(BaseModel):
