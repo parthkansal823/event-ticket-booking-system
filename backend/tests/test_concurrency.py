@@ -83,3 +83,26 @@ def test_simultaneous_bookings_do_not_oversell(api, clean_database, monkeypatch)
     assert refused == {"NOT_ENOUGH_SEATS"}
     assert saved_event(event_id).seats_available == 0
     assert stored_tickets(event_id) == (5, 5)
+
+
+def test_simultaneous_booking_and_add_seats_keep_both(api, clean_database, monkeypatch):
+    event_id = save_event(seats_available=5)
+    setup = TestClient(api)
+    tokens = [token_for_role(setup, "user", email=f"fan{n}@example.com") for n in range(5)]
+    admin = token_for_role(setup, "admin", email="admin@example.com")
+    slow_down_saving_bookings(monkeypatch)
+
+    def add_ten_seats(client):
+        # Sent while the first booking holds the row and waits, so the add always meets a
+        # booking in progress. Without its lock it would read an old seat count.
+        time.sleep(0.1)
+        url = f"{EVENTS_URL}/{event_id}/add-seats"
+        return client.post(url, json={"seats": 10}, headers=auth_header(admin))
+
+    responses = run_together(
+        api, [booking_for(event_id, token) for token in tokens] + [add_ten_seats]
+    )
+
+    assert [response.status_code for response in responses] == [201] * 5 + [200]
+    assert saved_event(event_id).seats_available == 10
+    assert stored_tickets(event_id) == (5, 5)
