@@ -514,11 +514,11 @@ Error alerts use `role="alert"`, so screen readers read them out (NFR-UX-04).
 
 ### Dates and times (NFR-DATA-05)
 
-- **Shown:** every date-time from the API ends in `Z`. It is shown in the user's local time zone with `Intl.DateTimeFormat` and the browser's language, such as "Fri, 15 Jan 2027, 7:00 pm", inside a `<time dateTime="…">` element. No date library is needed.
+- **Shown:** every date-time from the API ends in `Z`. It is shown in the user's local time zone with `Intl.DateTimeFormat` and a locale that `lib/dates` takes as a parameter, by default the browser's language (think.md F-20), such as "Fri, 15 Jan 2027, 7:00 pm", inside a `<time dateTime="…">` element. No date library is needed.
 - **Sent:** `datetime-local` and `date` inputs give a local time with no zone. The app makes a `Date` in the local zone and sends `toISOString()`, which ends in `Z`. So every date-time sent has a time zone.
 - **Date filters:** From date is the start of that local day. To date is the end of that local day, so an event late that evening is included (FR-SRCH-04).
 - **"Has it started?":** compares `Date.parse(starts_at)` with the current time. The clock is passed in, so tests can control it.
-- All of this is in `src/lib/dates.ts`, and tests run with a fixed time zone (`TZ` set in the Vitest setup).
+- All of this is in `src/lib/dates.ts`, and tests run with a fixed time zone (`TZ` set in the Vitest setup). Tests also pass the locale `"en-IN"`, so the text is the same on every machine.
 
 ### Money (NFR-DATA-04)
 
@@ -943,9 +943,7 @@ Parth kept these nine of the suggested tests (decisions 87 and 88). Each is one 
 | Root who opens `/` is sent to `/users` | `ProtectedRoute` | FR-ROLE-06 |
 | Every error code gets its message, and an unknown code gets the general one | `api/errorMessages` | Section 5 |
 | A network failure shows "We could not reach the server" | `api/client` | NFR-UX-03 |
-| Money is shown with ₹ and Indian grouping, from the string, without floats (`"4500000.00"` → "₹45,00,000.00") | `lib/money` | NFR-DATA-04 |
-| Price × tickets is exact, without floats (`"99.99"` × 3 = `"299.97"`) | `lib/money` | NFR-DATA-04 |
-| Two prices are compared as whole cents, without floats | `lib/money` | NFR-DATA-04, FR-SRCH-05 |
+| Money: ₹ with Indian grouping, "Free" for an event price of 0, price × tickets, min price after max, at most two decimals (test-plan Step 5, section 1) | `lib/money`: `formatMoney`, `formatEventPrice`, `multiplyMoney`, `isMinPriceAfterMax`, `isValidPrice`, all on `BigInt` cents or the string, never `Number` | NFR-DATA-04, FR-SRCH-04, FR-SRCH-05, FR-EVT-23 |
 | A local date-time is sent with a time zone, and date filters cover the whole local day | `lib/dates` | NFR-DATA-05, FR-SRCH-04 |
 | A reversed date or price range shows an error and is not sent | `EventFilters` | FR-SRCH-05 |
 | A 403 reloads the current user and hides controls the role lost | `SessionProvider`, `api/client` | FR-ROLE-05, decision 68 |
