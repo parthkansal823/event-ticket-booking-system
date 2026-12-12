@@ -41,6 +41,12 @@ export function validatePassword(password: string): string | undefined {
   return undefined
 }
 
+// Only digits: no sign, fraction, exponent or empty text. After that, Number is safe for counts,
+// which are never money.
+function wholeNumber(text: string): number | undefined {
+  return /^\d+$/.test(text) ? Number(text) : undefined
+}
+
 // Required text that the API trims before checking its length.
 function checkTrimmedText(value: string, max: number, emptyMessage: string): string | undefined {
   const trimmed = value.trim()
@@ -69,17 +75,15 @@ export function validateEventPrice(price: string): string | undefined {
   return undefined
 }
 
-// The pattern refuses a sign, a fraction and empty text; after it, Number is safe, since seats are not money.
 export function validateEventSeats(seats: string): string | undefined {
-  if (!/^\d+$/.test(seats) || Number(seats) > SEATS_MAX) {
-    return `Enter a whole number from 0 to ${SEATS_MAX}.`
-  }
+  const count = wholeNumber(seats)
+  if (count === undefined || count > SEATS_MAX) return `Enter a whole number from 0 to ${SEATS_MAX}.`
   return undefined
 }
 
 export function validateTickets(tickets: string, seatsLeft: number): string | undefined {
-  if (!/^\d+$/.test(tickets) || Number(tickets) < 1) return 'Enter a whole number of tickets, at least 1.'
-  const count = Number(tickets)
+  const count = wholeNumber(tickets)
+  if (count === undefined || count < 1) return 'Enter a whole number of tickets, at least 1.'
   if (count > seatsLeft) return seatsLeft === 1 ? 'Only 1 seat is left.' : `Only ${seatsLeft} seats are left.`
   // Seats left never pass 100000 today, but the API also caps tickets on their own.
   if (count > TICKETS_MAX) return `Book at most ${TICKETS_MAX} tickets.`
