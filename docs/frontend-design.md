@@ -1,0 +1,1012 @@
+# Frontend Design
+
+How the single-page app for the Event Ticket Booking System will look and work. It is built in Step 5, test-first, one test per cycle. Step 6 (refresh token) adds to it later.
+
+The sources are [spec.md](spec.md), [requirements.md](requirements.md), [api.md](api.md), [test-plan.md](test-plan.md) and [think.md](think.md). Requirement IDs show where each part comes from. Anything the docs do not decide is in [Open questions and conflicts](#11-open-questions-and-conflicts), not invented here. Each question's answer is labelled Decided or Agreed with its decision number. Open questions are in section 11.
+
+**Status:** agreed by Parth on 2026-12-12 (think.md decisions 57 to 68). Section 11 shows how each question was answered.
+
+## 1. Purpose and scope
+
+### What the frontend covers in Step 5
+
+| Area | Requirements |
+|---|---|
+| Register and login forms | FR-UI-01, FR-AUTH-01 to FR-AUTH-05 |
+| Log out | FR-UI-02 |
+| Dashboard of upcoming events, with search, filters, sort and pages | FR-UI-03, FR-UI-04, FR-UI-11, FR-UI-13, FR-SRCH-01 to FR-SRCH-08 |
+| Book button and booking dialog | FR-UI-05, FR-UI-06, FR-BOOK-01 to FR-BOOK-04 |
+| My Bookings, with Cancel and pages | FR-UI-07, FR-UI-12, FR-BOOK-08 to FR-BOOK-10, FR-CANC-01 to FR-CANC-04 |
+| Admin controls: add, edit, delete, add seats | FR-UI-08, FR-EVT-01 to FR-EVT-23 |
+| Root user management | FR-UI-09, FR-ROLE-03, FR-ROLE-04 |
+| Look, responsiveness, states, keyboard use | NFR-UX-01 to NFR-UX-05 |
+| Token in memory only, local times, exact money | NFR-SEC-07, NFR-DATA-04, NFR-DATA-05 |
+
+### What waits for Step 6
+
+- The refresh token and `POST /auth/refresh` (FR-AUTH-07, FR-AUTH-08, FR-UI-10).
+- Staying logged in after a page reload (FR-UI-10).
+- `POST /auth/logout` on the server (FR-AUTH-09). api.md lists it, but it is built in Step 6, so the Step 5 frontend never calls it.
+
+### How the app behaves before Step 6
+
+| Situation | Before Step 6 | After Step 6 |
+|---|---|---|
+| Reload, or open a new tab | The access token was only in memory, so it is gone. The user sees the login page. | The app calls `/auth/refresh` on start and the user stays logged in. |
+| Access token expires (15 minutes, NFR-SEC-02) | The next request gets 401 `INVALID_TOKEN`. The app clears the session and shows the login page with "Your session has ended. Please log in again." | The app refreshes once and retries the request. The user does not notice. |
+| Log out | The app forgets the token and user. No server call. | The app calls `POST /auth/logout`, then forgets the token and user. |
+
+After login, the app returns the user to the page they were on, with the same filters, if their role may open it (see [section 2](#2-pages-and-routes)). Think.md decision 20 notes that if the project stops before Step 6, the access token should last 60 minutes instead of 15.
+
+## 2. Pages and routes
+
+The app uses client-side routing. **Decided (decision 58):** the router is `react-router-dom`, now added to the stack in `CLAUDE.md`.
+
+| Route | Page | visitor | user | admin | root |
+|---|---|---|---|---|---|
+| `/login` | Login | yes | to home | to home | to home |
+| `/register` | Register | yes | to home | to home | to home |
+| `/` | Dashboard (events) | to `/login` | yes | yes, with admin controls | to `/users` |
+| `/bookings` | My Bookings | to `/login` | yes | yes | to `/users` |
+| `/users` | User management | to `/login` | to `/` | to `/` | yes |
+| anything else | Not found, with a link home | yes | yes | yes | yes |
+
+"to home" means a logged-in person is sent to the home page for their role.
+
+### Home page after login
+
+| Role | Lands on | Why |
+|---|---|---|
+| user | `/` Dashboard | FR-UI-03 |
+| admin | `/` Dashboard, with admin controls on it | FR-UI-08 |
+| root | `/users` User management, and nothing else | FR-UI-09, FR-ROLE-06 |
+
+If the visitor was sent to login from a page (for example `/bookings?offset=20`), they go back to that page after login, but only if their role may open it. Otherwise they go to their home page.
+
+The return address travels in the router's `location.state`, never in the URL (so there is no `?next=` value for anyone to change in a link). It is used only if it is a relative path that starts with `/` and not with `//`. Anything else is ignored, and the person goes to their home page. This stops a crafted link from sending someone to another site after login.
+
+### Opening a page you may not use
+
+- **Visitor on a protected page:** sent to `/login`. The original address (path and query) is kept in `location.state`, so login can return there (FR-UI-01).
+- **Logged-in person on `/login` or `/register`:** sent to their home page.
+- **user or admin on `/users`:** sent to `/`, with no message, so they do not learn the page exists (FR-UI-09, think.md decision 19).
+- **root on `/` or `/bookings`:** sent to `/users` (FR-ROLE-06).
+
+Hiding a page is for convenience. The backend role check is what protects the data (think.md decision 19).
+
+### No separate Book or Edit page
+
+The API has no `GET /events/{id}`. A page at `/events/7/book` or `/events/7/edit` could not load its event after a reload. **Decided (decision 59):** booking and the admin forms open as dialogs on the dashboard, using the event already on screen.
+
+## 3. Layout and navigation
+
+### Header
+
+A bar across the top of every page, with:
+
+- The app name on the left, as a link to the person's home page.
+- Navigation links in the middle on wide screens, or in a menu on narrow screens.
+- On the right: the person's name, a role badge for admin and root, and a **Log out** button (FR-UI-02).
+
+On the login and register pages the header shows only the app name.
+
+### Navigation for each role
+
+| Role | Links |
+|---|---|
+| visitor | Log in, Register |
+| user | Events, My Bookings, Log out |
+| admin | Events, My Bookings, Log out. The **Add event** button is on the dashboard, not in the header. |
+| root | Users, Log out |
+
+The current page's link has `aria-current="page"` and a visible underline, not only a colour change.
+
+### Narrow screens
+
+Below 768 px, the links move into a menu opened by a button labelled "Menu" (`aria-expanded`, `aria-controls`). Escape closes it and focus returns to the button. The name, role badge and Log out move into the menu too, so the header stays on one line at 360 px.
+
+From 768 px up, the header shows everything in one row: links, name, role badge and **Log out**. A long name is cut with an ellipsis (`truncate`), with the full name in a `title`. Below 1024 px the name is at most 8rem wide (`max-w-32`); from 1024 px it is at most 12rem (`max-w-48`). Section 8 uses the same rule.
+
+### Log out
+
+Clicking **Log out** clears the token and user from memory, clears any loaded page data, and opens `/login` (FR-UI-02). Nothing is stored in `localStorage` or `sessionStorage`, so there is nothing else to clear (NFR-SEC-07). From Step 6 it first calls `POST /auth/logout`. If that call fails, the app still logs out locally, because the user asked to leave.
+
+### Page frame
+
+- Content is centred, at most 1152 px wide (`max-w-6xl`), with side padding of 16 px on phones and 24 px from 768 px.
+- Each page has one `<h1>` and a `<main>` landmark. A "Skip to content" link is the first focusable item.
+- A toast area at the bottom shows short success messages, such as "Booking confirmed."
+
+## 4. Each page in detail
+
+### Rules for every page
+
+- **Loading:** lists show skeleton cards. Buttons show a small spinner and the text changes, such as "Booking…" (NFR-UX-03).
+- **Empty:** a short message and, where useful, a next step (NFR-UX-03).
+- **Error:** an inline alert near what failed, in plain words, with **Try again** for failed page loads (NFR-UX-03). Messages come from `error.code` (see [section 5](#5-talking-to-the-api)).
+- **Submitting:** every submit button is disabled while its request runs, and the fields keep their values (NFR-UX-05).
+- **Client checks:** forms check the limits from api.md before sending, so most mistakes show next to the field at once. The server still checks everything. Think.md decision 40 says the frontend cannot tell which field a 422 is about, so it has to check its forms itself.
+
+### 4.1 Register (`/register`)
+
+**Shows:** a card titled "Create an account", three fields, a **Create account** button, and a link "Already have an account? Log in".
+
+| Field | Input | Limit (api.md) | Client check |
+|---|---|---|---|
+| Name | text, `autocomplete="name"` | 1 to 100 characters, after removing spaces at both ends | Trim, then check length |
+| Email | email, `autocomplete="email"` | A valid address, at most 254 characters | Browser email check, and length |
+| Password | password, `autocomplete="new-password"`, with a Show button | 8 characters to 72 bytes | At least 8 characters. At most 72 bytes, counted with `TextEncoder`, because one character can take several bytes |
+
+The password hint says "At least 8 characters." The 72 byte rule is shown only when broken: "This password is too long."
+
+**API call:** `POST /auth/register` with exactly `{ name, email, password }`. Never any other field, because extra fields get 422 (think.md decision 34). The name is sent trimmed.
+
+**After success:** **Decided (decision 60):** open `/login` with the email filled in and a success alert: "Your account is ready. Please log in." The email is passed in the router's `location.state`, never in the URL, so it does not end up in browser history or server logs.
+
+| State | What the user sees |
+|---|---|
+| Submitting | Button disabled, text "Creating account…" |
+| 409 `EMAIL_ALREADY_REGISTERED` | Alert: "An account with this email already exists." with a link to login |
+| 422 `VALIDATION_ERROR` | Alert with the server's message, such as "password: must be at most 72 bytes" |
+| Network error | Alert: "We could not reach the server. Check your connection and try again." |
+
+### 4.2 Login (`/login`)
+
+**Shows:** a card titled "Log in", Email and Password fields, a **Log in** button, and a link "New here? Create an account".
+
+| Field | Input | Client check |
+|---|---|---|
+| Email | email, `autocomplete="username"` | Required |
+| Password | password, `autocomplete="current-password"`, with a Show button | Required only |
+
+Login does not use the register rules (think.md decision 52). The form only checks that both fields are filled in, so it never hints at the password rules.
+
+**API call:** `POST /auth/login` with `{ email, password }`. The response is `{ access_token, user }`. The token and user go into the in-memory session store, then the app opens the right page for the role.
+
+| State | What the user sees |
+|---|---|
+| Submitting | Button disabled, text "Logging in…" |
+| 401 `INVALID_CREDENTIALS` | Alert: "The email or password is wrong." The password field is cleared and focused. |
+| Came from an expired session | Info alert: "Your session has ended. Please log in again." |
+| Network error | Same as register |
+
+A 401 from login is never treated as an expired session.
+
+### 4.3 Dashboard (`/`)
+
+**For:** user and admin (FR-UI-03, FR-EVT-07).
+
+**Shows, from top to bottom:**
+
+1. Title "Upcoming events" and, for admins only, an **Add event** button (FR-UI-08).
+2. The search and filter panel (FR-UI-04).
+3. A result line, such as "Showing 21–40 of 45 events", and the **Sort** select (FR-UI-13).
+4. A grid of event cards: 1 column below 768 px, 2 columns from 768 px, 3 columns from 1280 px.
+5. The pagination control (FR-UI-11).
+
+#### Search and filter panel
+
+| Field | Input | Sent as | Limit and client check |
+|---|---|---|---|
+| Name | text | `name` | Optional. Trimmed. At most 200 characters (Q15) |
+| Venue | text | `venue` | Optional. Trimmed. At most 200 characters (Q15) |
+| Category | select: Any, Concert, Conference, Sports, Theatre, Other | `category` | One of the five values in api.md, or left out |
+| From date | date | `date_from` | Optional. Start of that day in the user's time zone, sent as ISO 8601 with a time zone |
+| To date | date | `date_to` | Optional. End of that day (23:59:59.999) in the user's time zone, sent with a time zone (Q14) |
+| Min price | text, `inputmode="decimal"` | `price_min` | Optional. 0 to 99999999.99, at most two decimals. Sent as the typed string (Q15) |
+| Max price | same | `price_max` | Same |
+
+The panel has **Search** and **Clear filters** buttons. Filters apply when **Search** is pressed (or Enter), not on each key. This keeps requests low and makes "Searching sends the chosen filters" simple to test.
+
+Min and max price are compared as whole cents with `BigInt`, using `money.ts`, never with `Number`. If From date is after To date, or Min price is more than Max price, the form shows "The start must not be after the end." next to that range and does not send (FR-SRCH-05). Either end can be left out (FR-SRCH-04).
+
+On narrow screens the panel shows Name and a **Filters** button. The button opens the other fields in place, and shows how many filters are on, such as "Filters (2)".
+
+#### Sort select
+
+| Label | `sort` value |
+|---|---|
+| Date: soonest first (default) | `starts_at` |
+| Date: latest first | `-starts_at` |
+| Price: low to high | `price` |
+| Price: high to low | `-price` |
+
+Changing the sort sends the request at once and goes back to the first page (FR-UI-11, FR-UI-13).
+
+#### API calls
+
+**Agreed (Q4, decision 57):**
+
+- No filters set: `GET /events?sort=…&limit=20&offset=…`.
+- Any filter set: `GET /events/search?…filters…&sort=…&limit=20&offset=…`.
+
+Both return the same page object. FR-SRCH-06 says search with no filters gives the same events, so using the list endpoint when nothing is set is a choice, not a need. It keeps both spec endpoints in use.
+
+#### Event card
+
+The look is in [section 7](#event-card-look).
+
+- Category badge and event code.
+- Name, as the card heading.
+- Date and time in the user's local time, such as "Fri, 15 Jan 2027, 7:00 pm" (NFR-DATA-05).
+- Venue.
+- Price with the ₹ symbol, from the decimal string, such as "₹4,500.00" (NFR-DATA-04, decision 62). A price of `0.00` shows "Free".
+- Seats: "120 seats left", "Only 5 seats left" when 10 or fewer, or **Sold out** at 0.
+- A **Book** button (FR-UI-05).
+- Admins only: **Edit**, **Add seats** and **Delete** (FR-UI-08).
+
+#### Book button rules (FR-UI-06)
+
+| Condition | Book button | Its text |
+|---|---|---|
+| `seats_available` is 0 | Disabled | "Sold out" |
+| `starts_at` is now or earlier | Disabled | "Started" |
+| Otherwise | Enabled | "Book" |
+
+A disabled button keeps a text that says why, so the reason is not shown by grey colour alone.
+
+**Starting while the page is open:** **Decided (decision 65):** the page has one clock, `useNow(30_000)`. It reads the time every 30 seconds with one `setInterval`, which is cleared when the page closes. When an event's start has passed, the page re-renders, so that card's Book, Edit, Add seats and Delete buttons become disabled and the card shows a "Started" badge. This can be up to 30 seconds late; in that gap the server's 409 `EVENT_STARTED` gives a clear message. Tests move the clock with `vi.advanceTimersByTime(30_000)`. The started card stays on screen until the page is loaded again; the next load leaves it out, because the list holds upcoming events only (FR-EVT-07).
+
+If the event starts while the booking dialog is open, Confirm is disabled and says "Started". The Edit, Add seats and Delete dialogs do not watch the clock. If the event has started, the server's 409 `EVENT_STARTED` message is shown.
+
+The server is still the judge. If the user's clock is wrong and they book a started event, the server answers 409 `EVENT_STARTED` and the dialog shows it.
+
+#### Dashboard states
+
+| State | What the user sees |
+|---|---|
+| First load | 6 skeleton cards |
+| Loading another page or new filters | The old cards stay, faded, with a small spinner by the result line |
+| No upcoming events at all | "No upcoming events yet." Admins also get an **Add event** button. |
+| No events match the filters | "No events match your search." with a **Clear filters** button |
+| Offset at or past the total, with total above 0 (for example after deleting the last event on the last page) | The app loads the last page that has events (FR-EVT-18) |
+| Load failed | Alert with the mapped message and **Try again** |
+
+### 4.4 Booking dialog
+
+Opened from **Book** on a card (FR-UI-05). See [section 2](#no-separate-book-or-edit-page) for why it is not a page.
+
+**Shows:** event name, date and time, venue, price per ticket, a Tickets field, the total, and **Cancel** and **Confirm booking** buttons.
+
+| Field | Input | Limit (api.md) | Client check |
+|---|---|---|---|
+| Tickets | number with − and + buttons, `inputmode="numeric"`, starts at 1 | 1 to 100000, and not more than the seats available (FR-BOOK-02, FR-BOOK-03) | Whole number, at least 1, at most the smaller of `seats_available` and 100000. Message: "Only 5 seats are left." |
+
+The total updates as the number changes: price × tickets, worked out in whole cents with `BigInt`, never with floating point (NFR-DATA-04). It is labelled "Estimated total", because the server sets the real total at booking time (FR-BOOK-06).
+
+**API call:** `POST /events/{id}/book` with `{ tickets }` as a JSON number.
+
+**After success:**
+
+1. Close the dialog and return focus to the card's Book button.
+2. Show a toast: "Booked 2 tickets for Rock Night." with a link to My Bookings.
+3. **Agreed (Q5, decision 57):** reload the current dashboard page, so the seats shown go down (test: "The seats shown go down after booking"). The booking response has no `seats_available`, so a reload gives the real number, including other people's bookings.
+
+| State | What the user sees |
+|---|---|
+| Submitting | Both buttons disabled, text "Booking…". Escape and clicking outside do nothing (NFR-UX-05) |
+| 409 `NOT_ENOUGH_SEATS` | Alert in the dialog: "There are not enough seats left for that many tickets." plus the server's message, such as "Only 3 seats are available." The page reloads in the background so the card shows the real number. |
+| 409 `EVENT_STARTED` | Alert: "This event has already started, so it can no longer be booked." Confirm stays disabled. |
+| 404 `NOT_FOUND` | Alert: "This event no longer exists." The page reloads. |
+| 403 `FORBIDDEN` | See [403 handling](#403-forbidden) |
+
+### 4.5 My Bookings (`/bookings`)
+
+**For:** user and admin (FR-UI-07, FR-BOOK-08).
+
+**Shows:** title "My bookings", a result line, the bookings newest first (FR-BOOK-09), and the pagination control (FR-UI-12).
+
+| Item shown | From |
+|---|---|
+| Event name and code | `event.name`, `event.code` |
+| Venue | `event.venue` |
+| Event date and time, local | `event.starts_at` |
+| Tickets | `tickets` |
+| Total price | `total_price`, from the string |
+| Booked on, local | `booked_at` |
+| Status badge | "Confirmed" (green) or "Cancelled" (grey). A confirmed booking whose event has started also gets an "Event started" badge. |
+| Cancel button | Only when the rules below allow it |
+
+From 1280 px the list is a table. Below that, each booking is a card. Both use the same data.
+
+**Cancel button rules (FR-UI-07, FR-CANC-01 to FR-CANC-04)**
+
+| Booking | Cancel |
+|---|---|
+| `confirmed` and the event has not started | Shown |
+| `cancelled` | Hidden |
+| `confirmed` but the event has started | Hidden |
+
+The same clock as the dashboard hides Cancel when an event starts while the page is open.
+
+**Cancelling:** **Decided (decision 61):** Cancel opens a confirm dialog: "Cancel 2 tickets for Rock Night? The seats go back on sale." with **Keep booking** and **Cancel booking** (red).
+
+**API calls:**
+
+- `GET /bookings/me?limit=20&offset=…`
+- `POST /bookings/{id}/cancel`. The response is the updated booking. The app replaces that booking in the list, so it shows "Cancelled" and the button goes away. Focus moves to that booking's heading.
+
+| State | What the user sees |
+|---|---|
+| Loading | 4 skeleton rows |
+| No bookings | "You have no bookings yet." with a **Browse events** link |
+| Load failed | Alert with **Try again** |
+| Cancel running | Both buttons in the confirm dialog disabled, text "Cancelling…" |
+| 409 `ALREADY_CANCELLED` | Alert: "This booking was already cancelled." The list reloads. |
+| 409 `EVENT_STARTED` | Alert: "This event has started, so the booking can no longer be cancelled." The list reloads. |
+| 403 `FORBIDDEN` | Alert: "You can only cancel your own bookings." This should not happen from this page. |
+
+### 4.6 Admin event forms
+
+Only admins see these controls (FR-UI-08, FR-ROLE-01). They are dialogs on the dashboard. A user never sees them, and the API also refuses them with 403.
+
+Edit, Add seats and Delete keep their labels and become disabled on a started event. The card's "Started" badge gives the reason (FR-EVT-20, FR-EVT-21, FR-EVT-11, decision 64).
+
+#### Add event
+
+Opened by **Add event**.
+
+| Field | Input | Limit (api.md) | Client check |
+|---|---|---|---|
+| Code | text, shown in capitals | 1 to 50 characters | Trim, required, at most 50. Hint: "Saved in capitals. Must be unique." (FR-EVT-03) |
+| Name | text | 1 to 200 characters | Trim, required, at most 200 |
+| Venue | text | 1 to 200 characters | Trim, required, at most 200 |
+| Category | select | concert, conference, sports, theatre, other | Required, with no default, so the admin must choose |
+| Starts at | `datetime-local` | Must be in the future (FR-EVT-06) | Required, later than now. The label names the user's time zone, such as "Starts at (Asia/Kolkata time)". Sent as ISO 8601 with a time zone |
+| Price | text, `inputmode="decimal"` | 0 to 99999999.99, at most two decimals | Pattern `^\d{1,8}(\.\d{1,2})?$`. 0 is allowed (FR-EVT-04). Sent as a string, never through `Number` |
+| Seats available | number | 0 to 100000 | Whole number from 0 to 100000 |
+
+**API call:** `POST /events`. On success: close, toast "Event added.", reload the dashboard page.
+
+**Errors:** 409 `EVENT_CODE_TAKEN` shows next to Code: "Another event already uses this code.", and Code gets focus. 422 shows the server's message in an alert at the top of the form.
+
+#### Edit event
+
+Opened by **Edit** on a card. The same form as Add, filled in with the card's details, **without a Seats field** (FR-EVT-10, think.md decision 10). A note says: "Seats change only through bookings and Add seats."
+
+**API call:** `PUT /events/{id}` with `{ code, name, venue, category, starts_at, price }`. Seats are never sent.
+
+The server checks `EVENT_STARTED` before `EVENT_CODE_TAKEN` (api.md error order).
+
+| Error | Message |
+|---|---|
+| 409 `EVENT_STARTED` | "This event has started, so it can no longer be changed." |
+| 409 `EVENT_CODE_TAKEN` | Next to Code: "Another event already uses this code." |
+| 404 `NOT_FOUND` | "This event no longer exists." Then the page reloads. |
+
+#### Delete event
+
+**Delete** on a card opens a confirm dialog: "Delete Rock Night (ROCK-01)? This cannot be undone." with **Keep event** and **Delete event** (red). Focus starts on **Keep event**, the safe choice.
+
+**API call:** `DELETE /events/{id}`. On 204: close, toast "Event deleted.", reload the page, and go back a page if this one is now empty.
+
+| Error | Message |
+|---|---|
+| 409 `EVENT_STARTED` | "This event has started, so it can no longer be deleted." The server checks this before `EVENT_HAS_BOOKINGS`. |
+| 409 `EVENT_HAS_BOOKINGS` | "This event has bookings, so it cannot be deleted. Bookings are kept, even cancelled ones." (FR-EVT-12) |
+| 404 `NOT_FOUND` | "This event was already deleted." Then the page reloads. |
+
+#### Add seats
+
+**Add seats** on a card opens a small dialog that shows the current seats: "Currently 120 seats left."
+
+| Field | Input | Limit (api.md) | Client check |
+|---|---|---|---|
+| Seats to add | number | 1 to 100000, and the new total at most 100000 (FR-EVT-14, FR-EVT-22) | Whole number, at least 1, at most `100000 − seats_available`. Message: "The total cannot be more than 100,000 seats." |
+
+The dialog shows the new total as the number changes: "New total: 170 seats."
+
+**API call:** `POST /events/{id}/add-seats` with `{ seats }`. The response is the updated event, and the app puts it on the card, so the seats shown update at once (test: "The add seats form updates the seats shown").
+
+Add seats is disabled on a started event (FR-EVT-21) and when the event already has 100000 seats.
+
+| Error | Message |
+|---|---|
+| 409 `EVENT_STARTED` | "This event has started, so seats can no longer be added." |
+| 409 `SEATS_LIMIT_EXCEEDED` | "That would make more than 100,000 seats." |
+
+### 4.7 Root user management (`/users`)
+
+**For:** root only (FR-UI-09, FR-ROLE-03).
+
+**Shows:** title "Users", a note "Make a user an admin, or change an admin back to a user.", and a table of users. On narrow screens each user is a card.
+
+| Column | From |
+|---|---|
+| Name | `name` |
+| Email | `email`, which can wrap on narrow screens |
+| Role | Badge: User, Admin or Root |
+| Action | A button: "Make admin" for a user, "Make user" for an admin. **No control on root's own row** (FR-ROLE-04) |
+
+A button is clearer than a select for a two-way choice, because it says what will happen. When root makes an admin a user, from their next request the API refuses their admin actions. Their screen drops the admin controls after the first refusal (FR-ROLE-05, see [403 handling](#403-forbidden)). **Decided (decision 61):** the "Make user" button opens a confirm dialog: "Remove admin rights from Asha? They can still book events." Making someone an admin has no confirm.
+
+**API calls:**
+
+- `GET /root/users`. Today this returns the whole list, not a page (think.md decision 21), so there is no Previous/Next yet.
+- `PATCH /root/users/{id}/role` with `{ "role": "admin" }` or `{ "role": "user" }`. The returned user replaces the row, and a toast says "Asha is now an admin."
+
+| State | What the user sees |
+|---|---|
+| Loading | 5 skeleton rows |
+| Only root exists | "No other users yet. People appear here after they register." |
+| Load failed | Alert with **Try again** |
+| Change running | That row's button disabled, text "Saving…". Other rows stay usable. |
+| 409 `ROOT_ROLE_LOCKED` | "The root account's role cannot be changed." This should not happen, because root's row has no control. |
+| 404 `NOT_FOUND` | "This user no longer exists." Then the list reloads. |
+
+## 5. Talking to the API
+
+### One client module
+
+All requests go through `src/api/client.ts`. Pages never call `fetch` directly. Small modules on top of it have one function per endpoint: `auth.ts`, `events.ts`, `bookings.ts`, `users.ts`. Component tests mock these modules (test-plan "Test setup": the API client is mocked).
+
+The client:
+
+1. Builds each URL from `import.meta.env.VITE_API_BASE_URL`, such as `http://localhost:8000/api`. `frontend/.env.example` lists the variable with that example value. If the variable is missing, the app shows a clear error at start instead of calling the wrong address.
+2. Adds `Authorization: Bearer <token>` when the session has a token.
+3. Sends and reads JSON. Leaves out empty query values, because the API rejects an empty `limit` or `offset`, and an empty filter means "no filter".
+4. On success, returns the parsed body, or nothing for 204.
+5. On failure, throws an `ApiError` with `status`, `code` and `message`, taken from `{ error: { code, message } }`.
+6. If the server cannot be reached, throws an `ApiError` with the client-only code `NETWORK_ERROR`. If the body is not in the error format (such as a 500 from a proxy), the code is `UNKNOWN_ERROR`.
+7. From Step 6, sends `credentials: "include"` on `/auth/*` calls so the refresh cookie goes with them (Q9).
+
+### Where the token lives
+
+The access token and current user are kept in a small in-memory session store: a plain module variable that the client reads, with a React context on top for pages. Never `localStorage`, `sessionStorage` or a cookie set by JavaScript (NFR-SEC-07). A test checks that `localStorage` and `sessionStorage` both stay empty after login.
+
+The role that decides which pages and controls are shown is `user.role` from login (and from `/auth/me` after Step 6). It only decides what is shown. The server decides what is allowed.
+
+### 401 `INVALID_TOKEN`
+
+| | Before Step 6 | After Step 6 (FR-UI-10) |
+|---|---|---|
+| A request gets 401 `INVALID_TOKEN` | Clear the session, open `/login` with the current address kept in `location.state`, and show "Your session has ended. Please log in again." | Call `POST /auth/refresh` once. On success, store the new token and send the first request again, once. |
+| Several requests fail at the same time | They all lead to the same logout, which happens once | They all wait for one shared refresh, then retry (test: "Several failed requests at once cause only one refresh") |
+| Refresh fails with 401 `INVALID_REFRESH_TOKEN` | Does not apply | Clear the session and open `/login`, as before Step 6 (FR-AUTH-08) |
+| The retried request gets 401 again | Does not apply | Log out. Do not refresh again, so there is no loop. |
+| App starts | Not logged in | Call `/auth/refresh`. On success, call `/auth/me` for the user and role, because refresh returns only `{ access_token }`. Show a full-page spinner until this is done, so a logged-in person never sees the login page flash. If refresh fails, open `/login` with no message, because nothing ended: the person was simply not logged in. |
+
+Only `INVALID_TOKEN` starts this. `INVALID_CREDENTIALS` from login and `INVALID_REFRESH_TOKEN` from refresh never do.
+
+### 403 `FORBIDDEN`
+
+A 403 on a page the person could open usually means their role changed while they were logged in (FR-ROLE-05), such as an admin that root made a user. **Agreed (Q8, decision 57; decision 68):** the app shows "You no longer have permission for this action." and calls `GET /auth/me` to get the current role. The page then shows the right controls, or sends the person to their home page if the page is no longer allowed.
+
+### Safe handling of data
+
+- Values from users and from the API (names, venues, emails, server messages) are rendered only as React text. The app never uses `dangerouslySetInnerHTML`.
+- The client never logs headers, tokens or request bodies, not even in development. Error logs, if any, contain only the method, path, status and `error.code`.
+
+### Error messages
+
+The message shown depends on `error.code`, not on the status (think.md decision 17, and api.md: "Tests and the frontend should use `code`"). The messages are in one file, `src/api/errorMessages.ts`. A dialog can give its own message for a code when it knows more, as the delete dialog does for `EVENT_HAS_BOOKINGS`.
+
+| Code | Default message |
+|---|---|
+| `INVALID_CREDENTIALS` | The email or password is wrong. |
+| `INVALID_TOKEN` | Your session has ended. Please log in again. |
+| `INVALID_REFRESH_TOKEN` | Your session has ended. Please log in again. |
+| `FORBIDDEN` | You do not have permission to do this. |
+| `NOT_FOUND` | We could not find this. It may have been deleted. |
+| `EMAIL_ALREADY_REGISTERED` | An account with this email already exists. |
+| `EVENT_CODE_TAKEN` | Another event already uses this code. |
+| `NOT_ENOUGH_SEATS` | There are not enough seats left for that many tickets. |
+| `EVENT_STARTED` | This event has already started, so this is no longer possible. |
+| `SEATS_LIMIT_EXCEEDED` | An event cannot have more than 100,000 seats. |
+| `ALREADY_CANCELLED` | This booking was already cancelled. |
+| `EVENT_HAS_BOOKINGS` | This event has bookings, so it cannot be deleted. |
+| `ROOT_ROLE_LOCKED` | The root account's role cannot be changed. |
+| `VALIDATION_ERROR` | Some details are not valid: *(the server's message)* |
+| `NETWORK_ERROR` (client only) | We could not reach the server. Check your connection and try again. |
+| `UNKNOWN_ERROR` (client only, and any code not listed) | Something went wrong. Please try again. |
+
+**When `error.message` is shown:**
+
+- For `VALIDATION_ERROR`, always, after the default text. Only the server message says which field failed, such as `email: value is not a valid email address`. The backend removes the `Value error, ` prefix first (test-plan Step 5). When there are several problems, the backend joins them with `; `, and the frontend shows each on its own line.
+- For `NOT_ENOUGH_SEATS`, as a second line, because it gives the number left, such as "Only 3 seats are available."
+- Never for other codes. The mapped text is clear, and it does not change when the server's wording changes.
+- Tests check the mapped text, never the server's `message`.
+
+Error alerts use `role="alert"`, so screen readers read them out (NFR-UX-04).
+
+### Dates and times (NFR-DATA-05)
+
+- **Shown:** every date-time from the API ends in `Z`. It is shown in the user's local time zone with `Intl.DateTimeFormat` and the browser's language, such as "Fri, 15 Jan 2027, 7:00 pm", inside a `<time dateTime="…">` element. No date library is needed.
+- **Sent:** `datetime-local` and `date` inputs give a local time with no zone. The app makes a `Date` in the local zone and sends `toISOString()`, which ends in `Z`. So every date-time sent has a time zone.
+- **Date filters:** From date is the start of that local day. To date is the end of that local day, so an event late that evening is included (FR-SRCH-04).
+- **"Has it started?":** compares `Date.parse(starts_at)` with the current time. The clock is passed in, so tests can control it.
+- All of this is in `src/lib/dates.ts`, and tests run with a fixed time zone (`TZ` set in the Vitest setup).
+
+### Money (NFR-DATA-04)
+
+- Prices arrive as strings such as `"4500.00"` and stay strings.
+- **Shown:** `src/lib/money.ts` formats the string itself. It groups the whole part the Indian way, as `en-IN` does (decision 66), and keeps the two decimals, such as "₹4,500.00" or "₹99,99,99,999.99". It never calls `Number()` or `parseFloat()`. An event price of `"0.00"` shows "Free".
+- **Calculated:** the estimated booking total turns the string into whole cents as a `BigInt`, multiplies by the tickets, and formats the result. `"99.99"` × 3 gives `"299.97"` exactly.
+- **Sent:** price fields send the typed string after the pattern check.
+- **Currency (decision 62):** ₹, from one constant `CURRENCY_SYMBOL` in `money.ts`, shown before the amount (₹4,500.00).
+- **Comparing:** the min and max price filters are compared as whole cents with `BigInt` in `money.ts`, never with `Number`.
+- **Grouping (decision 66):** Indian, as `en-IN` does: the last three digits, then groups of two. ₹45,00,000.00, not ₹4,500,000.00. `money.ts` does this on the string by hand, never through `Number`.
+
+## 6. Paging, search and sort
+
+### Paging
+
+- Page size is fixed at 20, the API default (FR-EVT-16). Every request sends `limit=20`, so the response always matches what the page expects. Users cannot change it (Q13).
+- `offset` is the only page value kept. Previous sends `offset − 20`, Next sends `offset + 20` (think.md decision 24).
+- **Previous** is disabled when `offset` is 0. **Next** is disabled when `offset + items.length >= total` (FR-UI-11, FR-UI-12).
+- The control also shows "Page 2 of 3": the page is `offset / limit + 1` and the count is `ceil(total / limit)`. With no results the control is hidden.
+- After a new page loads, focus stays on the button pressed. If that button became disabled, focus moves to the result line, which is read out because it has `aria-live="polite"`.
+- If a page comes back empty but `total` is above 0 (FR-EVT-18), the app loads the last page that has items.
+
+### Filters and sort across pages
+
+- Moving between pages keeps every filter and the sort (FR-UI-11, FR-SRCH-08).
+- Applying new filters (pressing Search), clearing the filters, or changing the sort sets `offset` back to 0 (FR-UI-11, FR-UI-13).
+- **Clear filters** removes all filters but keeps the sort.
+- The fields show the filters in use. Text typed but not yet searched is not used when paging.
+
+### Recommendation: keep filters, sort and offset in the URL
+
+| Option | For | Against |
+|---|---|---|
+| **A. URL query string** (recommended), such as `/?name=rock&category=concert&sort=price&offset=20` | Back and Forward work. A link, or a reload after Step 6, gives the same results. Login can return the user to the same search. The URL is the one source of truth for the request. Easy to test by starting a memory router at a given address. | Values must be checked when read, since anyone can type a URL |
+| B. React state only | Simplest code | Lost on reload and with the Back button. Login cannot return to the same search. |
+| C. `sessionStorage` | Survives a reload | Hidden state that can disagree with the URL. Mixes with the "nothing in storage" rule of NFR-SEC-07. |
+
+**Why A:** people expect the Back button to work, and the "return after login" flow in [section 2](#2-pages-and-routes) can bring back the whole search, because the address it keeps in `location.state` includes the query. It helps even more after Step 6, when a reload keeps the user logged in.
+
+**How:** `src/features/events/useEventQuery.ts` reads the URL into a typed query and writes changes back. Values that are not valid (an unknown category or sort, a negative or broken offset, an offset that is not a multiple of 20, a reversed range, a price with three decimals) are dropped, so the API never gets a bad value from the URL. `limit` is not in the URL, because it is fixed. My Bookings keeps only `offset` in its URL, the same way.
+
+## 7. Visual design
+
+Clean and modern, but simple: white cards on a light grey page, one strong brand colour, plenty of space, clear type. Only Tailwind's built-in classes, with no other UI library.
+
+### Colour palette
+
+All colours are from Tailwind's default palette. WCAG AA needs 4.5:1 for normal text, and 3:1 for large text and for the borders of controls. The ratios below are approximate, worked out from the hex values; they should be checked again with a contrast tool when the theme is built. **Tailwind v4 (decision 67):** the theme is set in CSS with `@theme`, and there is no `tailwind.config.ts`. v4 defines its colours in OKLCH, so the hex values here are close but not exact, which is one more reason to check every pair with a tool.
+
+| Role | Tailwind | Hex | Use | Contrast |
+|---|---|---|---|---|
+| Page background | `slate-50` | #F8FAFC | Behind cards | |
+| Surface | `white` | #FFFFFF | Cards, dialogs, header | |
+| Main text | `slate-900` | #0F172A | Headings and body | about 17.9:1 on white |
+| Secondary text | `slate-600` | #475569 | Venue, hints, details | about 7.6:1 on white |
+| Dividers | `slate-200` | #E2E8F0 | Card borders, lines | Decorative only |
+| Input borders | `slate-500` | #64748B | Text fields and selects | about 4.8:1 on white, passes 3:1 |
+| Primary | `indigo-600` | #4F46E5 | Main buttons, links, focus ring | White on it about 6.3:1 |
+| Primary hover | `indigo-700` | #4338CA | | White on it about 7.9:1 |
+| Success | `emerald-700` on `emerald-50` | #047857 / #ECFDF5 | Confirmed badge, success alerts | about 5.2:1 |
+| Warning | `amber-800` on `amber-50` | #92400E / #FFFBEB | "Only 5 seats left", "Started" | about 6.8:1 |
+| Danger text | `red-700` on `red-50` | #B91C1C / #FEF2F2 | Error alerts, field errors | about 5.9:1 |
+| Danger button | white on `red-600` | #DC2626 | Delete, cancel booking | about 4.8:1 |
+| Neutral badge | `slate-700` on `slate-100` | #334155 / #F1F5F9 | Cancelled, Sold out | about 9.4:1 |
+| Disabled button | `slate-600` on `slate-100` | #475569 / #F1F5F9 | Disabled buttons, such as "Sold out" and "Started" | about 6.9:1. WCAG does not require it, but the reason text must stay readable |
+| Started card surface | `slate-100` | #F1F5F9 | Card background for a started event, with the "Started" badge | Main text stays far above 4.5:1; secondary text (`slate-600`) on it is about 6.9:1 |
+
+Colour is never the only signal. Every badge and alert has a word, and errors also have an icon.
+
+**Category badges** (dark text on a light tint, each above 4.5:1):
+
+| Category | Colours |
+|---|---|
+| Concert | `violet-700` on `violet-50` |
+| Conference | `sky-800` on `sky-50` |
+| Sports | `emerald-800` on `emerald-50` |
+| Theatre | `rose-700` on `rose-50` |
+| Other | `slate-700` on `slate-100` |
+
+Dark mode is not planned (Q11).
+
+### Type scale
+
+One font: the system font stack (Tailwind `font-sans`), so there are no web fonts to load.
+
+| Use | Tailwind | Size / line height (px) | Weight |
+|---|---|---|---|
+| Page title (`h1`) | `text-2xl`, from 768 px `text-3xl` | 24/32, then 30/36 | `font-semibold` |
+| Section and dialog title | `text-xl` | 20/28 | `font-semibold` |
+| Card title | `text-lg` | 18/28 | `font-semibold` |
+| Body, inputs, buttons | `text-base` | 16/24 | normal; buttons `font-medium` |
+| Details, hints, badges | `text-sm` | 14/20 | normal; badges `font-medium` |
+| Price and totals | `text-lg tabular-nums` | 18/28 | `font-semibold` |
+
+Inputs are always at least 16 px, so phones do not zoom in when a field gets focus.
+
+### Spacing, radius and shadows
+
+| Token | Tailwind | Use |
+|---|---|---|
+| Spacing | 4 px steps, mostly `2`, `3`, `4`, `6`, `8` | |
+| Inside cards | `p-4`, from 768 px `p-5` | |
+| Between cards | `gap-4`, from 768 px `gap-6` | |
+| Between page sections | `space-y-6` | |
+| Radius of controls | `rounded-lg` (8 px) | Buttons, inputs, selects |
+| Radius of cards and dialogs | `rounded-xl` (12 px) | |
+| Radius of badges | `rounded-full` | |
+| Card shadow | `shadow-sm`, and `hover:shadow-md` on wide screens | |
+| Dialog, menu and toast shadow | `shadow-xl` | |
+| Touch size | At least 44 × 44 px for every button | |
+
+### Components
+
+| Component | Description |
+|---|---|
+| **Button** | Variants: **primary** (indigo, white text), **secondary** (white, slate border), **danger** (red, white text), **ghost** (no border, for small card actions). Sizes `md` (44 px high, default) and `sm` (36 px, with a 44 px touch area). A `loading` prop shows a spinner, keeps the width, and sets `disabled` and `aria-busy`. Disabled: `slate-600` text on `slate-100`, `cursor-not-allowed`, no opacity change. |
+| **TextField** | A visible `<label>` above the input, never a placeholder alone. Hint below in `slate-600`. Error below in `red-700` with an icon, linked by `aria-describedby`, and the input gets `aria-invalid="true"`. Required fields say so in the label. |
+| **Select** | Same frame as TextField, using a native `<select>` for keyboard and phone support. |
+| **Card** | White, `rounded-xl`, `border border-slate-200`, `shadow-sm`. |
+| **Badge** | `rounded-full px-2.5 py-0.5 text-sm font-medium`. Kinds: category, status (Confirmed, Cancelled, Started, Sold out, few seats) and role (Admin, Root). |
+| **Table / list** | A real `<table>` with `table-fixed` and `<th scope="col">` on wide screens. On narrow screens the same data as stacked cards with labels. |
+| **Dialog** | Native `<dialog>` opened with `showModal()`, titled with `aria-labelledby`. Full width less 16 px margins on phones, 480 px wide on larger screens. Dark backdrop (`bg-slate-900/50`). The component handles Escape itself (`onKeyDown` and `onCancel`, with `preventDefault` while a request runs), and moves focus back to the button that opened it itself, instead of trusting the browser. It also handles a `close` event that arrives while a request is running (in Chrome a second Escape closes the dialog anyway): it keeps the request going and still shows the result, such as a toast or an alert on the page. The focus trap comes from `showModal()` and is checked by hand, because jsdom does not have it. Focus rules are in [section 8](#8-responsive-and-accessible). |
+| **ConfirmDialog** | A Dialog with a message and two buttons. The safe button gets focus first. The risky button is red. |
+| **Alert** | Inline, inside the page or form. Error alerts use `role="alert"`; success and info use `role="status"`. Icon, short title, optional detail and optional action. |
+| **Toast** | Success messages after a dialog closes. Bottom of the screen on phones, bottom right on desktop. `role="status"`, stays 5 seconds, can be closed, and stays while hovered or focused. Errors are never shown only in a toast. |
+| **Pagination** | "Previous" and "Next" buttons with words, not only arrows, and "Page 2 of 3" between them, inside `<nav aria-label="Pagination">`. |
+| **EmptyState** | A simple line icon, one sentence and an optional action, centred in a dashed-border box. |
+| **Skeleton** | Grey blocks in the shape of the real content, with `animate-pulse`, turned off by `motion-reduce:animate-none`. The list has `aria-busy="true"` and hidden text "Loading events". |
+| **Spinner** | A small ring for buttons and the start-up screen, with hidden text "Loading". |
+
+### Event card look
+
+```
+┌─────────────────────────────────────┐
+│ [Concert]                  ROCK-01  │  category badge; code in slate-600
+│                                     │
+│ Rock Night                          │  text-lg semibold, at most 2 lines
+│ (calendar) Fri, 15 Jan 2027, 7:00 pm│  icons are decorative (aria-hidden)
+│ (pin) City Arena                    │
+│                                     │
+│ ₹4,500.00           [Only 5 left]   │  price large; seats badge
+│ per ticket                          │
+│ ┌─────────────────────────────────┐ │
+│ │              Book               │ │  primary, full width
+│ └─────────────────────────────────┘ │
+│ Edit · Add seats · Delete           │  admins only, ghost buttons
+└─────────────────────────────────────┘
+```
+
+- The card itself is not a link. Only its buttons act, so the keyboard order is clear.
+- Long names and venues wrap and stop after two lines (`line-clamp-2`), with the full text in a `title`.
+- Sold out: the seats badge and the Book button both say "Sold out"; Book is disabled.
+- Started: a "Started" badge and a `bg-slate-100` surface instead of white, with no opacity change. Only Book changes its text, to "Started", and is disabled. For admins, Edit, Add seats and Delete keep their labels and are disabled too (decision 64).
+- Admin buttons have full names for screen readers, such as `aria-label="Edit Rock Night"`. When an admin button is disabled, `aria-describedby` points to the card's "Started" badge, so the reason is read out.
+
+### Booking dialog look
+
+```
+┌──────────────────────────────────────┐
+│ Book tickets                      ✕  │
+│ Rock Night                           │
+│ Fri, 15 Jan 2027, 7:00 pm            │
+│ City Arena                           │
+│──────────────────────────────────────│
+│ Tickets                              │
+│ [ − ]  [   2   ]  [ + ]              │  − disabled at 1, + at the maximum
+│ 118 seats left                       │
+│                                      │
+│ ₹4,500.00 × 2                        │
+│ Estimated total           ₹9,000.00  │  large, tabular numbers
+│                                      │
+│ (error alert appears here)           │
+│──────────────────────────────────────│
+│          [ Cancel ] [ Confirm booking ]│
+└──────────────────────────────────────┘
+```
+
+- Focus starts in the Tickets field. Enter submits.
+- The − and + buttons are labelled "Fewer tickets" and "More tickets". The number can also be typed.
+- On phones the buttons stack at full width, with Confirm on top.
+
+## 8. Responsive and accessible
+
+### Widths (NFR-UX-01, NFR-UX-02)
+
+Tailwind is mobile-first. Every page is checked at three widths, and none scrolls sideways at any of them.
+
+| | 360 px (phone) | 768 px (`md`, tablet) | 1280 px (`xl`, desktop) |
+|---|---|---|---|
+| Header | App name and a Menu button; links, name, role badge and Log out in the menu | Links, name, role badge and Log out in one row; the name is cut with an ellipsis at 8rem (`max-w-32`) | Same, with the name cut at 12rem (`max-w-48`) from 1024 px |
+| Filters | Name field and a Filters button that opens the rest | Fields in two columns | Fields in one or two rows, Search and Clear on the right |
+| Result line and sort | Stacked | One row | One row |
+| Event cards | 1 column | 2 columns | 3 columns |
+| My Bookings | Cards | Cards | Table |
+| Users | Cards | Table | Table |
+| Dialogs | Full width less 16 px margins, buttons stacked | 480 px wide, buttons in a row | Same as 768 px |
+| Pagination | Page text above full-width Previous and Next | One row | One row |
+
+**How sideways scrolling is avoided:**
+
+- No fixed widths on content. Use `w-full`, `max-w-*`, and `min-w-0` on flex and grid children.
+- Long text such as event names and venues uses `break-words`. Emails and event codes, which have no spaces to break at, use `[overflow-wrap:anywhere]`.
+- Tables use `table-fixed`, so a long value wraps inside its column instead of widening the table.
+- Tables become cards on narrow screens instead of scrolling.
+- Checked by hand at the three widths (test-plan "Checked without automated tests"). Also check the header at 768 px with an admin and a long name.
+
+### Accessibility (NFR-UX-04)
+
+**Labels**
+
+- Every field has a visible `<label>` linked to it. Tests find fields by their label.
+- Buttons have text. Buttons with only an icon (close, menu, − and +) have an `aria-label`.
+- Ranges such as price use `<fieldset>` and `<legend>` ("Price range").
+
+**Keyboard**
+
+- Everything works with Tab, Shift+Tab, Enter, Space and Escape. Native elements (`button`, `a`, `input`, `select`, `dialog`) are used, so little custom key code is needed.
+- Tab order follows the order on screen.
+- Forms submit with Enter.
+
+**Focus**
+
+- Visible focus on everything: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600`. Never `outline-none` without a replacement.
+- **Dialogs:** on open, focus moves to the first field, or to the safe button in a confirm dialog. Tab stays inside the dialog. Escape closes it, except while a request runs. On close, focus returns to the button that opened it. If that button is gone (for example after a delete), focus goes to the page title.
+- **Page change:** when the pathname changes, focus moves to the new page's `<h1>`. A change to the query string alone (new filters, sort or page) does not move focus; the result line is read out instead. The browser tab title changes, such as "My bookings · Tickets".
+- **Form errors:** after a failed submit, focus moves to the first field with an error, or to the alert if the error is not about one field.
+
+**Read-out messages**
+
+- Error alerts: `role="alert"`, read out at once.
+- The result line ("Showing 21–40 of 45 events"), toasts and success alerts: `aria-live="polite"`.
+- Lists that are loading have `aria-busy="true"`.
+
+**Other**
+
+- `prefers-reduced-motion` turns off the skeleton pulse and dialog animations.
+- Text can be enlarged to 200% without losing content.
+- Disabled Book buttons keep their reason as text ("Sold out", "Started").
+
+## 9. Folder structure
+
+```
+frontend/
+  index.html
+  vite.config.ts              dev server on 0.0.0.0:5173; Vitest config (jsdom, setup file)
+  .env.example                VITE_API_BASE_URL=http://localhost:8000/api
+  src/
+    main.tsx                  mounts the app
+    App.tsx                   providers and routes
+    routes/
+      ProtectedRoute.tsx      sends visitors to login and checks the role
+      roleHome.ts             the home path for each role
+    api/                      talks to the server, and nothing else
+      client.ts               fetch wrapper: base URL, Bearer header, ApiError, 401 handling
+      errors.ts               ApiError type
+      errorMessages.ts        error code -> message for people
+      auth.ts                 register, login, me (refresh and logout in Step 6)
+      events.ts               listEvents, searchEvents, createEvent, updateEvent, deleteEvent, addSeats
+      bookings.ts             bookEvent, myBookings, cancelBooking
+      users.ts                listUsers, changeRole
+      types.ts                User, Event, Booking, Page<T>, Role, Category
+    session/                  who is logged in
+      sessionStore.ts         token and user in memory (never localStorage)
+      SessionProvider.tsx     React context with login and logout
+      useSession.ts
+    features/                 pages and their parts, one folder per area
+      auth/
+        LoginPage.tsx
+        RegisterPage.tsx
+      events/
+        DashboardPage.tsx
+        EventFilters.tsx
+        SortSelect.tsx
+        EventCard.tsx
+        BookingDialog.tsx
+        useEventQuery.ts      filters, sort and offset in the URL
+        useEventsPage.ts      loads one page of events
+      admin/
+        EventFormDialog.tsx   add and edit (edit has no seats field)
+        DeleteEventDialog.tsx
+        AddSeatsDialog.tsx
+      bookings/
+        MyBookingsPage.tsx
+        BookingItem.tsx
+        CancelBookingDialog.tsx
+      users/
+        UsersPage.tsx
+        UserRow.tsx
+      layout/
+        AppLayout.tsx
+        Header.tsx
+        NotFoundPage.tsx
+    components/               shared parts, with no API calls
+      Button.tsx  TextField.tsx  Select.tsx  Card.tsx  Badge.tsx
+      Dialog.tsx  ConfirmDialog.tsx  Alert.tsx  Toast.tsx
+      Pagination.tsx  EmptyState.tsx  Skeleton.tsx  Spinner.tsx
+    lib/                      plain functions, easy to unit test
+      money.ts                format and multiply decimal strings, no floats
+      dates.ts                local display, ISO with zone, start and end of day
+      limits.ts               every input limit from api.md, in one place
+      validation.ts           form checks built on limits.ts
+      useNow.ts               a clock that ticks every 30 seconds (decision 65)
+    test/
+      setup.ts                RTL matchers, fixed TZ, cleanup; stubs HTMLDialogElement
+                              .prototype.showModal and .close, which jsdom does not have.
+                              The stubs set and remove the open attribute, and close()
+                              dispatches a close event
+      fixtures.ts             sample users, events, bookings and pages
+      renderWithProviders.tsx router at a given URL, plus a session
+```
+
+**Layers, as in the backend (NFR-MAINT-02):**
+
+- `api/` knows HTTP, and nothing about React.
+- `session/` knows who is logged in.
+- `features/` holds pages. They call `api/` through small hooks and show `components/`.
+- `components/` and `lib/` know nothing about the API.
+
+**Tests with fake timers:** whenever fake timers are on (for example for `useNow`), create the user with `userEvent.setup({ advanceTimers: vi.advanceTimersByTime })`, or typing and clicking will wait forever.
+
+`lib/limits.ts` copies the numbers from api.md's Limits table, like the backend's `app/limits.py` (think.md decision 48). The two must change together.
+
+## 10. Test mapping
+
+Frontend tests use Vitest and React Testing Library, with the API modules mocked (test-plan "Test setup"). They find elements by role and label. Each admin button is found by its own accessible name, such as `getByRole("button", { name: "Delete Rock Night" })`, which stays the same when it is disabled. Book is found by its visible text: "Book", "Sold out" or "Started".
+
+### Step 5 tests from the plan
+
+**Login and navigation**
+
+| Planned test | Component or module |
+|---|---|
+| Register form sends the name, email and password | `features/auth/RegisterPage`, with `api/auth.register` mocked |
+| Register form shows the server's error, such as an email already in use | `RegisterPage`, `api/errorMessages` |
+| Login form logs in and opens the dashboard | `LoginPage`, `SessionProvider`, routes in `App` |
+| Login form shows an error for wrong details | `LoginPage` |
+| A visitor who is not logged in is sent to the login page | `routes/ProtectedRoute` |
+| Logging out returns to the login page | `features/layout/Header`, `SessionProvider` |
+| The access token is not saved in `localStorage` | `session/sessionStore`, through `LoginPage`. The same test also checks that `sessionStorage` stays empty |
+
+**Dashboard and search**
+
+| Planned test | Component or module |
+|---|---|
+| Shows the upcoming events | `features/events/DashboardPage`, `EventCard` |
+| Shows the start time in the user's local time | `EventCard`, `lib/dates` |
+| Shows a loading state | `DashboardPage`, `components/Skeleton` |
+| Shows a message when there are no events | `DashboardPage`, `components/EmptyState` |
+| Shows an error when events cannot be loaded | `DashboardPage`, `components/Alert` |
+| Searching sends the chosen filters | `EventFilters`, `useEventQuery`, `api/events.searchEvents` |
+| Clearing the filters shows all upcoming events | `EventFilters`, `DashboardPage` (calls `listEvents`) |
+| Next and Previous load the right page | `components/Pagination`, `DashboardPage` |
+| Previous is disabled on the first page and Next on the last | `components/Pagination`, `DashboardPage` |
+| Changing the filters goes back to the first page | `useEventQuery`, `DashboardPage` |
+| Moving to the next page keeps the filters and sort order | `useEventQuery`, `DashboardPage` |
+| Choosing a sort order sends it and goes back to the first page | `SortSelect`, `useEventQuery` |
+
+**Booking**
+
+| Planned test | Component or module |
+|---|---|
+| The user can choose the number of tickets and book | `features/events/BookingDialog`, `api/bookings.bookEvent` |
+| The seats shown go down after booking | `DashboardPage` (reloads after success) |
+| Shows the server's error, such as not enough seats | `BookingDialog`, `api/errorMessages` |
+| Book is disabled when the event is sold out | `EventCard` |
+| Book is disabled when the event has started | `EventCard` |
+| Book becomes disabled when the event starts while the page is open | `EventCard`, `lib/useNow`, with fake timers: `vi.advanceTimersByTime(30_000)` |
+| The submit button is disabled while the request is running | `BookingDialog`, `components/Button` |
+
+**My Bookings**
+
+| Planned test | Component or module |
+|---|---|
+| Lists the user's bookings | `features/bookings/MyBookingsPage`, `BookingItem` |
+| Shows Cancel on a confirmed booking for an upcoming event | `BookingItem` |
+| Hides Cancel on a cancelled booking | `BookingItem` |
+| Hides Cancel when the event has started | `BookingItem` |
+| Cancelling shows the booking as cancelled | `MyBookingsPage`, `CancelBookingDialog`, `api/bookings.cancelBooking` |
+| Next and Previous load the right page of bookings | `MyBookingsPage`, `components/Pagination` |
+| Previous is disabled on the first page of bookings and Next on the last | `MyBookingsPage`, `components/Pagination` |
+
+**Admin**
+
+| Planned test | Component or module |
+|---|---|
+| An admin sees the event management controls | `DashboardPage`, `EventCard` |
+| A normal user does not see them | `DashboardPage`, `EventCard` |
+| The add form creates an event | `features/admin/EventFormDialog`, `api/events.createEvent` |
+| The edit form opens with the current details and has no seats field | `EventFormDialog` in edit mode |
+| Deleting asks for confirmation first | `features/admin/DeleteEventDialog` |
+| Shows why an event with bookings cannot be deleted | `DeleteEventDialog` |
+| The add seats form updates the seats shown | `features/admin/AddSeatsDialog`, `EventCard` |
+
+**Root**
+
+| Planned test | Component or module |
+|---|---|
+| Root sees only the user management page after logging in | `LoginPage`, `routes/roleHome`, `Header` (only the Users link) |
+| A user or admin cannot open the user management page | `routes/ProtectedRoute` |
+| Root can change a user to admin and back | `features/users/UsersPage`, `UserRow`, `api/users.changeRole` |
+| Root's own row has no role control | `UserRow` |
+
+### Step 6 frontend tests from the plan
+
+| Planned test | Component or module |
+|---|---|
+| A request that gets 401 `INVALID_TOKEN` refreshes once and is retried | `api/client`, with `fetch` mocked instead of the API modules |
+| Several failed requests at once cause only one refresh | `api/client` |
+| Reloading the page keeps the user logged in | `SessionProvider` start-up (`refresh`, then `me`) |
+| The user is sent to the login page when refresh fails | `api/client`, `SessionProvider`, `ProtectedRoute` |
+
+### Behaviour in this design with no planned test (suggested additions)
+
+Each is one behaviour, so each would be one test. They are only suggestions until Parth agrees.
+
+| Suggested test | Module | Why |
+|---|---|---|
+| Before Step 6, a 401 `INVALID_TOKEN` clears the session and opens login with "Your session has ended" | `api/client`, `SessionProvider` | Happens every 15 minutes before Step 6 |
+| After login, the user returns to the page they were sent from | `LoginPage`, `ProtectedRoute` | Section 2 |
+| A logged-in person who opens `/login` goes to their home page | `ProtectedRoute` | Section 2 |
+| Root who opens `/` is sent to `/users` | `ProtectedRoute` | FR-ROLE-06 |
+| Every error code gets its message, and an unknown code gets the general one | `api/errorMessages` | Section 5 |
+| A network failure shows "We could not reach the server" | `api/client` | NFR-UX-03 |
+| A 403 reloads the current user and hides controls the role lost | `SessionProvider`, `api/client` | FR-ROLE-05 |
+| The client sends `Authorization: Bearer` and leaves out empty query values | `api/client` | Section 5 |
+| Money is formatted and multiplied from strings without floats (`"99.99"` × 3 = `"299.97"`) | `lib/money` | NFR-DATA-04 |
+| A local date-time is sent with a time zone, and date filters cover the whole local day | `lib/dates` | NFR-DATA-05, FR-SRCH-04 |
+| A reversed date or price range shows an error and is not sent | `EventFilters` | FR-SRCH-05 |
+| Each form checks the api.md limits before sending (one test per rule) | Register, EventFormDialog, AddSeatsDialog, BookingDialog | Think.md decision 40 |
+| The booking dialog does not allow more tickets than the seats left | `BookingDialog` | FR-BOOK-03 |
+| Filters, sort and page are read from the URL when the page opens | `useEventQuery` | Section 6 |
+| A page past the end loads the last page with items | `DashboardPage` | FR-EVT-18 |
+| No events at all and no matches show different messages | `DashboardPage` | NFR-UX-03 |
+| Edit and Add seats are disabled on a started event | `EventCard` | FR-EVT-20, FR-EVT-21 |
+| Delete is disabled on a started event | `EventCard` | FR-EVT-11, decision 64 |
+| A code that is taken shows next to the Code field | `EventFormDialog` | FR-EVT-02 |
+| Adding seats past 100000 in total is not allowed | `AddSeatsDialog` | FR-EVT-22 |
+| Cancel disappears when an event starts while My Bookings is open | `BookingItem`, `useNow` | FR-UI-07 |
+| Cancelling a booking asks for confirmation | `CancelBookingDialog` | Decision 61 |
+| A dialog returns focus to the button that opened it, and Escape closes it | `components/Dialog` | NFR-UX-04 |
+| Error alerts have `role="alert"` | `components/Alert` | NFR-UX-04 |
+| Every submit button, not only booking, is disabled while its request runs | Each form | NFR-UX-05 |
+| Logging out clears loaded data, so the next person does not see it | `SessionProvider` | Privacy |
+| From Step 6, Log out calls `POST /auth/logout` and still logs out if it fails | `Header`, `api/auth` | FR-AUTH-09 |
+| From Step 6, a retry that gets 401 again logs out instead of refreshing again | `api/client` | No loop |
+
+## 11. Open questions and conflicts
+
+### Questions for Parth
+
+Parth answered every question on 2026-12-12, so none is open. The owner questions are decided as shown below (think.md decisions 58 to 68). For the others, Parth agreed to the assumption used (decision 57).
+
+| ID | Question | Assumption used |
+|---|---|---|
+| Q1 | Add `react-router-dom`? `CLAUDE.md` names no router. | **Decided:** yes. Added to the stack in `CLAUDE.md` (decision 58) |
+| Q2 (owner) | There is no `GET /events/{id}`, so a booking or edit page cannot load its event after a reload. Use dialogs, or add the endpoint? | **Decided:** dialogs, no new endpoint (decision 59) |
+| Q3 (owner) | After registering, open login with the email filled in, or log in automatically? Logging in automatically means a second request, with the password still held in the form. | **Decided:** open login with the email filled in (decision 60) |
+| Q4 | With no filters, call `GET /events` or always `GET /events/search`? FR-SRCH-06 makes both give the same result. | `/events` with no filters, `/events/search` otherwise |
+| Q5 | After booking, reload the page or subtract the tickets from the card? The booking response has no seats. | Reload the current page |
+| Q6 (owner) | Ask for confirmation before cancelling a booking? The spec and FR-UI-07 do not say. It adds a step to "Cancelling shows the booking as cancelled". | **Decided:** yes (decision 61) |
+| Q7 (owner) | Ask for confirmation before root removes admin rights? | **Decided:** yes, for removing admin only (decision 61) |
+| Q8 | On a 403, call `GET /auth/me` to refresh the role? | Yes |
+| Q9 | From Step 6, how does the refresh cookie reach the API? The frontend (`:5173`) and the API (`:8000`) are different origins, though the same site. `fetch` needs `credentials: "include"`, and the API needs `Access-Control-Allow-Credentials: true` with the exact origin. The other way is a Vite dev proxy for `/api`, so both share one origin (think.md decision 15 already says a deployed host forwards `/api`). | Decide in Step 6. Until then, the base URL is a full address from `VITE_API_BASE_URL` |
+| Q10 (owner) | Which currency symbol? The docs give none. | **Decided:** ₹ (INR) in one constant, formatted from the decimal string, never through `Number` (decision 62) |
+| Q11 | Dark mode? Not asked for. | No |
+| Q12 | In what order does `GET /root/users` return users? api.md does not say. | Show them in the order received |
+| Q13 | Page size fixed at 20, or a choice for the user? | Fixed at 20 |
+| Q14 | Does the API accept milliseconds in `date_to` (`23:59:59.999Z`)? api.md says ISO 8601 with a time zone, but not the precision. | Yes. If not, send `23:59:59` local time |
+| Q15 | api.md has limits for stored fields, but none for the search values `name`, `venue`, `price_min` and `price_max`. | The same limits as the event fields (200 characters; price rules) |
+| Q16 (owner) | Thousands grouping for ₹: Western (₹4,500,000.00) or Indian (₹45,00,000.00)? | **Decided:** Indian grouping, as `en-IN` does: ₹99,99,99,999.99 (decision 66) |
+| Q17 (owner) | Tailwind version? v3 needs a `tailwind.config` file and hex colours, as section 7 assumes. v4 uses `@theme` and OKLCH colours, so the contrast ratios would need checking again. | **Decided:** v4, with `@theme` and no config file. Check the contrast again with a tool (decision 67) |
+| Q18 (owner) | A user whom root makes an admin sees no admin controls until they log in again, because the role comes from login. Accept this, or call `GET /auth/me` on each page change? | **Decided:** accept it. A role change shows after the next login. A demoted admin's 403 shows "You no longer have permission for this action." (decision 68) |
+
+### Conflicts and gaps in the docs
+
+| ID | Where | Problem | Suggestion |
+|---|---|---|---|
+| C1 (owner) | FR-EVT-11 against FR-EVT-07 and FR-SRCH-06 | An admin may delete a started event that has no bookings, but list and search return only upcoming events. The UI can never show a started event, so this rule cannot be used from the frontend. | **Decided:** started events are read-only. FR-EVT-11 now forbids deleting them: 409 `EVENT_STARTED` (decision 64, which replaces 63) |
+| C2 | test-plan Step 5 note | It says to remove the `Value error, ` prefix "with its own test", but no such test is named in any table. | Add a backend test, such as `test_validation_error_message_has_no_value_error_prefix`, to the plan |
+| C3 | test-plan Step 5, `tests/test_cors.py` | The CORS tests check only the allow-origin header. Step 6 also needs credentials to be allowed (Q9), or the refresh cookie will not be sent. | Add a CORS credentials test to Step 6, or decide on the dev proxy |
+| C4 | FR-UI-06 and the Step 5 test "Book becomes disabled when the event starts while the page is open" | After an event starts it is no longer upcoming, so the next load removes it. The docs do not say whether the card should stay (disabled) or go at once. | Keep it, disabled, until the next load (as designed). Removing it would shift the page under the user. |
+| C5 | FR-AUTH-04 against api.md "Tokens" | FR-AUTH-04 says login returns a refresh token. api.md says login returns only the access token until Step 6. requirements.md explains this under Authentication, so it is only a wording issue. | None needed. The Step 5 frontend reads only `access_token` and `user` |
+| C6 | api.md Auth table | `POST /auth/logout` is listed as available, but it is built in Step 6. | The Step 5 frontend must not call it (section 3) |
+| C7 | think.md decision 20 | Before Step 6, users log in again every 15 minutes, and any open form is lost. Decision 20 says the token should last 60 minutes if the project stops before Step 6. | Nothing to change now. Worth a reminder if Step 6 slips |
+| C8 | test-plan Step 5 "Login form logs in and opens the dashboard" | True for user and admin. Root goes to `/users` instead; a separate root test covers that. | None needed. The test should log in as a user |
+| C9 | think.md decision 21 | The root user list will change from a list to a page object later, which breaks this page. | Build `UsersPage` so the list and pages can be added in one change |
+
+### Other assumptions in this design
+
+- Book, Edit, Add seats and Delete are dialogs, not routes (Q2).
+- The browser's own language decides date formats. Money is formatted by `money.ts` (Q16).
+- Card thresholds such as "Only 5 seats left" at 10 or fewer seats are a design choice, not a requirement.
+- Contrast ratios in section 7 are approximate and must be checked with a tool when the theme is built.
+- No other UI or date library is used. Only the router (Q1) is added.
