@@ -6,6 +6,7 @@ import {
   PASSWORD_MAX_BYTES,
   PASSWORD_MIN,
   PRICE_MAX,
+  SEATS_MAX,
 } from './limits'
 import { isMinPriceAfterMax, isValidPrice } from './money'
 
@@ -57,6 +58,14 @@ export function validateVenue(venue: string): string | undefined {
 export function validateEventPrice(price: string): string | undefined {
   if (!isValidPrice(price) || isMinPriceAfterMax(price, PRICE_MAX)) {
     return `Enter a price from 0 to ${PRICE_MAX}, with at most two decimals.`
+  }
+  return undefined
+}
+
+// The pattern refuses a sign, a fraction and empty text; after it, Number is safe, since seats are not money.
+export function validateEventSeats(seats: string): string | undefined {
+  if (!/^\d+$/.test(seats) || Number(seats) > SEATS_MAX) {
+    return `Enter a whole number from 0 to ${SEATS_MAX}.`
   }
   return undefined
 }
