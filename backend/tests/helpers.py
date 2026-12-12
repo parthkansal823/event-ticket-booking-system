@@ -1,3 +1,5 @@
+from datetime import UTC, datetime, timedelta
+
 from sqlalchemy import update
 
 from app.database import SessionLocal
@@ -6,6 +8,7 @@ from app.services import auth
 
 REGISTER_URL = "/api/auth/register"
 LOGIN_URL = "/api/auth/login"
+EVENTS_URL = "/api/events"
 
 
 def account(**changes: str) -> dict[str, str]:
@@ -53,3 +56,17 @@ def token_for_role(client, role: str) -> str:
     assert response.status_code == 200
     assert response.json()["user"]["role"] == role
     return response.json()["access_token"]
+
+
+def event_details(**changes) -> dict:
+    """A valid create event request, starting in 30 days. Pass a field to change or add it."""
+    starts_at = (datetime.now(UTC) + timedelta(days=30)).replace(microsecond=0)
+    return {
+        "code": "ROCK-01",
+        "name": "Rock Night",
+        "venue": "City Arena",
+        "category": "concert",
+        "starts_at": starts_at.isoformat().replace("+00:00", "Z"),
+        "price": "4500.00",
+        "seats_available": 120,
+    } | changes
