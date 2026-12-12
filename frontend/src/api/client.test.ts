@@ -23,6 +23,15 @@ test('apiRequest builds the URL from VITE_API_BASE_URL', async () => {
   expect(fetchMock).toHaveBeenCalledWith('http://api.test/api/events', expect.anything())
 })
 
+test('apiRequest with a base URL ending in "/" gives no double slash', async () => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api/')
+  const fetchMock = stubFetch()
+
+  await apiRequest('/events')
+
+  expect(fetchMock.mock.calls[0][0]).toBe('http://api.test/api/events')
+})
+
 test.each([
   { id: 'missing', value: undefined },
   { id: 'empty', value: '' },
