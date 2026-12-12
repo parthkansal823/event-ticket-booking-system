@@ -369,7 +369,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
-| `test_delete_event_with_confirmed_booking_is_rejected` | 409 `EVENT_HAS_BOOKINGS` | FR-EVT-12 | |
+| `test_delete_event_with_confirmed_booking_is_rejected` | 409 `EVENT_HAS_BOOKINGS` | FR-EVT-12 | Done |
 | `test_delete_event_with_only_cancelled_booking_is_rejected` | 409 `EVENT_HAS_BOOKINGS` | FR-EVT-12 | |
 | `test_delete_started_event_with_bookings_checks_start_first` | 409 `EVENT_STARTED`, not `EVENT_HAS_BOOKINGS` (error order in api.md) | FR-EVT-11 | |
 

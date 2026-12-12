@@ -69,6 +69,12 @@ class NotEnoughSeats(AppError):
             self.message = f"Only {available} seats are available."
 
 
+class EventHasBookings(AppError):
+    status_code = 409
+    code = "EVENT_HAS_BOOKINGS"
+    message = "This event has bookings and cannot be deleted."
+
+
 class AlreadyCancelled(AppError):
     status_code = 409
     code = "ALREADY_CANCELLED"

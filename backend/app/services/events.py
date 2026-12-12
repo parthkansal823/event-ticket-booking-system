@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
-from app.errors import EventStarted, NotFound, SeatsLimitExceeded
+from app.errors import EventHasBookings, EventStarted, NotFound, SeatsLimitExceeded
 from app.limits import SEATS_MAX
 from app.models import Event
 from app.repositories import bookings, events
@@ -65,6 +65,10 @@ def update_event(db: Session, event_id: int, details: EventUpdateRequest) -> Eve
 
 def delete_event(db: Session, event_id: int) -> None:
     event = get_event_to_change(db, event_id)
+    # Checked after the lock, which every booking takes too, so none can be added meanwhile.
+    # The RESTRICT foreign key would also refuse, but as a database error, not a 409.
+    if bookings.event_has_bookings(db, event.id):
+        raise EventHasBookings
     events.delete_event(db, event)
     db.commit()
 

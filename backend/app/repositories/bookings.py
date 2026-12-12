@@ -53,3 +53,8 @@ def reread_booking(db: Session, booking_id: int) -> Booking:
     Called after the event is locked, so a cancel that finished meanwhile is seen.
     """
     return db.get(Booking, booking_id, populate_existing=True)
+
+
+def event_has_bookings(db: Session, event_id: int) -> bool:
+    """Whether the event has any booking, confirmed or cancelled."""
+    return db.scalar(select(select(Booking.id).where(Booking.event_id == event_id).exists()))
