@@ -2,8 +2,8 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { apiRequest } from './client'
 import { setToken } from '../session/sessionStore'
 
-function stubFetch() {
-  const fetchMock = vi.fn<typeof fetch>(async () => Response.json({}))
+function stubFetch(body: unknown = {}) {
+  const fetchMock = vi.fn<typeof fetch>(async () => Response.json(body))
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }
@@ -66,4 +66,11 @@ test('apiRequest leaves out empty query values but keeps 0', async () => {
   })
 
   expect(fetchMock.mock.calls[0][0]).toBe('http://api.test/api/events/search?name=rock&limit=20&offset=0')
+})
+
+test('apiRequest returns the parsed body', async () => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  stubFetch({ id: 7, name: 'Rock Night', price: '4500.00' })
+
+  await expect(apiRequest('/events/7')).resolves.toEqual({ id: 7, name: 'Rock Night', price: '4500.00' })
 })
