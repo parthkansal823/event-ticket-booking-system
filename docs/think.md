@@ -1162,6 +1162,7 @@ Each test, with its commit and how it was shown to fail:
 Each test, with its commit and how it was shown to fail:
 - `test_database_rejects_duplicate_event_code`: committed in `983fe3a` (test: check the database refuses a duplicate event code) after passing at once. Copy, in a rolled-back transaction without `uq_events_code`: `Failed: DID NOT RAISE IntegrityError`. The same harness with nothing removed passed, so the failure comes from the missing rule. `alembic check` after: no differences.
 - `test_database_rejects_negative_seats`: committed in `5e762c5` (test: check the database refuses negative seats) after passing at once. Copy without `ck_events_seats_available_not_negative`: `Failed: DID NOT RAISE IntegrityError`. `alembic check` after: no differences.
+- `test_database_rejects_booking_without_tickets` (null, zero): committed in `35943f4` (test: check the database refuses a booking without tickets) after passing at once. Each case checks the kind of refusal and what it names. Copies: without `NOT NULL` on `tickets`, the null case gave `DID NOT RAISE IntegrityError` (the check passes a NULL); without `ck_bookings_tickets_positive`, the zero case did the same. The harness with nothing removed passed. `alembic check` after: no differences.
 <!-- end of decision 122 -->
 
 ## Mistakes and corrections
