@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -11,6 +11,7 @@ from app.schemas import (
     EventCreateRequest,
     EventPage,
     EventResponse,
+    EventSearchQuery,
     EventUpdateRequest,
 )
 from app.services import events
@@ -32,6 +33,13 @@ def create_event(body: EventCreateRequest, db: Annotated[Session, Depends(get_db
 @router.get("", response_model=EventPage, dependencies=[Depends(require_member)])
 def list_events(db: Annotated[Session, Depends(get_db)]) -> EventPage:
     return events.list_upcoming_events(db)
+
+
+@router.get("/search", response_model=EventPage, dependencies=[Depends(require_member)])
+def search_events(
+    filters: Annotated[EventSearchQuery, Query()], db: Annotated[Session, Depends(get_db)]
+) -> EventPage:
+    return events.search_upcoming_events(db, filters)
 
 
 @router.put("/{event_id}", response_model=EventResponse, dependencies=[Depends(require_admin)])

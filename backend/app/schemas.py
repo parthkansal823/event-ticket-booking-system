@@ -125,6 +125,12 @@ class AddSeatsRequest(BaseModel):
     seats: Annotated[int, Field(strict=True, ge=1, le=SEATS_MAX)]
 
 
+class EventSearchQuery(BaseModel):
+    """Search filters, read from the query string. Every filter is optional."""
+
+    name: str | None = None
+
+
 class EventResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

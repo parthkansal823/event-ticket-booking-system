@@ -6,7 +6,13 @@ from app.errors import EventStarted, NotFound, SeatsLimitExceeded
 from app.limits import PAGE_LIMIT_DEFAULT, SEATS_MAX
 from app.models import Event
 from app.repositories import events
-from app.schemas import AddSeatsRequest, EventCreateRequest, EventPage, EventUpdateRequest
+from app.schemas import (
+    AddSeatsRequest,
+    EventCreateRequest,
+    EventPage,
+    EventSearchQuery,
+    EventUpdateRequest,
+)
 
 
 def normalize_code(code: str) -> str:
@@ -71,3 +77,15 @@ def add_seats(db: Session, event_id: int, request: AddSeatsRequest) -> Event:
     event.seats_available += request.seats
     db.commit()
     return event
+
+
+def search_upcoming_events(db: Session, filters: EventSearchQuery) -> EventPage:
+    """Upcoming events that match every filter given, one page at a time."""
+    now = datetime.now(UTC)
+    limit, offset = PAGE_LIMIT_DEFAULT, 0
+    return EventPage(
+        items=events.search_upcoming_events(db, now, limit, offset, filters.name),
+        total=events.count_search_upcoming_events(db, now, filters.name),
+        limit=limit,
+        offset=offset,
+    )

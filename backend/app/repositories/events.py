@@ -66,3 +66,28 @@ def get_event_for_update(db: Session, event_id: int) -> Event | None:
 def delete_event(db: Session, event: Event) -> None:
     db.delete(event)
     db.flush()
+
+
+def search_upcoming_events(
+    db: Session, now: datetime, limit: int, offset: int, name: str | None
+) -> list[Event]:
+    query = (
+        select(Event)
+        .where(*search_conditions(now, name))
+        .order_by(Event.starts_at)
+        .limit(limit)
+        .offset(offset)
+    )
+    return list(db.scalars(query))
+
+
+def count_search_upcoming_events(db: Session, now: datetime, name: str | None) -> int:
+    query = select(func.count()).select_from(Event).where(*search_conditions(now, name))
+    return db.scalar(query)
+
+
+def search_conditions(now: datetime, name: str | None) -> list:
+    conditions = [Event.starts_at > now]
+    if name is not None:
+        conditions.append(Event.name.ilike(f"%{name}%"))
+    return conditions
