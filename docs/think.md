@@ -862,6 +862,17 @@ Each test, with its commit and how it was shown to fail:
 - `test_add_seats_accepts_total_of_100000`: passed at once. On a copy whose check was `>=` instead of `>`, it failed with `409 == 200`.
 - `test_add_seats_to_unknown_event`: passed at once. On the copy that only locked the row, it failed with `AttributeError: 'NoneType' object has no attribute 'seats_available'`, a 500.
 
+### 106. Search: wildcards, blank text and dates without a time zone
+
+- **Decided by:** Parth, from three gaps Claude found before the search section. Parth added the backslash case and the trimming.
+- **Wildcards:** `ILIKE` treats `%` and `_` as wildcards and `\` as its escape character. The search escapes all three, so each matches only itself. `test_search_treats_percent_sign_as_text` became `test_search_treats_wildcards_as_text`, with a case for each. Parth added `\`: if it were not escaped, a search for `\` would escape the `%` after it, and match names that contain `%` instead. A classic bug.
+- **Blank text:** spaces at both ends of `name` and `venue` are removed, and an empty value is no filter. New test: `test_search_treats_blank_text_as_no_filter`. Without trimming, `"   "` would search for three spaces.
+- **Dates without a time zone:** `date_from` and `date_to` must have one (`CLAUDE.md`: date-times always have a time zone), so a date-time without one gets 422. New test: `test_search_rejects_date_without_time_zone`, because behaviour in the code needs a test.
+- **Plan for the section:** the route has `require_member` from the start (decision 94), results are ordered by start time, and the page is 20 from 0 until the pages section. The trigram indexes come in a `perf:` commit after the venue test, with `EXPLAIN` and `enable_seqscan = off`. When search without filters is the list's query, the list calls search (FR-SRCH-06).
+
+Each test, with its commit and how it was shown to fail:
+<!-- end of decision 106 -->
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.

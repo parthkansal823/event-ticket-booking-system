@@ -84,7 +84,8 @@ Root's endpoints have their own path, `/root`, separate from the rest of the API
 - An event that has started cannot be updated, deleted or given more seats: 409 `EVENT_STARTED`.
 - Adding seats that would make `seats_available` more than 100000 gets 409 `SEATS_LIMIT_EXCEEDED`, and the seats do not change.
 - Search filters are combined: an event must match all of them.
-- `name` and `venue` match any part of the text, ignoring upper and lower case.
+- `name` and `venue` match any part of the text, ignoring upper and lower case. `%`, `_` and `\` are matched as plain characters. Spaces at both ends are removed, and an empty `name` or `venue` is no filter.
+- `date_from` and `date_to` must have a time zone. A date-time without one gets 422.
 - Date and price ranges include both ends.
 - `limit` is 1 to 100, default 20. `offset` is 0 or more, default 0. Anything else gets 422, including an empty value.
 - `sort` is `starts_at` (soonest first, the default), `-starts_at` (latest first), `price` (cheapest first) or `-price` (most expensive first). Anything else gets 422.
