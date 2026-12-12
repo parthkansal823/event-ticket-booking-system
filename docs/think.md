@@ -984,7 +984,8 @@ Each test, with its commit and how it was shown to fail:
 - **Not yet:** credentials for the refresh cookie (frontend-design C3) come with Step 6.
 
 Each test, with its commit and how it was shown to fail:
-- `test_cors_allows_frontend_address`: RED in `189e8dd` (test: add failing test for CORS from the frontend address): `None == 'http://localhost:5173'`. GREEN: `Settings.frontend_origin` from `FRONTEND_ORIGIN`, and `CORSMiddleware` with only that origin. Methods and headers are left at their defaults until the preflight test asks for them.
+- `test_cors_allows_frontend_address`: RED in `189e8dd` (test: add failing test for CORS from the frontend address), GREEN in `d900232` (feat: allow browser requests from the frontend address): `None == 'http://localhost:5173'`. GREEN: `Settings.frontend_origin` from `FRONTEND_ORIGIN`, and `CORSMiddleware` with only that origin. Methods and headers are left at their defaults until the preflight test asks for them.
+- `test_cors_does_not_allow_other_addresses`: passed at once, because the middleware lists only the frontend address. On a copy with `allow_origins=["*"]` it failed: the response had `access-control-allow-origin: *`.
 <!-- end of decision 113 -->
 
 ## Mistakes and corrections
