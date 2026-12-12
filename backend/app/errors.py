@@ -10,3 +10,9 @@ class EmailAlreadyRegistered(AppError):
     status_code = 409
     code = "EMAIL_ALREADY_REGISTERED"
     message = "This email is already registered."
+
+
+class InvalidCredentials(AppError):
+    status_code = 401
+    code = "INVALID_CREDENTIALS"
+    message = "Email or password is incorrect."
