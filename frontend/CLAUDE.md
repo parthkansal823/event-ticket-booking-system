@@ -10,7 +10,8 @@ Read first:
 
 ## Where we work
 - This is the `frontend` branch, in its own worktree. The backend is built in parallel
-  on `main`. Parth merges `main` into `frontend` after each backend section.
+  on `main`. Claude merges `origin/main` into `frontend` at the end of each frontend
+  section (see Git, F-25).
 - Code: work only in `frontend/`. Never edit `backend/`.
 - Keep the docs up to date as the backend does, with these limits so the two
   branches merge cleanly:
@@ -57,6 +58,15 @@ Extras (sort, the 30-second clock, filters in the URL) come last, only when aske
 
 ## Git
 - Commit after every step yourself. Never `git push`: Parth pushes to GitHub.
+- `main` -> `frontend` (F-25): at the end of each section, before the summary, merge
+  `origin/main` into `frontend`. The sandbox cannot fetch, so first say how far
+  `origin/main` goes (its last commit) so Parth can fetch on the host if needed.
+  Conflicts: Step 5 rows of `test-plan.md`, the Frontend decisions in `think.md`,
+  `frontend-design.md` and `frontend/` keep the frontend side; everything else takes
+  `main`. Show the merge commit in the summary.
+- `frontend` -> `main`: only once, at the very end, by Claude, as a GitHub pull
+  request merged with "Create a merge commit". Opening it needs a push, which the
+  rule above forbids: ask Parth then (F-25).
 - `git add` only the files you changed, by name. Never `git add .` or a whole folder.
 - Every commit ends with one blank line, then exactly:
   `Co-authored-by: Claude <noreply@anthropic.com>`
