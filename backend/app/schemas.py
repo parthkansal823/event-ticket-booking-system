@@ -145,12 +145,17 @@ SearchVenue = Annotated[
 EventSort = Literal["starts_at", "-starts_at", "price", "-price"]
 
 
-class EventPageQuery(BaseModel):
-    """Which page of events to return, and its order, read from the query string."""
+class PageQuery(BaseModel):
+    """Which page to return, read from the query string. Events and My Bookings use it."""
 
-    sort: EventSort = "starts_at"
     limit: Annotated[int, Field(ge=1, le=PAGE_LIMIT_MAX)] = PAGE_LIMIT_DEFAULT
     offset: Annotated[int, Field(ge=0)] = 0
+
+
+class EventPageQuery(PageQuery):
+    """Which page of events to return, and its order. My Bookings has a fixed order instead."""
+
+    sort: EventSort = "starts_at"
 
 
 class EventSearchQuery(EventPageQuery):
@@ -232,3 +237,10 @@ class BookingResponse(BaseModel):
     total_price: Decimal
     status: str
     booked_at: UtcDatetime
+
+
+class BookingPage(BaseModel):
+    items: list[BookingResponse]
+    total: int
+    limit: int
+    offset: int

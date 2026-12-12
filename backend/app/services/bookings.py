@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from app.errors import NotEnoughSeats
 from app.models import Booking, User
 from app.repositories import bookings
-from app.schemas import BookingRequest
+from app.schemas import BookingPage, BookingRequest, PageQuery
 from app.services.events import get_event_to_change
 
 
@@ -23,3 +23,13 @@ def book_event(db: Session, user: User, event_id: int, request: BookingRequest) 
     )
     db.commit()
     return booking
+
+
+def my_bookings(db: Session, user: User, page: PageQuery) -> BookingPage:
+    """The user's own bookings, confirmed and cancelled, one page at a time."""
+    return BookingPage(
+        items=bookings.list_user_bookings(db, user.id, page.limit, page.offset),
+        total=bookings.count_user_bookings(db, user.id),
+        limit=page.limit,
+        offset=page.offset,
+    )

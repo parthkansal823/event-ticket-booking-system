@@ -87,6 +87,8 @@ class Booking(Base):
         CheckConstraint("tickets >= 1", name="tickets_positive"),
         CheckConstraint("total_price >= 0", name="total_price_not_negative"),
         CheckConstraint("status IN ('confirmed', 'cancelled')", name="status_valid"),
+        # My Bookings: one user's bookings, read backwards for newest first, ties by ID.
+        Index("ix_bookings_user_id", "user_id", "booked_at", "id"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)

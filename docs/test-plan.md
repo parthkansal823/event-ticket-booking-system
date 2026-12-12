@@ -331,18 +331,19 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
-| `test_my_bookings_returns_only_own_bookings` | Other users' bookings are left out | FR-BOOK-08 | |
-| `test_my_bookings_includes_cancelled_bookings` | Both statuses are returned | FR-BOOK-08 | |
-| `test_my_bookings_includes_event_details` | Event name, venue and start time | FR-BOOK-08 | |
-| `test_my_bookings_is_newest_first` | Ordered by booking time | FR-BOOK-09 | |
-| `test_my_bookings_stay_newest_first_across_pages` | Page 2 continues where page 1 ended, with no repeats or gaps, even when bookings have the same time | FR-BOOK-09, FR-BOOK-10 | |
-| `test_my_bookings_second_page_has_only_own_bookings` | Other users' bookings never appear, on any page | FR-BOOK-08, FR-BOOK-10 | |
-| `test_my_bookings_total_counts_only_own_bookings` | Other users' bookings are not counted | FR-BOOK-08, FR-BOOK-10 | |
+| `test_my_bookings_returns_only_own_bookings` | Other users' bookings are left out | FR-BOOK-08 | Done |
+| `test_my_bookings_includes_cancelled_bookings` | Both statuses are returned | FR-BOOK-08 | Done |
+| `test_my_bookings_includes_event_details` | Event name, venue and start time | FR-BOOK-08 | Done |
+| `test_my_bookings_is_newest_first` | Ordered by booking time | FR-BOOK-09 | Done |
+| `test_my_bookings_stay_newest_first_across_pages` | Page 2 continues where page 1 ended, with no repeats or gaps, even when bookings have the same time | FR-BOOK-09, FR-BOOK-10 | Done |
+| `test_my_bookings_second_page_has_only_own_bookings` | Other users' bookings never appear, on any page | FR-BOOK-08, FR-BOOK-10 | Done |
+| `test_my_bookings_total_counts_only_own_bookings` | Other users' bookings are not counted | FR-BOOK-08, FR-BOOK-10 | Done |
 | `test_my_bookings_page_has_exactly_the_agreed_keys` | `items`, `total`, `limit` and `offset`, and nothing else | FR-BOOK-10 | |
 | `test_my_bookings_uses_defaults_without_parameters` | `limit` is 20 and `offset` is 0 | FR-BOOK-10 | |
 | `test_my_bookings_limit_sets_number_of_bookings` | `limit=1` returns 1 booking | FR-BOOK-10 | |
 | `test_my_bookings_rejects_invalid_limit_or_offset` | 422, for the same values as events | FR-BOOK-10 | |
 | `test_my_bookings_offset_equal_to_total_is_empty` | 200 with empty `items` and the correct `total` | FR-BOOK-10 | |
+| `test_my_bookings_offset_past_total_is_empty` | The same, including `2**63`, too large for the database, which must not cause a 500 (decision 119) | FR-BOOK-10 | |
 | `test_my_bookings_rejects_root` | 403 | FR-ROLE-06 | |
 | `test_my_bookings_rejects_missing_token` | 401 | FR-AUTH-06 | |
 

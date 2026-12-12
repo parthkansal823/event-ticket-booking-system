@@ -1052,7 +1052,49 @@ Each test, with its commit and how it was shown to fail:
 Each test, with its commit and how it was shown to fail:
 - `test_simultaneous_bookings_do_not_oversell`: passed at once, three runs out of three (about 1.5 to 2.5 s each, since the five bookings that win wait 0.2 s each, one after another, behind the lock). On a copy without `FOR UPDATE`, and on a copy that took the lock but used seats read before it, all ten bookings went through, three runs out of three each: `Counter({201: 10}) == {201: 5, 409: 5}`, ten tickets sold for five seats.
 - `test_simultaneous_booking_and_add_seats_keep_both` (decision 118): passed at once, three runs out of three. The first version sent the add with the bookings, and its copy without the lock in `add_seats` failed only two runs out of three (`15 == 10`, `14 == 10`): when the add read the seats before any booking had locked the row, the sums came out right by luck. The add now waits 0.1 s, so it always arrives while the first booking holds the row. Then the copy failed five runs out of five with `15 == 10`: the add wrote back a count read before the bookings, and their five tickets vanished from the seats (a lost update).
-<!-- end of decision 118 -->
+
+### 119. My Bookings section
+
+- **Added test (Claude, from api.md):** api.md says My Bookings' `limit` and `offset` follow the event rules, which include any offset past the end giving 200. The plan had no test for an offset too large for the database, so `test_my_bookings_offset_past_total_is_empty` was added, like `test_offset_past_total_is_empty` for events.
+- **Planned as decision 115 said:** a `perf:` commit for the index `(user_id, booked_at DESC, id DESC)`, and the event of each booking loaded with `selectinload`, so a page of bookings needs two queries, not one per booking.
+
+Each test, with its commit and how it was shown to fail:
+- `test_my_bookings_returns_only_own_bookings`: RED in `7bdd618` (test: add failing test for My Bookings showing only own bookings), GREEN in `2505161` (feat: list the logged-in user's own bookings): 404, the path did not exist. GREEN: `GET /bookings/me` for members; `PageQuery` (`limit`, `offset`) became the base that `EventPageQuery` adds `sort` to, since My Bookings has a fixed order; `BookingPage`; the repository filters by the logged-in user and counts the same way. Not yet: the order, the event loaded with `selectinload`, and the skip past the end. A new helper, `save_booking`, saves a booking for a registered email with a chosen time and status.
+- `test_my_bookings_includes_cancelled_bookings`: passed at once, because the query filters only by user. On a copy that listed only confirmed bookings it failed with `['confirmed'] == ['cancelled', 'confirmed']`.
+- `test_my_bookings_includes_event_details`: passed at once, because My Bookings uses the same `BookingResponse` with its nested `BookedEvent`. On a copy whose `BookedEvent` left out `venue` it failed: the expected event "contains 1 more item".
+- `test_my_bookings_is_newest_first`: RED in `23d6e15` (test: add failing test for My Bookings newest first), GREEN in `c2185be` (feat: show My Bookings newest first): `[1, 2, 3] == [2, 1, 3]`, storage order. GREEN: `order_by(booked_at desc)`. The ID tie-break waits for the next test.
+- `test_my_bookings_stay_newest_first_across_pages`: RED in `7dc8e04` (test: add failing test for My Bookings order when times tie), GREEN in `d09cbf6` (feat: order My Bookings with the same time by id, newest first): six bookings with one booking time came back as `[2, 1, 3, 4, 5, 6]` over three pages, not `[6, 5, 4, 3, 2, 1]`. GREEN: `Booking.id.desc()` after `booked_at.desc()`, as api.md orders them. The first draft used `get_pages`, which registers its own user, too late for bookings saved first; the test has its own `get_my_pages`.
+- **Index, a change to decision 115 (Claude):** decision 115 planned `(user_id, booked_at DESC, id DESC)`. Both columns go the same way, so PostgreSQL can read a plain `(user_id, booked_at, id)` index backwards for the same order; a plain index also keeps the model and `alembic check` simple. EXPLAIN with seq scans off, before: Seq Scan, then Sort on `booked_at DESC, id DESC`. After: `Index Scan Backward using ix_bookings_user_id`, no Sort. Migration `0007` checked with downgrade, upgrade and `alembic check`.
+- **N+1 (decision 115):** a script counted the SQL statements for one page of 5 bookings on 5 events, including the response's serialisation. Before: 7 (the page, one per event, and the count); a page of 20 would send 22. After `selectinload(Booking.event)`: 3, whatever the page size. A `perf:` commit with no test, since it changes no behaviour; the count is the evidence.
+- `test_my_bookings_second_page_has_only_own_bookings`: passed at once. On a copy whose page query lost the user filter it failed with `[4, 3] == [1]`: the second page showed the other person's bookings.
+- `test_my_bookings_total_counts_only_own_bookings`: passed at once. On a copy whose count had no user filter it failed with `5 == 2`.
+<!-- end of decision 119 -->
+
+### 120. Examples in api.md
+
+- **Parth** wrote request and response examples for every endpoint, an "About the examples" section and error examples, and asked Claude to fix mistakes and put them in api.md.
+- **How Claude checked them:** a script sent the examples to the app on tickets_test and printed what came back: register (trimmed name, lowercase email, duplicate, two problems), login, `/auth/me` without a token, `/root/users` as a user, `DELETE /api/events`, an unknown path, a reversed price range, and booking with `0`, `2.5`, `"2"`, no `tickets` and too many tickets. The other messages were read from `app/errors.py` and `app/main.py`.
+- **Right as written:** shapes, status codes, UTC times, the `Allow: GET, POST` header, `query: price_min must not be after price_max`, `starts_at: must be in the future`, the joined 422 message, and the `NOT_ENOUGH_SEATS` text.
+- **Fixed, six messages that the API does not send.** They were the frontend's own texts from frontend-design.md:
+
+  | Code | Example had | The API sends |
+  |---|---|---|
+  | `INVALID_CREDENTIALS` | The email or password is wrong. | Email or password is incorrect. |
+  | `INVALID_TOKEN` | The access token is missing, invalid or expired. | Log in again. |
+  | `FORBIDDEN` | You are not allowed to do this. | You do not have permission for this action. |
+  | `ROOT_ROLE_LOCKED` | The root account's role cannot be changed. | Root's role cannot be changed. |
+  | `METHOD_NOT_ALLOWED` | Method not allowed. | This path does not accept this method. |
+  | `INTERNAL_ERROR` | Something went wrong. | Something went wrong on the server. |
+
+- **Fixed, the booking 422:** one message was shown for `0`, `-1`, `2.5`, `"2"` and a missing `tickets`. Only `0` and `-1` get "greater than or equal to 1"; `2.5` and `"2"` get "Input should be a valid integer", and a missing field gets "Field required".
+- **Added by Claude:**
+  - "About the examples" now says the messages are the ones the API sends today, and that the frontend shows its own texts per code.
+  - Examples for parts not built yet are marked planned (cancel, delete with bookings) or Step 6 (refresh, logout).
+  - The register example sends `"  Asha "`, so the trimming it describes can be seen.
+  - The search example explains `%2B`.
+  - An `HTTP_ERROR` example.
+  - A heading, "Which error comes first", for the error order.
+- **Not changed:** the code's messages. Messages are for people and may change; the frontend maps codes to its own texts, so the API texts do not need to match them.
 
 ## Mistakes and corrections
 
@@ -1096,6 +1138,7 @@ What each of us got wrong, how it was found and what we changed.
 | Claude | Wrote the check that stops the app without `FRONTEND_ORIGIN` in the GREEN of the first CORS test, with no test for it | Coverage showed the `raise` line never ran | Taken out before the commit. It gets its own RED and GREEN: `test_settings_reject_missing_frontend_origin` |
 | Claude | Told Parth to run `cd backend && uv run alembic upgrade head` on the dev database. `&&` does not work in his PowerShell 5, and without `--env-file .env` Alembic has no `DATABASE_URL` (`KeyError`), because `migrations/env.py` does not load `.env` | Parth ran it and pasted the errors | The command is `uv run --env-file .env alembic upgrade head`, run from `backend/`, as `app/seed.py` already says for the seed. Commands for Parth are given one per line, for PowerShell |
 | Claude | Split three booking access tests into one commit each by cutting the file, but left the `root_token` import in the first one, `930ad88` (test: check an admin can book), where it is unused. Ruff fails on that commit alone | Claude noticed while listing improvements for Parth | The next commit uses it, so the branch is clean. When a file is cut into commits, ruff runs on each cut first |
+| Parth | api.md examples showed six error messages the API does not send, copied from the frontend's texts, and one booking 422 message for five different inputs | Claude sent the examples to the app with a script and compared (decision 120) | The examples show what the API sends; the frontend keeps its own texts |
 
 ## Still open
 

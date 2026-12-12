@@ -1,12 +1,12 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import require_member
 from app.models import Booking, User
-from app.schemas import BookingRequest, BookingResponse
+from app.schemas import BookingPage, BookingRequest, BookingResponse, PageQuery
 from app.services import bookings
 
 # Users and admins book; root never does (FR-ROLE-06).
@@ -23,3 +23,12 @@ def book_event(
     db: Annotated[Session, Depends(get_db)],
 ) -> Booking:
     return bookings.book_event(db, user, event_id, body)
+
+
+@router.get("/bookings/me", response_model=BookingPage)
+def my_bookings(
+    page: Annotated[PageQuery, Query()],
+    user: Annotated[User, Depends(require_member)],
+    db: Annotated[Session, Depends(get_db)],
+) -> BookingPage:
+    return bookings.my_bookings(db, user, page)

@@ -1,6 +1,7 @@
 from decimal import Decimal
 
-from sqlalchemy.orm import Session
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, selectinload
 
 from app.models import Booking, Event
 
@@ -12,3 +13,21 @@ def add_booking(
     db.add(booking)
     db.flush()
     return booking
+
+
+def list_user_bookings(db: Session, user_id: int, limit: int, offset: int) -> list[Booking]:
+    query = (
+        select(Booking)
+        .where(Booking.user_id == user_id)
+        # The page's events in one more query, not one query per booking.
+        .options(selectinload(Booking.event))
+        # Bookings made in one transaction share booked_at; the ID keeps their order fixed.
+        .order_by(Booking.booked_at.desc(), Booking.id.desc())
+        .limit(limit)
+        .offset(offset)
+    )
+    return list(db.scalars(query))
+
+
+def count_user_bookings(db: Session, user_id: int) -> int:
+    return db.scalar(select(func.count()).select_from(Booking).where(Booking.user_id == user_id))
