@@ -209,3 +209,13 @@ def test_booking_unknown_event(client):
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "NOT_FOUND"
+
+
+def test_total_price_is_price_times_tickets(client):
+    event_id = save_event(price="99.99")
+    token = token_for_role(client, "user")
+
+    response = client.post(book_url(event_id), json={"tickets": 3}, headers=auth_header(token))
+
+    assert response.status_code == 201, response.json()
+    assert response.json()["total_price"] == "299.97"
