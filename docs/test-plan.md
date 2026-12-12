@@ -562,6 +562,7 @@ Added by think.md F-49, for large numbers in messages.
 | Moving to the next page keeps the filters and sort order | FR-UI-11, FR-SRCH-08 | |
 | Choosing a sort order sends it and goes back to the first page | FR-UI-11, FR-UI-13 | |
 | A page past the end loads the last page with events | FR-EVT-18 | |
+| An older page that answers after a newer one is ignored: the newer page stays on screen (F-72) | FR-UI-04, FR-UI-11 | |
 
 ### 12. Admin controls (Later: after the backend Step 3 sections)
 
@@ -604,6 +605,7 @@ Added by think.md F-49, for large numbers in messages.
 | Cancelling shows the booking as cancelled | FR-UI-07, FR-CANC-01 | |
 | Next and Previous load the right page of bookings | FR-UI-12 | |
 | Previous is disabled on the first page of bookings and Next on the last | FR-UI-12 | |
+| An older page of bookings that answers after a newer one is ignored: the newer page stays on screen (F-72) | FR-UI-12 | |
 
 ### 15. Extras (only if time is left)
 

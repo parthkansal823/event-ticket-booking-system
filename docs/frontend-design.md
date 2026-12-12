@@ -546,6 +546,7 @@ Error alerts use `role="alert"`, so screen readers read them out (NFR-UX-04).
 - The control also shows "Page 2 of 3": the page is `offset / limit + 1` and the count is `ceil(total / limit)`. With no results the control is hidden.
 - After a new page loads, focus stays on the button pressed. If that button became disabled, focus moves to the result line, which is read out because it has `aria-live="polite"`.
 - If a page comes back empty but `total` is above 0 (FR-EVT-18), the app loads the last page that has items.
+- Only the newest request's answer is shown. When filters, sort or the page change before an older request has answered, that older answer is ignored, even if it arrives last. `useEventsPage` and My Bookings' page load do this with an `ignore` flag that the `useEffect` cleanup sets (F-72). Requests are not aborted. Tests: "An older page that answers after a newer one is ignored" in the Dashboard and My Bookings sections of the test plan.
 
 ### Filters and sort across pages
 
@@ -884,6 +885,7 @@ Frontend tests use Vitest and React Testing Library, with the API modules mocked
 | Changing the filters goes back to the first page | `useEventQuery`, `DashboardPage` |
 | Moving to the next page keeps the filters and sort order | `useEventQuery`, `DashboardPage` |
 | Choosing a sort order sends it and goes back to the first page | `SortSelect`, `useEventQuery` |
+| An older page that answers after a newer one is ignored | `useEventsPage`, `DashboardPage` |
 
 **Booking**
 
@@ -908,6 +910,7 @@ Frontend tests use Vitest and React Testing Library, with the API modules mocked
 | Cancelling shows the booking as cancelled | `MyBookingsPage`, `CancelBookingDialog`, `api/bookings.cancelBooking` |
 | Next and Previous load the right page of bookings | `MyBookingsPage`, `components/Pagination` |
 | Previous is disabled on the first page of bookings and Next on the last | `MyBookingsPage`, `components/Pagination` |
+| An older page of bookings that answers after a newer one is ignored | `MyBookingsPage` |
 
 **Admin**
 
