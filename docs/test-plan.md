@@ -306,7 +306,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | `test_booking_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
 | `test_booking_rejects_invalid_ticket_number` | 422, for `0`, `-1`, `2.5`, `"2"`, `100001` and missing | FR-BOOK-02 | Done |
 | `test_invalid_ticket_number_does_not_change_seats` | Seats stay the same | FR-BOOK-02 | Done |
-| `test_booking_rejects_more_tickets_than_seats` | 409 `NOT_ENOUGH_SEATS` | FR-BOOK-03 | |
+| `test_booking_rejects_more_tickets_than_seats` | 409 `NOT_ENOUGH_SEATS` | FR-BOOK-03 | Done |
 | `test_booking_too_many_tickets_does_not_change_seats` | Seats stay the same | FR-BOOK-03 | |
 | `test_booking_rejects_started_event` | 409 `EVENT_STARTED` | FR-BOOK-04 | |
 | `test_booking_started_event_checks_start_before_seats` | 409 `EVENT_STARTED` for a started event when there are not enough seats (error order in api.md) | FR-BOOK-04 | |
