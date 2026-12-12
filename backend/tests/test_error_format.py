@@ -1,3 +1,4 @@
+from fastapi.testclient import TestClient
 from starlette.exceptions import HTTPException
 
 from app.services import events
@@ -45,3 +46,21 @@ def test_other_http_error_uses_standard_error_format(client, monkeypatch):
     assert "error" in body, body
     assert body["error"].pop("message")
     assert body == {"error": {"code": "HTTP_ERROR"}}
+
+
+def test_unexpected_error_gives_internal_error_without_details(api, clean_database, monkeypatch):
+    def crash(db):
+        raise RuntimeError("database password is hunter2")
+
+    monkeypatch.setattr(events, "list_upcoming_events", crash)
+    # By default the test client raises the server's exception instead of returning the 500.
+    client = TestClient(api, raise_server_exceptions=False)
+    token = token_for_role(client, "user")
+
+    response = client.get(EVENTS_URL, headers=auth_header(token))
+
+    assert response.status_code == 500
+    assert response.headers["content-type"] == "application/json", response.text
+    assert response.json() == {
+        "error": {"code": "INTERNAL_ERROR", "message": "Something went wrong on the server."}
+    }
