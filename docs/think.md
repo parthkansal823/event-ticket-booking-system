@@ -1127,7 +1127,8 @@ Each test, with its commit and how it was shown to fail:
   - Cancel has no 404 branch for a missing event after the lock: `bookings.event_id` is a RESTRICT foreign key, so the event of an existing booking cannot be gone. The branch would never run.
 
 Each test, with its commit and how it was shown to fail:
-- `test_add_seats_limit_counts_confirmed_tickets_only`: RED in `aa1e755` (test: add failing test for the seat limit counting confirmed tickets): adding 11 got `200 == 409`. GREEN: `confirmed_tickets` adds up the confirmed bookings' tickets after the lock, and add seats checks seats + booked + new against 100000. On a copy that added up every booking, as Parth warned, adding 10 failed with `409 == 200`. The plan row first said adding 10 "gives 100000"; it gives 99990 seats, which with 10 confirmed tickets make 100000.
+- `test_add_seats_limit_counts_confirmed_tickets_only`: RED in `aa1e755` (test: add failing test for the seat limit counting confirmed tickets), GREEN in `772a6ff` (feat: count confirmed tickets in the seat limit): adding 11 got `200 == 409`. GREEN: `confirmed_tickets` adds up the confirmed bookings' tickets after the lock, and add seats checks seats + booked + new against 100000. On a copy that added up every booking, as Parth warned, adding 10 failed with `409 == 200`. The plan row first said adding 10 "gives 100000"; it gives 99990 seats, which with 10 confirmed tickets make 100000.
+- **`ix_bookings_event_id`:** EXPLAIN of the confirmed-tickets sum, with seq scans off. Before: Seq Scan on bookings with a filter on event and status. After: `Index Scan using ix_bookings_event_id`, `Index Cond: (event_id = 7)`, status as a filter. Only the event's own bookings are read. Migration `0008` checked with downgrade, upgrade and `alembic check`. An index on `(event_id, status)` was not used: an event has few bookings, and the delete check needs every status.
 <!-- end of decision 121 -->
 
 ## Mistakes and corrections

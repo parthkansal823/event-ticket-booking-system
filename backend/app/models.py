@@ -89,6 +89,9 @@ class Booking(Base):
         CheckConstraint("status IN ('confirmed', 'cancelled')", name="status_valid"),
         # My Bookings: one user's bookings, read backwards for newest first, ties by ID.
         Index("ix_bookings_user_id", "user_id", "booked_at", "id"),
+        # Adding up an event's confirmed tickets (seat limit), and finding any booking before
+        # an event is deleted.
+        Index("ix_bookings_event_id", "event_id"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
