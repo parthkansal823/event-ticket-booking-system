@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { apiRequest } from './client'
+import { ApiError } from './errors'
 import { setToken } from '../session/sessionStore'
 
 // A real Response, cloned on each call, because a body can be read only once.
@@ -81,4 +82,16 @@ test('apiRequest returns nothing for 204', async () => {
   stubFetch(new Response(null, { status: 204 }))
 
   await expect(apiRequest('/auth/logout')).resolves.toBeUndefined()
+})
+
+test('apiRequest throws ApiError with status, code and message from the error body', async () => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  stubFetch(
+    Response.json({ error: { code: 'NOT_ENOUGH_SEATS', message: 'Only 3 seats are available.' } }, { status: 409 }),
+  )
+
+  const error = await apiRequest('/events/7/book').catch((caught: unknown) => caught)
+
+  expect(error).toBeInstanceOf(ApiError)
+  expect(error).toMatchObject({ status: 409, code: 'NOT_ENOUGH_SEATS', message: 'Only 3 seats are available.' })
 })
