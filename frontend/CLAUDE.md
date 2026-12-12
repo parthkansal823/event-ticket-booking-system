@@ -57,8 +57,9 @@ Extras (sort, the 30-second clock, filters in the URL) come last, only when aske
   behaviour or docs, or an unexpected failure.
 - At the end of each section, give a short summary: tests, commits, decisions, what is left.
 - Record every test like the backend does: mark it "Done" in the test plan, and write
-  in think.md (Frontend decisions) the RED reason, the commit hashes and subjects, and
-  for tests that passed at once, how the copy check failed.
+  in think.md, Frontend test log (F-50), the RED reason, the commit hashes and subjects,
+  and for tests that passed at once, how the copy check failed. Decisions go in the
+  Frontend decisions table.
 
 ## Git
 - Commit after every step yourself. Never `git push`: Parth pushes to GitHub.
