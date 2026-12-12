@@ -83,3 +83,20 @@ def test_search_rejects_unknown_category(client, category):
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def utc_text(moment: datetime) -> str:
+    return moment.isoformat().replace("+00:00", "Z")
+
+
+def test_search_by_date_range_includes_both_ends(client):
+    start = (datetime.now(UTC) + timedelta(days=10)).replace(microsecond=0)
+    end = start + timedelta(days=1)
+    save_event(code="EARLY-01", starts_at=start - timedelta(seconds=1))
+    save_event(code="FROM-01", starts_at=start)
+    save_event(code="TO-01", starts_at=end)
+    save_event(code="LATE-01", starts_at=end + timedelta(seconds=1))
+
+    page = search(client, date_from=utc_text(start), date_to=utc_text(end))
+
+    assert codes(page) == ["FROM-01", "TO-01"]
