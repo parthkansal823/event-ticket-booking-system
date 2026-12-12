@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 
@@ -7,7 +8,6 @@ from sqlalchemy.orm import Session
 
 from app.errors import EventCodeTaken
 from app.models import Event
-from app.schemas import EventSearchQuery
 
 
 def add_event(
@@ -69,8 +69,17 @@ def delete_event(db: Session, event: Event) -> None:
     db.flush()
 
 
+@dataclass(frozen=True)
+class SearchFilters:
+    """What a search matches on. The service builds it, so this layer never sees the API's
+    request schema. None means no filter."""
+
+    name: str | None = None
+    venue: str | None = None
+
+
 def search_upcoming_events(
-    db: Session, now: datetime, limit: int, offset: int, filters: EventSearchQuery
+    db: Session, now: datetime, limit: int, offset: int, filters: SearchFilters
 ) -> list[Event]:
     query = (
         select(Event)
@@ -82,12 +91,12 @@ def search_upcoming_events(
     return list(db.scalars(query))
 
 
-def count_search_upcoming_events(db: Session, now: datetime, filters: EventSearchQuery) -> int:
+def count_search_upcoming_events(db: Session, now: datetime, filters: SearchFilters) -> int:
     query = select(func.count()).select_from(Event).where(*search_conditions(now, filters))
     return db.scalar(query)
 
 
-def search_conditions(now: datetime, filters: EventSearchQuery) -> list:
+def search_conditions(now: datetime, filters: SearchFilters) -> list:
     conditions = [Event.starts_at > now]
     if filters.name is not None:
         conditions.append(Event.name.ilike(contains(filters.name), escape="\\"))
