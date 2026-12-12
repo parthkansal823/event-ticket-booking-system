@@ -48,3 +48,10 @@ def test_list_rejects_root(client):
 
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "FORBIDDEN"
+
+
+def test_list_rejects_missing_token(client):
+    response = client.get(EVENTS_URL)
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "INVALID_TOKEN"
