@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 
 from app.database import SessionLocal
-from app.models import Booking, User
+from app.models import Booking, Event, User
 from tests.helpers import save_event
 
 
@@ -75,3 +75,14 @@ def test_database_rejects_booking_without_tickets(clean_database, tickets, expec
         save_raw_booking(event_id, user_id, tickets=tickets)
 
     assert refusal(error) == expected
+
+
+def test_database_rejects_deleting_event_with_booking(clean_database):
+    event_id = save_event()
+    save_raw_booking(event_id, save_user())
+
+    with pytest.raises(IntegrityError) as error, SessionLocal() as db:
+        db.delete(db.get(Event, event_id))
+        db.commit()
+
+    assert broken_constraint(error) == "fk_bookings_event_id_events"
