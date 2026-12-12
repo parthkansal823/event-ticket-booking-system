@@ -1,4 +1,4 @@
-"""Every input limit in one place. The models and the request schemas both use these.
+"""Every limit the app checks, in one place. The models, request schemas and settings use these.
 
 Migrations write the numbers themselves, because an old migration must never change.
 """
