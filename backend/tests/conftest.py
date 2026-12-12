@@ -21,6 +21,8 @@ if make_url(TEST_DATABASE_URL).database != "tickets_test":
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 # A fixed secret, so tests never depend on or reveal the real one in .env.
 os.environ["JWT_SECRET"] = "test-only-secret-that-is-at-least-32-characters-long"
+# A fixed frontend address, so the CORS tests never depend on .env.
+os.environ["FRONTEND_ORIGIN"] = "http://localhost:5173"
 
 test_engine = create_engine(TEST_DATABASE_URL)
 TestSessionLocal = sessionmaker(test_engine)
