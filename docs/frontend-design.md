@@ -941,7 +941,9 @@ Parth kept these nine of the suggested tests (decisions 87 and 88). Each is one 
 | Root who opens `/` is sent to `/users` | `ProtectedRoute` | FR-ROLE-06 |
 | Every error code gets its message, and an unknown code gets the general one | `api/errorMessages` | Section 5 |
 | A network failure shows "We could not reach the server" | `api/client` | NFR-UX-03 |
-| Money is formatted and multiplied from strings without floats (`"99.99"` × 3 = `"299.97"`) | `lib/money` | NFR-DATA-04 |
+| Money is shown with ₹ and Indian grouping, from the string, without floats (`"4500000.00"` → "₹45,00,000.00") | `lib/money` | NFR-DATA-04 |
+| Price × tickets is exact, without floats (`"99.99"` × 3 = `"299.97"`) | `lib/money` | NFR-DATA-04 |
+| Two prices are compared as whole cents, without floats | `lib/money` | NFR-DATA-04, FR-SRCH-05 |
 | A local date-time is sent with a time zone, and date filters cover the whole local day | `lib/dates` | NFR-DATA-05, FR-SRCH-04 |
 | A reversed date or price range shows an error and is not sent | `EventFilters` | FR-SRCH-05 |
 | A 403 reloads the current user and hides controls the role lost | `SessionProvider`, `api/client` | FR-ROLE-05, decision 68 |
