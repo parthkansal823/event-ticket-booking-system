@@ -1016,7 +1016,6 @@ Each test, with its commit and how it was shown to fail:
 - `test_failed_booking_rolls_back_seats`: passed at once, because the seats and the booking are committed together, and the request's session rolls back on an error. The test makes the repository's `add_booking` raise and uses `TestClient(raise_server_exceptions=False)` to get the 500. On a copy that committed the seats before saving the booking, it failed with `8 == 10`.
 - **Book section done.** Parth then asked Claude again to keep looking for improvements and to write that into CLAUDE.md so it is not forgotten. CLAUDE.md "Working with me" now says to check, at each GREEN and copy check, concurrency, data leaks, docs, frontend use and test speed, and to stop when something feels off.
 - `test_app_hashes_passwords_with_12_rounds` (decision 117): passed at once, because bcrypt's default cost is 12. On a copy hashing with cost 10 it failed with `['$2b$10$', '$2b$10$'] == ['$2b$12$', '$2b$12$']`. Committed before the change, so it guards the cost while the tests switch to 4.
-<!-- end of decision 114 -->
 
 ### 115. Four improvements from the booking work
 
@@ -1051,6 +1050,7 @@ Each test, with its commit and how it was shown to fail:
 - **`.git/index.lock`:** commits failed twice on a lock that was gone a moment later. Parth turned off VS Code's git auto-refresh on the host. Claude reports it if it happens again; the repo inside OneDrive is the other likely cause.
 
 Each test, with its commit and how it was shown to fail:
+- `test_simultaneous_bookings_do_not_oversell`: passed at once, three runs out of three (about 1.5 to 2.5 s each, since the five bookings that win wait 0.2 s each, one after another, behind the lock). On a copy without `FOR UPDATE`, and on a copy that took the lock but used seats read before it, all ten bookings went through, three runs out of three each: `Counter({201: 10}) == {201: 5, 409: 5}`, ten tickets sold for five seats.
 <!-- end of decision 118 -->
 
 ## Mistakes and corrections

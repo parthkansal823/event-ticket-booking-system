@@ -323,7 +323,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
 | `test_lock_reads_fresh_seats_when_event_already_loaded` | An event already loaded in the session, then changed by another connection: locking it gives the new seats, not the old ones | NFR-DATA-01 | Done |
-| `test_simultaneous_bookings_do_not_oversell` | 10 people book 1 ticket each with 5 seats left: 5 succeed, 5 get 409 `NOT_ENOUGH_SEATS`, 0 seats are left, and the stored bookings hold 5 tickets in all | NFR-DATA-01 | |
+| `test_simultaneous_bookings_do_not_oversell` | 10 people book 1 ticket each with 5 seats left: 5 succeed, 5 get 409 `NOT_ENOUGH_SEATS`, 0 seats are left, and the stored bookings hold 5 tickets in all | NFR-DATA-01 | Done |
 | `test_simultaneous_booking_and_add_seats_keep_both` | With 5 seats, 5 bookings of 1 ticket and an admin adding 10 seats at the same time: all succeed, 10 seats are left (decision 118) | NFR-DATA-01, FR-EVT-13 | |
 | `test_simultaneous_cancels_return_seats_once` | One succeeds, one gets 409, and seats are returned once. Written in the Cancel section, once cancelling exists | FR-CANC-04, NFR-DATA-01 | |
 

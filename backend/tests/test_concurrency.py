@@ -1,7 +1,15 @@
+import threading
+import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select
+
 from app.database import SessionLocal
-from app.models import Event
-from app.repositories import events
-from tests.helpers import save_event
+from app.models import Booking, Event
+from app.repositories import bookings, events
+from tests.helpers import EVENTS_URL, auth_header, save_event, saved_event, token_for_role
 
 
 def test_lock_reads_fresh_seats_when_event_already_loaded(clean_database):
@@ -17,3 +25,61 @@ def test_lock_reads_fresh_seats_when_event_already_loaded(clean_database):
         event = events.get_event_for_update(db, event_id)
 
         assert event.seats_available == 3
+
+
+def slow_down_saving_bookings(monkeypatch) -> None:
+    """Make each booking wait after its seat check, before it is saved. Without the lock, every
+    request would then check the seats before any of them saves, so a race always shows."""
+    real_add_booking = bookings.add_booking
+
+    def slow_add_booking(*args):
+        time.sleep(0.2)
+        return real_add_booking(*args)
+
+    monkeypatch.setattr(bookings, "add_booking", slow_add_booking)
+
+
+def run_together(api, requests: list) -> list:
+    """Send every request at the same moment, each from its own thread and test client."""
+    start = threading.Barrier(len(requests))
+
+    def send(request):
+        client = TestClient(api)
+        start.wait()
+        return request(client)
+
+    with ThreadPoolExecutor(len(requests)) as pool:
+        # A deadlock fails the test after 30 s instead of hanging it.
+        return list(pool.map(send, requests, timeout=30))
+
+
+def booking_for(event_id: int, token: str):
+    def book(client):
+        url = f"{EVENTS_URL}/{event_id}/book"
+        return client.post(url, json={"tickets": 1}, headers=auth_header(token))
+
+    return book
+
+
+def stored_tickets(event_id: int) -> tuple[int, int]:
+    """How many bookings the event has, and how many tickets they hold in all."""
+    with SessionLocal() as db:
+        query = select(func.count(), func.coalesce(func.sum(Booking.tickets), 0))
+        return tuple(db.execute(query.where(Booking.event_id == event_id)).one())
+
+
+def test_simultaneous_bookings_do_not_oversell(api, clean_database, monkeypatch):
+    event_id = save_event(seats_available=5)
+    setup = TestClient(api)
+    tokens = [token_for_role(setup, "user", email=f"fan{n}@example.com") for n in range(10)]
+    slow_down_saving_bookings(monkeypatch)
+
+    responses = run_together(api, [booking_for(event_id, token) for token in tokens])
+
+    assert Counter(response.status_code for response in responses) == {201: 5, 409: 5}
+    refused = {
+        response.json()["error"]["code"] for response in responses if response.status_code == 409
+    }
+    assert refused == {"NOT_ENOUGH_SEATS"}
+    assert saved_event(event_id).seats_available == 0
+    assert stored_tickets(event_id) == (5, 5)
