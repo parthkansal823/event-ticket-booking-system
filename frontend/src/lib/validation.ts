@@ -1,5 +1,10 @@
 import { EMAIL_MAX, NAME_MAX, PASSWORD_MIN } from './limits'
 
+// Counts characters (code points), as the API's Python len() does; .length would count an emoji twice.
+function charCount(text: string): number {
+  return [...text].length
+}
+
 // Each check returns the message to show under the field, or undefined when the value is fine.
 export function validateName(name: string): string | undefined {
   const trimmed = name.trim()
@@ -16,6 +21,6 @@ export function validateEmail(email: string): string | undefined {
 
 // Not trimmed: a space can be part of a password.
 export function validatePassword(password: string): string | undefined {
-  if (password.length < PASSWORD_MIN) return `At least ${PASSWORD_MIN} characters.`
+  if (charCount(password) < PASSWORD_MIN) return `At least ${PASSWORD_MIN} characters.`
   return undefined
 }
