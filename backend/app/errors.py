@@ -42,6 +42,12 @@ class EventCodeTaken(AppError):
     message = "Another event uses this code."
 
 
+class EventStarted(AppError):
+    status_code = 409
+    code = "EVENT_STARTED"
+    message = "This event has already started."
+
+
 class NotFound(AppError):
     status_code = 404
     code = "NOT_FOUND"

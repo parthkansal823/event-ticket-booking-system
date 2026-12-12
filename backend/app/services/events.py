@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
+from app.errors import EventStarted
 from app.limits import PAGE_LIMIT_DEFAULT
 from app.models import Event
 from app.repositories import events
@@ -35,6 +36,9 @@ def list_upcoming_events(db: Session) -> EventPage:
 
 def update_event(db: Session, event_id: int, details: EventUpdateRequest) -> Event:
     event = events.get_event_for_update(db, event_id)
+    # Checked after the lock, so the start time cannot change while this runs.
+    if event.starts_at <= datetime.now(UTC):
+        raise EventStarted
     for field, value in details.model_dump(exclude={"code"}).items():
         setattr(event, field, value)
     event.code = normalize_code(details.code)
