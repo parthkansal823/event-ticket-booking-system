@@ -141,3 +141,13 @@ test.each([
   expect(error).toBeInstanceOf(ApiError)
   expect(error).toMatchObject({ status: 502, code: 'UNKNOWN_ERROR' })
 })
+
+test('apiRequest with a success body that is not JSON throws UNKNOWN_ERROR and keeps the status', async () => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  stubFetch(new Response('<html>Log in to the Wi-Fi</html>', { status: 200, headers: { 'Content-Type': 'text/html' } }))
+
+  const error = await apiRequest('/events').catch((caught: unknown) => caught)
+
+  expect(error).toBeInstanceOf(ApiError)
+  expect(error).toMatchObject({ status: 200, code: 'UNKNOWN_ERROR' })
+})
