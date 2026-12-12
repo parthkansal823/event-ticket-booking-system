@@ -1009,6 +1009,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_not_enough_seats_message_gives_seats_left` (5, 1 and 0 seats; decision 115): RED in `e90a244` (test: add failing test for the seats-left message), GREEN in `b56abff` (feat: word the seats-left message for one seat and none): `'Only 1 seats are available.'` and `'Only 0 seats are available.'`; 5 already passed. GREEN: `NotEnoughSeats` words 0 and 1 seat apart.
 - `test_booking_rejects_started_event`: RED in `ebeb224` (test: add failing test for booking a started event): `201 == 409`. GREEN in `8436cf5` (feat: refuse to book an event that has started): the service raises `EventStarted` on the locked row when `starts_at <= now`, before the seats check, as api.md orders them.
 - `test_booking_started_event_checks_start_before_seats`: passed at once, because the GREEN above put the start check first. On a copy with the two checks swapped it failed with `'NOT_ENOUGH_SEATS' == 'EVENT_STARTED'`.
+- `test_booking_unknown_event`: RED in `5f75a8e` (test: add failing test for booking an unknown event): `AttributeError: 'NoneType' object has no attribute 'starts_at'`, a 500 in the app. GREEN: `book_event` calls the events service's `get_event_to_change` (lock, then `NotFound`, then `EventStarted`), the function update, delete and add seats use, and its own start check is gone. The started and order tests above stayed green, so they now guard the shared function too.
 <!-- end of decision 114 -->
 
 ### 115. Four improvements from the booking work

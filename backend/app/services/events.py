@@ -37,7 +37,7 @@ def list_upcoming_events(db: Session, page: EventPageQuery) -> EventPage:
 def get_event_to_change(db: Session, event_id: int) -> Event:
     """Lock the event's row and check that it can still be changed.
 
-    Every change to an existing event starts here: update, delete and add seats.
+    Every change to an existing event starts here: update, delete, add seats and booking.
     """
     event = events.get_event_for_update(db, event_id)
     if event is None:
