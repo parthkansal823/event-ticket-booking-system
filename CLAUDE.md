@@ -24,6 +24,7 @@ Run frontend tests: cd frontend && npm test
 - Bind servers to 0.0.0.0 (backend :8000, frontend :5173). 
 - backend/.env has DATABASE_URL (development) and TEST_DATABASE_URL (tests).
 - Claude runs git commit after every step. Never run git push: I push from the host.
+- `git add` names each file. Never add a whole folder, such as `docs/` or `.`: other work may have changed files there.
 
 ## Build order
 1. Register and login (access token only)
@@ -32,6 +33,8 @@ Run frontend tests: cd frontend && npm test
 4. Booking and cancellation
 5. Frontend
 6. Refresh token and logout (extra)
+
+The frontend runs in parallel with Steps 3 and 4, on the `frontend` branch in its own git worktree, which Parth sets up. First only the parts whose API is finished: auth (register, login, logout), the session, the API client, `errorMessages` and the root users page. The dashboard (list, search, pages) and bookings start only after their backend sections are done.
 
 ## TDD rules (strict)
 - Never implement before a failing test exists.

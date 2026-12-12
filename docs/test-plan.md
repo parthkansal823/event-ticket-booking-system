@@ -365,6 +365,8 @@ These write to the database directly, to prove it protects the data even if the 
 
 ## Step 5: Frontend
 
+The frontend is built in parallel with Steps 3 and 4, on the `frontend` branch (think.md decision 107). First: login and navigation, the root tests, and the added tests for the API client, error messages and session. The dashboard, booking and My Bookings tests wait for their backend sections.
+
 **Done early, in Step 3 (decision 89):** 422 messages used to contain Pydantic's `Value error, ` prefix, such as `password: Value error, must be at most 72 bytes`. The API's validation error handler now removes it, and the test below checks this.
 
 ### Validation messages, on the backend: `tests/test_register.py`

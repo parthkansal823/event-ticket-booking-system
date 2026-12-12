@@ -872,8 +872,18 @@ Each test, with its commit and how it was shown to fail:
 
 Each test, with its commit and how it was shown to fail:
 - `test_search_by_part_of_name`: RED `405 == 200` in `450d018` (test: add failing test for searching events by part of the name), GREEN in `2e36498` (feat: search upcoming events by part of the name), because `/events/search` matched `/events/{event_id}`, which has only `PUT` and `DELETE`. GREEN: `EventSearchQuery` read from the query string with `Query()`, `GET /events/search` with `require_member`, and `search_conditions` in the repository with `ILIKE` on the name. The search route comes before the `/{event_id}` routes. `save_event` now takes other fields too.
-- `test_search_by_part_of_venue`: RED `['ROCK-01', 'JAZZ-01'] == ['JAZZ-01']` in `5759835` (test: add failing test for searching events by part of the venue), because the venue was ignored. GREEN: a `venue` filter. The repository now takes the whole `EventSearchQuery`, since more filters are coming.
+- `test_search_by_part_of_venue`: RED `['ROCK-01', 'JAZZ-01'] == ['JAZZ-01']` in `5759835` (test: add failing test for searching events by part of the venue), GREEN in `e460dfe` (feat: search upcoming events by part of the venue), because the venue was ignored. GREEN: a `venue` filter. The repository now takes the whole `EventSearchQuery`, since more filters are coming.
 <!-- end of decision 106 -->
+
+### 107. The frontend is built in parallel, on its own branch
+
+- **Decided by:** Parth, during the search section. Claude gave the conditions.
+- **Choice:** The frontend starts now, alongside Steps 3 and 4, on a `frontend` branch in its own git worktree, which Parth sets up and later merges into `main`. It starts with the parts whose API is finished: auth (register, login, logout), the session, the API client, `errorMessages` and the root users page. The dashboard (list, search, pages) and bookings wait until their backend sections are done.
+- **Why parallel works:** Frontend tests mock the API modules, and `api.md` fixes the contract, so the frontend does not need a running backend.
+- **Why these parts first:** their endpoints are built and tested. Search, pages and bookings can still change, and building against them now could mean doing the work twice.
+- **Why a separate worktree:** two people committing in one working tree can mix each other's changes into a commit, and can collide on git's `index.lock`. On OneDrive, git has already shown one passing error (decision 105 section).
+- **Also:** from now on Claude's `git add` names each file, never a whole folder. `CLAUDE.md` says so.
+- **Cost:** the build order in `CLAUDE.md` no longer runs strictly one step after another, so it now says how the frontend fits in.
 
 ## Mistakes and corrections
 
