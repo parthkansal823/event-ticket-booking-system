@@ -134,3 +134,24 @@ def test_search_by_price_range_includes_both_ends(client):
     page = search(client, price_min="1000.00", price_max="2000.00")
 
     assert codes(page) == ["MIN-01", "MAX-01"]
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "expected"),
+    [
+        ("date_from", "later", ["LATER-01"]),
+        ("date_to", "sooner", ["SOONER-01"]),
+        ("price_min", "5000.00", ["LATER-01"]),
+        ("price_max", "100.00", ["SOONER-01"]),
+    ],
+)
+def test_search_accepts_one_end_of_a_range(client, field, value, expected):
+    sooner = (datetime.now(UTC) + timedelta(days=1)).replace(microsecond=0)
+    later = sooner + timedelta(days=1)
+    save_event(code="SOONER-01", starts_at=sooner, price="100.00")
+    save_event(code="LATER-01", starts_at=later, price="5000.00")
+    moments = {"sooner": utc_text(sooner), "later": utc_text(later)}
+
+    page = search(client, **{field: moments.get(value, value)})
+
+    assert codes(page) == expected
