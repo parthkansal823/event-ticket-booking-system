@@ -173,7 +173,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_update_event_rejects_started_event` | 409 `EVENT_STARTED` | FR-EVT-20 | Done |
 | `test_update_started_event_checks_start_before_code` | 409 `EVENT_STARTED` for a started event whose new code is taken (error order in api.md) | FR-EVT-20 | Done |
 | `test_update_event_rejects_values_over_limits` | 422 and nothing changed, for a code of 51 characters, a name or venue of 201, a price over 99999999.99 and a price with three decimals | FR-EVT-23 | Done |
-| `test_update_unknown_event` | 404 `NOT_FOUND` | FR-EVT-09 | |
+| `test_update_unknown_event` | 404 `NOT_FOUND` | FR-EVT-09 | Done |
 
 ### Unknown paths and methods: `tests/test_error_format.py`
 
