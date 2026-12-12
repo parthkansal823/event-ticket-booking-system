@@ -467,7 +467,7 @@ Added by think.md F-49, for large numbers in messages.
 | Sends Authorization: Bearer when the session has a token, and none when it does not | FR-AUTH-06 | Done |
 | Leaves out empty query values | FR-UI-04 | Done |
 | Returns the parsed body | Setup | Done |
-| Returns nothing for 204 | Setup | |
+| Returns nothing for 204 | Setup | Done |
 | Throws ApiError with status, code and message from the error body | NFR-UX-03 | |
 | A network failure throws NETWORK_ERROR | NFR-UX-03 | |
 | A body not in the error format throws UNKNOWN_ERROR | NFR-UX-03 | |

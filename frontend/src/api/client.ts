@@ -27,5 +27,7 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
   const token = getToken()
   const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {}
   const response = await fetch(`${baseUrl}${path}${queryString(options.query)}`, { headers })
+  // 204 has no body, so there is nothing to parse (logout, delete).
+  if (response.status === 204) return undefined as T
   return response.json() as Promise<T>
 }
