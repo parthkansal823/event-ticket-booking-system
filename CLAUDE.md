@@ -56,6 +56,7 @@ Run frontend tests: cd frontend && npm test
 ## Working with me
 - If I am wrong, contradict me and give a better suggestion.
 - Don't read .env files
+- When a doc names a commit, write its subject next to its hash, such as `a703567` (test: add failing test for a negative event price). Hashes change when history is rewritten.
 - Regular update think.md it should contain everything, what you did wrong and what i did wrong. also, think process
 - Before doing anything match in the docs
 - If found an error/scope of improve, tell me will discuss. 

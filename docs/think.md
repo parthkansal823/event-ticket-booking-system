@@ -657,15 +657,15 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 ### 84. Claude commits each step
 
 - **Decided by:** Parth.
-- **Choice:** From `2620d2e` on, Claude runs `git commit` after every step, with only that step's files and the co-author trailer. Claude never pushes. Before this, Claude only wrote the commit messages and Parth committed from the host. The author is set in this repository's own git config, not the global one.
+- **Choice:** From `a703567` (test: add failing test for a negative event price) on, Claude runs `git commit` after every step, with only that step's files and the co-author trailer. Claude never pushes. Before this, Claude only wrote the commit messages and Parth committed from the host. The author is set in this repository's own git config, not the global one.
 - **Why:** Parth was copying every message by hand, and twice a RED was left uncommitted until after its GREEN. With direct mode the commits land in the host repository at once. Pushing stays with Parth, because it publishes the work.
 
 ### 85. The co-author line uses Anthropic's address
 
 - **Decided by:** Parth.
-- **Choice:** From the commit after `97b3a2f` on, every commit ends with `Co-authored-by: Claude <noreply@anthropic.com>`, not `Co-authored-by: Claude <AI@users.noreply.github.com>` (decision 42). `CLAUDE.md` says this.
+- **Choice:** From the commit after `fd46919` (feat: reject a negative event price) on, every commit ends with `Co-authored-by: Claude <noreply@anthropic.com>`, not `Co-authored-by: Claude <AI@users.noreply.github.com>` (decision 42). `CLAUDE.md` says this. On 2026-12-12 Parth then rewrote the whole history with `git filter-branch`, so every earlier commit that had the old line now has the new one, and `origin` has the rewritten history. The 15 earliest commits never had a co-author line and still have none.
 - **Why:** `noreply@anthropic.com` is the address Claude's commits use, so GitHub can link the co-author to Claude. The spec's example address is a placeholder next to "AI Tool Name", and the spec only asks that the AI is named as a co-author.
-- **Cost:** Commits up to `97b3a2f` keep the old line. The README's "My AI Usage" section should mention both.
+- **Cost:** The rewrite changed every commit hash, so hashes written in the docs before it pointed nowhere. They were replaced, and the docs now give each commit's subject next to its hash, so a commit can be found even if its hash changes again (rule in `CLAUDE.md`).
 
 ### 86. Validation and error tests run without stopping
 
@@ -695,13 +695,13 @@ What each of us got wrong, how it was found and what we changed.
 | Parth | Thought the `get_db` test would use the development database | Claude ran the tests with port 5432 down and they passed. Without the `DATABASE_URL` line in `conftest.py`, Parth would have been right | None needed, but decision 30 adds a second protection |
 | Parth | Called the `db_session` fixture unused | Claude searched the tests and found that one used it | Removed the fixture. That test now opens `SessionLocal` itself |
 | Parth | Thought a required field also rejects an empty name | Claude ran the schema: a missing name gives 422, but `""` and `"   "` are accepted | Keep the blank name test |
-| Parth | Put the failing test and the code for blank names in one commit (`c1bfdb9`), and left the AI co-author line out of several commits | Claude read the git history | Not fixed yet. One commit per step, with the co-author line |
+| Parth | Put the failing test and the code for blank names in one commit (`96d37e5`, test: add failing test for a blank name), and left the AI co-author line out of several commits | Claude read the git history | Not fixed yet. One commit per step, with the co-author line |
 | Parth | Used `localhost` in the links, which inside the sandbox means the sandbox itself | Claude checked the links | Use `host.docker.internal` |
 | Claude | Called catching `jwt.InvalidTokenError` a refactor. It changes behaviour: some tokens go from 500 to 401, and a token without `exp` was even accepted with 200 | Parth | Treated as a new rule: one parametrized test first (decision 56) |
 | Parth | Decision 45 let an admin delete a started event, but the UI shows only upcoming events, so the UI could never do it | The frontend design agent (C1) | Started events are read-only (decision 64) |
 | Claude | Made started events read-only (decision 64) but left two `api.md` lines that still said a started event can be deleted | The frontend audit agent | Removed one line and fixed the other. Searched every doc for the old rule |
 | Parth | Asked to reuse `normalize_email` and `hash_password`, which do not exist yet | Claude searched the code | A refactor adds them before the seed's GREEN (decision 70) |
-| Parth | Committed the chat exports as `f796d37` with the message "Implement code changes to enhance functionality and improve performance", which has no code, and without the co-author trailer | Claude checked the commit | Already pushed, so left as it is. Commits should say what they contain |
+| Parth | Committed the chat exports as `6226ae7` with the message "Implement code changes to enhance functionality and improve performance", which has no code, and without the co-author trailer | Claude checked the commit | Already pushed, so left as it is. Commits should say what they contain |
 | Claude | Wrote `test_root_lists_users` so that Ananya registered before root was made, but expected root first in `id` order. The RED failed with 404, which hid the wrong order | The GREEN run failed on the order, not on the code | The test makes root first, as the seed does. A copy that listed newest first still failed the test |
 | Claude | Left extra or missing blank lines in `app/errors.py` and `app/security.py`, and one line over 100 characters in `tests/test_seed_root.py` | The first `ruff format --check` | Fixed with `ruff format` in a separate chore commit (decision 75) |
 | Claude | Drafted `test_demoted_admin_cannot_create_event_with_same_token` so that the admin's token was first used after the demotion. It passed even on a copy that cached the user per token, because nothing was cached yet. The next copy failed, but with `DetachedInstanceError`, not on the role | Running the test against copies that should fail, and reading why they failed | The token now creates an event before the demotion. The cache copy keeps the user out of the session and fails with `201 == 403`. A failure only counts when its reason is the rule under test |
