@@ -1,5 +1,9 @@
 from datetime import UTC, datetime, timedelta
 
+from sqlalchemy import select
+
+from app.database import SessionLocal
+from app.models import Booking, User
 from tests.helpers import EVENTS_URL, auth_header, event_details, save_event, token_for_role
 
 
@@ -32,3 +36,19 @@ def test_booking_returns_created_booking(client):
         "total_price": "9000.00",
         "status": "confirmed",
     }
+
+
+def test_booking_is_stored_for_logged_in_user(client):
+    save_event(code="JAZZ-01")
+    event_id = save_event(code="ROCK-01")
+    # Someone else registers first, so the person booking is not the first user.
+    token_for_role(client, "user", email="someone.else@example.com")
+    token = token_for_role(client, "user")
+
+    response = client.post(book_url(event_id), json={"tickets": 2}, headers=auth_header(token))
+
+    assert response.status_code == 201, response.json()
+    with SessionLocal() as db:
+        booking = db.get(Booking, response.json()["id"])
+        booker = db.scalar(select(User).where(User.id == booking.user_id))
+        assert (booker.email, booking.event_id) == ("ananya@example.com", event_id)
