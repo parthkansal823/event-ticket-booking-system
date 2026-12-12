@@ -71,9 +71,11 @@ Extras (sort, the 30-second clock, filters in the URL) come last, only when aske
 - `main` -> `frontend` (F-25): at the end of each section, before the summary, merge
   `origin/main` into `frontend`. The sandbox cannot fetch, so first say how far
   `origin/main` goes (its last commit) so Parth can fetch on the host if needed.
-  Conflicts: Step 5 rows of `test-plan.md`, the Frontend decisions in `think.md`,
-  `frontend-design.md` and `frontend/` keep the frontend side; everything else takes
-  `main`. Show the merge commit in the summary.
+  Conflicts: Step 5 rows of `test-plan.md`, the Frontend decisions in `think.md`
+  and `frontend/` keep the frontend side; everything else takes `main`, except
+  `frontend-design.md` (F-68): where the two sides changed different things, keep
+  both; where they say the same thing differently, stop and ask Parth.
+  Show the merge commit in the summary.
 - `frontend` -> `main`: only once, at the very end. Parth pushes and opens the
   GitHub pull request from the host ("Create a merge commit"). Claude never pushes
   and does not ask about it (F-25).
