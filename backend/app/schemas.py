@@ -11,6 +11,7 @@ from pydantic import (
     PlainSerializer,
     StringConstraints,
     field_validator,
+    model_validator,
 )
 
 from app.limits import (
@@ -144,6 +145,15 @@ class EventSearchQuery(BaseModel):
         Pydantic runs this only for a value that was sent, never for the default None.
         """
         return text.strip() or None
+
+    @model_validator(mode="after")
+    def ranges_not_reversed(self) -> "EventSearchQuery":
+        # "is not None", because a price of 0 is a real end of a range.
+        for low, high in (("date_from", "date_to"), ("price_min", "price_max")):
+            low_value, high_value = getattr(self, low), getattr(self, high)
+            if low_value is not None and high_value is not None and low_value > high_value:
+                raise ValueError(f"{low} must not be after {high}")
+        return self
 
 
 class EventResponse(BaseModel):
