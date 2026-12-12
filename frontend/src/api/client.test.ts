@@ -110,3 +110,18 @@ test('apiRequest throws ApiError with status, code and message from the error bo
   expect(error).toBeInstanceOf(ApiError)
   expect(error).toMatchObject({ status: 409, code: 'NOT_ENOUGH_SEATS', message: 'Only 3 seats are available.' })
 })
+
+test('apiRequest throws NETWORK_ERROR with status 0 when the server cannot be reached', async () => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<typeof fetch>(async () => {
+      throw new TypeError('Failed to fetch')
+    }),
+  )
+
+  const error = await apiRequest('/events').catch((caught: unknown) => caught)
+
+  expect(error).toBeInstanceOf(ApiError)
+  expect(error).toMatchObject({ status: 0, code: 'NETWORK_ERROR' })
+})
