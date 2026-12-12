@@ -27,11 +27,19 @@ UtcDatetime = Annotated[
 ]
 
 
-def event_text(max_length: int):
-    """Event text. Spaces at both ends are removed first, so a value of only spaces is empty."""
-    return Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=max_length)
-    ]
+# Text that loses the spaces at both ends before it is checked, so only spaces counts as empty.
+UserName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=USER_NAME_MAX_LENGTH)
+]
+EventCode = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=EVENT_CODE_MAX_LENGTH)
+]
+EventName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=EVENT_NAME_MAX_LENGTH)
+]
+EventVenue = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=EVENT_VENUE_MAX_LENGTH)
+]
 
 
 # Lowercase only, the same five as the ck_events_category_valid check.
@@ -41,9 +49,7 @@ EventCategory = Literal["concert", "conference", "sports", "theatre", "other"]
 class RegisterRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    name: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=USER_NAME_MAX_LENGTH)
-    ]
+    name: UserName
     email: EmailStr
     password: Annotated[str, StringConstraints(min_length=PASSWORD_MIN_LENGTH)]
 
@@ -87,9 +93,9 @@ class LoginResponse(BaseModel):
 class EventCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    code: event_text(EVENT_CODE_MAX_LENGTH)
-    name: event_text(EVENT_NAME_MAX_LENGTH)
-    venue: event_text(EVENT_VENUE_MAX_LENGTH)
+    code: EventCode
+    name: EventName
+    venue: EventVenue
     category: EventCategory
     starts_at: datetime
     price: Annotated[Decimal, Field(ge=0, decimal_places=2)]
