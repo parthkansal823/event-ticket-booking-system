@@ -68,3 +68,29 @@ def test_my_bookings_is_newest_first(client):
 
     assert response.status_code == 200, response.json()
     assert [booking["id"] for booking in response.json()["items"]] == [newest, middle, oldest]
+
+
+def get_my_pages(client, token: str, *params: dict) -> list[dict]:
+    """Get one page of My Bookings for each set of params. Checks each request worked."""
+    pages = []
+    for page_params in params:
+        response = client.get(MY_BOOKINGS_URL, params=page_params, headers=auth_header(token))
+        assert response.status_code == 200, response.json()
+        pages.append(response.json())
+    return pages
+
+
+def ids(page: dict) -> list[int]:
+    return [booking["id"] for booking in page["items"]]
+
+
+def test_my_bookings_stay_newest_first_across_pages(client):
+    event_id = save_event()
+    token = token_for_role(client, "user")
+    # Bookings made in one transaction share their booking time, so ties are real.
+    same_time = datetime.now(UTC) - timedelta(hours=1)
+    saved = [save_booking(event_id, booked_at=same_time) for _ in range(6)]
+
+    pages = get_my_pages(client, token, *({"limit": 2, "offset": offset} for offset in (0, 2, 4)))
+
+    assert [booking_id for page in pages for booking_id in ids(page)] == saved[::-1]
