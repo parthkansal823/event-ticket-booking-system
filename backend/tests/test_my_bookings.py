@@ -138,3 +138,14 @@ def test_my_bookings_uses_defaults_without_parameters(client):
     (page,) = get_my_pages(client, token, {})
 
     assert (page["limit"], page["offset"]) == (20, 0)
+
+
+def test_my_bookings_limit_sets_number_of_bookings(client):
+    event_id = save_event()
+    token = token_for_role(client, "user")
+    for _ in range(3):
+        save_booking(event_id)
+
+    (page,) = get_my_pages(client, token, {"limit": 1})
+
+    assert (len(page["items"]), page["limit"], page["total"]) == (1, 1, 3)
