@@ -64,3 +64,12 @@ def test_last_page_returns_remaining_events(client, url):
 
     assert codes(page) == saved[20:]
     assert (page["total"], page["limit"], page["offset"]) == (25, 20, 20)
+
+
+def test_limit_of_1_returns_one_event(client, url):
+    saved = save_events(2)
+
+    page = get_page(client, url, limit=1)
+
+    assert codes(page) == saved[:1]
+    assert (page["total"], page["limit"]) == (2, 1)
