@@ -34,13 +34,22 @@ def list_upcoming_events(db: Session) -> EventPage:
     )
 
 
-def update_event(db: Session, event_id: int, details: EventUpdateRequest) -> Event:
+def get_event_to_change(db: Session, event_id: int) -> Event:
+    """Lock the event's row and check that it can still be changed.
+
+    Every change to an existing event starts here: update, delete and add seats.
+    """
     event = events.get_event_for_update(db, event_id)
     if event is None:
         raise NotFound
     # Checked after the lock, so the start time cannot change while this runs.
     if event.starts_at <= datetime.now(UTC):
         raise EventStarted
+    return event
+
+
+def update_event(db: Session, event_id: int, details: EventUpdateRequest) -> Event:
+    event = get_event_to_change(db, event_id)
     for field, value in details.model_dump(exclude={"code"}).items():
         setattr(event, field, value)
     event.code = normalize_code(details.code)
@@ -50,10 +59,6 @@ def update_event(db: Session, event_id: int, details: EventUpdateRequest) -> Eve
 
 
 def delete_event(db: Session, event_id: int) -> None:
-    event = events.get_event_for_update(db, event_id)
-    if event is None:
-        raise NotFound
-    if event.starts_at <= datetime.now(UTC):
-        raise EventStarted
+    event = get_event_to_change(db, event_id)
     events.delete_event(db, event)
     db.commit()
