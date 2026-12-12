@@ -49,6 +49,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_register_rejects_duplicate_email_in_different_case` | 409 `EMAIL_ALREADY_REGISTERED` | FR-AUTH-02 |
 | `test_register_rejects_missing_field` | 422, for each field | FR-AUTH-03 |
 | `test_register_rejects_blank_name` | 422, for empty and only spaces | FR-AUTH-03 |
+| `test_register_rejects_name_over_100_characters` | 422 for 101 characters | FR-AUTH-03 |
 | `test_register_rejects_invalid_email` | 422 | FR-AUTH-03 |
 | `test_register_rejects_password_of_7_characters` | 422 | FR-AUTH-03 |
 | `test_register_accepts_password_of_8_characters` | 201 | FR-AUTH-03 |
@@ -119,7 +120,11 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_create_event_rejects_unknown_category` | 422 | FR-EVT-05 |
 | `test_create_event_rejects_negative_price` | 422 | FR-EVT-04 |
 | `test_create_event_accepts_free_event` | 201 with price `"0.00"` | FR-EVT-04 |
-| `test_create_event_rejects_price_with_three_decimals` | 422 | NFR-DATA-04 |
+| `test_create_event_rejects_price_with_three_decimals` | 422 | NFR-DATA-04, FR-EVT-23 |
+| `test_create_event_rejects_text_over_limit` | 422, for a code of 51 characters, and a name and a venue of 201 | FR-EVT-23 |
+| `test_create_event_rejects_price_over_maximum` | 422 for `100000000.00` | FR-EVT-23 |
+| `test_create_event_rejects_seats_over_100000` | 422 for `100001` | FR-EVT-23 |
+| `test_create_event_accepts_values_at_the_limits` | 201 with code 50, name and venue 200 characters, price `99999999.99` and 100000 seats | FR-EVT-23 |
 | `test_create_event_rejects_negative_seats` | 422 | FR-EVT-04 |
 | `test_create_event_rejects_past_start` | 422 | FR-EVT-06 |
 | `test_create_event_rejects_start_without_time_zone` | 422 | NFR-DATA-05 |
@@ -146,6 +151,8 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_update_event_can_keep_its_own_code` | 200 | FR-EVT-02 |
 | `test_update_event_does_not_change_seats` | Seats stay the same even if sent in the body | FR-EVT-10 |
 | `test_update_event_rejects_past_start` | 422 | FR-EVT-06 |
+| `test_update_event_rejects_started_event` | 409 `EVENT_STARTED` | FR-EVT-20 |
+| `test_update_event_rejects_values_over_limits` | 422, for the same values as when adding | FR-EVT-23 |
 | `test_update_unknown_event` | 404 | FR-EVT-09 |
 
 ### Delete event: `tests/test_delete_event.py`
@@ -153,6 +160,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 | Test | Expected | Requirement |
 |---|---|---|
 | `test_admin_deletes_event_without_bookings` | 204, and the event is gone | FR-EVT-11 |
+| `test_admin_deletes_started_event_without_bookings` | 204 | FR-EVT-11 |
 | `test_delete_event_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 |
 | `test_delete_event_rejects_missing_token` | 401 | FR-AUTH-06 |
 | `test_delete_unknown_event` | 404 | FR-EVT-11 |
@@ -166,7 +174,10 @@ Deleting an event that has bookings is tested in step 4.
 | `test_admin_adds_seats` | 200, with seats increased by that number | FR-EVT-13 |
 | `test_add_seats_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 |
 | `test_add_seats_rejects_missing_token` | 401 | FR-AUTH-06 |
-| `test_add_seats_rejects_invalid_number` | 422, for `0`, `-1`, `2.5`, `"5"` and missing | FR-EVT-14 |
+| `test_add_seats_rejects_invalid_number` | 422, for `0`, `-1`, `2.5`, `"5"`, `100001` and missing | FR-EVT-14 |
+| `test_add_seats_rejects_started_event` | 409 `EVENT_STARTED` | FR-EVT-21 |
+| `test_add_seats_rejects_total_over_100000` | 409 `SEATS_LIMIT_EXCEEDED`, and the seats do not change | FR-EVT-22 |
+| `test_add_seats_accepts_total_of_100000` | 200 with 100000 seats | FR-EVT-22 |
 | `test_add_seats_to_unknown_event` | 404 | FR-EVT-13 |
 
 ### Search: `tests/test_search_events.py`
@@ -243,7 +254,7 @@ These run for both the list and search, except the last one.
 | `test_admin_can_book` | 201 | FR-BOOK-01 |
 | `test_booking_rejects_root` | 403 | FR-ROLE-06 |
 | `test_booking_rejects_missing_token` | 401 | FR-AUTH-06 |
-| `test_booking_rejects_invalid_ticket_number` | 422, for `0`, `-1`, `2.5`, `"2"` and missing | FR-BOOK-02 |
+| `test_booking_rejects_invalid_ticket_number` | 422, for `0`, `-1`, `2.5`, `"2"`, `100001` and missing | FR-BOOK-02 |
 | `test_invalid_ticket_number_does_not_change_seats` | Seats stay the same | FR-BOOK-02 |
 | `test_booking_rejects_more_tickets_than_seats` | 409 `NOT_ENOUGH_SEATS` | FR-BOOK-03 |
 | `test_booking_too_many_tickets_does_not_change_seats` | Seats stay the same | FR-BOOK-03 |

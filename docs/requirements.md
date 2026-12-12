@@ -16,7 +16,7 @@ Each requirement has an ID, which the [test plan](test-plan.md) refers to.
 
 - **FR-AUTH-01:** A visitor can register with a name, email and password. The new account always has the `user` role, and a request that sends a role is rejected.
 - **FR-AUTH-02:** Registering with an email that is already in use is rejected, ignoring upper and lower case.
-- **FR-AUTH-03:** Registering with an empty name, an invalid email, or a password shorter than 8 characters or longer than 72 bytes (the bcrypt limit) is rejected.
+- **FR-AUTH-03:** Registering with an empty name, a name longer than 100 characters, an invalid email, or a password shorter than 8 characters or longer than 72 bytes (the bcrypt limit) is rejected.
 - **FR-AUTH-04:** A registered user can log in with email and password and receives a JWT access token and a refresh token.
 - **FR-AUTH-05:** A wrong email and a wrong password give the same error, so the response does not reveal which emails are registered.
 - **FR-AUTH-06:** Every event, booking and user endpoint rejects a missing, invalid or expired access token.
@@ -50,15 +50,21 @@ The refresh token is an extra, built after all the features the spec requires. I
 - **FR-EVT-08:** The list is ordered by start time, soonest first, unless the request asks for another order.
 - **FR-EVT-09:** An admin can update an event's details.
 - **FR-EVT-10:** Updating an event does not change its seats available. Seats change only through booking, cancelling and adding seats.
-- **FR-EVT-11:** An admin can delete an event that has no bookings.
+- **FR-EVT-11:** An admin can delete an event that has no bookings, even one that has started.
 - **FR-EVT-12:** Deleting an event that has any booking, even a cancelled one, is rejected.
 - **FR-EVT-13:** An admin can add seats to an event, which increases its seats available by that number.
-- **FR-EVT-14:** The number of seats to add must be a whole number of at least 1.
+- **FR-EVT-14:** The number of seats to add must be a whole number from 1 to 100000.
 - **FR-EVT-15:** The event list and search return one page of events at a time, with the total number of matching events, so every event can be reached.
 - **FR-EVT-16:** `limit` sets how many events are returned: 1 to 100, default 20. `offset` sets how many are skipped: 0 or more, default 0. Any other value is rejected.
 - **FR-EVT-17:** Going through the pages shows each event once, even when several events start at the same time.
 - **FR-EVT-18:** An offset at or past the total gives an empty page with the correct total, not an error, however high it is.
 - **FR-EVT-19:** The event list and search can be sorted by start time or price, in either direction. Events that tie are ordered by ID. Any other sort value is rejected.
+- **FR-EVT-20:** Updating an event that has started is rejected.
+- **FR-EVT-21:** Adding seats to an event that has started is rejected.
+- **FR-EVT-22:** Adding seats is rejected if it would make the seats available more than 100000. The seats do not change.
+- **FR-EVT-23:** When an event is added or updated, the code can have at most 50 characters, the name and venue at most 200, and the price can be at most 99999999.99 with at most two decimal places. When it is added, the seats available can be at most 100000. Anything more is rejected.
+
+The limit of 100000 seats is a business rule, chosen so that numbers stay realistic. The database column could hold more.
 
 ### Search
 
@@ -73,7 +79,7 @@ The refresh token is an extra, built after all the features the spec requires. I
 ### Booking
 
 - **FR-BOOK-01:** A user or admin can book tickets for an upcoming event, which reduces its seats available by that number.
-- **FR-BOOK-02:** The number of tickets must be a whole number of at least 1. Otherwise the booking is rejected and the seats do not change.
+- **FR-BOOK-02:** The number of tickets must be a whole number from 1 to 100000. Otherwise the booking is rejected and the seats do not change.
 - **FR-BOOK-03:** Booking more tickets than the seats available is rejected and the seats do not change.
 - **FR-BOOK-04:** Booking an event that has started is rejected.
 - **FR-BOOK-05:** Each booking stores the user, event, number of tickets, total price, date and time of booking, and status.
@@ -108,13 +114,7 @@ The refresh token is an extra, built after all the features the spec requires. I
 
 ## Error responses
 
-Agreed status codes. The error codes and response bodies are in [api.md](api.md).
-
-- **401:** Login failed, or the access or refresh token is missing, invalid or expired
-- **403:** Logged in but not allowed, such as a user adding an event, root opening events, or cancelling someone else's booking
-- **404:** The event, booking or user does not exist
-- **409:** Valid request that conflicts with current data: duplicate code or email, not enough seats, event started, already cancelled, event has bookings, changing root's role
-- **422:** Invalid input, such as 0 tickets or an unknown category
+The status codes, error codes and response format are in [api.md](api.md#errors), so they are defined in one place.
 
 ## Non-functional requirements
 

@@ -4,11 +4,7 @@ Base URL: `http://localhost:8000/api`
 
 ## Roles
 
-| Role | Can do |
-|---|---|
-| `user` | View, search and book events; view and cancel own bookings |
-| `admin` | Everything a user can, plus add, update and delete events, and add seats |
-| `root` | Only list users and change a user to admin or back. No access to events or bookings |
+The roles `user`, `admin` and `root`, and what each can do, are listed in [requirements.md](requirements.md#roles).
 
 In the tables below, **Access** means:
 
@@ -16,7 +12,7 @@ In the tables below, **Access** means:
 |---|---|
 | public | Anyone, no token needed |
 | any role | Anyone logged in, including root |
-| user | user and admin |
+| member | The `user` and `admin` roles |
 | admin | admin only |
 | root | root only |
 
@@ -76,12 +72,16 @@ Root's endpoints have their own path, `/root`, separate from the rest of the API
 | Method | Path | Access | Body / Query | Success |
 |---|---|---|---|---|
 | POST | `/events` | admin | `{ code, name, venue, category, starts_at, price, seats_available }` | 201 event |
-| GET | `/events` | user | `sort, limit, offset`, all optional | 200 page of upcoming events |
-| GET | `/events/search` | user | `name, venue, category, date_from, date_to, price_min, price_max, sort, limit, offset`, all optional | 200 page of upcoming events that match |
+| GET | `/events` | member | `sort, limit, offset`, all optional | 200 page of upcoming events |
+| GET | `/events/search` | member | `name, venue, category, date_from, date_to, price_min, price_max, sort, limit, offset`, all optional | 200 page of upcoming events that match |
 | PUT | `/events/{id}` | admin | same as create, without `seats_available` | 200 event |
 | DELETE | `/events/{id}` | admin | - | 204 |
 | POST | `/events/{id}/add-seats` | admin | `{ seats }` | 200 event |
 
+- `starts_at` must be in the future when an event is added or updated. A past or current time gets 422 `VALIDATION_ERROR`.
+- An event that has started cannot be updated and cannot get more seats: 409 `EVENT_STARTED`.
+- An event that has started can still be deleted, as long as it has no bookings.
+- Adding seats that would make `seats_available` more than 100000 gets 409 `SEATS_LIMIT_EXCEEDED`, and the seats do not change.
 - Search filters are combined: an event must match all of them.
 - `name` and `venue` match any part of the text, ignoring upper and lower case.
 - Date and price ranges include both ends.
@@ -95,9 +95,9 @@ Root's endpoints have their own path, `/root`, separate from the rest of the API
 
 | Method | Path | Access | Body / Query | Success |
 |---|---|---|---|---|
-| POST | `/events/{id}/book` | user | `{ tickets }` | 201 booking |
-| GET | `/bookings/me` | user | `limit, offset`, both optional | 200 page of my bookings, newest first |
-| POST | `/bookings/{id}/cancel` | user, own booking only | - | 200 booking |
+| POST | `/events/{id}/book` | member | `{ tickets }` | 201 booking |
+| GET | `/bookings/me` | member | `limit, offset`, both optional | 200 page of my bookings, newest first |
+| POST | `/bookings/{id}/cancel` | member, own booking only | - | 200 booking |
 
 - `limit` and `offset` follow the same rules as for events. The order is fixed, so there is no `sort`.
 - Bookings are ordered by `booked_at`, then `id`, both newest first.
@@ -157,6 +157,24 @@ Root's endpoints have their own path, `/root`, separate from the rest of the API
 - **Roles, categories and statuses:** lowercase.
 - **Categories:** `concert`, `conference`, `sports`, `theatre`, `other`.
 
+## Limits
+
+Every value that is stored is checked before it reaches the database, so a value that is too large gets 422 `VALIDATION_ERROR` instead of a server error.
+
+| Field | Limit | Why |
+|---|---|---|
+| User `name` | 1 to 100 characters, after removing spaces at both ends | `VARCHAR(100)` |
+| `email` | A valid address of at most 254 characters | Email standard, and fits `VARCHAR(255)` |
+| `password` | 8 characters to 72 bytes | bcrypt uses only 72 bytes |
+| Event `code` | 1 to 50 characters | `VARCHAR(50)` |
+| Event `name`, `venue` | 1 to 200 characters | `VARCHAR(200)` |
+| `price` | 0 to 99999999.99, at most two decimal places | `NUMERIC(10,2)` |
+| `seats_available` when adding an event | 0 to 100000 | Business rule |
+| `seats` in add-seats | 1 to 100000, and the new total at most 100000 | Business rule. A total over 100000 gets 409 `SEATS_LIMIT_EXCEEDED` |
+| `tickets` | 1 to 100000 | Business rule |
+
+100000 is a business rule, not a database limit. `INTEGER` could hold more.
+
 ## Errors
 
 Every error has the same shape, including validation errors:
@@ -177,23 +195,27 @@ Tests and the frontend should use `code`. `message` is for people and may change
 | 409 | `EMAIL_ALREADY_REGISTERED` | Email already registered |
 | 409 | `EVENT_CODE_TAKEN` | Another event uses this code |
 | 409 | `NOT_ENOUGH_SEATS` | More tickets requested than seats available |
-| 409 | `EVENT_STARTED` | Booking or cancelling after the event has started |
+| 409 | `EVENT_STARTED` | Booking, cancelling, updating the event or adding seats after the event has started |
+| 409 | `SEATS_LIMIT_EXCEEDED` | Adding seats would make `seats_available` more than 100000 |
 | 409 | `ALREADY_CANCELLED` | Booking is already cancelled |
 | 409 | `EVENT_HAS_BOOKINGS` | Deleting an event that has any booking, even a cancelled one |
 | 409 | `ROOT_ROLE_LOCKED` | Trying to change root's role |
-| 422 | `VALIDATION_ERROR` | Invalid input: missing fields, extra fields when registering, unknown category, or `tickets` of `0`, `-1`, `2.5` or `"2"` |
+| 422 | `VALIDATION_ERROR` | Invalid input: missing fields, extra fields when registering, unknown category, a value over its [limit](#limits), a `starts_at` that is not in the future, or `tickets` of `0`, `-1`, `2.5` or `"2"` |
 
 If several errors apply, the API returns the first one in this order:
 
 - **All endpoints:** 401, then 403 for role, then 422, then 404.
 - **Book:** `EVENT_STARTED`, then `NOT_ENOUGH_SEATS`.
 - **Cancel:** 403 for someone else's booking, then `ALREADY_CANCELLED`, then `EVENT_STARTED`.
+- **Update event:** `EVENT_STARTED`, then `EVENT_CODE_TAKEN`.
+- **Add seats:** `EVENT_STARTED`, then `SEATS_LIMIT_EXCEEDED`.
 
 ## Rules
 
 - Root is created by a seed script, never through the API.
 - Root cannot view, manage or book events. It only manages users.
 - Tickets must be a whole number, at least 1 and no more than the seats available.
-- Events that have started cannot be booked, and their bookings cannot be cancelled.
+- Events that have started cannot be booked, updated or given more seats, and their bookings cannot be cancelled. They can be deleted if they have no bookings.
+- `seats_available` is never more than 100000.
 - Only the owner can cancel a booking.
 - An event with any booking cannot be deleted.

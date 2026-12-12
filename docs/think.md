@@ -360,6 +360,46 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Why it is good:** It follows the format in the spec, and it stays the same if the model changes.
 - **Cost:** Earlier commits have the old line or none.
 
+### 43. The API checks every database limit
+
+- **Decided by:** Parth found the gap. Claude added `users.name`.
+- **Choice:** Every stored value is checked before saving and gets 422 if it does not fit: user name 100, event code 50, name and venue 200, price at most 99999999.99 with two decimals. The full list is in `api.md`.
+- **Other option:** Let the database reject it.
+- **Why it is good:** The database error would reach the client as a 500 with no clear message.
+- **Cost:** Each limit is written twice, in the migration and in the schema, so they must be changed together.
+
+### 44. At most 100000 seats or tickets
+
+- **Decided by:** Parth. Claude pointed out that adding seats several times could pass the limit.
+- **Choice:** `seats_available`, `seats` in add-seats and `tickets` are at most 100000. A value over that in a request gets 422. Adding seats that would make the total more than 100000 gets 409 `SEATS_LIMIT_EXCEEDED` (FR-EVT-22).
+- **Other option:** Only the database's `INTEGER` limit, about 2.1 billion.
+- **Why it is good:** Numbers stay realistic, and the total can never get close to the database limit. The total check is 409 because the request is valid but conflicts with the current seats.
+- **Cost:** A very large venue cannot be listed. 100000 is a business rule, not a database limit, so it is written in the docs as one.
+
+### 45. Started events cannot be updated or given seats, but can be deleted
+
+- **Decided by:** Parth, from options
+- **Choice:** Updating an event that has started (FR-EVT-20) and adding seats to it (FR-EVT-21) get 409 `EVENT_STARTED`. Deleting has no time rule: an event with no bookings can be deleted even after it starts.
+- **Other options:** Change FR-EVT-06 to mean this, which Parth suggested first. Claude pointed out that two tests already link to FR-EVT-06 for "the start must be in the future", so the rule got its own ID. For deleting, also block started events.
+- **Why it is good:** A past event's details and seats no longer matter, and changing them could make booking history wrong. Deleting a past event with no bookings removes nothing that anyone needs.
+- **Cost:** Two more checks, which also lock the event row.
+
+### 46. The access level for users and admins is called "member"
+
+- **Decided by:** Parth
+- **Choice:** In `api.md`, the access level for endpoints that both users and admins can use is `member`. `user` is now only the name of a role.
+- **Other option:** Keep `user` for both meanings.
+- **Why it is good:** "Access: user" could be read as "only the user role", which would wrongly exclude admins.
+- **Cost:** None.
+
+### 47. Roles and error codes are defined in one place
+
+- **Decided by:** Parth
+- **Choice:** The roles are listed only in `requirements.md`, and the status and error codes only in `api.md`. The other docs link to them.
+- **Other option:** A copy in each doc, which was how the docs were written first.
+- **Why it is good:** A change in one copy could be missed in the others, and the docs would disagree.
+- **Cost:** The reader has to follow a link.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
@@ -375,6 +415,8 @@ What each of us got wrong, how it was found and what we changed.
 | Claude | The first version of the bcrypt test did not check that registering worked, and a plain password would have failed it with an unclear `Invalid salt` error | Parth reviewed the test before it was saved | Check for 201 first, then that the stored value is not the password, then `checkpw` |
 | Claude | Ran the tests with full error output while the test database was down. psycopg printed the connection details, including the test database password, into the session | Claude read the output | Filter test output so connection details are hidden. Check session exports for `password=` before committing them |
 | Claude | Said bcrypt silently cuts passwords longer than 72 bytes | Claude tried it before planning the test: bcrypt 5.1 raises an error, so registering with such a password gives 500 | The 72 byte test expects 422 instead of the 500 |
+| Claude | The first docs did not check database limits in the API, had no rule for updating a started event, did not say in `api.md` that a past start gets 422, used `user` for both a role and an access level, and copied the roles and error codes into several docs | Parth reviewed the docs | Decisions 43 to 47 |
+| Parth | Suggested changing FR-EVT-06 to mean "started events cannot be updated", which would have left two tests linked to the wrong rule | Claude checked which tests use FR-EVT-06 | New ID FR-EVT-20 |
 | Parth | Used `column_name` and `column_label` in the naming convention | Running it gave `KeyError: 'column_name'` | `column_0_name` and `column_0_label` |
 | Parth | The session test checked `is_active`, which stays true after a session is closed | Claude ran it with a `get_db` that never closes, and it did not notice | Check `in_transaction()` after `get_db` ends |
 | Parth | Thought the `get_db` test would use the development database | Claude ran the tests with port 5432 down and they passed. Without the `DATABASE_URL` line in `conftest.py`, Parth would have been right | None needed, but decision 30 adds a second protection |

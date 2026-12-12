@@ -51,6 +51,7 @@ erDiagram
 - IDs are `BIGINT GENERATED ALWAYS AS IDENTITY`.
 - Times are `TIMESTAMPTZ`, so "has this event started?" does not depend on the server's time zone.
 - Money is `NUMERIC`, never float, so totals are exact.
+- The API checks every column limit before saving, such as the length of a `VARCHAR` or the size of a `NUMERIC`, and returns 422 if a value does not fit. A value that is too large never reaches the database as a server error. The limits are listed in [api.md](api.md#limits).
 - Fixed sets of values (`role`, `category`, `status`) are `VARCHAR` with a `CHECK`. These are easier to change in a migration than a PostgreSQL enum type.
 - Constraints and indexes get predictable names from a naming convention on the SQLAlchemy `Base`, so a migration can refer to them by name:
 
@@ -106,12 +107,13 @@ One row for each logged-in user. It lets a user stay logged in for a day while a
 | category | VARCHAR(20) | `concert`, `conference`, `sports`, `theatre` or `other` |
 | starts_at | TIMESTAMPTZ | Event date and time |
 | price | NUMERIC(10,2) | Price per ticket, at least 0 |
-| seats_available | INTEGER | At least 0 |
+| seats_available | INTEGER | 0 to 100000 |
 | created_at | TIMESTAMPTZ | Default `now()` |
 
 - The application uppercases codes before saving, so `abc1` and `ABC1` count as the same code.
 - A price of 0 is allowed, for free events.
 - Only the seats still available are stored, as the spec asks. Total capacity is not stored.
+- The maximum of 100000 seats is a business rule checked by the application, not a database limit.
 
 ### bookings
 
@@ -120,7 +122,7 @@ One row for each logged-in user. It lets a user stay logged in for a day while a
 | id | BIGINT | Primary key |
 | user_id | BIGINT | References `users(id)`, `ON DELETE RESTRICT` |
 | event_id | BIGINT | References `events(id)`, `ON DELETE RESTRICT` |
-| tickets | INTEGER | At least 1 |
+| tickets | INTEGER | 1 to 100000 |
 | total_price | NUMERIC(20,2) | At least 0 |
 | status | VARCHAR(10) | `confirmed` or `cancelled`; default `confirmed` |
 | booked_at | TIMESTAMPTZ | Default `now()` |
@@ -159,7 +161,10 @@ The application checks every rule so it can return a clear error. The database a
 | Email is unique | Yes | Unique constraint |
 | At least 1 ticket per booking | Yes | `CHECK (tickets >= 1)` |
 | Cannot book more than the seats available | Yes | `CHECK (seats_available >= 0)` |
+| Values fit their columns (text length, price size) | Yes, returns 422 | Column types |
+| Seats available at most 100000 | Yes, 422 when adding an event, 409 when adding seats | No |
 | Cannot book an event that has started | Yes | No |
+| Cannot update an event or add seats after it starts | Yes, returns 409 | No |
 | Cannot cancel after the event starts | Yes | No |
 | Only the booking's owner can cancel it | Yes | No |
 | Cannot cancel twice | Yes | No |
@@ -190,15 +195,18 @@ Two people may try to book the last seat at the same moment. To prevent oversell
 4. Check that it is still confirmed and the event has not started.
 5. Set the status to `cancelled` and add the tickets back to `seats_available`.
 
+**Update** and **Add seats**
+
+1. Lock the event.
+2. Check that it has not started.
+3. For add seats, check that the new total is at most 100000.
+4. Save the change.
+
 If any step fails, the whole transaction rolls back and the seat count does not change. Always locking the event first also prevents deadlocks between these operations.
 
 ## Roles
 
-| Role | Can do |
-|---|---|
-| user | View, search and book events; view and cancel own bookings |
-| admin | Everything a user can, plus add, update and delete events, and add seats |
-| root | Only list users and change a user to admin or back. No access to events or bookings |
+The roles and what each can do are listed in [requirements.md](requirements.md#roles). How the database supports them:
 
 - **Creating root:** a seed script reads `ROOT_NAME`, `ROOT_EMAIL` and `ROOT_PASSWORD` from `.env`, which is not committed. If a root already exists, the script does nothing.
 - **Limiting root:** root works only with the `users` table, apart from its own login session in `refresh_tokens`. The application enforces this, so root never has bookings.
