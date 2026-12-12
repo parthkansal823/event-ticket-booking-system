@@ -1,9 +1,12 @@
+from datetime import UTC, datetime, timedelta
+
 import pytest
 
 from tests.helpers import (
     EVENTS_URL,
     auth_header,
     root_token,
+    save_booking,
     save_event,
     saved_event,
     token_for_role,
@@ -77,4 +80,25 @@ def test_cancel_rejects_missing_token(client):
 
     assert response.status_code == 401, response.json()
     assert response.json()["error"]["code"] == "INVALID_TOKEN"
+    assert saved_event(event_id).seats_available == 8
+
+
+def started_event_with_booking(client, status: str = "confirmed") -> tuple[int, int, str]:
+    """An event that started an hour ago, with a booking of 2 tickets saved before it started.
+
+    The booking is saved straight to the database, because the API cannot book a started event.
+    Returns the event ID, the booking ID and the owner's token.
+    """
+    event_id = save_event(starts_at=datetime.now(UTC) - timedelta(hours=1), seats_available=8)
+    token = token_for_role(client, "user")
+    return event_id, save_booking(event_id, tickets=2, status=status), token
+
+
+def test_cancel_rejects_started_event(client):
+    event_id, booking_id, token = started_event_with_booking(client)
+
+    response = client.post(cancel_url(booking_id), headers=auth_header(token))
+
+    assert response.status_code == 409, response.json()
+    assert response.json()["error"]["code"] == "EVENT_STARTED"
     assert saved_event(event_id).seats_available == 8
