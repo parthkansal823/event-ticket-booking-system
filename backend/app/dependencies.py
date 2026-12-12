@@ -29,3 +29,9 @@ def require_root(user: CurrentUser) -> User:
     if user.role != "root":
         raise Forbidden
     return user
+
+
+def require_admin(user: CurrentUser) -> User:
+    if user.role != "admin":
+        raise Forbidden
+    return user
