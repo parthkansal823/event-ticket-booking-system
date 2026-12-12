@@ -19,6 +19,7 @@ from app.limits import (
     EVENT_VENUE_MAX_LENGTH,
     PASSWORD_MAX_BYTES,
     PASSWORD_MIN_LENGTH,
+    SEATS_MAX,
     USER_NAME_MAX_LENGTH,
 )
 
@@ -100,7 +101,7 @@ class EventCreateRequest(BaseModel):
     category: EventCategory
     starts_at: datetime
     price: Annotated[Decimal, Field(ge=0, le=EVENT_PRICE_MAX, decimal_places=2)]
-    seats_available: int
+    seats_available: Annotated[int, Field(le=SEATS_MAX)]
 
 
 class EventResponse(BaseModel):

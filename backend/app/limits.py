@@ -13,4 +13,5 @@ EVENT_CODE_MAX_LENGTH = 50
 EVENT_NAME_MAX_LENGTH = 200
 EVENT_VENUE_MAX_LENGTH = 200
 EVENT_PRICE_MAX = Decimal("99999999.99")  # The largest NUMERIC(10,2) value.
+SEATS_MAX = 100000  # A business rule, not a database limit.
 JWT_SECRET_MIN_LENGTH = 32  # A shorter HS256 key can be guessed by trying many values.
