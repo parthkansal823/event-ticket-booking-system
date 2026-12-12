@@ -180,3 +180,13 @@ def test_not_enough_seats_message_gives_seats_left(client, seats, message):
 
     assert response.status_code == 409
     assert response.json()["error"]["message"] == message
+
+
+def test_booking_rejects_started_event(client):
+    event_id = save_event(starts_at=datetime.now(UTC) - timedelta(minutes=1))
+    token = token_for_role(client, "user")
+
+    response = client.post(book_url(event_id), json={"tickets": 2}, headers=auth_header(token))
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EVENT_STARTED"
