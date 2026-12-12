@@ -889,6 +889,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_search_rejects_reversed_range` (dates, prices): RED `200 == 422` in `b4a750b` (test: add failing test for a reversed search range). GREEN in `0e43375` (feat: reject a reversed search range): a `model_validator` on `EventSearchQuery` refuses a low end after the high end. Equal ends are allowed. It checks `is not None`, because a `price_min` of 0 is falsy in Python and would otherwise be skipped. The 422 message reads `body: price_min must not be after price_max`: the handler labels an error with no field as `body`, though this one is in the query string. Left for Parth to decide (API message).
 - `test_search_combines_filters`: passed at once, because every condition goes into one `WHERE` and SQLAlchemy joins them with `AND`. On a copy that joined the filters with `OR`, it failed with all three events returned.
 - `test_search_leaves_out_past_events`: passed at once, because `search_conditions` always starts with `starts_at > now`. On a copy without that condition, it failed with `['PAST-01', 'SOON-01'] == ['SOON-01']`.
+- **REFACTOR:** `f3b4038` (refactor: list upcoming events as a search with no filters). The list service calls `upcoming_page` with empty `SearchFilters`, the same function search uses, and the repository's own list and count functions are gone. All 192 tests stayed green.
 <!-- end of decision 106 -->
 
 ### 107. The frontend is built in parallel, on its own branch
