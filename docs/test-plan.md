@@ -419,7 +419,7 @@ One row is one test and one RED/GREEN cycle, in build order. "Now" sections use 
 | Turns a datetime-local value into ISO with Z: "2027-01-15T19:00" -> "2027-01-15T13:30:00.000Z" | NFR-DATA-05 | Done |
 | Start of a local day for date_from: "2027-01-15" -> "2027-01-14T18:30:00.000Z" | FR-SRCH-04, NFR-DATA-05 | Done |
 | End of a local day for date_to: "2027-01-15" -> "2027-01-15T18:29:59.999Z" | FR-SRCH-04, NFR-DATA-05 | Done |
-| An event has started when starts_at equals now, and not one second before | FR-UI-06 | |
+| An event has started when starts_at equals now, and not one second before | FR-UI-06 | Done |
 
 ### 3. lib/validation, built on lib/limits (Now)
 

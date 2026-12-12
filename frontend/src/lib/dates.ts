@@ -34,3 +34,8 @@ export function startOfLocalDay(day: string): string {
 export function endOfLocalDay(day: string): string {
   return localTimeOnDay(day, 23, 59, 59, 999)
 }
+
+// The clock is passed in, so tests control it and never use the real time.
+export function hasStarted(startsAt: string, now: Date): boolean {
+  return Date.parse(startsAt) <= now.getTime()
+}
