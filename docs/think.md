@@ -728,6 +728,13 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
   - With the index: `Limit` → `Index Scan using ix_events_starts_at`, with `starts_at > now` as the index condition and no `Sort`.
   - With the index, PostgreSQL used it even with `enable_seqscan = on`, because the emptied test table has no statistics. With real data and few rows it can still choose a sequence scan, so the check in the test plan keeps `enable_seqscan = off`.
 
+### 93. Only users and admins can list events, by an allowlist
+
+- **Decided by:** Parth, from Claude's recommendation.
+- **Choice:** A new dependency, `require_member`, lets in a person whose role is `user` or `admin` and refuses everyone else with 403. It names the roles allowed (`role in ("user", "admin")`), not the one refused (`role != "root"`). The name comes from the "member" access level in `api.md`.
+- **Why:** Deny by default. A role added later gets no access until someone decides it should, instead of getting in because it is not `root`.
+- **`test_admin_can_list_events`:** `797133f` (test: check an admin can list events). It passed at once, because the route only needed a login. On a copy that let only `user` in, it failed with `403 == 200`. The test also checks the admin sees the event, not only 200.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
