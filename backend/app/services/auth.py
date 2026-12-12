@@ -15,7 +15,7 @@ def register(db: Session, name: str, email: str, password: str) -> User:
 
 
 def login(db: Session, email: str, password: str) -> tuple[str, User]:
-    user = users.get_user_by_email(db, email)
+    user = users.get_user_by_email(db, email.lower())
     if user is None:
         verify_password(password, DUMMY_PASSWORD_HASH)
         raise InvalidCredentials
