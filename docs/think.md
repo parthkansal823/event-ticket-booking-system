@@ -1067,6 +1067,7 @@ Each test, with its commit and how it was shown to fail:
 - **Index, a change to decision 115 (Claude):** decision 115 planned `(user_id, booked_at DESC, id DESC)`. Both columns go the same way, so PostgreSQL can read a plain `(user_id, booked_at, id)` index backwards for the same order; a plain index also keeps the model and `alembic check` simple. EXPLAIN with seq scans off, before: Seq Scan, then Sort on `booked_at DESC, id DESC`. After: `Index Scan Backward using ix_bookings_user_id`, no Sort. Migration `0007` checked with downgrade, upgrade and `alembic check`.
 - **N+1 (decision 115):** a script counted the SQL statements for one page of 5 bookings on 5 events, including the response's serialisation. Before: 7 (the page, one per event, and the count); a page of 20 would send 22. After `selectinload(Booking.event)`: 3, whatever the page size. A `perf:` commit with no test, since it changes no behaviour; the count is the evidence.
 - `test_my_bookings_second_page_has_only_own_bookings`: passed at once. On a copy whose page query lost the user filter it failed with `[4, 3] == [1]`: the second page showed the other person's bookings.
+- `test_my_bookings_total_counts_only_own_bookings`: passed at once. On a copy whose count had no user filter it failed with `5 == 2`.
 <!-- end of decision 119 -->
 
 ### 120. Examples in api.md

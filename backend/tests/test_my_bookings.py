@@ -108,3 +108,17 @@ def test_my_bookings_second_page_has_only_own_bookings(client):
     (second_page,) = get_my_pages(client, token, {"limit": 2, "offset": 2})
 
     assert ids(second_page) == mine[:1]
+
+
+def test_my_bookings_total_counts_only_own_bookings(client):
+    event_id = save_event()
+    token = token_for_role(client, "user")
+    token_for_role(client, "user", email=OTHER)
+    for _ in range(2):
+        save_booking(event_id)
+    for _ in range(3):
+        save_booking(event_id, email=OTHER)
+
+    (page,) = get_my_pages(client, token, {})
+
+    assert page["total"] == 2
