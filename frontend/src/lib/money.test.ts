@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { formatMoney } from './money'
+import { formatMoney, multiplyMoney } from './money'
 
 test.each([
   ['99.99', '₹99.99'],
@@ -9,4 +9,11 @@ test.each([
   ['999999999.99', '₹99,99,99,999.99'],
 ])('formatMoney shows %s as %s, with Indian grouping', (amount, shown) => {
   expect(formatMoney(amount)).toBe(shown)
+})
+
+test.each([
+  ['99.99', 3, '299.97'],
+  ['99999999.99', 100000, '9999999999000.00'],
+])('multiplyMoney gives %s × %i = %s exactly', (price, tickets, total) => {
+  expect(multiplyMoney(price, tickets)).toBe(total)
 })
