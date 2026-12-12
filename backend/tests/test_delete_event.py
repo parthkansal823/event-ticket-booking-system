@@ -76,3 +76,16 @@ def test_delete_event_with_confirmed_booking_is_rejected(client):
     assert response.status_code == 409, response.json()
     assert response.json()["error"]["code"] == "EVENT_HAS_BOOKINGS"
     assert saved_event(event_id) is not None
+
+
+def test_delete_event_with_only_cancelled_booking_is_rejected(client):
+    event_id = save_event()
+    token_for_role(client, "user")
+    save_booking(event_id, status="cancelled")
+    token = token_for_role(client, "admin", email="admin@example.com")
+
+    response = client.delete(f"{EVENTS_URL}/{event_id}", headers=auth_header(token))
+
+    assert response.status_code == 409, response.json()
+    assert response.json()["error"]["code"] == "EVENT_HAS_BOOKINGS"
+    assert saved_event(event_id) is not None
