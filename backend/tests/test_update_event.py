@@ -137,3 +137,16 @@ def test_update_event_rejects_started_event(client):
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "EVENT_STARTED"
     assert saved_event(event_id).name == "Rock Night"
+
+
+def test_update_started_event_checks_start_before_code(client):
+    save_event(code="ROCK-01")
+    event_id = save_event(code="JAZZ-01", starts_at=datetime.now(UTC) - timedelta(hours=1))
+    token = token_for_role(client, "admin")
+
+    response = client.put(
+        f"{EVENTS_URL}/{event_id}", json=update_details(code="ROCK-01"), headers=auth_header(token)
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EVENT_STARTED"
