@@ -1014,6 +1014,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_price_change_does_not_affect_existing_booking`: passed at once, because the total is stored and nothing recomputes it. The price changes through the real `PUT` by an admin made with `token_for_role(..., email=...)`, and the test reads the stored row, since no endpoint shows a booking yet. On a copy where updating an event also recomputed its bookings' totals, it failed with `Decimal('10000.00') == Decimal('9000.00')`.
 - `test_user_can_book_same_event_twice`: passed at once, because each booking is a new row. On a copy that added a second booking of the same event to the first, it failed with `1 != 1`: both responses were the same booking.
 - `test_failed_booking_rolls_back_seats`: passed at once, because the seats and the booking are committed together, and the request's session rolls back on an error. The test makes the repository's `add_booking` raise and uses `TestClient(raise_server_exceptions=False)` to get the 500. On a copy that committed the seats before saving the booking, it failed with `8 == 10`.
+- **Book section done.** Parth then asked Claude again to keep looking for improvements and to write that into CLAUDE.md so it is not forgotten. CLAUDE.md "Working with me" now says to check, at each GREEN and copy check, concurrency, data leaks, docs, frontend use and test speed, and to stop when something feels off.
 <!-- end of decision 114 -->
 
 ### 115. Four improvements from the booking work

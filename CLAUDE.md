@@ -64,4 +64,5 @@ The frontend runs in parallel with Steps 3 and 4, on the `frontend` branch in it
 - When a doc names a commit, write its subject next to its hash, such as `a703567` (test: add failing test for a negative event price). Hashes change when history is rewritten.
 - Regular update think.md it should contain everything, what you did wrong and what i did wrong. also, think process
 - Before doing anything match in the docs
-- If found an error/scope of improve, tell me will discuss. 
+- If found an error/scope of improve, tell me will discuss.
+- Look for improvements all the time, not only when asked: at each GREEN and each copy check, ask whether it is safe under concurrency, leaks data, matches every doc, reads well in the frontend, and keeps the tests fast. Give each finding with a recommendation. If something feels off, stop and ask, even mid-section: finishing code is not the goal.
