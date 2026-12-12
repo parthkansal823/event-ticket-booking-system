@@ -1,0 +1,1927 @@
+ ▐▛███▛█   Claude Code v2.1.346
+▝▜██████▀  Opus 5.5 · Claude Pro
+ ▝▝   ▝▝   /c/dev/event-ticket-frontend
+
+
+❯ go. Method aur JSON body wali row "4. API client" mein jod do, aur ApiError   
+  ke baad isi section mein kar lena. Uske test mein token aur body dono saath   
+  bhejna, taaki pata chale Content-Type jodne se Authorization gayab nahi hota. 
+  PLAN.md main khud dekh lunga, tum use mat chhuna.                             
+
+  Searched for 1 pattern, ran 4 shell commands (ctrl+o to expand)
+
+● Abhi docs padh raha hoon (test-plan section 4, think.md ke frontend decisions)
+  taaki naya row aur decision sahi jagah jude; phir ApiError ka RED likhunga.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+❯ see prompts/stpe5 lastest file i added at end to knoe                         
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Context mil gaya (log ka end: pichhla Claude row suggest karke ruka tha). Ab
+  docs commit: plan mein row + think.md F-66, phir ApiError ka RED.
+
+● Bash(python3 - <<'EOF'
+      import re…)
+  ⎿   PLAN.md                 | 8 --------
+      docs/frontend-design.md | 2 +-
+      docs/test-plan.md       | 1 +
+     … +2 lines (ctrl+o to expand)
+  ⎿  Updated docs/test-plan.md +1
+      469  | Returns the parsed body | Setup | Done |
+      470  | Returns nothing for 204 | Setup | Done |
+      471  | Throws ApiError with status, code and message from the error
+            body | NFR-UX-03 | |
+      472 +| Sends the method and a JSON body with Content-Type: applicat
+          +ion/json, and keeps Authorization (the test sends a token and 
+          +a body together) | Setup, FR-AUTH-06 | |                      
+      473  | A network failure throws NETWORK_ERROR | NFR-UX-03 | |
+      474  | A body not in the error format throws UNKNOWN_ERROR | NFR-UX
+           -03 | |
+      475  | Never writes the token or request body to the console | NFR-
+           SEC-07 | |
+  ⎿  Updated docs/think.md +1
+      1182  | F-61 | The frontend follows `frontend-design.md` section 5
+            on `error.message`: it never decides anything from `message`,
+             but shows it after the mapped text for `VALIDATION_ERROR` an
+            d as a second line for `NOT_ENOUGH_SEATS`. Parth will have th
+            e backend session reword the api.md line ("About the examples
+            ") that says the frontend shows its own texts, not these | De
+            cided by Parth (2026-12-12). Claude found the api.md line dis
+            agreeing with design section 5 while checking api.md for the
+            client. The frontend never edits api.md |
+      1183  | F-63 | When Parth is wrong (a fact, a doc, or a request bui
+            lt on a wrong assumption), Claude says so plainly in the repl
+            y, with the proof, before acting on it, and adds a "Parth" ro
+            w to Frontend mistakes. Claude's own mistakes go there too. A
+             mistake Parth asks to leave out is left out | Asked by Parth
+             (2026-12-12) after the parsed body GREEN. The root `CLAUDE.m
+            d` asks for both sides' mistakes in think.md, but only one Pa
+            rth row had been written; four more were found and added. The
+             `63a0801` refactor is left out, as Parth asked |
+      1184  | F-64 | One text per code. `FORBIDDEN` is always "You no lon
+            ger have permission for this action.", in `errorMessages` and
+             the 403 handler; the handler adds only the `GET /auth/me` re
+            load. `SEATS_LIMIT_EXCEEDED` is "The total cannot be more tha
+            n 1,00,000 seats." in all three places (the client check, `er
+            rorMessages`, and the add-seats dialog, which no longer has i
+            ts own text), built with `formatCount(SEATS_MAX)` | Decided b
+            y Parth (2026-12-12) before the `errorMessages` section. The
+            UI never offers a control outside the person's role, so a 403
+             means the role changed and the default `FORBIDDEN` text was
+            never shown. `SEATS_LIMIT_EXCEEDED` had three texts, one with
+             "100,000" against F-49; the 409 comes only when the client c
+            heck was passed, such as when seats were added at the same ti
+            me, so the same text reads right |
+      1185 +| F-66 | A new row in "4. API client", right after the ApiErr
+           +or row: "Sends the method and a JSON body with Content-Type: 
+           +application/json, and keeps Authorization". Its test sends a 
+           +token and a body in the same request and checks the method, t
+           +he body, `Content-Type` and `Authorization`, so a GREEN that 
+           +builds new headers for the body cannot drop the token | Decid
+           +ed by Parth (2026-12-12) after the 204 GREEN. Claude found th
+           +at `apiRequest` could send only GET with no body, so register
+           +, login, logout and DELETE could not be built on it. The row 
+           +comes before errorMessages and before the console row, which 
+           +needs a body to check. The backend already allows `Content-Ty
+           +pe` and `Authorization` in CORS preflights (decision 113) |  
+      1186 
+      1187  ### Frontend test log
+      1188 
+  ⎿  Updated docs/frontend-design.md +1 -1
+      450 
+      451  1. Builds each URL from `import.meta.env.VITE_API_BASE_URL`, s
+           uch as `http://localhost:8000/api`. `frontend/.env.example` li
+           sts the variable with that example value. If the variable is m
+           issing, the app shows a clear error at start instead of callin
+           g the wrong address.
+      452  2. Adds `Authorization: Bearer <token>` when the session has a
+            token.
+      453 -3. Sends and reads JSON. Leaves out empty query values, becaus
+          -e the API rejects an empty `limit` or `offset`, and an empty f
+          -ilter means "no filter".                                      
+      453 +3. Sends the method, and a body as JSON with `Content-Type: ap
+          +plication/json`, next to `Authorization`. Reads JSON. Leaves o
+          +ut empty query values, because the API rejects an empty `limit
+          +` or `offset`, and an empty filter means "no filter".         
+      454  4. On success, returns the parsed body, or nothing for 204.
+      455  5. On failure, throws an `ApiError` with `status`, `code` and
+           `message`, taken from `{ error: { code, message } }`.
+      456  6. If the server cannot be reached, throws an `ApiError` with
+           the client-only code `NETWORK_ERROR`. If the body is not in th
+           e error format (such as a 500 from a proxy), the code is `UNKN
+           OWN_ERROR`.
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+● Now the ApiError RED. errors.ts gets only the class (the test needs it to
+  import); the throwing goes in the GREEN.
+
+● Bash(cd /c/dev/event-ticket-frontend/frontend && cat > src/api/errors.ts
+      <<'EOF'
+      // The one error type the client throws. code decides what people see
+      (errorMessages…)
+  ⎿  @adobe
+     @babel
+     npm notice run event-ticket-booking-frontend@0.0.0 npx
+     … +26 lines (ctrl+o to expand)
+  ⎿  Created frontend/src/api/errors.ts +13
+       1 +// The one error type the client throws. code decides what peop
+         +le see (errorMessages);                                        
+       2 +// message is the server's text and is only shown where fronten
+         +d-design.md section 5 says so.                                 
+       3 +export class ApiError extends Error {                          
+       4 +  readonly status: number                                      
+       5 +  readonly code: string                                        
+       6 +                                                               
+       7 +  constructor(status: number, code: string, message: string) { 
+       8 +    super(message)                                             
+       9 +    this.name = 'ApiError'                                     
+      10 +    this.status = status                                       
+      11 +    this.code = code                                           
+      12 +  }                                                            
+      13 +}                                                              
+  ⎿  Updated frontend/src/api/client.test.ts +13
+      1  import { afterEach, expect, test, vi } from 'vitest'
+      2  import { apiRequest } from './client'
+      3 +import { ApiError } from './errors'                             
+      4  import { setToken } from '../session/sessionStore'
+      5 
+      6  // A real Response, cloned on each call, because a body can be r
+         ead only once.
+     ...
+      83 
+      84    await expect(apiRequest('/auth/logout')).resolves.toBeUndefin
+          ed()
+      85  })
+      86 +                                                               
+      87 +test('apiRequest throws ApiError with status, code and message 
+         +from the error body', async () => {                            
+      88 +  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')       
+      89 +  stubFetch(                                                   
+      90 +    Response.json({ error: { code: 'NOT_ENOUGH_SEATS', message:
+         + 'Only 3 seats are available.' } }, { status: 409 }),          
+      91 +  )                                                            
+      92 +                                                               
+      93 +  const error = await apiRequest('/events/7/book').catch((caugh
+         +t: unknown) => caught)                                         
+      94 +                                                               
+      95 +  expect(error).toBeInstanceOf(ApiError)                       
+      96 +  expect(error).toMatchObject({ status: 409, code: 'NOT_ENOUGH_
+         +SEATS', message: 'Only 3 seats are available.' })              
+      97 +})                                                             
+  ⎿  Updated backend/app/services/bookings.py +7 -6
+      27 
+      28  def my_bookings(db: Session, user: User, page: PageQuery) -> Bo
+          okingPage:
+      29      """The user's own bookings, confirmed and cancelled, one pa
+          ge at a time."""
+      30 -    return BookingPage(                                        
+      31 -        items=bookings.list_user_bookings(db, user.id, page.lim
+         -it, page.offset),                                              
+      32 -        total=bookings.count_user_bookings(db, user.id),       
+      33 -        limit=page.limit,                                      
+      34 -        offset=page.offset,                                    
+      35 -    )                                                          
+      30 +    total = bookings.count_user_bookings(db, user.id)          
+      31 +    # A page past the end is empty. Not asking the database for
+         + it also keeps an offset                                       
+      32 +    # too large for PostgreSQL's bigint away from it.          
+      33 +    items = []                                                 
+      34 +    if page.offset < total:                                    
+      35 +        items = bookings.list_user_bookings(db, user.id, page.l
+         +imit, page.offset)                                             
+      36 +    return BookingPage(items=items, total=total, limit=page.lim
+         +it, offset=page.offset)                                        
+  ⎿  Updated backend/app/services/events.py +2 -2
+       91      """One page of upcoming events that match the filters, and
+            how many match in all."""
+       92      now = datetime.now(UTC)
+       93      total = events.count_search_upcoming_events(db, now, searc
+           h)
+       94 -    # A page past the end is empty. Not asking the database fo
+          -r it also keeps an offset                                     
+       95 -    # too large for PostgreSQL's bigint away from it.         
+       94      sort = events.SortOrder(
+       95          column=page.sort.removeprefix("-"), descending=page.so
+           rt.startswith("-")
+       96      )
+       97 +    # A page past the end is empty. Not asking the database fo
+          +r it also keeps an offset                                     
+       98 +    # too large for PostgreSQL's bigint away from it.         
+       99      items = []
+      100      if page.offset < total:
+      101          items = events.search_upcoming_events(db, now, page.li
+           mit, page.offset, search, sort)
+  ⎿  Updated backend/tests/test_add_seats.py +144 -116
+        1 -from datetime import UTC, datetime, timedelta                 
+        2 -                                                              
+        3 -import pytest                                                 
+        4 -                                                              
+        5 -from tests.helpers import EVENTS_URL, auth_header, save_event,
+          - saved_event, token_for_role                                  
+        6 -                                                              
+        7 -                                                              
+        8 -def add_seats_url(event_id: int) -> str:                      
+        9 -    return f"{EVENTS_URL}/{event_id}/add-seats"               
+       10 -                                                              
+       11 -                                                              
+       12 -def test_admin_adds_seats(client):                            
+       13 -    event_id = save_event()                                   
+       14 -    token = token_for_role(client, "admin")                   
+       15 -                                                              
+       16 -    response = client.post(add_seats_url(event_id), json={"sea
+          -ts": 30}, headers=auth_header(token))                         
+       17 -                                                              
+       18 -    assert response.status_code == 200                        
+       19 -    assert response.json()["seats_available"] == 150          
+       20 -    assert saved_event(event_id).seats_available == 150       
+       21 -                                                              
+       22 -                                                              
+       23 -@pytest.mark.parametrize("role", ["user", "root"])            
+       24 -def test_add_seats_rejects_other_roles(client, role):         
+       25 -    event_id = save_event()                                   
+       26 -    token = token_for_role(client, role)                      
+       27 -                                                              
+       28 -    response = client.post(add_seats_url(event_id), json={"sea
+          -ts": 30}, headers=auth_header(token))                         
+       29 -                                                              
+       30 -    assert response.status_code == 403                        
+       31 -    assert response.json()["error"]["code"] == "FORBIDDEN"    
+       32 -    assert saved_event(event_id).seats_available == 120       
+       33 -                                                              
+       34 -                                                              
+       35 -def test_add_seats_rejects_missing_token(client):             
+       36 -    event_id = save_event()                                   
+       37 -                                                              
+       38 -    response = client.post(add_seats_url(event_id), json={"sea
+          -ts": 30})                                                     
+       39 -                                                              
+       40 -    assert response.status_code == 401                        
+     … +220 lines (ctrl+o to expand)
+  ⎿  … +7 files changed
+     backend/tests/test_my_bookings.py
+     docs/DBdesign.md
+     docs/api.md
+     +4 more
+
+● Fails for the right reason: apiRequest resolves with the error body instead of
+  throwing. Committing the RED.
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● Commit was blocked: git now says there's an unmerged file. I didn't start a
+  merge, so I'll check what's going on before touching anything.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● A merge someone else started is sitting in this repo (MERGE_HEAD exists, and
+  it isn't mine), and my git add put my two RED files into its index. I'm
+  checking that and then pulling only my two files back out. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Main ruk gaya hoon, kyunki repo mein ek merge beech mein chal raha hai jo
+  maine shuru nahi kiya. ApiError ka RED likh liya hai aur sahi wajah se fail
+  hota hai, lekin abhi commit nahi hua.
+
+  Kya hua:
+  1. Docs commit ho gaya: 5015ca4 (docs: add the method and JSON body row to the
+     API client tests).
+     - test-plan.md, "4. API client" mein ApiError row ke theek baad nayi row
+       hai: "Sends the method and a JSON body with Content-Type:
+       application/json, and keeps Authorization (the test sends a token and a
+       body together)".
+     - think.md mein F-66 hai. Isme likha hai ki test token aur body ek hi
+       request mein bhejega, aur method, body, Content-Type aur Authorization
+       charon check karega.
+     - frontend-design.md 5, point 3 bhi isi hisaab se update kiya.
+     - Backend CORS pehle se Content-Type aur Authorization allow karta hai
+       (decision 113), to preflight ki dikkat nahi aayegi.
+  2. ApiError RED: test 409 NOT_ENOUGH_SEATS "Only 3 seats are available." deta
+     hai (api.md ka example). Fail hone ki wajah sahi hai: expected { error: { 
+     …(2) } } to be an instance of ApiError, yaani apiRequest error body ko
+     return kar deta hai, throw nahi karta. Test ko import ke liye class chahiye
+     thi, isliye src/api/errors.ts mein sirf ApiError class banayi. Throw karna
+     GREEN mein aayega.
+  3. RED commit nahi hua: git commit ne mana kar diya, "you have unmerged
+     files". .git/MERGE_HEAD = aa1e755 (test: add failing test for the seat
+     limit counting confirmed tickets). Ye origin/main ko frontend mein merge
+     kar raha hai, aur reflog mein ye merge mera nahi hai. Shayad aapne host se
+     chalaya hai.
+  4. Mere git add se mere dono RED files is merge ke index mein chali gayi thi.
+     Maine sirf unhe wapas nikaala (client.test.ts unstaged, errors.ts
+     untracked). Files working tree mein vaise hi hain. Merge ka baaki staged
+     kaam, PLAN.md aur prompts/ ko maine nahi chhua.
+
+  Merge ka conflict sirf docs/frontend-design.md:401 par hai, "Seats to add"
+  wali row mein:
+  - frontend mein: "1,00,000 seats." (F-64/F-49)
+  - main mein: "100,000 seats." aur ek naya vakya: server booked tickets bhi
+    ginta hai, to page par pass hua number bhi 409 SEATS_LIMIT_EXCEEDED le sakta
+    hai (decision 121).
+  - Salah: "1,00,000" rakhein aur main ka naya vakya bhi jod dein. Wo sahi baat
+    hai, aur F-64 ka text wahi rehta hai.
+
+  Do baatein jo khatakti hain:
+  - aa1e755 main par ek RED commit hai. Is par merge karne se frontend mein ek
+    failing backend test aa jayega. Mera sujhav hai ki merge abort karke main ke
+    GREEN ke baad merge karein. Waise bhi F-25 ke hisaab se merge section ke
+    end mein hota hai.
+  - Decision 121 ka matlab hai ki add-seats ka client check (100000 − 
+    seats_available) poori limit nahi pakad sakta. Design ka naya vakya ye maan
+    leta hai, to code par asar nahi hai, bas dialog 409 par wahi text dikhayega.
+
+  Aapka faisla chahiye:
+  1. Merge: aap host par khud resolve/commit karoge, git merge --abort karoge,
+     ya main upar wali salah se resolve karke commit kar doon?
+  2. Merge saaf hote hi main RED commit karunga (client.test.ts + errors.ts) aur
+     ruk jaunga. Uske baad ApiError GREEN, phir method/body wali row.
+
+  Sudhaar: koi naya nahi, bas upar wali merge timing ki salah.
+
+✻ Crunched for 2m 5s · done 3:49 PM
+
+❯ 1. done go                                                                    
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Parth ne merge abort kar diya: koi MERGE_HEAD nahi hai aur HEAD abhi bhi
+  5015ca4 par hai. Ab RED ko dobara chalakar commit karta hoon.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Merge abort ho gaya (MERGE_HEAD nahi hai, HEAD 5015ca4 par hai), aur ApiError
+  ka RED commit ho gaya. Ab main ruka hoon.
+
+  Commit: 14fbb51 (test: add failing test for throwing ApiError from the error
+  body)
+
+  Test: fetch 409 deta hai, body { error: { code: 'NOT_ENOUGH_SEATS', message: 
+  'Only 3 seats are available.' } } ke saath. Test check karta hai ki apiRequest
+  jo error deta hai wo ApiError hai, aur usme status: 409, wahi code aur wahi
+  message hai.
+
+  Fail hone ki wajah: expected { error: { …(2) } } to be an instance of 
+  ApiError. Yaani apiRequest error body ko lauta deta hai, throw nahi karta.
+  Commit se pehle dobara chalaya, wahi failure aaya.
+
+  Maine khud chuna: src/api/errors.ts mein ApiError extends Error hai. Isme
+  status aur code readonly hain, message Error wala hi hai, aur name = 
+  'ApiError'. Class RED ke saath hi aayi, kyunki test ko use import karna tha.
+  Class na hoti to test import error se fail hota, galat wajah se. Ye file
+  frontend-design.md 9 ke errors.ts se match karti hai.
+
+  Agla, GREEN: jab response.ok false ho, to apiRequest body se error.code aur
+  error.message padhkar new ApiError(status, code, message) throw karega. Uske
+  baad poora suite aur npx tsc -b chalaunga.
+
+  Mera mistake: pichhli baar maine git add se pehle git status nahi dekha tha.
+  Isliye meri files aapke chalte merge ke index mein chali gayi thi. Commit fail
+  ho gaya, isliye kuch galat commit nahi hua, aur F-63 ke rule ke hisaab se
+  think.md mein row nahi jodi. Ab har commit se pehle git status dekhunga.
+
+  Sudhaar: aa1e755 (test: add failing test for the seat limit counting confirmed
+  tickets) wala merge abhi baaki hai. Salah: main par iska GREEN aane ke baad
+  section ke end mein karein (F-25). Tab conflict mein "1,00,000" rakhenge aur
+  decision 121 wala vakya jodenge.
+
+  PLAN.md aur prompts/ ko maine nahi chhua.
+
+  GREEN ke liye "go".
+
+✻ Churned for 23s · done 3:51 PM
+
+❯ Maine galti se main ka merge shuru kiya tha, frontend-design.md par conflict  
+  aaya, to abort kar diya. Ek baar git status dekh lo ki tumhara kaam theek     
+  hai. origin/main maine fetch kar diya hai, section khatam hone par merge tum  
+  karna, aur frontend-design.md mein dono taraf ki baatein rakhna.              
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Git ki haalat theek hai. Merge ka koi nishaan nahi bacha, aur mera kaam commit
+  ho chuka hai.
+
+  - Branch: frontend. Koi MERGE_HEAD nahi hai, index mein kuch staged nahi hai,
+    aur koi conflict nahi hai.
+  - Mere do commits, sirf mere files ke saath:
+    - 5015ca4 (docs: add the method and JSON body row to the API client tests):
+      frontend-design.md, test-plan.md, think.md
+    - 14fbb51 (test: add failing test for throwing ApiError from the error
+      body): client.test.ts, errors.ts
+  - Working tree: sirf PLAN.md deleted dikh raha hai aur prompts/ ka naya log
+    untracked hai. Dono aapke hain, maine nahi chhue.
+  - origin/frontend se 1 commit aage hai. Lagta hai 5015ca4 aapne push kar diya
+    hai.
+  - origin/main: aa1e755 (test: add failing test for the seat limit counting
+    confirmed tickets). frontend se 14 commits aage hai.
+
+  Merge, section ke end mein: main karunga, aur frontend-design.md mein dono
+  taraf ki baatein rakhunga. Seats to add wali row mein "1,00,000" (F-64) rahega
+  aur main ka decision 121 wala vakya bhi aayega.
+
+  Do baatein:
+  1. frontend/CLAUDE.md (Git, F-25) abhi kehta hai ki conflict mein
+     frontend-design.md ka frontend wala hissa rakhna hai. Aapki baat usse alag
+     hai. Salah: rule hi badal dein, kyunki main se frontend-design.md mein jo
+     aata hai wo backend ke decisions hote hain, aur unhe chhodna galat hoga.
+     Naya rule: "frontend-design.md: dono taraf rakhna; frontend ke texts (F-49,
+     F-64) jeetenge". Ye F-67 banega aur frontend/CLAUDE.md mein bhi jayega.
+     Ise sirf is merge ke liye rakhna hai ya hamesha ke liye?
+  2. origin/main ka tip abhi RED hai. Agar section khatam hone tak wahin raha,
+     to merge se pehle ek baar puchh lunga. Ho sake to merge se pehle uska GREEN
+     fetch kar lena.
+
+  F-63 ke hisaab se think.md, Frontend mistakes mein ek "Parth" row banti hai:
+  main ka merge galti se shuru hua, conflict par abort kiya, aur maine bina git 
+  status dekhe git add kar diya tha. Ise GREEN ke docs ke saath jod doon, ya
+  chhod doon?
+
+  GREEN ke liye "go".
+
+✻ Cogitated for 18s · done 3:51 PM
+
+❯ go                                                                            
+
+● Bash(git status --short && python3 - <<'EOF'
+      p='frontend/src/api/client.ts'; s=open(p).read()…)
+  ⎿   D PLAN.md
+     ?? prompts/Step-5-Frontend/2026-12-12-154639-frontend-ab-alag-clone-me
+     in-hai-cdev-git-yah.txt
+     … +5 lines (ctrl+o to expand)
+  ⎿  Updated frontend/src/api/client.ts +5 -1
+      1  import { getToken } from '../session/sessionStore'
+      2 +import { ApiError } from './errors'                             
+      3 
+      4  type QueryValue = string | number | null | undefined
+      5 
+     ...
+      30    const response = await fetch(`${baseUrl}${path}${queryString(
+          options.query)}`, { headers })
+      31    // 204 has no body, so there is nothing to parse (logout, del
+          ete).
+      32    if (response.status === 204) return undefined as T
+      32 -  return response.json() as Promise<T>                         
+      33 +  const body = await response.json()                           
+      34 +  // Every API error has the format { error: { code, message } 
+         +} (api.md).                                                    
+      35 +  if (!response.ok) throw new ApiError(response.status, body.er
+         +ror.code, body.error.message)                                  
+      36 +  return body as T                                             
+      37  }
+
+● All 93 tests pass and tsc -b is clean. Now the docs (plan Done, test log F-67,
+  Parth's mistake row), then the commit.
+● Bash(cd /c/dev/event-ticket-frontend && python3 - <<'EOF'
+      p='docs/test-plan.md'; s=open(p).read()…)
+  ⎿   D PLAN.md
+      M docs/test-plan.md
+      M docs/think.md
+     … +8 lines (ctrl+o to expand)
+  ⎿  Updated docs/test-plan.md +1 -1
+      468  | Leaves out empty query values | FR-UI-04 | Done |
+      469  | Returns the parsed body | Setup | Done |
+      470  | Returns nothing for 204 | Setup | Done |
+      471 -| Throws ApiError with status, code and message from the error
+          - body | NFR-UX-03 | |                                         
+      471 +| Throws ApiError with status, code and message from the error
+          + body | NFR-UX-03 | Done |                                    
+      472  | Sends the method and a JSON body with Content-Type: applicat
+           ion/json, and keeps Authorization (the test sends a token and
+           a body together) | Setup, FR-AUTH-06 | |
+      473  | A network failure throws NETWORK_ERROR | NFR-UX-03 | |
+      474  | A body not in the error format throws UNKNOWN_ERROR | NFR-UX
+           -03 | |
+  ⎿  Updated docs/think.md +2
+      1220  - **F-59.** Typed price display test (`"500"` -> "₹500.00", `
+            "10.5"` -> "₹10.50", `"4500"` -> "₹4,500.00"): RED in `4bc17a
+            c` (test: add failing test for showing typed prices with two
+            decimals), which gave "₹500.undefined", "₹10.5" and "₹4,500.u
+            ndefined". GREEN in `34cc2a6` (feat: show typed prices with t
+            wo decimals): `formatMoney` passes the amount through `toCent
+            s` and `fromCents` first, so it always has two decimals. *Why
+            :* Improvement 1 of the review, decided by Parth: a probe sho
+            wed "₹500.undefined", which a form showing a typed price woul
+            d have put on screen. Still BigInt, never `Number`.
+      1221  - **F-62.** Parsed body test: with `fetch` returning `{ id: 7
+            , name: 'Rock Night', price: '4500.00' }`, `apiRequest("/even
+            ts/7")` resolves to it. RED in `5267a5d` (test: add failing t
+            est for returning the parsed body), which resolved to `undefi
+            ned`. GREEN in `d7bea03` (feat: return the parsed response bo
+            dy): `apiRequest<T = unknown>` returns `response.json()` as `
+            T`. *Why:* `T` is trusted, not checked at run time, because t
+            he API and api.md are ours; no schema library (frontend/CLAUD
+            E.md asks before any new library). 204 is the next row.
+      1222  - **F-65.** 204 test: `fetch` returns `new Response(null, { s
+            tatus: 204 })`, and `apiRequest("/auth/logout")` resolves to
+            `undefined`. RED in `655d0bb` (test: add failing test for ret
+            urning nothing for 204), which rejected with "SyntaxError: Un
+            expected end of JSON input", the reason Parth asked for. GREE
+            N: `apiRequest` returns `undefined` for status 204 before rea
+            ding the body. *Why:* `stubFetch` now takes a whole `Response
+            ` and returns a clone on each call, as Parth decided, because
+             `Response.json` cannot make a 204 and a body can be read onl
+            y once.
+      1223 +- **F-67.** ApiError test: `fetch` returns 409 `{ error: { co
+           +de: 'NOT_ENOUGH_SEATS', message: 'Only 3 seats are available.
+           +' } }` (api.md's example), and `apiRequest("/events/7/book")`
+           + rejects with an `ApiError` with status 409, that code and th
+           +at message. RED in `14fbb51` (test: add failing test for thro
+           +wing ApiError from the error body), which resolved with the e
+           +rror body instead: `expected { error: { …(2) } } to be an ins
+           +tance of ApiError`. The RED commit also added `src/api/errors
+           +.ts` with only the class (`status`, `code`, `message`, `name 
+           += 'ApiError'`), so the test failed on the behaviour and not o
+           +n a missing import. GREEN: after the 204 check, `apiRequest` 
+           +reads the body and, when `response.ok` is false, throws `new 
+           +ApiError(status, body.error.code, body.error.message)`. *Why:
+           +* a body not in the error format is the UNKNOWN_ERROR row, so
+           + it is not handled here.                                     
+      1224 
+      1225  **Frontend mistakes**
+      1226 
+     ...
+      1236  | Parth | Suggested the date regex `/Fri.*15 Jan.*2027.*7:00\
+            spm/`, which used `\s` before "pm" but a plain space in "15 J
+            an", so a different space from ICU there would fail the test
+            | Parth noticed it himself | F-30: the regex checks `15\sJan`
+             |
+      1237  | Parth | Answered "a frontend → main" for the merge directio
+            n, though the work needed main → frontend so the backend's ne
+            w work and docs reach the frontend | Parth corrected it in hi
+            s next message | F-25: `origin/main` is merged into `frontend
+            `; `frontend` goes to `main` only once, at the end, through a
+             pull request |
+      1238  | Parth | Asked, for the parsed body cycle's REFACTOR, that `
+            stubFetch` return a real `new Response(...)` if it faked the
+            response. It already returned `Response.json(body)`, a real `
+            Response` | Claude checked in Node: `instanceof Response` is
+            true, with status 200 and `content-type: application/json` |
+            No refactor. Claude suggested that the 204 RED let `stubFetch
+            ` take a whole `Response`, since `Response.json` cannot make
+            a 204 |
+      1239 +| Parth | Started a merge of `origin/main` (`aa1e755`, a RED 
+           +commit) into `frontend` by mistake, in the middle of the ApiE
+           +rror RED. It stopped on a conflict in `frontend-design.md`. C
+           +laude then ran `git add` for the RED files without looking at
+           + `git status`, so they went into the merge's index | `git com
+           +mit` refused: "you have unmerged files". Claude found `MERGE_
+           +HEAD` and took only its two files out of the index | Parth ab
+           +orted the merge. Claude commits the RED after it. Claude merg
+           +es at the end of each section (F-25) and runs `git status` be
+           +fore every `git add` |                                       
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● ApiError ka GREEN commit ho gaya. Ab main ruka hoon. Saare 93 tests pass hain
+  aur npx tsc -b saaf hai.
+
+  Commit: f29a85a (feat: throw ApiError from the error body)
+
+  Code: apiRequest pehle 204 dekhta hai, phir body padhta hai. Agar response.ok
+  false ho, to new ApiError(status, body.error.code, body.error.message) throw
+  karta hai. Warna body ko T ke roop mein lautata hai.
+
+  Docs, isi commit mein:
+  - Plan mein ApiError wali row "Done" hai.
+  - think.md test log mein F-67 hai, RED 14fbb51 ke saath.
+  - Frontend mistakes mein galti se shuru hue merge ki "Parth" row hai. Usme
+    maine apni galti bhi likhi hai: bina git status dekhe git add kiya tha.
+
+  Commit se pehle git status aur .git dekha. Koi merge nahi chal raha tha, aur
+  PLAN.md aur prompts/ ko nahi chhua.
+
+  Sudhaar:
+  1. Agar error body JSON hi na ho (jaise proxy ka HTML 502), to response.json()
+     SyntaxError dega. Agar JSON ho par format alag ho, to body.error.code par
+     TypeError aayega. Dono UNKNOWN_ERROR wali row ke andar aate hain. Salah: us
+     row ka test parametrized ho, ek case JSON jo format mein nahi hai, aur ek
+     case text jo JSON nahi hai. Dono ek hi niyam todte hain. Haan bolo to us
+     row ka naam is hisaab se badal doon.
+  2. body abhi any hai, kyunki response.json() ka type any hota hai. Format ki
+     jaanch UNKNOWN_ERROR ke GREEN mein aayegi, tab ye unknown ho jayega. Abhi
+     kuch nahi karna.
+
+  Pichhli baar ka ek sawaal abhi khula hai: merge mein frontend-design.md ki
+  dono taraf rakhne wali baat frontend/CLAUDE.md mein hamesha ka rule bane, ya
+  sirf is merge ke liye ho?
+
+  Agla, F-66 RED: session mein token, aur apiRequest('/auth/login', { method: 
+  'POST', body: { email, password } }). Test method, JSON.stringify wali body,
+  Content-Type: application/json aur Authorization: Bearer … charon check
+  karega.
+
+  RED ke liye "go".
+
+✻ Churned for 43s · done 3:52 PM
+
+❯ go. Bas login ki jagah POST /events/7/book with { tickets: 2 } lo, token wala 
+  asli case wahi hai, aur isse ye bhi check ho jayega ki tickets JSON mein      
+  number jaata hai. UNKNOWN_ERROR row ka naam badal do aur use parametrized     
+  rakho (format se bahar wala JSON, aur non-JSON text), dono mein status 502    
+  bacha rehna chahiye. Merge wala rule frontend/CLAUDE.md mein hamesha ke liye  
+  likh do: alag-alag cheezein badli hon to dono rakho, ek hi baat alag kahi ho  
+  to ruk kar mujhse poochho.                                                    
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Bash(python3 - <<'EOF'
+      p='frontend/CLAUDE.md'; s=open(p).read()…)
+  ⎿  271:### 4.4 Booking dialog
+     283:**API call:** `POST /events/{id}/book` with `{ tickets }` as a JSO
+     N number.
+     … +7 lines (ctrl+o to expand)
+  ⎿  Updated frontend/CLAUDE.md +5 -3
+      71  - `main` -> `frontend` (F-25): at the end of each section, befo
+          re the summary, merge
+      72    `origin/main` into `frontend`. The sandbox cannot fetch, so f
+          irst say how far
+      73    `origin/main` goes (its last commit) so Parth can fetch on th
+          e host if needed.
+      74 -  Conflicts: Step 5 rows of `test-plan.md`, the Frontend decisi
+         -ons in `think.md`,                                             
+      75 -  `frontend-design.md` and `frontend/` keep the frontend side; 
+         -everything else takes                                          
+      76 -  `main`. Show the merge commit in the summary.                
+      74 +  Conflicts: Step 5 rows of `test-plan.md`, the Frontend decisi
+         +ons in `think.md`                                              
+      75 +  and `frontend/` keep the frontend side; everything else takes
+         + `main`, except                                                
+      76 +  `frontend-design.md` (F-68): where the two sides changed diff
+         +erent things, keep                                             
+      77 +  both; where they say the same thing differently, stop and ask
+         + Parth.                                                        
+      78 +  Show the merge commit in the summary.                        
+      79  - `frontend` -> `main`: only once, at the very end. Parth pushe
+          s and opens the
+      80    GitHub pull request from the host ("Create a merge commit").
+          Claude never pushes
+      81    and does not ask about it (F-25).
+  ⎿  Updated docs/test-plan.md +2 -2
+      469  | Returns the parsed body | Setup | Done |
+      470  | Returns nothing for 204 | Setup | Done |
+      471  | Throws ApiError with status, code and message from the error
+            body | NFR-UX-03 | Done |
+      472 -| Sends the method and a JSON body with Content-Type: applicat
+          -ion/json, and keeps Authorization (the test sends a token and 
+          -a body together) | Setup, FR-AUTH-06 | |                      
+      472 +| Sends the method and a JSON body with Content-Type: applicat
+          +ion/json, and keeps Authorization (the test books with a token
+          +: POST /events/7/book with { tickets: 2 }, sent as a number) |
+          + Setup, FR-AUTH-06, FR-BOOK-01 | |                            
+      473  | A network failure throws NETWORK_ERROR | NFR-UX-03 | |
+      474 -| A body not in the error format throws UNKNOWN_ERROR | NFR-UX
+          --03 | |                                                       
+      474 +| An error body not in the error format throws UNKNOWN_ERROR a
+          +nd keeps the status (502 with JSON of another shape, and 502 w
+          +ith text that is not JSON) | NFR-UX-03 | |                    
+      475  | Never writes the token or request body to the console | NFR-
+           SEC-07 | |
+      476 
+      477  ### 5. errorMessages (Now)
+  ⎿  Updated docs/think.md +3 -1
+      1182  | F-61 | The frontend follows `frontend-design.md` section 5
+            on `error.message`: it never decides anything from `message`,
+             but shows it after the mapped text for `VALIDATION_ERROR` an
+            d as a second line for `NOT_ENOUGH_SEATS`. Parth will have th
+            e backend session reword the api.md line ("About the examples
+            ") that says the frontend shows its own texts, not these | De
+            cided by Parth (2026-12-12). Claude found the api.md line dis
+            agreeing with design section 5 while checking api.md for the
+            client. The frontend never edits api.md |
+      1183  | F-63 | When Parth is wrong (a fact, a doc, or a request bui
+            lt on a wrong assumption), Claude says so plainly in the repl
+            y, with the proof, before acting on it, and adds a "Parth" ro
+            w to Frontend mistakes. Claude's own mistakes go there too. A
+             mistake Parth asks to leave out is left out | Asked by Parth
+             (2026-12-12) after the parsed body GREEN. The root `CLAUDE.m
+            d` asks for both sides' mistakes in think.md, but only one Pa
+            rth row had been written; four more were found and added. The
+             `63a0801` refactor is left out, as Parth asked |
+      1184  | F-64 | One text per code. `FORBIDDEN` is always "You no lon
+            ger have permission for this action.", in `errorMessages` and
+             the 403 handler; the handler adds only the `GET /auth/me` re
+            load. `SEATS_LIMIT_EXCEEDED` is "The total cannot be more tha
+            n 1,00,000 seats." in all three places (the client check, `er
+            rorMessages`, and the add-seats dialog, which no longer has i
+            ts own text), built with `formatCount(SEATS_MAX)` | Decided b
+            y Parth (2026-12-12) before the `errorMessages` section. The
+            UI never offers a control outside the person's role, so a 403
+             means the role changed and the default `FORBIDDEN` text was
+            never shown. `SEATS_LIMIT_EXCEEDED` had three texts, one with
+             "100,000" against F-49; the 409 comes only when the client c
+            heck was passed, such as when seats were added at the same ti
+            me, so the same text reads right |
+      1185 -| F-66 | A new row in "4. API client", right after the ApiErr
+           -or row: "Sends the method and a JSON body with Content-Type: 
+           -application/json, and keeps Authorization". Its test sends a 
+           -token and a body in the same request and checks the method, t
+           -he body, `Content-Type` and `Authorization`, so a GREEN that 
+           -builds new headers for the body cannot drop the token | Decid
+           -ed by Parth (2026-12-12) after the 204 GREEN. Claude found th
+           -at `apiRequest` could send only GET with no body, so register
+           -, login, logout and DELETE could not be built on it. The row 
+           -comes before errorMessages and before the console row, which 
+           -needs a body to check. The backend already allows `Content-Ty
+           -pe` and `Authorization` in CORS preflights (decision 113) |  
+      1185 +| F-66 | A new row in "4. API client", right after the ApiErr
+           +or row: "Sends the method and a JSON body with Content-Type: 
+           +application/json, and keeps Authorization". Its test sends a 
+           +token and a body in the same request and checks the method, t
+           +he body, `Content-Type` and `Authorization`, so a GREEN that 
+           +builds new headers for the body cannot drop the token | Decid
+           +ed by Parth (2026-12-12) after the 204 GREEN. Claude found th
+           +at `apiRequest` could send only GET with no body, so register
+           +, login, logout and DELETE could not be built on it. The row 
+           +comes before errorMessages and before the console row, which 
+           +needs a body to check. The backend already allows `Content-Ty
+           +pe` and `Authorization` in CORS preflights (decision 113). Th
+           +e test books, `POST /events/7/book` with `{ tickets: 2 }`, as
+           + Parth chose: booking is the real case with a token (login ha
+           +s none), and it also checks that `tickets` goes as a JSON num
+           +ber (`frontend-design.md` 4.4) |                             
+      1186 +| F-68 | Merging `origin/main`: in `frontend-design.md`, wher
+           +e the two sides changed different things, both are kept; wher
+           +e they say the same thing differently, Claude stops and asks 
+           +Parth. The other files keep the rule in F-25. Written in `fro
+           +ntend/CLAUDE.md`, Git | Decided by Parth (2026-12-12), for ev
+           +ery merge, after his accidental merge of `aa1e755`. Changes f
+           +rom `main` in that file come from backend decisions (such as 
+           +decision 121), so keeping only the frontend side would lose t
+           +hem. The first case is the Seats to add row: "1,00,000" (F-64
+           +) against "100,000" is the same thing said differently, so Cl
+           +aude will ask, while decision 121's new sentence is kept |   
+      1187 +| F-69 | The UNKNOWN_ERROR row is renamed and parametrized: a
+           +n error body not in the error format throws `UNKNOWN_ERROR` a
+           +nd keeps the status, for 502 with JSON of another shape and 5
+           +02 with text that is not JSON | Decided by Parth (2026-12-12)
+           +, improvement 1 after `f29a85a` (feat: throw ApiError from th
+           +e error body). Today the first gives a `TypeError` on `body.e
+           +rror.code` and the second a `SyntaxError` from `response.json
+           +()`. Both break the same rule, so one parametrized test. Keep
+           +ing the status lets a later log say what the server or proxy 
+           +sent |                                                       
+      1188 
+      1189  ### Frontend test log
+      1190 
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Docs commit is done. Now the F-66 RED.
+
+● Bash(cd /c/dev/event-ticket-frontend/frontend && python3 - <<'EOF'
+      p='src/api/client.test.ts'; s=open(p).read()…)
+  ⎿   FAIL  src/api/client.test.ts > apiRequest sends the method and a JSON
+      body, and keeps Authorization
+     AssertionError: expected undefined to be 'POST' // Object.is equality
+     … +21 lines (ctrl+o to expand)
+  ⎿  Updated frontend/src/api/client.test.ts +15
+      59    expect(new Headers(init?.headers).get('Authorization')).toBe(
+          header)
+      60  })
+      61 
+      62 +test('apiRequest sends the method and a JSON body, and keeps Au
+         +thorization', async () => {                                    
+      63 +  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')       
+      64 +  const fetchMock = stubFetch()                                
+      65 +  setToken('abc.def.ghi')                                      
+      66 +                                                               
+      67 +  await apiRequest('/events/7/book', { method: 'POST', body: { 
+         +tickets: 2 } })                                                
+      68 +                                                               
+      69 +  const init = fetchMock.mock.calls[0][1]                      
+      70 +  const headers = new Headers(init?.headers)                   
+      71 +  expect(init?.method).toBe('POST')                            
+      72 +  expect(init?.body).toBe('{"tickets":2}')                     
+      73 +  expect(headers.get('Content-Type')).toBe('application/json') 
+      74 +  expect(headers.get('Authorization')).toBe('Bearer abc.def.ghi
+         +')                                                             
+      75 +})                                                             
+      76 +                                                               
+      77  test('apiRequest leaves out empty query values but keeps 0', as
+          ync () => {
+      78    vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+      79    const fetchMock = stubFetch()
+
+● Fails for the right reason: fetch gets no method. Committing the RED.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Docs commit aur F-66 ka RED, dono commit ho gaye. Ab main ruka hoon.
+
+  Docs: 5758e7d (docs: book in the method and body test, split UNKNOWN_ERROR
+  cases, and keep both sides of frontend-design.md in merges)
+  - frontend/CLAUDE.md, Git: frontend-design.md mein agar dono taraf alag-alag
+    cheezein badli hain, to dono rakhunga. Agar ek hi baat alag tarah kahi gayi
+    hai, to ruk kar aapse poochhunga. Baaki files par F-25 wala rule hi chalega.
+    Ye think.md mein F-68 hai.
+  - test-plan.md:
+    - Method/body row ab booking ka case leti hai, FR-BOOK-01 ke saath. F-66
+      mein aapki wajah jodi: asli case token wala yahi hai, aur tickets JSON
+      mein number jaata hai.
+    - UNKNOWN_ERROR row ka naya naam: "An error body not in the error format
+      throws UNKNOWN_ERROR and keeps the status (502 with JSON of another shape,
+      and 502 with text that is not JSON)". Ye F-69 hai.
+
+  RED: 3b982f6 (test: add failing test for sending the method and a JSON body)
+  - Session mein abc.def.ghi token hai, aur test apiRequest('/events/7/book', { 
+    method: 'POST', body: { tickets: 2 } }) chalata hai.
+  - Check: method POST, body theek '{"tickets":2}' (yahan "2" hota to fail ho
+    jata), Content-Type: application/json, aur Authorization: Bearer 
+    abc.def.ghi.
+  - Fail hone ki wajah: expected undefined to be 'POST'. Abhi fetch ko koi
+    method nahi milta.
+
+  Is RED par npx tsc -b fail hoga, kyunki RequestOptions mein abhi method aur
+  body nahi hain. Vitest type-check nahi karta, isliye test sahi wajah se fail
+  hua. GREEN mein dono fields aayenge, aur tab suite ke saath tsc -b bhi
+  chalaunga (F-58).
+
+  Sudhaar: GREEN mein Content-Type sirf tab bhejunga jab body ho, kyunki design
+  5, point 3 yahi kehta hai. Abhi koi test ye nahi pakadta ki bina body wali GET
+  par Content-Type nahi jaata. Galti se chala bhi jaye to koi nuksaan nahi,
+  kyunki Authorization ki wajah se preflight waise bhi hota hai. Salah: alag
+  test mat jodo, aur GREEN ka code aur comment ye niyam saaf likhe. Aap test
+  chahte ho to bata dena, plan mein row jod dunga.
+
+  GREEN ke liye "go".
+
+✻ Crunched for 1m 2s · done 3:55 PM
+
+❯ go. Content-Type sirf body hone par bhejo, alag test nahi chahiye, bas        
+  comment mein wajah likh dena.                                                 
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Bash(python3 - <<'EOF'
+      p='frontend/src/api/client.ts'; s=open(p).read()…)
+  ⎿   Test Files  6 passed (6)
+           Tests  94 passed (94)
+     tsc exit 0
+  ⎿  Updated frontend/src/api/client.ts +14 -1
+       3 
+       4  type QueryValue = string | number | null | undefined
+       5 
+       6 +// The methods the API uses (api.md). Leaving it out sends GET.
+       7 +type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'      
+       8 +                                                               
+       9  export interface RequestOptions {
+      10 +  method?: Method                                              
+      11    query?: Record<string, QueryValue>
+      12 +  // Sent as JSON, so numbers stay numbers, such as { tickets: 
+         +2 }.                                                           
+      13 +  body?: unknown                                               
+      14  }
+      15 
+      16  // The API rejects an empty limit or offset, and an empty filte
+          r means "no filter", so empty values
+     ...
+      33    if (!baseUrl) throw new Error('VITE_API_BASE_URL is not set. 
+          Copy .env.example to .env.')
+      34    const token = getToken()
+      35    const headers: Record<string, string> = token ? { Authorizati
+          on: `Bearer ${token}` } : {}
+      30 -  const response = await fetch(`${baseUrl}${path}${queryString(
+         -options.query)}`, { headers })                                 
+      36 +  // Content-Type describes the body, so it is sent only with o
+         +ne: a GET or DELETE has nothing                                
+      37 +  // to describe. It is added next to Authorization, never in p
+         +lace of it.                                                    
+      38 +  if (options.body !== undefined) headers['Content-Type'] = 'ap
+         +plication/json'                                                
+      39 +  const response = await fetch(`${baseUrl}${path}${queryString(
+         +options.query)}`, {                                            
+      40 +    method: options.method,                                    
+      41 +    headers,                                                   
+      42 +    body: options.body === undefined ? undefined : JSON.stringi
+         +fy(options.body),                                              
+      43 +  })                                                           
+      44    // 204 has no body, so there is nothing to parse (logout, del
+          ete).
+      45    if (response.status === 204) return undefined as T
+      46    const body = await response.json()
+
+● 94 tests pass and tsc -b is clean. Now the docs: plan Done, test log F-70, and
+  the f29a85a hash in F-67.
+
+● Bash(cd /c/dev/event-ticket-frontend && python3 - <<'EOF'
+      p='docs/test-plan.md'; s=open(p).read()…)
+  ⎿   D PLAN.md
+      M docs/test-plan.md
+      M docs/think.md
+     … +7 lines (ctrl+o to expand)
+  ⎿  Updated docs/test-plan.md +1 -1
+      469  | Returns the parsed body | Setup | Done |
+      470  | Returns nothing for 204 | Setup | Done |
+      471  | Throws ApiError with status, code and message from the error
+            body | NFR-UX-03 | Done |
+      472 -| Sends the method and a JSON body with Content-Type: applicat
+          -ion/json, and keeps Authorization (the test books with a token
+          -: POST /events/7/book with { tickets: 2 }, sent as a number) |
+          - Setup, FR-AUTH-06, FR-BOOK-01 | |                            
+      472 +| Sends the method and a JSON body with Content-Type: applicat
+          +ion/json, and keeps Authorization (the test books with a token
+          +: POST /events/7/book with { tickets: 2 }, sent as a number) |
+          + Setup, FR-AUTH-06, FR-BOOK-01 | Done |                       
+      473  | A network failure throws NETWORK_ERROR | NFR-UX-03 | |
+      474  | An error body not in the error format throws UNKNOWN_ERROR a
+           nd keeps the status (502 with JSON of another shape, and 502 w
+           ith text that is not JSON) | NFR-UX-03 | |
+      475  | Never writes the token or request body to the console | NFR-
+           SEC-07 | |
+  ⎿  Updated docs/think.md +2 -1
+      1222  - **F-59.** Typed price display test (`"500"` -> "₹500.00", `
+            "10.5"` -> "₹10.50", `"4500"` -> "₹4,500.00"): RED in `4bc17a
+            c` (test: add failing test for showing typed prices with two
+            decimals), which gave "₹500.undefined", "₹10.5" and "₹4,500.u
+            ndefined". GREEN in `34cc2a6` (feat: show typed prices with t
+            wo decimals): `formatMoney` passes the amount through `toCent
+            s` and `fromCents` first, so it always has two decimals. *Why
+            :* Improvement 1 of the review, decided by Parth: a probe sho
+            wed "₹500.undefined", which a form showing a typed price woul
+            d have put on screen. Still BigInt, never `Number`.
+      1223  - **F-62.** Parsed body test: with `fetch` returning `{ id: 7
+            , name: 'Rock Night', price: '4500.00' }`, `apiRequest("/even
+            ts/7")` resolves to it. RED in `5267a5d` (test: add failing t
+            est for returning the parsed body), which resolved to `undefi
+            ned`. GREEN in `d7bea03` (feat: return the parsed response bo
+            dy): `apiRequest<T = unknown>` returns `response.json()` as `
+            T`. *Why:* `T` is trusted, not checked at run time, because t
+            he API and api.md are ours; no schema library (frontend/CLAUD
+            E.md asks before any new library). 204 is the next row.
+      1224  - **F-65.** 204 test: `fetch` returns `new Response(null, { s
+            tatus: 204 })`, and `apiRequest("/auth/logout")` resolves to
+            `undefined`. RED in `655d0bb` (test: add failing test for ret
+            urning nothing for 204), which rejected with "SyntaxError: Un
+            expected end of JSON input", the reason Parth asked for. GREE
+            N: `apiRequest` returns `undefined` for status 204 before rea
+            ding the body. *Why:* `stubFetch` now takes a whole `Response
+            ` and returns a clone on each call, as Parth decided, because
+             `Response.json` cannot make a 204 and a body can be read onl
+            y once.
+      1225 -- **F-67.** ApiError test: `fetch` returns 409 `{ error: { co
+           -de: 'NOT_ENOUGH_SEATS', message: 'Only 3 seats are available.
+           -' } }` (api.md's example), and `apiRequest("/events/7/book")`
+           - rejects with an `ApiError` with status 409, that code and th
+           -at message. RED in `14fbb51` (test: add failing test for thro
+           -wing ApiError from the error body), which resolved with the e
+           -rror body instead: `expected { error: { …(2) } } to be an ins
+           -tance of ApiError`. The RED commit also added `src/api/errors
+           -.ts` with only the class (`status`, `code`, `message`, `name 
+           -= 'ApiError'`), so the test failed on the behaviour and not o
+           -n a missing import. GREEN: after the 204 check, `apiRequest` 
+           -reads the body and, when `response.ok` is false, throws `new 
+           -ApiError(status, body.error.code, body.error.message)`. *Why:
+           -* a body not in the error format is the UNKNOWN_ERROR row, so
+           - it is not handled here.                                     
+      1225 +- **F-67.** ApiError test: `fetch` returns 409 `{ error: { co
+           +de: 'NOT_ENOUGH_SEATS', message: 'Only 3 seats are available.
+           +' } }` (api.md's example), and `apiRequest("/events/7/book")`
+           + rejects with an `ApiError` with status 409, that code and th
+           +at message. RED in `14fbb51` (test: add failing test for thro
+           +wing ApiError from the error body), which resolved with the e
+           +rror body instead: `expected { error: { …(2) } } to be an ins
+           +tance of ApiError`. The RED commit also added `src/api/errors
+           +.ts` with only the class (`status`, `code`, `message`, `name 
+           += 'ApiError'`), so the test failed on the behaviour and not o
+           +n a missing import. GREEN in `f29a85a` (feat: throw ApiError 
+           +from the error body): after the 204 check, `apiRequest` reads
+           + the body and, when `response.ok` is false, throws `new ApiEr
+           +ror(status, body.error.code, body.error.message)`. *Why:* a b
+           +ody not in the error format is the UNKNOWN_ERROR row, so it i
+           +s not handled here.                                          
+      1226 +- **F-70.** Method and body test (F-66): with the token `abc.
+           +def.ghi`, `apiRequest('/events/7/book', { method: 'POST', bod
+           +y: { tickets: 2 } })` sends method `POST`, body `'{"tickets":
+           +2}'`, `Content-Type: application/json` and `Authorization: Be
+           +arer abc.def.ghi`. RED in `3b982f6` (test: add failing test f
+           +or sending the method and a JSON body), which failed with `ex
+           +pected undefined to be 'POST'`. GREEN: `RequestOptions` gets 
+           +`method` (only the five methods api.md uses; left out means G
+           +ET) and `body` (`unknown`, sent with `JSON.stringify`). `Cont
+           +ent-Type` is added to the headers next to `Authorization`, an
+           +d only when there is a body. *Why:* as Parth decided, `Conten
+           +t-Type` describes the body, so a GET or DELETE does not send 
+           +it; no separate test pins this, and the code comment gives th
+           +e reason. Comparing the body as the exact string checks that 
+           +`tickets` goes as a number, not `"2"`. `tsc -b` failed on the
+           + RED commit, because `RequestOptions` had no `method` or `bod
+           +y`; Vitest does not type-check, so the test still failed on t
+           +he behaviour.                                                
+      1227 
+      1228  **Frontend mistakes**
+      1229 
+
+● Method aur JSON body wala GREEN commit ho gaya. Ab main ruka hoon. Saare 94
+  tests pass hain aur npx tsc -b saaf hai.
+
+  Commit: 735cc15 (feat: send the method and a JSON body with Content-Type)
+
+  Code (client.ts):
+  - RequestOptions mein do naye fields hain. method sirf wahi paanch le sakta
+    hai jo api.md mein hain (GET, POST, PUT, PATCH, DELETE), aur na diya to GET
+    jaata hai. body ka type unknown hai aur JSON.stringify se bheja jaata hai.
+  - Content-Type: application/json Authorization ke saath judta hai, uski jagah
+    nahi, aur sirf tab jab body ho. Comment mein wajah likhi hai: Content-Type
+    body ke baare mein batata hai, to GET aur DELETE ke paas batane ko kuch nahi
+    hai. Iske liye alag test nahi likha, jaisa aapne kaha.
+
+  Docs, isi commit mein:
+  - Plan mein ye row "Done" hai.
+  - think.md mein F-70 hai, RED 3b982f6 ke saath. Usme ye bhi likha hai ki RED
+    wale commit par tsc -b fail hota tha.
+  - F-67 mein f29a85a ka hash bhi jod diya.
+
+  Sudhaar: koi naya nahi. Request mein na token log hota hai na body. Test tez
+  hain, aur do request ek saath chalne par bhi koi dikkat nahi, kyunki state
+  sirf session ka token hai.
+
+  Agla, NETWORK_ERROR RED: fetch TypeError('Failed to fetch') ke saath reject
+  karega. Test check karega ki apiRequest aisa ApiError deta hai jiska code
+  NETWORK_ERROR hai. Status 0 rakhne ki salah hai, kyunki server ne koi jawab hi
+  nahi diya. Iska message client ka apna text hoga, jo dikhaya nahi jata,
+  kyunki dikhne wala text errorMessages se aata hai.
+
+  RED ke liye "go". Status 0 par aapki raay ho to wo bhi bata dena.
+
+✻ Baked for 39s · done 3:57 PM
+
+❯ go. Status 0 theek hai. GREEN mein try/catch sirf fetch ke around rakhna,     
+  poore function par nahi, warna json ya hamara apna bug bhi NETWORK_ERROR ban  
+  jayega.                                                                       
+
+● Bash(git status --short; ls .git | grep -iE "merge|rebase|cherry"; cd frontend
+      && cat >> src/api/client.test.ts <<'EOF'…)
+  ⎿   D PLAN.md
+     ?? prompts/Step-5-Frontend/2026-12-12-154639-frontend-ab-alag-clone-me
+     in-hai-cdev-git-yah.txt
+     … +19 lines (ctrl+o to expand)
+  ⎿  Updated frontend/src/api/client.test.ts +15
+      110    expect(error).toBeInstanceOf(ApiError)
+      111    expect(error).toMatchObject({ status: 409, code: 'NOT_ENOUGH
+           _SEATS', message: 'Only 3 seats are available.' })
+      112  })
+      113 +                                                              
+      114 +test('apiRequest throws NETWORK_ERROR with status 0 when the s
+          +erver cannot be reached', async () => {                       
+      115 +  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')      
+      116 +  vi.stubGlobal(                                              
+      117 +    'fetch',                                                  
+      118 +    vi.fn<typeof fetch>(async () => {                         
+      119 +      throw new TypeError('Failed to fetch')                  
+      120 +    }),                                                       
+      121 +  )                                                           
+      122 +                                                              
+      123 +  const error = await apiRequest('/events').catch((caught: unk
+          +nown) => caught)                                              
+      124 +                                                              
+      125 +  expect(error).toBeInstanceOf(ApiError)                      
+      126 +  expect(error).toMatchObject({ status: 0, code: 'NETWORK_ERRO
+          +R' })                                                         
+      127 +})                                                            
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● NETWORK_ERROR ka RED commit ho gaya. Ab main ruka hoon.
+
+  Commit: 17c1b8d (test: add failing test for NETWORK_ERROR when the server
+  cannot be reached)
+
+  Test: fetch TypeError('Failed to fetch') ke saath reject karta hai, jaisa
+  browser server na milne par karta hai. Test check karta hai ki apiRequest
+  ApiError deta hai, jiska status: 0 aur code: 'NETWORK_ERROR' ho. message test
+  mein nahi hai, kyunki dikhne wala text errorMessages se aata hai.
+
+  Fail hone ki wajah: expected TypeError: Failed to fetch to be an instance of 
+  ApiError. Abhi fetch ki error bina badle aage chali jaati hai.
+
+  GREEN mein: try/catch sirf fetch ke around rahega, jaisa aapne kaha. Ye niyam
+  aage ek test bhi pakdega: UNKNOWN_ERROR wale test mein text jo JSON nahi hai,
+  us case par UNKNOWN_ERROR aur 502 chahiye. Agar try response.json() ko bhi
+  gher le, to wahan NETWORK_ERROR aayega aur test fail ho jayega.
+
+  Sudhaar: aage kisi page mein AbortController aaya (jaise search mein purani
+  request cancel karna), to fetch AbortError dega. Is GREEN ke baad wo bhi
+  NETWORK_ERROR ban jayega, aur screen par "We could not reach the server" dikh
+  sakta hai jabki kuch bigda hi nahi. Abhi koi request abort nahi hoti, isliye
+  abhi code mein kuch nahi badlunga. Salah: frontend-design.md 5 mein ek line
+  likh doon ki abort aane par AbortError NETWORK_ERROR nahi banega, aur uska
+  test usi section mein aayega. Haan ya na?
+
+  GREEN ke liye "go".
+
+✻ Worked for 26s · done 4:00 PM
+
+❯ go                                                                            
+
+● Bash(git status --short; ls .git | grep -iE "merge|rebase|cherry"; python3 -
+      <<'EOF'
+      p='frontend/src/api/client.ts'; s=open(p).read()…)
+  ⎿   D PLAN.md
+     ?? prompts/Step-5-Frontend/2026-12-12-154639-frontend-ab-alag-clone-me
+     in-hai-cdev-git-yah.txt
+     … +3 lines (ctrl+o to expand)
+  ⎿  Updated frontend/src/api/client.ts +13 -5
+      36    // Content-Type describes the body, so it is sent only with o
+          ne: a GET or DELETE has nothing
+      37    // to describe. It is added next to Authorization, never in p
+          lace of it.
+      38    if (options.body !== undefined) headers['Content-Type'] = 'ap
+          plication/json'
+      39 -  const response = await fetch(`${baseUrl}${path}${queryString(
+         -options.query)}`, {                                            
+      40 -    method: options.method,                                    
+      41 -    headers,                                                   
+      42 -    body: options.body === undefined ? undefined : JSON.stringi
+         -fy(options.body),                                              
+      43 -  })                                                           
+      39 +  let response: Response                                       
+      40 +  // Only fetch is inside the try: fetch rejects only when no r
+         +esponse came back. An unreadable                               
+      41 +  // body or a bug in our own code must not turn into NETWORK_E
+         +RROR.                                                          
+      42 +  try {                                                        
+      43 +    response = await fetch(`${baseUrl}${path}${queryString(opti
+         +ons.query)}`, {                                                
+      44 +      method: options.method,                                  
+      45 +      headers,                                                 
+      46 +      body: options.body === undefined ? undefined : JSON.strin
+         +gify(options.body),                                            
+      47 +    })                                                         
+      48 +  } catch {                                                    
+      49 +    // Status 0: the server sent nothing. People see the errorM
+         +essages text, not this message.                                
+      50 +    throw new ApiError(0, 'NETWORK_ERROR', 'The server could no
+         +t be reached.')                                                
+      51 +  }                                                            
+      52    // 204 has no body, so there is nothing to parse (logout, del
+          ete).
+      53    if (response.status === 204) return undefined as T
+      54    const body = await response.json()
+
+● Bash(cd /c/dev/event-ticket-frontend && python3 - <<'EOF'
+      p='frontend/src/api/client.ts'; s=open(p).read()…)  ⎿        Tests  95 passed (95)
+     tsc exit 0
+     75da96d feat: throw NETWORK_ERROR when the server cannot be reached
+     … +3 lines (ctrl+o to expand)
+  ⎿  Updated frontend/src/api/client.ts +3 -2
+      37    // to describe. It is added next to Authorization, never in p
+          lace of it.
+      38    if (options.body !== undefined) headers['Content-Type'] = 'ap
+          plication/json'
+      39    let response: Response
+      40 -  // Only fetch is inside the try: fetch rejects only when no r
+         -esponse came back. An unreadable                               
+      41 -  // body or a bug in our own code must not turn into NETWORK_E
+         -RROR.                                                          
+      40 +  // Only fetch is inside the try: it rejects when no usable re
+         +sponse came back (server down,                                 
+      41 +  // offline, or blocked by CORS). An unreadable body or a bug 
+         +in our own code must not turn                                  
+      42 +  // into NETWORK_ERROR.                                       
+      43    try {
+      44      response = await fetch(`${baseUrl}${path}${queryString(opti
+          ons.query)}`, {
+      45        method: options.method,
+  ⎿  Updated docs/test-plan.md +1 -1
+      470  | Returns nothing for 204 | Setup | Done |
+      471  | Throws ApiError with status, code and message from the error
+            body | NFR-UX-03 | Done |
+      472  | Sends the method and a JSON body with Content-Type: applicat
+           ion/json, and keeps Authorization (the test books with a token
+           : POST /events/7/book with { tickets: 2 }, sent as a number) |
+            Setup, FR-AUTH-06, FR-BOOK-01 | Done |
+      473 -| A network failure throws NETWORK_ERROR | NFR-UX-03 | |      
+      473 +| A network failure throws NETWORK_ERROR | NFR-UX-03 | Done | 
+      474  | An error body not in the error format throws UNKNOWN_ERROR a
+           nd keeps the status (502 with JSON of another shape, and 502 w
+           ith text that is not JSON) | NFR-UX-03 | |
+      475  | Never writes the token or request body to the console | NFR-
+           SEC-07 | |
+      476 
+  ⎿  Updated docs/think.md +2 -1
+      1223  - **F-62.** Parsed body test: with `fetch` returning `{ id: 7
+            , name: 'Rock Night', price: '4500.00' }`, `apiRequest("/even
+            ts/7")` resolves to it. RED in `5267a5d` (test: add failing t
+            est for returning the parsed body), which resolved to `undefi
+            ned`. GREEN in `d7bea03` (feat: return the parsed response bo
+            dy): `apiRequest<T = unknown>` returns `response.json()` as `
+            T`. *Why:* `T` is trusted, not checked at run time, because t
+            he API and api.md are ours; no schema library (frontend/CLAUD
+            E.md asks before any new library). 204 is the next row.
+      1224  - **F-65.** 204 test: `fetch` returns `new Response(null, { s
+            tatus: 204 })`, and `apiRequest("/auth/logout")` resolves to
+            `undefined`. RED in `655d0bb` (test: add failing test for ret
+            urning nothing for 204), which rejected with "SyntaxError: Un
+            expected end of JSON input", the reason Parth asked for. GREE
+            N: `apiRequest` returns `undefined` for status 204 before rea
+            ding the body. *Why:* `stubFetch` now takes a whole `Response
+            ` and returns a clone on each call, as Parth decided, because
+             `Response.json` cannot make a 204 and a body can be read onl
+            y once.
+      1225  - **F-67.** ApiError test: `fetch` returns 409 `{ error: { co
+            de: 'NOT_ENOUGH_SEATS', message: 'Only 3 seats are available.
+            ' } }` (api.md's example), and `apiRequest("/events/7/book")`
+             rejects with an `ApiError` with status 409, that code and th
+            at message. RED in `14fbb51` (test: add failing test for thro
+            wing ApiError from the error body), which resolved with the e
+            rror body instead: `expected { error: { …(2) } } to be an ins
+            tance of ApiError`. The RED commit also added `src/api/errors
+            .ts` with only the class (`status`, `code`, `message`, `name
+            = 'ApiError'`), so the test failed on the behaviour and not o
+            n a missing import. GREEN in `f29a85a` (feat: throw ApiError
+            from the error body): after the 204 check, `apiRequest` reads
+             the body and, when `response.ok` is false, throws `new ApiEr
+            ror(status, body.error.code, body.error.message)`. *Why:* a b
+            ody not in the error format is the UNKNOWN_ERROR row, so it i
+            s not handled here.
+      1226 -- **F-70.** Method and body test (F-66): with the token `abc.
+           -def.ghi`, `apiRequest('/events/7/book', { method: 'POST', bod
+           -y: { tickets: 2 } })` sends method `POST`, body `'{"tickets":
+           -2}'`, `Content-Type: application/json` and `Authorization: Be
+           -arer abc.def.ghi`. RED in `3b982f6` (test: add failing test f
+           -or sending the method and a JSON body), which failed with `ex
+           -pected undefined to be 'POST'`. GREEN: `RequestOptions` gets 
+           -`method` (only the five methods api.md uses; left out means G
+           -ET) and `body` (`unknown`, sent with `JSON.stringify`). `Cont
+           -ent-Type` is added to the headers next to `Authorization`, an
+           -d only when there is a body. *Why:* as Parth decided, `Conten
+           -t-Type` describes the body, so a GET or DELETE does not send 
+           -it; no separate test pins this, and the code comment gives th
+           -e reason. Comparing the body as the exact string checks that 
+           -`tickets` goes as a number, not `"2"`. `tsc -b` failed on the
+           - RED commit, because `RequestOptions` had no `method` or `bod
+           -y`; Vitest does not type-check, so the test still failed on t
+           -he behaviour.                                                
+      1226 +- **F-70.** Method and body test (F-66): with the token `abc.
+           +def.ghi`, `apiRequest('/events/7/book', { method: 'POST', bod
+           +y: { tickets: 2 } })` sends method `POST`, body `'{"tickets":
+           +2}'`, `Content-Type: application/json` and `Authorization: Be
+           +arer abc.def.ghi`. RED in `3b982f6` (test: add failing test f
+           +or sending the method and a JSON body), which failed with `ex
+           +pected undefined to be 'POST'`. GREEN in `735cc15` (feat: sen
+           +d the method and a JSON body with Content-Type): `RequestOpti
+           +ons` gets `method` (only the five methods api.md uses; left o
+           +ut means GET) and `body` (`unknown`, sent with `JSON.stringif
+           +y`). `Content-Type` is added to the headers next to `Authoriz
+           +ation`, and only when there is a body. *Why:* as Parth decide
+           +d, `Content-Type` describes the body, so a GET or DELETE does
+           + not send it; no separate test pins this, and the code commen
+           +t gives the reason. Comparing the body as the exact string ch
+           +ecks that `tickets` goes as a number, not `"2"`. `tsc -b` fai
+           +led on the RED commit, because `RequestOptions` had no `metho
+           +d` or `body`; Vitest does not type-check, so the test still f
+           +ailed on the behaviour.                                      
+      1227 +- **F-71.** Network failure test: `fetch` rejects with `TypeE
+           +rror('Failed to fetch')`, and `apiRequest('/events')` rejects
+           + with an `ApiError` with status 0 and code `NETWORK_ERROR`. R
+           +ED in `17c1b8d` (test: add failing test for NETWORK_ERROR whe
+           +n the server cannot be reached), which got the `TypeError` it
+           +self: `expected TypeError: Failed to fetch to be an instance 
+           +of ApiError`. GREEN: the try/catch holds only the `fetch` cal
+           +l and throws `new ApiError(0, 'NETWORK_ERROR', 'The server co
+           +uld not be reached.')`. *Why:* status 0 because the server se
+           +nt nothing (Parth agreed). Only `fetch` is inside the try, as
+           + Parth asked, so an unreadable body or a bug in our code neve
+           +r becomes `NETWORK_ERROR`; the UNKNOWN_ERROR test's non-JSON 
+           +case will check this. The message is not tested, because peop
+           +le see the `errorMessages` text. A CORS block also reaches he
+           +re as a `TypeError`, and the browser gives no more detail. Th
+           +e missing base URL check stays before the try, so it keeps it
+           +s own error.                                                 
+      1228 
+      1229  **Frontend mistakes**
+      1230 
+
+❯ go. AbortError wali line mat likho, abort planned hi nahi hai. Uski jagah     
+  frontend-design mein useEventsPage aur My Bookings ke liye likh do ki purani  
+  request ka jawab naye ke baad aaye to ignore ho (useEffect cleanup mein       
+  ignore flag), test usi section mein aayega.                                   
+
+● Pichhla GREEN 75da96d commit ho gaya tha, par uski report aapko nahi di thi.
+  Wo neeche hai. Pehle docs dekh raha hoon ki useEventsPage aur My Bookings
+  kahan likhe hain.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Bash(python3 - <<'EOF'
+      p='docs/frontend-design.md'; s=open(p).read()…)
+  ⎿  104:- **FR-UI-04:** Controls to search and filter events.
+     111:- **FR-UI-11:** The dashboard has Previous and Next buttons. Movin
+     g between pages keeps the filters and sort order, and changing either
+     … +6 lines (ctrl+o to expand)
+  ⎿  Updated docs/frontend-design.md +1
+      546  - The control also shows "Page 2 of 3": the page is `offset /
+           limit + 1` and the count is `ceil(total / limit)`. With no res
+           ults the control is hidden.
+      547  - After a new page loads, focus stays on the button pressed. I
+           f that button became disabled, focus moves to the result line,
+            which is read out because it has `aria-live="polite"`.
+      548  - If a page comes back empty but `total` is above 0 (FR-EVT-18
+           ), the app loads the last page that has items.
+      549 +- Only the newest request's answer is shown. When filters, sor
+          +t or the page change before an older request has answered, tha
+          +t older answer is ignored, even if it arrives last. `useEvents
+          +Page` and My Bookings' page load do this with an `ignore` flag
+          + that the `useEffect` cleanup sets (F-72). Requests are not ab
+          +orted. Tests: "An older page that answers after a newer one is
+          + ignored" in the Dashboard and My Bookings sections of the tes
+          +t plan.                                                       
+      550 
+      551  ### Filters and sort across pages
+      552 
+  ⎿  Updated docs/test-plan.md +2
+      562  | Moving to the next page keeps the filters and sort order | F
+           R-UI-11, FR-SRCH-08 | |
+      563  | Choosing a sort order sends it and goes back to the first pa
+           ge | FR-UI-11, FR-UI-13 | |
+      564  | A page past the end loads the last page with events | FR-EVT
+           -18 | |
+      565 +| An older page that answers after a newer one is ignored: the
+          + newer page stays on screen (F-72) | FR-UI-04, FR-UI-11 | |   
+      566 
+      567  ### 12. Admin controls (Later: after the backend Step 3 sectio
+           ns)
+      568 
+     ...
+      605  | Cancelling shows the booking as cancelled | FR-UI-07, FR-CAN
+           C-01 | |
+      606  | Next and Previous load the right page of bookings | FR-UI-12
+            | |
+      607  | Previous is disabled on the first page of bookings and Next
+           on the last | FR-UI-12 | |
+      608 +| An older page of bookings that answers after a newer one is 
+          +ignored: the newer page stays on screen (F-72) | FR-UI-12 | | 
+      609 
+      610  ### 15. Extras (only if time is left)
+      611 
+  ⎿  Updated docs/think.md +1
+      1185  | F-66 | A new row in "4. API client", right after the ApiErr
+            or row: "Sends the method and a JSON body with Content-Type:
+            application/json, and keeps Authorization". Its test sends a
+            token and a body in the same request and checks the method, t
+            he body, `Content-Type` and `Authorization`, so a GREEN that
+            builds new headers for the body cannot drop the token | Decid
+            ed by Parth (2026-12-12) after the 204 GREEN. Claude found th
+            at `apiRequest` could send only GET with no body, so register
+            , login, logout and DELETE could not be built on it. The row
+            comes before errorMessages and before the console row, which
+            needs a body to check. The backend already allows `Content-Ty
+            pe` and `Authorization` in CORS preflights (decision 113). Th
+            e test books, `POST /events/7/book` with `{ tickets: 2 }`, as
+             Parth chose: booking is the real case with a token (login ha
+            s none), and it also checks that `tickets` goes as a JSON num
+            ber (`frontend-design.md` 4.4) |
+      1186  | F-68 | Merging `origin/main`: in `frontend-design.md`, wher
+            e the two sides changed different things, both are kept; wher
+            e they say the same thing differently, Claude stops and asks
+            Parth. The other files keep the rule in F-25. Written in `fro
+            ntend/CLAUDE.md`, Git | Decided by Parth (2026-12-12), for ev
+            ery merge, after his accidental merge of `aa1e755`. Changes f
+            rom `main` in that file come from backend decisions (such as
+            decision 121), so keeping only the frontend side would lose t
+            hem. The first case is the Seats to add row: "1,00,000" (F-64
+            ) against "100,000" is the same thing said differently, so Cl
+            aude will ask, while decision 121's new sentence is kept |
+      1187  | F-69 | The UNKNOWN_ERROR row is renamed and parametrized: a
+            n error body not in the error format throws `UNKNOWN_ERROR` a
+            nd keeps the status, for 502 with JSON of another shape and 5
+            02 with text that is not JSON | Decided by Parth (2026-12-12)
+            , improvement 1 after `f29a85a` (feat: throw ApiError from th
+            e error body). Today the first gives a `TypeError` on `body.e
+            rror.code` and the second a `SyntaxError` from `response.json
+            ()`. Both break the same rule, so one parametrized test. Keep
+            ing the status lets a later log say what the server or proxy
+            sent |
+      1188 +| F-72 | On the dashboard and My Bookings, only the newest re
+           +quest's answer is shown. `useEventsPage` and My Bookings' pag
+           +e load set an `ignore` flag in the `useEffect` cleanup, so an
+           + older answer that arrives after a newer request is dropped. 
+           +Requests are not aborted. Written in `frontend-design.md` 6 (
+           +Paging); one test row each in the Dashboard and My Bookings s
+           +ections of the test plan | Decided by Parth (2026-12-12) afte
+           +r the NETWORK_ERROR GREEN. Claude had suggested a line saying
+           + an `AbortError` must not become `NETWORK_ERROR`; Parth said 
+           +no, because aborting is not planned. The real risk is the one
+           + aborting would have solved: with a slow network, Next then N
+           +ext again, or a new search, could show an older page last. Th
+           +e flag solves it without aborting, so the client needs no cha
+           +nge |                                                        
+      1189 
+      1190  ### Frontend test log
+      1191 
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Bash(python3 - <<'EOF'
+      p='docs/frontend-design.md'; s=open(p).read()…)
+  ⎿   D PLAN.md
+      M docs/frontend-design.md
+      M docs/test-plan.md
+     … +4 lines (ctrl+o to expand)
+  ⎿  Updated docs/frontend-design.md +2
+      885  | Changing the filters goes back to the first page | `useEvent
+           Query`, `DashboardPage` |
+      886  | Moving to the next page keeps the filters and sort order | `
+           useEventQuery`, `DashboardPage` |
+      887  | Choosing a sort order sends it and goes back to the first pa
+           ge | `SortSelect`, `useEventQuery` |
+      888 +| An older page that answers after a newer one is ignored | `u
+          +seEventsPage`, `DashboardPage` |                              
+      889 
+      890  **Booking**
+      891 
+     ...
+      910  | Cancelling shows the booking as cancelled | `MyBookingsPage`
+           , `CancelBookingDialog`, `api/bookings.cancelBooking` |
+      911  | Next and Previous load the right page of bookings | `MyBooki
+           ngsPage`, `components/Pagination` |
+      912  | Previous is disabled on the first page of bookings and Next
+           on the last | `MyBookingsPage`, `components/Pagination` |
+      913 +| An older page of bookings that answers after a newer one is 
+          +ignored | `MyBookingsPage` |                                  
+      914 
+      915  **Admin**
+      916 
+
+● Docs commit ho gaya (a42eb90). Ab UNKNOWN_ERROR ka parametrized RED likh raha
+  hoon.
+
+● Bash(cd /c/dev/event-ticket-frontend/frontend && cat >> src/api/client.test.ts
+      <<'EOF'…)
+  ⎿     × apiRequest with an error body of JSON of another shape throws UNK
+     NOWN_ERROR and keeps the status 14ms
+        × apiRequest with an error body of text that is not JSON throws UNK
+     … +7 lines (ctrl+o to expand)
+  ⎿  Updated frontend/src/api/client.test.ts +16
+      125    expect(error).toBeInstanceOf(ApiError)
+      126    expect(error).toMatchObject({ status: 0, code: 'NETWORK_ERRO
+           R' })
+      127  })
+      128 +                                                              
+      129 +test.each([                                                   
+      130 +  { id: 'JSON of another shape', response: () => Response.json
+          +({ detail: 'Bad Gateway' }, { status: 502 }) },               
+      131 +  {                                                           
+      132 +    id: 'text that is not JSON',                              
+      133 +    response: () => new Response('<html>502 Bad Gateway</html>
+          +', { status: 502, headers: { 'Content-Type': 'text/html' } }),
+      134 +  },                                                          
+      135 +])('apiRequest with an error body of $id throws UNKNOWN_ERROR 
+          +and keeps the status', async ({ response }) => {              
+      136 +  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')      
+      137 +  stubFetch(response())                                       
+      138 +                                                              
+      139 +  const error = await apiRequest('/events').catch((caught: unk
+          +nown) => caught)                                              
+      140 +                                                              
+      141 +  expect(error).toBeInstanceOf(ApiError)                      
+      142 +  expect(error).toMatchObject({ status: 502, code: 'UNKNOWN_ER
+          +ROR' })                                                       
+      143 +})                                                            
+
+● Dono case sahi wajah se fail hote hain, waise hi jaise F-69 mein likha tha.
+  Commit kar raha hoon.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Teeno step commit ho gaye. Ab main UNKNOWN_ERROR ke RED ke baad ruka hoon.
+  Pichhle NETWORK_ERROR GREEN ki report pehle nahi di thi, wo bhi neeche hai.
+
+  1. NETWORK_ERROR GREEN: 75da96d (feat: throw NETWORK_ERROR when the server
+  cannot be reached)
+  - try/catch sirf fetch ke around hai, aur catch mein new ApiError(0, 
+    'NETWORK_ERROR', 'The server could not be reached.') throw hota hai.
+  - Comment mein wajah likhi hai: body na padhi ja sake, ya hamare code mein bug
+    ho, to wo NETWORK_ERROR nahi banega. CORS block bhi yahin TypeError ban kar
+    aata hai.
+  - Base URL na hone wala check try se pehle hai, isliye uski apni error waise
+    hi rehti hai.
+  - 95 tests pass hain aur tsc -b saaf hai. Plan mein row "Done" hai, think.md
+    mein F-71 hai, aur F-70 mein 735cc15 ka hash jod diya.
+
+  2. Docs: a42eb90 (docs: ignore an older page that answers after a newer one)
+  - AbortError wali line nahi likhi.
+  - frontend-design.md 6 (Paging) mein likha: purani request ka jawab nayi
+    request ke baad aaye, to useEventsPage aur My Bookings use ignore karenge.
+    Ye useEffect cleanup mein ignore flag se hoga, request abort nahi hogi.
+  - Test plan ke Dashboard (11) aur My Bookings (14) sections mein ek-ek row
+    hai. Section 10 ki test mapping mein bhi dono rows jodi. think.md mein ye
+    F-72 hai.
+
+  3. UNKNOWN_ERROR RED: 594c366 (test: add failing test for UNKNOWN_ERROR from
+  an error body not in the error format)
+  - Ye ek parametrized test hai. Dono case mein status 502 hai, aur test
+    ApiError maangta hai jisme status: 502 aur code: 'UNKNOWN_ERROR' ho.
+  - Fail hone ki wajah:
+    - JSON jo format mein nahi hai ({ detail: 'Bad Gateway' }): TypeError: 
+      Cannot read properties of undefined
+    - HTML text: SyntaxError: Unexpected token '<'. Yahan NETWORK_ERROR nahi
+      aaya, yaani try sirf fetch ke around hi hai.
+
+  GREEN mein ye karunga: jab response.ok false ho, to body ko parse karne ki
+  koshish karunga. Agar body JSON nahi hai, ya usme error.code aur error.message
+  string nahi hain, to new ApiError(status, 'UNKNOWN_ERROR', …) throw hoga. try
+  sirf parse ke around rahega. Tab body ka type any se unknown ho jayega.
+
+  Sudhaar: agar VITE_API_BASE_URL galti se frontend ke address par ho, to Vite
+  index.html 200 status ke saath dega. Tab success wala response.json()
+  SyntaxError dega, ApiError nahi, aur page par general message bhi nahi aayega.
+  Salah: 2xx par body JSON na ho to wo bhi UNKNOWN_ERROR ho, status ke saath.
+  Iske liye isi section mein ek nayi row aur apna test chahiye, kyunki ye alag
+  niyam hai: error body ka nahi, success body ka. Haan bolo to row is GREEN ke
+  baad jodunga.
+
+  GREEN ke liye "go".
+
+✻ Churned for 1m 3s · done 4:02 PM
+
+❯ go GREEN ke liye. 2xx par non-JSON body wali row haan, is GREEN ke baad jod   
+  do, apne test ke saath. Wajah mein captive portal bhi likhna: Wi-Fi login     
+  page 200 ke saath HTML deta hai, sirf galat base URL wala case nahi hai.      
+
+● Bash(git status --short; ls .git | grep -iE "merge|rebase|cherry"; python3 -
+      <<'EOF'
+      p='frontend/src/api/client.ts'; s=open(p).read()…)
+  ⎿  ?? prompts/Step-5-Frontend/2026-12-12-154639-frontend-ab-alag-clone-me
+     in-hai-cdev-git-yah.txt
+      Test Files  6 passed (6)
+     … +2 lines (ctrl+o to expand)
+  ⎿  Updated frontend/src/api/client.ts +34 -4
+      52    }
+      53    // 204 has no body, so there is nothing to parse (logout, del
+          ete).
+      54    if (response.status === 204) return undefined as T
+      55 -  const body = await response.json()                           
+      56 -  // Every API error has the format { error: { code, message } 
+         -} (api.md).                                                    
+      57 -  if (!response.ok) throw new ApiError(response.status, body.er
+         -ror.code, body.error.message)                                  
+      58 -  return body as T                                             
+      55 +  if (!response.ok) throw await errorFrom(response)            
+      56 +  return response.json() as Promise<T>                         
+      57  }
+      58 +                                                               
+      59 +interface ErrorBody {                                          
+      60 +  error: { code: string; message: string }                     
+      61 +}                                                              
+      62 +                                                               
+      63 +// The API's error format (api.md). A proxy or gateway can answ
+         +er in another one.                                             
+      64 +function isErrorBody(body: unknown): body is ErrorBody {       
+      65 +  if (typeof body !== 'object' || body === null || !('error' in
+         + body)) return false                                           
+      66 +  const { error } = body                                       
+      67 +  return (                                                     
+      68 +    typeof error === 'object' &&                               
+      69 +    error !== null &&                                          
+      70 +    'code' in error &&                                         
+      71 +    typeof error.code === 'string' &&                          
+      72 +    'message' in error &&                                      
+      73 +    typeof error.message === 'string'                          
+      74 +  )                                                            
+      75 +}                                                              
+      76 +                                                               
+      77 +// Any error body not in the API's format, such as a proxy's HT
+         +ML 502, is UNKNOWN_ERROR. The                                  
+      78 +// status is kept, so a later log can say what came back.      
+      79 +async function errorFrom(response: Response): Promise<ApiError>
+         + {                                                             
+      80 +  let body: unknown                                            
+      81 +  // Only reading the body is inside the try: a body that is no
+         +t JSON is expected here.                                       
+      82 +  try {                                                        
+      83 +    body = await response.json()                               
+      84 +  } catch {                                                    
+      85 +    body = undefined                                           
+      86 +  }                                                            
+      87 +  if (isErrorBody(body)) return new ApiError(response.status, b
+         +ody.error.code, body.error.message)                            
+     … +2 lines (ctrl+o to expand)
+
+● 97 tests pass and tsc -b is clean. PLAN.md no longer shows as deleted, so
+  Parth seems to have handled it. I'm not touching it. Now the docs and the
+  GREEN commit.
+
+● Bash(cd /c/dev/event-ticket-frontend && git log --oneline -3 -- PLAN.md;
+      python3 - <<'EOF'
+      p='docs/test-plan.md'; s=open(p).read()…)
+  ⎿  5a3c01e feat: Update documentation and .gitignore for improved clarity
+      and organization, Step 1 Done
+      M docs/test-plan.md
+     … +6 lines (ctrl+o to expand)
+  ⎿  Updated docs/test-plan.md +1 -1
+      471  | Throws ApiError with status, code and message from the error
+            body | NFR-UX-03 | Done |
+      472  | Sends the method and a JSON body with Content-Type: applicat
+           ion/json, and keeps Authorization (the test books with a token
+           : POST /events/7/book with { tickets: 2 }, sent as a number) |
+            Setup, FR-AUTH-06, FR-BOOK-01 | Done |
+      473  | A network failure throws NETWORK_ERROR | NFR-UX-03 | Done |
+      474 -| An error body not in the error format throws UNKNOWN_ERROR a
+          -nd keeps the status (502 with JSON of another shape, and 502 w
+          -ith text that is not JSON) | NFR-UX-03 | |                    
+      474 +| An error body not in the error format throws UNKNOWN_ERROR a
+          +nd keeps the status (502 with JSON of another shape, and 502 w
+          +ith text that is not JSON) | NFR-UX-03 | Done |               
+      475  | Never writes the token or request body to the console | NFR-
+           SEC-07 | |
+      476 
+      477  ### 5. errorMessages (Now)
+  ⎿  Updated docs/think.md +2 -1
+      1225  - **F-65.** 204 test: `fetch` returns `new Response(null, { s
+            tatus: 204 })`, and `apiRequest("/auth/logout")` resolves to
+            `undefined`. RED in `655d0bb` (test: add failing test for ret
+            urning nothing for 204), which rejected with "SyntaxError: Un
+            expected end of JSON input", the reason Parth asked for. GREE
+            N: `apiRequest` returns `undefined` for status 204 before rea
+            ding the body. *Why:* `stubFetch` now takes a whole `Response
+            ` and returns a clone on each call, as Parth decided, because
+             `Response.json` cannot make a 204 and a body can be read onl
+            y once.
+      1226  - **F-67.** ApiError test: `fetch` returns 409 `{ error: { co
+            de: 'NOT_ENOUGH_SEATS', message: 'Only 3 seats are available.
+            ' } }` (api.md's example), and `apiRequest("/events/7/book")`
+             rejects with an `ApiError` with status 409, that code and th
+            at message. RED in `14fbb51` (test: add failing test for thro
+            wing ApiError from the error body), which resolved with the e
+            rror body instead: `expected { error: { …(2) } } to be an ins
+            tance of ApiError`. The RED commit also added `src/api/errors
+            .ts` with only the class (`status`, `code`, `message`, `name
+            = 'ApiError'`), so the test failed on the behaviour and not o
+            n a missing import. GREEN in `f29a85a` (feat: throw ApiError
+            from the error body): after the 204 check, `apiRequest` reads
+             the body and, when `response.ok` is false, throws `new ApiEr
+            ror(status, body.error.code, body.error.message)`. *Why:* a b
+            ody not in the error format is the UNKNOWN_ERROR row, so it i
+            s not handled here.
+      1227  - **F-70.** Method and body test (F-66): with the token `abc.
+            def.ghi`, `apiRequest('/events/7/book', { method: 'POST', bod
+            y: { tickets: 2 } })` sends method `POST`, body `'{"tickets":
+            2}'`, `Content-Type: application/json` and `Authorization: Be
+            arer abc.def.ghi`. RED in `3b982f6` (test: add failing test f
+            or sending the method and a JSON body), which failed with `ex
+            pected undefined to be 'POST'`. GREEN in `735cc15` (feat: sen
+            d the method and a JSON body with Content-Type): `RequestOpti
+            ons` gets `method` (only the five methods api.md uses; left o
+            ut means GET) and `body` (`unknown`, sent with `JSON.stringif
+            y`). `Content-Type` is added to the headers next to `Authoriz
+            ation`, and only when there is a body. *Why:* as Parth decide
+            d, `Content-Type` describes the body, so a GET or DELETE does
+             not send it; no separate test pins this, and the code commen
+            t gives the reason. Comparing the body as the exact string ch
+            ecks that `tickets` goes as a number, not `"2"`. `tsc -b` fai
+            led on the RED commit, because `RequestOptions` had no `metho
+            d` or `body`; Vitest does not type-check, so the test still f
+            ailed on the behaviour.
+      1228 -- **F-71.** Network failure test: `fetch` rejects with `TypeE
+           -rror('Failed to fetch')`, and `apiRequest('/events')` rejects
+           - with an `ApiError` with status 0 and code `NETWORK_ERROR`. R
+           -ED in `17c1b8d` (test: add failing test for NETWORK_ERROR whe
+           -n the server cannot be reached), which got the `TypeError` it
+           -self: `expected TypeError: Failed to fetch to be an instance 
+           -of ApiError`. GREEN: the try/catch holds only the `fetch` cal
+           -l and throws `new ApiError(0, 'NETWORK_ERROR', 'The server co
+           -uld not be reached.')`. *Why:* status 0 because the server se
+           -nt nothing (Parth agreed). Only `fetch` is inside the try, as
+           - Parth asked, so an unreadable body or a bug in our code neve
+           -r becomes `NETWORK_ERROR`; the UNKNOWN_ERROR test's non-JSON 
+           -case will check this. The message is not tested, because peop
+           -le see the `errorMessages` text. A CORS block also reaches he
+           -re as a `TypeError`, and the browser gives no more detail. Th
+           -e missing base URL check stays before the try, so it keeps it
+           -s own error.                                                 
+      1228 +- **F-71.** Network failure test: `fetch` rejects with `TypeE
+           +rror('Failed to fetch')`, and `apiRequest('/events')` rejects
+           + with an `ApiError` with status 0 and code `NETWORK_ERROR`. R
+           +ED in `17c1b8d` (test: add failing test for NETWORK_ERROR whe
+           +n the server cannot be reached), which got the `TypeError` it
+           +self: `expected TypeError: Failed to fetch to be an instance 
+           +of ApiError`. GREEN in `75da96d` (feat: throw NETWORK_ERROR w
+           +hen the server cannot be reached): the try/catch holds only t
+           +he `fetch` call and throws `new ApiError(0, 'NETWORK_ERROR', 
+           +'The server could not be reached.')`. *Why:* status 0 because
+           + the server sent nothing (Parth agreed). Only `fetch` is insi
+           +de the try, as Parth asked, so an unreadable body or a bug in
+           + our code never becomes `NETWORK_ERROR`; the UNKNOWN_ERROR te
+           +st's non-JSON case will check this. The message is not tested
+           +, because people see the `errorMessages` text. A CORS block a
+           +lso reaches here as a `TypeError`, and the browser gives no m
+           +ore detail. The missing base URL check stays before the try, 
+           +so it keeps its own error.                                   
+      1229 +- **F-73.** UNKNOWN_ERROR test (F-69), parametrized: a 502 wi
+           +th `{ detail: 'Bad Gateway' }`, and a 502 with `<html>502 Bad
+           + Gateway</html>`, each give an `ApiError` with status 502 and
+           + code `UNKNOWN_ERROR`. RED in `594c366` (test: add failing te
+           +st for UNKNOWN_ERROR from an error body not in the error form
+           +at): the first got `TypeError: Cannot read properties of unde
+           +fined`, the second `SyntaxError: Unexpected token '<'`, which
+           + also showed that the `fetch` try/catch does not catch body e
+           +rrors. GREEN: when `response.ok` is false, `errorFrom(respons
+           +e)` reads the body as `unknown` inside its own try, and `isEr
+           +rorBody` checks that `error.code` and `error.message` are str
+           +ings. If they are, the `ApiError` takes them; if not, the cod
+           +e is `UNKNOWN_ERROR` with the status kept. The success path i
+           +s `response.json()` again. *Why:* each try holds only the cal
+           +l that may fail for an expected reason, so a bug in `isErrorB
+           +ody` is not hidden. A type guard instead of a schema library 
+           +(no new library without asking).                             
+      1230 
+      1231  **Frontend mistakes**
+      1232 
+
+● Ab 2xx non-JSON wali row aur uska decision (F-74) docs mein.
+
+● Bash(python3 - <<'EOF'
+      p='docs/test-plan.md'; s=open(p).read()…)
+  ⎿   M docs/frontend-design.md
+      M docs/test-plan.md
+      M docs/think.md
+     … +9 lines (ctrl+o to expand)
+  ⎿  Updated docs/test-plan.md +1
+      472  | Sends the method and a JSON body with Content-Type: applicat
+           ion/json, and keeps Authorization (the test books with a token
+           : POST /events/7/book with { tickets: 2 }, sent as a number) |
+            Setup, FR-AUTH-06, FR-BOOK-01 | Done |
+      473  | A network failure throws NETWORK_ERROR | NFR-UX-03 | Done |
+      474  | An error body not in the error format throws UNKNOWN_ERROR a
+           nd keeps the status (502 with JSON of another shape, and 502 w
+           ith text that is not JSON) | NFR-UX-03 | Done |
+      475 +| A success body that is not JSON throws UNKNOWN_ERROR and kee
+          +ps the status (200 with an HTML page) | NFR-UX-03 | |         
+      476  | Never writes the token or request body to the console | NFR-
+           SEC-07 | |
+      477 
+      478  ### 5. errorMessages (Now)
+  ⎿  Updated docs/frontend-design.md +1 -1
+      453  3. Sends the method, and a body as JSON with `Content-Type: ap
+           plication/json`, next to `Authorization`. Reads JSON. Leaves o
+           ut empty query values, because the API rejects an empty `limit
+           ` or `offset`, and an empty filter means "no filter".
+      454  4. On success, returns the parsed body, or nothing for 204.
+      455  5. On failure, throws an `ApiError` with `status`, `code` and
+           `message`, taken from `{ error: { code, message } }`.
+      456 -6. If the server cannot be reached, throws an `ApiError` with 
+          -the client-only code `NETWORK_ERROR`. If the body is not in th
+          -e error format (such as a 500 from a proxy), the code is `UNKN
+          -OWN_ERROR`.                                                   
+      456 +6. If the server cannot be reached, throws an `ApiError` with 
+          +the client-only code `NETWORK_ERROR`. If the body is not in th
+          +e error format (such as a 500 from a proxy), the code is `UNKN
+          +OWN_ERROR`. A success answer whose body is not JSON (a Wi-Fi l
+          +ogin page, or a base URL that points at the frontend) is `UNKN
+          +OWN_ERROR` too, with its status.                              
+      457  7. From Step 6, sends `credentials: "include"` on `/auth/*` ca
+           lls so the refresh cookie goes with them (Q9).
+      458 
+      459  ### Where the token lives
+  ⎿  Updated docs/think.md +1
+      1186  | F-68 | Merging `origin/main`: in `frontend-design.md`, wher
+            e the two sides changed different things, both are kept; wher
+            e they say the same thing differently, Claude stops and asks
+            Parth. The other files keep the rule in F-25. Written in `fro
+            ntend/CLAUDE.md`, Git | Decided by Parth (2026-12-12), for ev
+            ery merge, after his accidental merge of `aa1e755`. Changes f
+            rom `main` in that file come from backend decisions (such as
+            decision 121), so keeping only the frontend side would lose t
+            hem. The first case is the Seats to add row: "1,00,000" (F-64
+            ) against "100,000" is the same thing said differently, so Cl
+            aude will ask, while decision 121's new sentence is kept |
+      1187  | F-69 | The UNKNOWN_ERROR row is renamed and parametrized: a
+            n error body not in the error format throws `UNKNOWN_ERROR` a
+            nd keeps the status, for 502 with JSON of another shape and 5
+            02 with text that is not JSON | Decided by Parth (2026-12-12)
+            , improvement 1 after `f29a85a` (feat: throw ApiError from th
+            e error body). Today the first gives a `TypeError` on `body.e
+            rror.code` and the second a `SyntaxError` from `response.json
+            ()`. Both break the same rule, so one parametrized test. Keep
+            ing the status lets a later log say what the server or proxy
+            sent |
+      1188  | F-72 | On the dashboard and My Bookings, only the newest re
+            quest's answer is shown. `useEventsPage` and My Bookings' pag
+            e load set an `ignore` flag in the `useEffect` cleanup, so an
+             older answer that arrives after a newer request is dropped.
+            Requests are not aborted. Written in `frontend-design.md` 6 (
+            Paging); one test row each in the Dashboard and My Bookings s
+            ections of the test plan | Decided by Parth (2026-12-12) afte
+            r the NETWORK_ERROR GREEN. Claude had suggested a line saying
+             an `AbortError` must not become `NETWORK_ERROR`; Parth said
+            no, because aborting is not planned. The real risk is the one
+             aborting would have solved: with a slow network, Next then N
+            ext again, or a new search, could show an older page last. Th
+            e flag solves it without aborting, so the client needs no cha
+            nge |
+      1189 +| F-74 | A new row in "4. API client", after the UNKNOWN_ERRO
+           +R row: a success body that is not JSON throws `UNKNOWN_ERROR`
+           + and keeps the status (200 with an HTML page). Its own test, 
+           +because it is a different rule from the error body one. Writt
+           +en in `frontend-design.md` 5, point 6 | Decided by Parth (202
+           +6-12-12) after the UNKNOWN_ERROR RED, from Claude's improveme
+           +nt. Today `response.json()` on such a body gives a raw `Synta
+           +xError`, so a page shows no general message. Two real causes:
+           + a captive portal (a Wi-Fi login page answers 200 with HTML b
+           +efore the person has logged in to the network), and a `VITE_A
+           +PI_BASE_URL` that points at the frontend, where Vite answers 
+           +200 with `index.html` |                                      
+      1190 
+      1191  ### Frontend test log
+      1192 
+
+● UNKNOWN_ERROR ka GREEN aur 2xx non-JSON wali row, dono commit ho gaye. Ab main
+  ruka hoon. Saare 97 tests pass hain aur npx tsc -b saaf hai.
+
+  GREEN: ad62044 (feat: throw UNKNOWN_ERROR for an error body not in the error
+  format)
+  - Jab response.ok false ho, to errorFrom(response) body ko unknown ke roop
+    mein padhta hai. Padhne wale hisse ka apna chhota try hai.
+  - isErrorBody dekhta hai ki error.code aur error.message dono string hain.
+    Hain to ApiError wahi leta hai. Nahi hain to code UNKNOWN_ERROR hota hai aur
+    status 502 wahi rehta hai.
+  - Har try sirf us call ko gherta hai jo kisi jaani-pehchani wajah se fail ho
+    sakti hai. Isliye isErrorBody mein bug ho to wo chhupega nahi.
+  - Success par phir se seedha response.json() chalta hai. Agli row isi ko
+    badlegi.
+  - Docs: plan mein row "Done" hai, think.md mein F-73 hai, aur F-71 mein
+    75da96d ka hash jod diya.
+
+  Docs: b2c3e2d (docs: add the row for a success body that is not JSON)
+  - Nayi row UNKNOWN_ERROR wali row ke baad hai: "A success body that is not
+    JSON throws UNKNOWN_ERROR and keeps the status (200 with an HTML page)".
+  - think.md mein F-74 hai. Wajah mein dono case likhe: captive portal (Wi-Fi
+    login page 200 ke saath HTML deta hai), aur aisa base URL jo frontend par
+    point kare. frontend-design.md 5, point 6 mein bhi ek line jodi.
+
+  PLAN.md ab working tree mein deleted nahi dikh raha, lagta hai aapne wapas
+  rakh di. Maine use nahi chhua.
+
+  Agla, F-74 RED: fetch <html>Log in to the Wi-Fi</html> deta hai, status 200
+  aur Content-Type: text/html ke saath. Test check karega ki apiRequest ApiError
+  deta hai, jisme status: 200 aur code: 'UNKNOWN_ERROR' ho. Abhi SyntaxError
+  aana chahiye.
+
+  Sudhaar: koi naya nahi.
+
+  RED ke liye "go".
+
+✻ Cogitated for 1m 1s · done 4:03 PM
+
+※ recap: We're finishing the "4. API client" test section on the frontend branch, one TDD step at a time. Next is the RED for a 200 response with an HTML body throwing UNKNOWN_ERROR, and it's waiting for your "go". (turn off recaps in /config)
+
+❯ go. GREEN mein Content-Type header par faisla mat lena, sirf JSON parse fail  
+  hona hi signal ho.                                                            
+
+● Bash(git status --short; ls .git | grep -iE "merge|rebase|cherry"; cd frontend
+      && cat >> src/api/client.test.ts <<'EOF'…)
+  ⎿  ?? prompts/Step-5-Frontend/2026-12-12-154639-frontend-ab-alag-clone-me
+     in-hai-cdev-git-yah.txt
+        × apiRequest with a success body that is not JSON throws UNKNOWN_ER
+     … +5 lines (ctrl+o to expand)
+  ⎿  Updated frontend/src/api/client.test.ts +10
+      141    expect(error).toBeInstanceOf(ApiError)
+      142    expect(error).toMatchObject({ status: 502, code: 'UNKNOWN_ER
+           ROR' })
+      143  })
+      144 +                                                              
+      145 +test('apiRequest with a success body that is not JSON throws U
+          +NKNOWN_ERROR and keeps the status', async () => {             
+      146 +  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')      
+      147 +  stubFetch(new Response('<html>Log in to the Wi-Fi</html>', {
+          + status: 200, headers: { 'Content-Type': 'text/html' } }))    
+      148 +                                                              
+      149 +  const error = await apiRequest('/events').catch((caught: unk
+          +nown) => caught)                                              
+      150 +                                                              
+      151 +  expect(error).toBeInstanceOf(ApiError)                      
+      152 +  expect(error).toMatchObject({ status: 200, code: 'UNKNOWN_ER
+          +ROR' })                                                       
+      153 +})                                                            
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● F-74 ka RED commit ho gaya. Ab main ruka hoon.
+
+  Commit: f81d762 (test: add failing test for UNKNOWN_ERROR from a success body
+  that is not JSON)
+
+  Test: fetch <html>Log in to the Wi-Fi</html> deta hai, status 200 aur
+  Content-Type: text/html ke saath. Test check karta hai ki apiRequest ApiError
+  deta hai, jisme status: 200 aur code: 'UNKNOWN_ERROR' ho.
+
+  Fail hone ki wajah: expected SyntaxError: Unexpected token '<', "<html… to be 
+  an instance of ApiError. Abhi success wala response.json() bina pakde fail ho
+  jata hai.
+
+  GREEN mein ye karunga: success par response.json() ka apna try hoga. Parse
+  fail hua to new ApiError(response.status, 'UNKNOWN_ERROR', …) throw hoga.
+  Content-Type header ko bilkul nahi dekhunga: sirf parse ka fail hona hi signal
+  hai, jaisa aapne kaha. Test mein text/html sirf asli captive portal jaisa
+  dikhne ke liye hai.
+
+  Sudhaar: koi naya nahi. Captive portal aksar pehle 302 deta hai, par fetch
+  redirect follow karke 200 wala HTML hi deta hai, to wo case bhi isi test mein
+  aa jata hai.
+
+  GREEN ke liye "go".
+
+✻ Crunched for 21s · done 4:08 PM
