@@ -150,3 +150,29 @@ def test_update_started_event_checks_start_before_code(client):
 
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "EVENT_STARTED"
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("code", "A" * 51),
+        ("name", "A" * 201),
+        ("venue", "A" * 201),
+        ("price", "100000000.00"),
+        ("price", "10.001"),
+    ],
+    ids=["code_51", "name_201", "venue_201", "price_over_maximum", "price_three_decimals"],
+)
+def test_update_event_rejects_values_over_limits(client, field, value):
+    event_id = save_event()
+    token = token_for_role(client, "admin")
+
+    response = client.put(
+        f"{EVENTS_URL}/{event_id}",
+        json=update_details(**{field: value}),
+        headers=auth_header(token),
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert saved_event(event_id).name == "Rock Night"

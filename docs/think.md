@@ -796,6 +796,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_update_event_rejects_past_start`: passed at once, because the update schema has the start time check. On a copy whose check never raised, it failed with `200 == 422`.
 - `test_update_event_rejects_started_event`: RED `200 == 409` in `e0e1167` (test: add failing test for updating an event that has started). GREEN in `0d782a6` (feat: reject updating an event that has started): `EventStarted` (409 `EVENT_STARTED`) in `errors.py`, and the service refuses an event whose `starts_at` is now or earlier. The check runs after the row lock, so the start time cannot change while it runs.
 - `test_update_started_event_checks_start_before_code`: passed at once. On a copy that checked the start after saving the code, it failed with `'EVENT_CODE_TAKEN' == 'EVENT_STARTED'`. On the same copy `test_update_event_rejects_started_event` failed too (`200 == 409`), because the check then read the new start time. So that test also makes sure the check uses the saved start.
+- `test_update_event_rejects_values_over_limits` (code 51, name 201, venue 201, price over the maximum, three decimals): passed at once, because the update schema has the limits. On a copy with every limit one step higher, all five failed: four with the database's own errors (`StringDataRightTruncation`, `NumericValueOutOfRange`), which would be a 500, and three decimals with `200 == 422`, because `NUMERIC(10,2)` rounds it without an error.
 <!-- end of decision 100 -->
 
 ## Mistakes and corrections
