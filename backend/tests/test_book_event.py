@@ -2,10 +2,12 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from app.database import SessionLocal
 from app.models import Booking, User
+from app.repositories import bookings
 from tests.helpers import (
     EVENTS_URL,
     auth_header,
@@ -252,3 +254,19 @@ def test_user_can_book_same_event_twice(client):
     assert first.json()["id"] != second.json()["id"]
     assert (first.json()["tickets"], second.json()["tickets"]) == (2, 3)
     assert saved_event(event_id).seats_available == 5
+
+
+def test_failed_booking_rolls_back_seats(api, clean_database, monkeypatch):
+    def fail(*args):
+        raise RuntimeError("saving the booking failed")
+
+    monkeypatch.setattr(bookings, "add_booking", fail)
+    # By default the test client raises the server's exception instead of returning the 500.
+    client = TestClient(api, raise_server_exceptions=False)
+    event_id = save_event(seats_available=10)
+    token = token_for_role(client, "user")
+
+    response = client.post(book_url(event_id), json={"tickets": 2}, headers=auth_header(token))
+
+    assert response.status_code == 500
+    assert saved_event(event_id).seats_available == 10
