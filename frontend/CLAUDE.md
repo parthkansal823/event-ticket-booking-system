@@ -17,7 +17,8 @@ Read first:
   branches merge cleanly:
   - `docs/think.md`: add frontend decisions only in the "Frontend decisions" section
     at the end of the file (create it if missing), numbered F-1, F-2, ... Never
-    change the backend's numbered decisions. Mistakes go in the same section.
+    change the backend's numbered decisions. Mistakes, Claude's and Parth's, go in
+    the "Frontend mistakes" table at the end of the file (F-63).
   - `docs/test-plan.md`: change only Step 5 rows (status, names, new frontend tests).
   - `docs/frontend-design.md`: yours; keep it matching the code.
   - `docs/api.md`, `docs/requirements.md`, `docs/DBdesign.md`: the API contract.
@@ -55,6 +56,10 @@ Extras (sort, the 30-second clock, filters in the URL) come last, only when aske
   found, say so in one line.
 - Also stop and ask for: a design question, docs that disagree, a change that alters
   behaviour or docs, or an unexpected failure.
+- When Parth is wrong (a fact, a doc, or a request built on a wrong assumption), say
+  so plainly in the reply, with the proof, before acting on it (F-63). Add a "Parth"
+  row to Frontend mistakes in think.md, unless he asks to leave it out. Record
+  Claude's own mistakes there too, except ones caught before the commit.
 - At the end of each section, give a short summary: tests, commits, decisions, what is left.
 - Record every test like the backend does: mark it "Done" in the test plan, and write
   in think.md, Frontend test log (F-50), the RED reason, the commit hashes and subjects,
