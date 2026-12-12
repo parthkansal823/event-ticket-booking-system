@@ -51,7 +51,8 @@ Cookie settings: `HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age=86400`, plu
 
 - Every request with a body uses `Content-Type: application/json`.
 - Every protected request sends `Authorization: Bearer <access_token>`. The examples write it as `Authorization: Bearer eyJ...`.
-- IDs, times and tokens in the examples are made up. Code and tests rely only on `code`. Error `message` texts are for people and may change, but the examples show the texts the API sends today. The frontend shows its own texts for each code (frontend-design.md), not these.
+- IDs, times and tokens in the examples are made up. Code and tests rely only on `code`. Error `message` texts are for people and may change, but the examples show the texts the API sends today.
+- The frontend never reads `message` to decide anything. It shows its own text for each code, and adds the server's `message` only for `VALIDATION_ERROR` (which field failed) and `NOT_ENOUGH_SEATS` (how many seats are left), as frontend-design.md says.
 - Examples for parts not built yet show the planned answer: cancelling, deleting an event with bookings, refresh and logout.
 
 ## Auth

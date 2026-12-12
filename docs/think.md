@@ -1076,6 +1076,11 @@ Each test, with its commit and how it was shown to fail:
 - `test_my_bookings_offset_past_total_is_empty` (decision 119): RED in `fc96772` (test: add failing test for My Bookings with an offset too large for the database), GREEN in `005cc64` (fix: give an empty My Bookings page for any offset past the total): the `past_total` case passed, and `2**63` failed with `bigint out of range`, a 500. GREEN: `my_bookings` counts first and asks for the page only when `offset < total`, as `upcoming_page` does for events.
 - `test_my_bookings_rejects_root`: passed at once, through `require_member`. On a copy whose My Bookings route took any logged-in user it failed with `200 == 403`. (This commit also writes the GREEN hash of the offset fix into think.md.)
 - `test_my_bookings_rejects_missing_token`: passed at once. The test saves a user with a booking first, so its copy fails for the right reason (the book section's copy once failed only because no user existed). On a copy whose route took the first user in the database without a token it failed with `200 == 401`.
+- **Section findings, Parth's answers:**
+  - The comment on skipping a page past the end sat above `sort` in `upcoming_page`; moved above the check in `8d50ec9` (refactor: put the past-the-end comment above the check it explains). Agreed.
+  - "Count first, then the page" is in two places, `upcoming_page` and `my_bookings`. No shared helper yet: two places, both tested. Agreed.
+  - One full run took 64 s; the rerun took 36.56 s, with the same slowest tests, so it was the machine. Agreed.
+- **Count and page can disagree (accepted, not fixed):** `my_bookings` and `upcoming_page` both count in one statement and read the page in another. A booking or event saved or removed in between can make `total` differ by one from what the page holds, for example an empty page with `total` above 0. The frontend already handles that case: an empty page with `total` above 0 loads the last page that has items (frontend-design.md). Parth: do not fix it with `count(*) OVER ()` in the page query, because a page past the end has no rows, so it would lose `total` exactly when the frontend needs it.
 <!-- end of decision 119 -->
 
 ### 120. Examples in api.md
@@ -1102,6 +1107,7 @@ Each test, with its commit and how it was shown to fail:
   - The search example explains `%2B`.
   - An `HTTP_ERROR` example.
   - A heading, "Which error comes first", for the error order.
+- **Parth's correction:** the first wording said the frontend shows its own texts, not the API's. In fact it adds the server's `message` for `VALIDATION_ERROR` and `NOT_ENOUGH_SEATS`; the line now says so.
 - **Not changed:** the code's messages. Messages are for people and may change; the frontend maps codes to its own texts, so the API texts do not need to match them.
 
 ## Mistakes and corrections
