@@ -398,7 +398,7 @@ The server checks `EVENT_STARTED` before `EVENT_CODE_TAKEN` (api.md error order)
 
 | Field | Input | Limit (api.md) | Client check |
 |---|---|---|---|
-| Seats to add | number | 1 to 100000, and the new total at most 100000 (FR-EVT-14, FR-EVT-22) | Whole number, at least 1, at most `100000 − seats_available`. Message: "The total cannot be more than 1,00,000 seats." |
+| Seats to add | number | 1 to 100000, and the new total at most 100000 (FR-EVT-14, FR-EVT-22) | Whole number, at least 1, at most `100000 − seats_available`. Message: "An event can have at most 1,00,000 seats, including booked ones." (F-76) |
 
 The dialog shows the new total as the number changes: "New total: 170 seats."
 
@@ -409,7 +409,7 @@ Add seats is disabled on a started event (FR-EVT-21) and when the event already 
 | Error | Message |
 |---|---|
 | 409 `EVENT_STARTED` | "This event has started, so seats can no longer be added." |
-| 409 `SEATS_LIMIT_EXCEEDED` | The default from `errorMessages`: "The total cannot be more than 1,00,000 seats.", the same text as the client check above (F-64) |
+| 409 `SEATS_LIMIT_EXCEEDED` | The default from `errorMessages`: "An event can have at most 1,00,000 seats, including booked ones.", the same text as the client check above (F-64, F-76) |
 
 ### 4.7 Root user management (`/users`)
 
@@ -498,7 +498,7 @@ The message shown depends on `error.code`, not on the status (think.md decision 
 | `EVENT_CODE_TAKEN` | Another event already uses this code. |
 | `NOT_ENOUGH_SEATS` | There are not enough seats left for that many tickets. |
 | `EVENT_STARTED` | This event has already started, so this is no longer possible. |
-| `SEATS_LIMIT_EXCEEDED` | The total cannot be more than 1,00,000 seats. (built with `formatCount(SEATS_MAX)`, like the client check) |
+| `SEATS_LIMIT_EXCEEDED` | An event can have at most 1,00,000 seats, including booked ones. (built with `formatCount(SEATS_MAX)`, like the client check) |
 | `ALREADY_CANCELLED` | This booking was already cancelled. |
 | `EVENT_HAS_BOOKINGS` | This event has bookings, so it cannot be deleted. |
 | `ROOT_ROLE_LOCKED` | The root account's role cannot be changed. |
