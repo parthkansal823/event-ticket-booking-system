@@ -160,3 +160,23 @@ def test_booking_all_remaining_seats(client):
 
     assert response.status_code == 201, response.json()
     assert saved_event(event_id).seats_available == 0
+
+
+@pytest.mark.parametrize(
+    ("seats", "message"),
+    [
+        (5, "Only 5 seats are available."),
+        (1, "Only 1 seat is available."),
+        (0, "No seats are left."),
+    ],
+)
+def test_not_enough_seats_message_gives_seats_left(client, seats, message):
+    event_id = save_event(seats_available=seats)
+    token = token_for_role(client, "user")
+
+    response = client.post(
+        book_url(event_id), json={"tickets": seats + 1}, headers=auth_header(token)
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"]["message"] == message
