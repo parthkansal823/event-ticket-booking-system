@@ -230,3 +230,16 @@ def test_search_rejects_missing_token(client):
 
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "INVALID_TOKEN"
+
+
+def test_reversed_range_message_names_the_query(client):
+    token = token_for_role(client, "user")
+
+    response = client.get(
+        SEARCH_URL,
+        params={"price_min": "2000.00", "price_max": "1000.00"},
+        headers=auth_header(token),
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["message"] == "query: price_min must not be after price_max"
