@@ -106,8 +106,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_root_lists_users` | 200 with all users, in `id` order (root first), each with exactly id, name, email and role, so no password or hash | FR-ROLE-03, NFR-SEC-01 |
 | `test_list_users_rejects_other_roles` | 403, for user and admin | FR-ROLE-03, FR-ROLE-07 |
 | `test_list_users_rejects_missing_token` | 401 | FR-AUTH-06 |
-| `test_root_makes_user_an_admin` | 200 with role `admin` | FR-ROLE-03 |
-| `test_root_makes_admin_a_user` | 200 with role `user` | FR-ROLE-03 |
+| `test_root_changes_role` | 200 with the whole user and the new role, and a new login shows it. For user to admin and admin to user | FR-ROLE-03 |
 | `test_change_role_rejects_other_roles` | 403, for user and admin | FR-ROLE-03, FR-ROLE-07 |
 | `test_change_role_rejects_root_as_new_role` | 422 | FR-ROLE-04 |
 | `test_change_role_of_root_is_rejected` | 409 `ROOT_ROLE_LOCKED` | FR-ROLE-04 |

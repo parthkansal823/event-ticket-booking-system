@@ -602,6 +602,12 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Choice:** `ruff` is a dev dependency. `[tool.ruff]` in `pyproject.toml` sets only `line-length = 100`, the width the code already used. The rules are ruff's defaults. `AppError.headers` is now `ClassVar[dict[str, str]]`, because ruff warns about a mutable value shared by every instance (RUF012). Nothing changes it, so behaviour stays the same.
 - **Why:** The code had no linter, and small format slips (extra blank lines, one line too long) went unnoticed. Check with `uv run ruff check .` and `uv run ruff format --check .` in `backend`.
 
+### 76. One parametrized test for changing a role
+
+- **Decided by:** Parth, from Claude's suggestion.
+- **Choice:** `test_root_makes_user_an_admin` and `test_root_makes_admin_a_user` are now one test, `test_root_changes_role`, with two cases: user to admin and admin to user.
+- **Why:** Both check one rule, that root sets the role it is sent. Only the input differs, and CLAUDE.md asks for one parametrized test then. The second case passed at once, so it was checked on a copy of the code that always saved `admin`: the admin to user case failed there.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.

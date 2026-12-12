@@ -36,15 +36,17 @@ def test_list_users_rejects_missing_token(client):
     assert response.json()["error"]["code"] == "INVALID_TOKEN"
 
 
-def test_root_makes_user_an_admin(client):
+@pytest.mark.parametrize(("old_role", "new_role"), [("user", "admin"), ("admin", "user")])
+def test_root_changes_role(client, old_role, new_role):
     token = root_token(client)
-    registered = register(client)
-    assert registered.status_code == 201
-    user_id = registered.json()["id"]
+    token_for_role(client, old_role)  # Registers account() with the old role.
+    logged_in = login(client)
+    assert logged_in.status_code == 200
+    user_id = logged_in.json()["user"]["id"]
 
     response = client.patch(
         f"/api/root/users/{user_id}/role",
-        json={"role": "admin"},
+        json={"role": new_role},
         headers=auth_header(token),
     )
 
@@ -53,9 +55,9 @@ def test_root_makes_user_an_admin(client):
         "id": user_id,
         "name": "Ananya",
         "email": "ananya@example.com",
-        "role": "admin",
+        "role": new_role,
     }
     # A new login reads the role from the database, so this shows the change was saved.
     logged_in = login(client)
     assert logged_in.status_code == 200
-    assert logged_in.json()["user"]["role"] == "admin"
+    assert logged_in.json()["user"]["role"] == new_role
