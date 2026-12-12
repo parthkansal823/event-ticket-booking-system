@@ -168,3 +168,14 @@ def test_my_bookings_rejects_invalid_limit_or_offset(client, params):
 
     assert response.status_code == 422, response.json()
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_my_bookings_offset_equal_to_total_is_empty(client):
+    event_id = save_event()
+    token = token_for_role(client, "user")
+    for _ in range(3):
+        save_booking(event_id)
+
+    (page,) = get_my_pages(client, token, {"offset": 3})
+
+    assert (page["items"], page["total"], page["offset"]) == ([], 3, 3)
