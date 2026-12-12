@@ -10,9 +10,15 @@ from app.limits import PASSWORD_MAX_BYTES
 
 ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)
 
+
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+
+
 # Checked when the email is unknown, so that login takes about as long as for a known email.
 # Same cost as real hashes, and made from a random password that nobody knows.
-DUMMY_PASSWORD_HASH = bcrypt.hashpw(secrets.token_hex(16).encode(), bcrypt.gensalt()).decode()
+DUMMY_PASSWORD_HASH = hash_password(secrets.token_hex(16))
 
 
 def verify_password(password: str, password_hash: str) -> bool:

@@ -1,4 +1,3 @@
-import bcrypt
 from sqlalchemy.orm import Session
 
 from app.errors import InvalidCredentials, InvalidToken
@@ -7,20 +6,39 @@ from app.repositories import users
 from app.security import (
     DUMMY_PASSWORD_HASH,
     create_access_token,
+    hash_password,
     read_access_token,
     verify_password,
 )
 
 
+def normalize_email(email: str) -> str:
+    """Emails are stored and looked up in lowercase, so their case never matters."""
+    return email.lower()
+
+
 def register(db: Session, name: str, email: str, password: str) -> User:
-    password_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
-    user = users.add_user(db, name=name, email=email.lower(), password_hash=password_hash)
+    user = users.add_user(
+        db, name=name, email=normalize_email(email), password_hash=hash_password(password)
+    )
+    db.commit()
+    return user
+
+
+def create_root(db: Session, name: str, email: str, password: str) -> User:
+    user = users.add_user(
+        db,
+        name=name,
+        email=normalize_email(email),
+        password_hash=hash_password(password),
+        role="root",
+    )
     db.commit()
     return user
 
 
 def login(db: Session, email: str, password: str) -> tuple[str, User]:
-    user = users.get_user_by_email(db, email.lower())
+    user = users.get_user_by_email(db, normalize_email(email))
     if user is None:
         verify_password(password, DUMMY_PASSWORD_HASH)
         raise InvalidCredentials

@@ -6,8 +6,8 @@ from app.errors import EmailAlreadyRegistered
 from app.models import User
 
 
-def add_user(db: Session, name: str, email: str, password_hash: str) -> User:
-    user = User(name=name, email=email, password_hash=password_hash)
+def add_user(db: Session, name: str, email: str, password_hash: str, role: str = "user") -> User:
+    user = User(name=name, email=email, password_hash=password_hash, role=role)
     db.add(user)
     try:
         db.flush()
