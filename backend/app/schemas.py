@@ -23,6 +23,13 @@ class RegisterRequest(BaseModel):
         return password
 
 
+class LoginRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: str
+    password: str
+
+
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -30,3 +37,8 @@ class UserResponse(BaseModel):
     name: str
     email: str
     role: str
+
+
+class LoginResponse(BaseModel):
+    access_token: str
+    user: UserResponse

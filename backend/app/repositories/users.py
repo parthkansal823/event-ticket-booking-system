@@ -1,3 +1,4 @@
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -15,3 +16,7 @@ def add_user(db: Session, name: str, email: str, password_hash: str) -> User:
             raise EmailAlreadyRegistered from error
         raise
     return user
+
+
+def get_user_by_email(db: Session, email: str) -> User | None:
+    return db.scalars(select(User).where(User.email == email)).one_or_none()
