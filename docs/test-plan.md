@@ -84,6 +84,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_me_rejects_malformed_token` | 401 `INVALID_TOKEN`, for a token that is not a JWT, such as `abc` | FR-AUTH-06 |
 | `test_me_rejects_expired_token` | 401 `INVALID_TOKEN`, for a token made 16 minutes ago with the `now` argument of `create_access_token`. No waiting | FR-AUTH-06, NFR-SEC-02 |
 | `test_me_rejects_token_of_unknown_user` | 401 `INVALID_TOKEN` | FR-AUTH-06 |
+| `test_me_rejects_invalid_token` | 401 `INVALID_TOKEN` for each of: wrong secret, not a JWT, `alg: none`, no `sub`, a `sub` that is not a number, no `exp`, no `iat`. Each case first checks that the untouched token gives 200 | FR-AUTH-06, NFR-SEC-02 |
 
 ## Step 2: Root and roles
 

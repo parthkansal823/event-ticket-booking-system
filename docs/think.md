@@ -464,6 +464,57 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Why it is good:** The HTTP standard asks for this header on a 401, so other clients and tools know a bearer token is needed.
 - **Cost:** One header. Login's 401 `INVALID_CREDENTIALS` does not have it, because login does not use a token.
 
+### 56. A token must have every claim, and only HS256
+
+- **Decided by:** Parth. Claude added the missing `iat` case.
+- **Choice:** `read_access_token` accepts a token only if it is signed with HS256 and has `sub`, `exp` and `iat`, and `sub` is a number. Anything else gives 401 `INVALID_TOKEN`. All PyJWT token errors are caught through their common parent `jwt.InvalidTokenError`.
+- **Why:** Before this, a token without `exp` was accepted for ever (200), and a token without `sub`, with a `sub` like `abc`, or with `alg: none` crashed with 500.
+- **How it is tested:** one parametrized test, `test_me_rejects_invalid_token`. Each case changes one thing in an otherwise valid token, and first checks that the untouched token gives 200.
+- **Cost:** The cases `wrong_secret` and `malformed` repeat two older tests. Claude suggests removing those two in the next refactor.
+
+### 57. Frontend design agreed, except the live timer
+
+- **Decided by:** Parth, on 2026-12-12, from the questions in `docs/frontend-design.md`. Claude gave a suggestion for each; Parth took them all.
+- **Agreed:** The whole design in `docs/frontend-design.md`, including the assumptions for its other questions (Q4, Q5, Q8, Q9, Q11 to Q15).
+- **Still pending:** The live timer, `useNow`, that disables Book when an event starts while the page is open. Decide before that test is written.
+- **How it was made:** One agent wrote the design. A second agent audits it, and the findings go back to the first. Any product choice comes to Parth.
+
+### 58. The frontend uses react-router-dom
+
+- **Decided by:** Parth (Q1).
+- **Why:** The app has several pages and each role lands on a different one. React Router is the usual way to do this. Added to the stack in `CLAUDE.md`.
+
+### 59. Book and Edit are dialogs, not pages
+
+- **Decided by:** Parth (Q2).
+- **Choice:** Book, Edit, Add seats and Delete open as dialogs on the list.
+- **Other option:** Their own pages, which need a new `GET /events/{id}` so the page can load its event after a reload.
+- **Why:** The list already has every field the dialogs need, so no new endpoint.
+
+### 60. After registering, the user logs in
+
+- **Decided by:** Parth (Q3).
+- **Choice:** Register opens the login page with the email filled in.
+- **Other option:** Log in automatically. Register returns no token, so that needs a second request with the password still kept in the form.
+
+### 61. Two actions ask for confirmation
+
+- **Decided by:** Parth (Q6, Q7).
+- **Choice:** Cancelling a booking asks first, because it cannot be undone. Root removing admin rights asks first. Giving admin rights does not.
+- **Cost:** The planned test "Cancelling shows the booking as cancelled" gets one more step: confirm.
+
+### 62. Prices are shown in rupees
+
+- **Decided by:** Parth (Q10).
+- **Choice:** ₹ (INR), set in one constant in the frontend. The price is formatted from the decimal string the API sends, never through `Number`, so no value is ever rounded by floating point (NFR-DATA-04).
+- **Later:** Parth may change where this comes from later (he mentioned a CDN). For now it is a constant.
+
+### 63. Known limitation: a started event cannot be deleted from the UI
+
+- **Decided by:** Parth (C1).
+- **Problem:** FR-EVT-11 lets an admin delete a started event that has no bookings. But list and search return only upcoming events (FR-EVT-07, FR-SRCH-06), so the UI never shows a started event.
+- **Choice:** Accept it. The rule works through the API and is tested there. An admin view of past events can come later.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
@@ -488,6 +539,7 @@ What each of us got wrong, how it was found and what we changed.
 | Parth | Thought a required field also rejects an empty name | Claude ran the schema: a missing name gives 422, but `""` and `"   "` are accepted | Keep the blank name test |
 | Parth | Put the failing test and the code for blank names in one commit (`c1bfdb9`), and left the AI co-author line out of several commits | Claude read the git history | Not fixed yet. One commit per step, with the co-author line |
 | Parth | Used `localhost` in the links, which inside the sandbox means the sandbox itself | Claude checked the links | Use `host.docker.internal` |
+| Claude | Called catching `jwt.InvalidTokenError` a refactor. It changes behaviour: some tokens go from 500 to 401, and a token without `exp` was even accepted with 200 | Parth | Treated as a new rule: one parametrized test first (decision 56) |
 
 ## Still open
 
