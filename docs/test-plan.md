@@ -195,7 +195,7 @@ Done after the update event tests (decisions 99 and 101).
 | `test_delete_event_rejects_started_event` | 409 `EVENT_STARTED`, even when the event has no bookings, and the event is still there | FR-EVT-11 | Done |
 | `test_delete_event_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 | |
 | `test_delete_event_rejects_missing_token` | 401 | FR-AUTH-06 | |
-| `test_delete_unknown_event` | 404 | FR-EVT-11 | |
+| `test_delete_unknown_event` | 404 | FR-EVT-11 | Done |
 
 Deleting an event that has bookings is tested in step 4.
 
