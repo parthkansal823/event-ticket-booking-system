@@ -4,12 +4,13 @@ from decimal import Decimal
 from sqlalchemy import func, select, update
 
 from app.database import SessionLocal
-from app.models import Event, User
+from app.models import Booking, Event, User
 from app.services import auth
 
 REGISTER_URL = "/api/auth/register"
 LOGIN_URL = "/api/auth/login"
 EVENTS_URL = "/api/events"
+MY_BOOKINGS_URL = "/api/bookings/me"
 SEARCH_URL = f"{EVENTS_URL}/search"
 
 
@@ -105,6 +106,36 @@ def saved_event(event_id: int) -> Event:
     """Read an event from the database, to check what a request saved or left alone."""
     with SessionLocal() as db:
         return db.get(Event, event_id)
+
+
+def save_booking(
+    event_id: int,
+    email: str = "ananya@example.com",
+    tickets: int = 1,
+    status: str = "confirmed",
+    booked_at: datetime | None = None,
+) -> int:
+    """Save a booking straight to the database for a registered person, and return its id.
+
+    Lets a test choose the booking time and status, which the API sets by itself. Seats are not
+    changed, because tests of the booking endpoint check those.
+    """
+    with SessionLocal() as db:
+        user_id = db.scalar(select(User.id).where(User.email == email))
+        assert user_id is not None, f"register {email} first"
+        event = db.get(Event, event_id)
+        booking = Booking(
+            user_id=user_id,
+            event=event,
+            tickets=tickets,
+            total_price=event.price * tickets,
+            status=status,
+        )
+        if booked_at is not None:
+            booking.booked_at = booked_at
+        db.add(booking)
+        db.commit()
+        return booking.id
 
 
 def get_pages(client, url, *params: dict) -> list[dict]:
