@@ -3,13 +3,11 @@ import pytest
 from sqlalchemy import text
 
 from app.database import SessionLocal
+from tests.helpers import REGISTER_URL, account, register
 
 
 def test_register_returns_created_user(client):
-    response = client.post(
-        "/api/auth/register",
-        json={"name": "Ananya", "email": "ananya@example.com", "password": "secret123"},
-    )
+    response = register(client)
 
     assert response.status_code == 201
     body = response.json()
@@ -18,24 +16,13 @@ def test_register_returns_created_user(client):
 
 
 def test_register_rejects_role_in_body(client):
-    response = client.post(
-        "/api/auth/register",
-        json={
-            "name": "Ananya",
-            "email": "ananya@example.com",
-            "password": "secret123",
-            "role": "admin",
-        },
-    )
+    response = register(client, role="admin")
 
     assert response.status_code == 422
 
 
 def test_register_stores_password_as_bcrypt_hash(client):
-    response = client.post(
-        "/api/auth/register",
-        json={"name": "Ananya", "email": "ananya@example.com", "password": "secret123"},
-    )
+    response = register(client, password="secret123")
     assert response.status_code == 201
 
     with SessionLocal() as session:
@@ -46,20 +33,18 @@ def test_register_stores_password_as_bcrypt_hash(client):
 
 
 def test_register_rejects_duplicate_email(client):
-    account = {"name": "Ananya", "email": "ananya@example.com", "password": "secret123"}
-    client.post("/api/auth/register", json=account)
+    register(client)
 
-    response = client.post("/api/auth/register", json=account | {"name": "Ravi"})
+    response = register(client, name="Ravi")
 
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "EMAIL_ALREADY_REGISTERED"
 
 
 def test_register_rejects_duplicate_email_in_different_case(client):
-    account = {"name": "Ananya", "email": "ananya@example.com", "password": "secret123"}
-    client.post("/api/auth/register", json=account)
+    register(client, email="ananya@example.com")
 
-    response = client.post("/api/auth/register", json=account | {"email": "ANANYA@Example.com"})
+    response = register(client, email="ANANYA@Example.com")
 
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "EMAIL_ALREADY_REGISTERED"
@@ -67,10 +52,10 @@ def test_register_rejects_duplicate_email_in_different_case(client):
 
 @pytest.mark.parametrize("field", ["name", "email", "password"])
 def test_register_rejects_missing_field(client, field):
-    account = {"name": "Ananya", "email": "ananya@example.com", "password": "secret123"}
-    del account[field]
+    body = account()
+    del body[field]
 
-    response = client.post("/api/auth/register", json=account)
+    response = client.post(REGISTER_URL, json=body)
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
@@ -78,20 +63,14 @@ def test_register_rejects_missing_field(client, field):
 
 @pytest.mark.parametrize("name", ["", "   "])
 def test_register_rejects_blank_name(client, name):
-    response = client.post(
-        "/api/auth/register",
-        json={"name": name, "email": "ananya@example.com", "password": "secret123"},
-    )
+    response = register(client, name=name)
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
 
 
 def test_register_rejects_name_over_100_characters(client):
-    response = client.post(
-        "/api/auth/register",
-        json={"name": "a" * 101, "email": "ananya@example.com", "password": "secret123"},
-    )
+    response = register(client, name="a" * 101)
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
@@ -99,30 +78,21 @@ def test_register_rejects_name_over_100_characters(client):
 
 @pytest.mark.parametrize("email", ["", "ananya", "ananya@", "@example.com"])
 def test_register_rejects_invalid_email(client, email):
-    response = client.post(
-        "/api/auth/register",
-        json={"name": "Ananya", "email": email, "password": "secret123"},
-    )
+    response = register(client, email=email)
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
 
 
 def test_register_rejects_password_of_7_characters(client):
-    response = client.post(
-        "/api/auth/register",
-        json={"name": "Ananya", "email": "ananya@example.com", "password": "secret1"},
-    )
+    response = register(client, password="secret1")
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
 
 
 def test_register_accepts_password_of_8_characters(client):
-    response = client.post(
-        "/api/auth/register",
-        json={"name": "Ananya", "email": "ananya@example.com", "password": "secret12"},
-    )
+    response = register(client, password="secret12")
 
     assert response.status_code == 201
 
@@ -131,17 +101,14 @@ def test_register_accepts_password_of_8_characters(client):
     "password", ["a" * 73, "क" * 25], ids=["73_ascii_characters", "25_hindi_characters"]
 )
 def test_register_rejects_password_over_72_bytes(client, password):
-    response = client.post(
-        "/api/auth/register",
-        json={"name": "Ananya", "email": "ananya@example.com", "password": password},
-    )
+    response = register(client, password=password)
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
 
 
 def test_validation_error_uses_standard_error_format(client):
-    response = client.post("/api/auth/register", json={})
+    response = client.post(REGISTER_URL, json={})
 
     assert response.status_code == 422
     body = response.json()
