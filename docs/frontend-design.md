@@ -139,6 +139,8 @@ Clicking **Log out** clears the token and user from memory, clears any loaded pa
 
 The password hint says "At least 8 characters." The 72 byte rule is shown only when broken: "This password is too long."
 
+**Empty email (F-60), for when this form is built:** `validateEmail("")` gives no message, because the email field relies on the browser's `required` and `type="email"` checks. So the form must not use `noValidate`; if it does, it needs its own "Enter your email." for an empty field, with a test. The same goes for Email and Password on the login form (4.2, "Required").
+
 **API call:** `POST /auth/register` with exactly `{ name, email, password }`. Never any other field, because extra fields get 422 (think.md decision 34). The name is sent trimmed.
 
 **After success:** **Decided (decision 60):** open `/login` with the email filled in and a success alert: "Your account is ready. Please log in." The email is passed in the router's `location.state`, never in the URL, so it does not end up in browser history or server logs.
@@ -199,6 +201,10 @@ A 401 from login is never treated as an expired session.
 The panel has **Search** and **Clear filters** buttons. Filters apply when **Search** is pressed (or Enter), not on each key. This keeps requests low and makes "Searching sends the chosen filters" simple to test.
 
 Min and max price are compared as whole cents with `BigInt`, using `money.ts`, never with `Number`. If From date is after To date, or Min price is more than Max price, the form shows "The start must not be after the end." next to that range and does not send (FR-SRCH-05). Either end can be left out (FR-SRCH-04).
+
+**Order of checks (F-60), for when this form is built:**
+- Each price is checked with `isValidPrice` before `isMinPriceAfterMax` runs. `isMinPriceAfterMax` reads its inputs as cents with `BigInt`, and text like "abc" makes it throw (`SyntaxError`), which would break the page. A test types "abc" in Min price and a valid Max price, and expects the price message, not a crash.
+- An empty date field is left out before any date helper runs. `startOfLocalDay("")` and `localInputToIso("")` throw `RangeError: Invalid time value`. A test searches with both dates empty and expects no `date_from` or `date_to` in the request.
 
 On narrow screens the panel shows Name and a **Filters** button. The button opens the other fields in place, and shows how many filters are on, such as "Filters (2)".
 
