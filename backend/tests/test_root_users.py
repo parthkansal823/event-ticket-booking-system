@@ -99,3 +99,22 @@ def test_change_role_rejects_invalid_new_role(client, new_role):
     still = login(client)
     assert still.status_code == 200
     assert still.json()["user"]["role"] == "user"
+
+
+@pytest.mark.parametrize("new_role", ["admin", "user"])
+def test_change_role_of_root_is_rejected(client, new_role):
+    token = root_token(client)
+    root = login(client, email="root@example.com", password="root-secret-123")
+    assert root.status_code == 200
+
+    response = client.patch(
+        f"/api/root/users/{root.json()['user']['id']}/role",
+        json={"role": new_role},
+        headers=auth_header(token),
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "ROOT_ROLE_LOCKED"
+    still = login(client, email="root@example.com", password="root-secret-123")
+    assert still.status_code == 200
+    assert still.json()["user"]["role"] == "root"
