@@ -29,8 +29,11 @@ def handle_app_error(request: Request, error: AppError) -> JSONResponse:
 @app.exception_handler(RequestValidationError)
 def handle_validation_error(request: Request, error: RequestValidationError) -> JSONResponse:
     # Only the field and the reason. The input is left out because it can contain a password.
+    # Pydantic puts "Value error, " before the messages of our own validators; users need only
+    # the reason.
     message = "; ".join(
-        f"{'.'.join(str(part) for part in problem['loc'][1:]) or 'body'}: {problem['msg']}"
+        f"{'.'.join(str(part) for part in problem['loc'][1:]) or 'body'}: "
+        f"{problem['msg'].removeprefix('Value error, ')}"
         for problem in error.errors()
     )
     return error_response(422, "VALIDATION_ERROR", message)
