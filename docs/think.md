@@ -1004,6 +1004,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_invalid_ticket_number_does_not_change_seats`: passed at once, because the request schema refuses bad tickets before the service runs. It uses `-1`, which would add a seat. On a copy that saved the seat change first and checked the tickets after, it failed with `11 == 10`.
 - `test_booking_rejects_more_tickets_than_seats`: RED in `4c33529` (test: add failing test for booking more tickets than seats), GREEN in `638dbaf` (feat: refuse a booking with more tickets than seats): only the database check `ck_events_seats_available_not_negative` stopped the booking, a 500 in the app. GREEN: `NotEnoughSeats(available)`, whose message gives the seats left, as api.md shows; the service checks it on the locked row before taking the seats.
 - `test_booking_too_many_tickets_does_not_change_seats`: passed at once, because the check comes before the seats change and nothing is committed on an error. On a copy that took the seats off (clamped at 0), committed, and checked after, it failed with `0 == 5`.
+- `test_booking_all_remaining_seats`: passed at once. Claude moved it after `test_booking_rejects_more_tickets_than_seats`, so its copy could be the real off-by-one: with `>=` instead of `>`, booking the last 5 of 5 seats failed with the 409 `NOT_ENOUGH_SEATS` body.
 <!-- end of decision 114 -->
 
 ## Mistakes and corrections

@@ -150,3 +150,13 @@ def test_booking_too_many_tickets_does_not_change_seats(client):
 
     assert response.status_code == 409
     assert saved_event(event_id).seats_available == 5
+
+
+def test_booking_all_remaining_seats(client):
+    event_id = save_event(seats_available=5)
+    token = token_for_role(client, "user")
+
+    response = client.post(book_url(event_id), json={"tickets": 5}, headers=auth_header(token))
+
+    assert response.status_code == 201, response.json()
+    assert saved_event(event_id).seats_available == 0
