@@ -326,7 +326,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | `test_lock_reads_fresh_seats_when_event_already_loaded` | An event already loaded in the session, then changed by another connection: locking it gives the new seats, not the old ones | NFR-DATA-01 | Done |
 | `test_simultaneous_bookings_do_not_oversell` | 10 people book 1 ticket each with 5 seats left: 5 succeed, 5 get 409 `NOT_ENOUGH_SEATS`, 0 seats are left, and the stored bookings hold 5 tickets in all | NFR-DATA-01 | Done |
 | `test_simultaneous_booking_and_add_seats_keep_both` | With 5 seats, 5 bookings of 1 ticket and an admin adding 10 seats at the same time: all succeed, 10 seats are left (decision 118) | NFR-DATA-01, FR-EVT-13 | Done |
-| `test_simultaneous_booking_and_add_seats_keep_the_limit` | 99990 seats; a booking of 10 holds the lock while adding 11 seats is sent 0.1 s later: the booking succeeds, adding gets 409 `SEATS_LIMIT_EXCEEDED`, and 99980 seats are left (decision 121) | NFR-DATA-01, FR-EVT-22 | |
+| `test_simultaneous_booking_and_add_seats_keep_the_limit` | 99990 seats; a booking of 10 holds the lock while adding 11 seats is sent 0.1 s later: the booking succeeds, adding gets 409 `SEATS_LIMIT_EXCEEDED`, and 99980 seats are left (decision 121) | NFR-DATA-01, FR-EVT-22 | Done |
 | `test_simultaneous_cancels_return_seats_once` | One succeeds, one gets 409 `ALREADY_CANCELLED`, and seats are returned once. Each cancel waits between finding the booking and locking the event. Written in the Cancel section, once cancelling exists (decision 121) | FR-CANC-04, NFR-DATA-01 | Done |
 
 ### My Bookings: `tests/test_my_bookings.py`
