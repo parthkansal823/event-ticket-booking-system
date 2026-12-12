@@ -590,6 +590,12 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Choice:** `test_user_list_does_not_contain_password_hashes` is removed from the plan. `test_root_lists_users` checks the whole body with `==`, so any extra field, a hash included, fails it. NFR-SEC-01 is now linked to that test, as it is for `test_register_returns_created_user`.
 - **Why:** The separate test could never fail when the first one passes.
 
+### 74. The role change request takes any text until its own test
+
+- **Decided by:** Claude, during GREEN for `test_root_makes_user_an_admin`.
+- **Choice:** `RoleChangeRequest.role` is a plain `str` for now. The plan in chat said `Literal["admin", "user"]`. The limit comes with `test_change_role_rejects_root_as_new_role`.
+- **Why:** Strict TDD: the first test only sends `admin`, so the limit is not needed yet. Adding it now would make the 422 test pass at once, and it would never be seen failing. Until then `root` or an unknown role reaches the database, where the one-root index or the `role_valid` check stops it with a 500.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.

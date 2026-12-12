@@ -30,6 +30,12 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class RoleChangeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    role: str
+
+
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
