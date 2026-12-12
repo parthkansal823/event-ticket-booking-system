@@ -2,13 +2,18 @@ from sqlalchemy.orm import Session
 
 from app.errors import NotEnoughSeats
 from app.models import Booking, User
-from app.repositories import bookings, events
+from app.repositories import bookings
 from app.schemas import BookingRequest
+from app.services.events import get_event_to_change
 
 
 def book_event(db: Session, user: User, event_id: int, request: BookingRequest) -> Booking:
-    """Book tickets for an event. The event's row is locked first, as for every change to it."""
-    event = events.get_event_for_update(db, event_id)
+    """Book tickets for an event that has not started.
+
+    get_event_to_change locks the event's row, then checks it exists and has not started,
+    so the start is checked before the seats, as api.md orders the errors.
+    """
+    event = get_event_to_change(db, event_id)
     # Checked after the lock, so no other booking can take the seats while this runs.
     if request.tickets > event.seats_available:
         raise NotEnoughSeats(event.seats_available)

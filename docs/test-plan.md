@@ -48,6 +48,7 @@ Claude works through a whole section without stopping when each step follows thi
 | `test_register_returns_created_user` | 201 with exactly id, name, email and role `user`, so no password or hash | FR-AUTH-01, NFR-SEC-01 | Done |
 | `test_register_rejects_role_in_body` | 422 when `role` is sent | FR-AUTH-01, FR-ROLE-04 | Done |
 | `test_register_stores_password_as_bcrypt_hash` | The stored value is a bcrypt hash that matches the password | NFR-SEC-01 | Done |
+| `test_app_hashes_passwords_with_12_rounds` | In a fresh process, without the tests' 4 rounds, a password hash and the dummy login hash both have cost 12 (decision 117) | NFR-SEC-01 | Done |
 | `test_register_rejects_duplicate_email` | 409 `EMAIL_ALREADY_REGISTERED` | FR-AUTH-02 | Done |
 | `test_register_rejects_duplicate_email_in_different_case` | 409 `EMAIL_ALREADY_REGISTERED` | FR-AUTH-02 | Done |
 | `test_register_rejects_missing_field` | 422, for each field | FR-AUTH-03 | Done |
@@ -308,21 +309,23 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | `test_invalid_ticket_number_does_not_change_seats` | Seats stay the same | FR-BOOK-02 | Done |
 | `test_booking_rejects_more_tickets_than_seats` | 409 `NOT_ENOUGH_SEATS` | FR-BOOK-03 | Done |
 | `test_booking_too_many_tickets_does_not_change_seats` | Seats stay the same | FR-BOOK-03 | Done |
-| `test_booking_rejects_started_event` | 409 `EVENT_STARTED` | FR-BOOK-04 | |
-| `test_not_enough_seats_message_gives_seats_left` | The message is "Only 5 seats are available.", "Only 1 seat is available." or "No seats are left." | FR-BOOK-03, NFR-UX-03 | |
-| `test_booking_started_event_checks_start_before_seats` | 409 `EVENT_STARTED` for a started event when there are not enough seats (error order in api.md) | FR-BOOK-04 | |
-| `test_booking_unknown_event` | 404 | FR-BOOK-01 | |
-| `test_total_price_is_price_times_tickets` | 3 × `99.99` = `"299.97"` | FR-BOOK-06, NFR-DATA-04 | |
-| `test_price_change_does_not_affect_existing_booking` | The total stays the same | FR-BOOK-06 | |
-| `test_user_can_book_same_event_twice` | Two separate bookings | FR-BOOK-07 | |
-| `test_failed_booking_rolls_back_seats` | If saving the booking fails, seats stay the same | NFR-DATA-02 | |
+| `test_booking_rejects_started_event` | 409 `EVENT_STARTED` | FR-BOOK-04 | Done |
+| `test_not_enough_seats_message_gives_seats_left` | The message is "Only 5 seats are available.", "Only 1 seat is available." or "No seats are left." | FR-BOOK-03, NFR-UX-03 | Done |
+| `test_booking_started_event_checks_start_before_seats` | 409 `EVENT_STARTED` for a started event when there are not enough seats (error order in api.md) | FR-BOOK-04 | Done |
+| `test_booking_unknown_event` | 404 | FR-BOOK-01 | Done |
+| `test_total_price_is_price_times_tickets` | 3 × `99.99` = `"299.97"` | FR-BOOK-06, NFR-DATA-04 | Done |
+| `test_price_change_does_not_affect_existing_booking` | The total stays the same | FR-BOOK-06 | Done |
+| `test_user_can_book_same_event_twice` | Two separate bookings | FR-BOOK-07 | Done |
+| `test_failed_booking_rolls_back_seats` | If saving the booking fails, seats stay the same | NFR-DATA-02 | Done |
 
 ### Simultaneous requests: `tests/test_concurrency.py`
 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
-| `test_simultaneous_bookings_do_not_oversell` | 10 people book 1 ticket each with 5 seats left: 5 succeed, 5 get 409, and 0 seats are left | NFR-DATA-01 | |
-| `test_simultaneous_cancels_return_seats_once` | One succeeds, one gets 409, and seats are returned once | FR-CANC-04, NFR-DATA-01 | |
+| `test_lock_reads_fresh_seats_when_event_already_loaded` | An event already loaded in the session, then changed by another connection: locking it gives the new seats, not the old ones | NFR-DATA-01 | Done |
+| `test_simultaneous_bookings_do_not_oversell` | 10 people book 1 ticket each with 5 seats left: 5 succeed, 5 get 409 `NOT_ENOUGH_SEATS`, 0 seats are left, and the stored bookings hold 5 tickets in all | NFR-DATA-01 | Done |
+| `test_simultaneous_booking_and_add_seats_keep_both` | With 5 seats, 5 bookings of 1 ticket and an admin adding 10 seats at the same time: all succeed, 10 seats are left (decision 118) | NFR-DATA-01, FR-EVT-13 | Done |
+| `test_simultaneous_cancels_return_seats_once` | One succeeds, one gets 409, and seats are returned once. Written in the Cancel section, once cancelling exists | FR-CANC-04, NFR-DATA-01 | |
 
 ### My Bookings: `tests/test_my_bookings.py`
 

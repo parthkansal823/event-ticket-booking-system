@@ -1,10 +1,13 @@
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from app.database import SessionLocal
 from app.models import Booking, User
+from app.repositories import bookings
 from tests.helpers import (
     EVENTS_URL,
     auth_header,
@@ -160,3 +163,110 @@ def test_booking_all_remaining_seats(client):
 
     assert response.status_code == 201, response.json()
     assert saved_event(event_id).seats_available == 0
+
+
+@pytest.mark.parametrize(
+    ("seats", "message"),
+    [
+        (5, "Only 5 seats are available."),
+        (1, "Only 1 seat is available."),
+        (0, "No seats are left."),
+    ],
+)
+def test_not_enough_seats_message_gives_seats_left(client, seats, message):
+    event_id = save_event(seats_available=seats)
+    token = token_for_role(client, "user")
+
+    response = client.post(
+        book_url(event_id), json={"tickets": seats + 1}, headers=auth_header(token)
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"]["message"] == message
+
+
+def test_booking_rejects_started_event(client):
+    event_id = save_event(starts_at=datetime.now(UTC) - timedelta(minutes=1))
+    token = token_for_role(client, "user")
+
+    response = client.post(book_url(event_id), json={"tickets": 2}, headers=auth_header(token))
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EVENT_STARTED"
+
+
+def test_booking_started_event_checks_start_before_seats(client):
+    event_id = save_event(starts_at=datetime.now(UTC) - timedelta(minutes=1), seats_available=1)
+    token = token_for_role(client, "user")
+
+    response = client.post(book_url(event_id), json={"tickets": 2}, headers=auth_header(token))
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EVENT_STARTED"
+
+
+def test_booking_unknown_event(client):
+    token = token_for_role(client, "user")
+
+    response = client.post(book_url(999), json={"tickets": 2}, headers=auth_header(token))
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "NOT_FOUND"
+
+
+def test_total_price_is_price_times_tickets(client):
+    event_id = save_event(price="99.99")
+    token = token_for_role(client, "user")
+
+    response = client.post(book_url(event_id), json={"tickets": 3}, headers=auth_header(token))
+
+    assert response.status_code == 201, response.json()
+    assert response.json()["total_price"] == "299.97"
+
+
+def test_price_change_does_not_affect_existing_booking(client):
+    details = event_details(price="4500.00")
+    event_id = save_event(starts_at=datetime.fromisoformat(details["starts_at"]))
+    token = token_for_role(client, "user")
+    booked = client.post(book_url(event_id), json={"tickets": 2}, headers=auth_header(token))
+    assert booked.status_code == 201, booked.json()
+    admin = token_for_role(client, "admin", email="admin@example.com")
+    new_details = {key: value for key, value in details.items() if key != "seats_available"}
+    changed = client.put(
+        f"{EVENTS_URL}/{event_id}",
+        json=new_details | {"price": "5000.00"},
+        headers=auth_header(admin),
+    )
+    assert changed.status_code == 200, changed.json()
+
+    with SessionLocal() as db:
+        assert db.get(Booking, booked.json()["id"]).total_price == Decimal("9000.00")
+
+
+def test_user_can_book_same_event_twice(client):
+    event_id = save_event(seats_available=10)
+    token = token_for_role(client, "user")
+
+    first = client.post(book_url(event_id), json={"tickets": 2}, headers=auth_header(token))
+    second = client.post(book_url(event_id), json={"tickets": 3}, headers=auth_header(token))
+
+    assert (first.status_code, second.status_code) == (201, 201), (first.json(), second.json())
+    assert first.json()["id"] != second.json()["id"]
+    assert (first.json()["tickets"], second.json()["tickets"]) == (2, 3)
+    assert saved_event(event_id).seats_available == 5
+
+
+def test_failed_booking_rolls_back_seats(api, clean_database, monkeypatch):
+    def fail(*args):
+        raise RuntimeError("saving the booking failed")
+
+    monkeypatch.setattr(bookings, "add_booking", fail)
+    # By default the test client raises the server's exception instead of returning the 500.
+    client = TestClient(api, raise_server_exceptions=False)
+    event_id = save_event(seats_available=10)
+    token = token_for_role(client, "user")
+
+    response = client.post(book_url(event_id), json={"tickets": 2}, headers=auth_header(token))
+
+    assert response.status_code == 500
+    assert saved_event(event_id).seats_available == 10

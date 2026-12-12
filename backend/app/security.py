@@ -6,13 +6,13 @@ import jwt
 
 from app.config import settings
 from app.errors import InvalidToken
-from app.limits import PASSWORD_MAX_BYTES
+from app.limits import BCRYPT_ROUNDS, PASSWORD_MAX_BYTES
 
 ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)
 
 
 def hash_password(password: str) -> str:
-    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+    return bcrypt.hashpw(password.encode(), bcrypt.gensalt(BCRYPT_ROUNDS)).decode()
 
 
 # Checked when the email is unknown, so that login takes about as long as for a known email.

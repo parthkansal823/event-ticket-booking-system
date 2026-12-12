@@ -24,6 +24,13 @@ os.environ["JWT_SECRET"] = "test-only-secret-that-is-at-least-32-characters-long
 # A fixed frontend address, so the CORS tests never depend on .env.
 os.environ["FRONTEND_ORIGIN"] = "http://localhost:5173"
 
+# Cost 4 instead of 12 makes each hash about 2 ms instead of 250 ms. Set before any test
+# imports the app, so the dummy hash for unknown emails gets the same cost. The app's own
+# cost is checked in a fresh process by test_app_hashes_passwords_with_12_rounds.
+import app.limits
+
+app.limits.BCRYPT_ROUNDS = 4
+
 test_engine = create_engine(TEST_DATABASE_URL)
 TestSessionLocal = sessionmaker(test_engine)
 
