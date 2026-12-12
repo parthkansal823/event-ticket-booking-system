@@ -571,6 +571,13 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Reuse:** Parth asked to reuse `normalize_email` and `hash_password`. They do not exist yet: register lowercases and hashes inline. So a refactor moves them into functions first, and then the seed uses them.
 - **`.env.example`:** has the three names with empty values. The real values are only in `backend/.env`.
 
+### 71. The one-root index is named `uq_users_one_root`
+
+- **Decided by:** Claude proposed it. Parth agreed and asked for the naming rule in `DBdesign.md`.
+- **Choice:** The partial unique index that allows only one root is named by hand, `uq_users_one_root`.
+- **Other option:** The naming convention's index name, `ix_users_role`, which hides that it is a uniqueness rule.
+- **Why it is good:** The name says what the rule does. Error messages and tests can match it.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.

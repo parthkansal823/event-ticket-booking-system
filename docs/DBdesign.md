@@ -62,6 +62,7 @@ erDiagram
 | Foreign key | `fk_<table>_<first column>_<referred table>` | `fk_bookings_user_id_users` |
 | Check | `ck_<table>_<name>`; every check must be given a name | `ck_bookings_tickets_positive` |
 | Index | `ix_<table>_<first column>` | `ix_bookings_event_id` |
+| Partial unique index | `uq_<table>_<what it allows>`, given by hand, because it is a uniqueness rule and the index convention would name it `ix_` | `uq_users_one_root` |
 
 ## Tables
 
@@ -77,7 +78,7 @@ erDiagram
 | created_at | TIMESTAMPTZ | Default `now()` |
 
 - The application lowercases emails before saving, so `A@x.com` and `a@x.com` cannot both register.
-- A partial unique index on `role WHERE role = 'root'` allows only one root account.
+- A partial unique index, `uq_users_one_root`, on `role WHERE role = 'root'` allows only one root account.
 
 ### refresh_tokens
 
@@ -137,7 +138,7 @@ Primary keys and unique columns are indexed automatically. The others are:
 
 | Index | Used for |
 |---|---|
-| `users(role) WHERE role = 'root'`, unique | Allowing only one root |
+| `uq_users_one_root`: `users(role) WHERE role = 'root'`, unique | Allowing only one root |
 | `refresh_tokens(user_id)` | Deleting a user's earlier token at login |
 | `events(starts_at, id)` | Listing upcoming events in page order and searching by date range |
 | `events(name)`, trigram (GIN) | Searching by part of a name |
