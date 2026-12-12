@@ -243,3 +243,16 @@ def test_reversed_range_message_names_the_query(client):
 
     assert response.status_code == 422
     assert response.json()["error"]["message"] == "query: price_min must not be after price_max"
+
+
+@pytest.mark.parametrize("field", ["price_min", "price_max"])
+@pytest.mark.parametrize(
+    "price", ["-0.01", "100000000.00", "10.001"], ids=["negative", "over_maximum", "three_decimals"]
+)
+def test_search_rejects_price_filter_over_limits(client, field, price):
+    token = token_for_role(client, "user")
+
+    response = client.get(SEARCH_URL, params={field: price}, headers=auth_header(token))
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
