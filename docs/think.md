@@ -472,7 +472,7 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Choice:** `read_access_token` accepts a token only if it is signed with HS256 and has `sub`, `exp` and `iat`, and `sub` is a number. Anything else gives 401 `INVALID_TOKEN`. All PyJWT token errors are caught through their common parent `jwt.InvalidTokenError`.
 - **Why:** Before this, a token without `exp` was accepted for ever (200), and a token without `sub`, with a `sub` like `abc`, or with `alg: none` crashed with 500.
 - **How it is tested:** one parametrized test, `test_me_rejects_invalid_token`. Each case changes one thing in an otherwise valid token, and first checks that the untouched token gives 200.
-- **Cost:** The cases `wrong_secret` and `malformed` repeat two older tests. Claude suggests removing those two in the next refactor.
+- **Cost:** The cases `wrong_secret` and `malformed` repeated two older tests, `test_me_rejects_token_with_wrong_signature` and `test_me_rejects_malformed_token`. Parth agreed to remove those two in the refactor after the GREEN.
 
 ### 57. Frontend design agreed, except the live timer
 
@@ -554,6 +554,7 @@ What each of us got wrong, how it was found and what we changed.
 | Parth | Used `localhost` in the links, which inside the sandbox means the sandbox itself | Claude checked the links | Use `host.docker.internal` |
 | Claude | Called catching `jwt.InvalidTokenError` a refactor. It changes behaviour: some tokens go from 500 to 401, and a token without `exp` was even accepted with 200 | Parth | Treated as a new rule: one parametrized test first (decision 56) |
 | Parth | Decision 45 let an admin delete a started event, but the UI shows only upcoming events, so the UI could never do it | The frontend design agent (C1) | Started events are read-only (decision 64) |
+| Claude | Made started events read-only (decision 64) but left two `api.md` lines that still said a started event can be deleted | The frontend audit agent | Removed one line and fixed the other. Searched every doc for the old rule |
 
 ## Still open
 

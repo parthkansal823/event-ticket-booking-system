@@ -81,7 +81,6 @@ Root's endpoints have their own path, `/root`, separate from the rest of the API
 
 - `starts_at` must be in the future when an event is added or updated. A past or current time gets 422 `VALIDATION_ERROR`.
 - An event that has started cannot be updated, deleted or given more seats: 409 `EVENT_STARTED`.
-- An event that has started can still be deleted, as long as it has no bookings.
 - Adding seats that would make `seats_available` more than 100000 gets 409 `SEATS_LIMIT_EXCEEDED`, and the seats do not change.
 - Search filters are combined: an event must match all of them.
 - `name` and `venue` match any part of the text, ignoring upper and lower case.
@@ -217,7 +216,7 @@ If several errors apply, the API returns the first one in this order:
 - Root is created by a seed script, never through the API.
 - Root cannot view, manage or book events. It only manages users.
 - Tickets must be a whole number, at least 1 and no more than the seats available.
-- Events that have started cannot be booked, updated or given more seats, and their bookings cannot be cancelled. They can be deleted if they have no bookings.
+- Events that have started cannot be booked, updated, deleted or given more seats, and their bookings cannot be cancelled.
 - `seats_available` is never more than 100000.
 - Only the owner can cancel a booking.
 - An event with any booking cannot be deleted.
