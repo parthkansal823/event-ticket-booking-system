@@ -852,7 +852,8 @@ Each test, with its commit and how it was shown to fail:
 - **Plan:** `POST /events/{id}/add-seats` with `{ "seats": n }`. The request schema forbids extra fields and takes `seats` as a strict whole number from 1 to `SEATS_MAX`, so `"5"` and `2.5` get 422. The service starts with `get_event_to_change` (decision 103), so the started and missing event tests pass at once and are checked on a copy of the code. A new total over `SEATS_MAX` gets 409 `SEATS_LIMIT_EXCEEDED`.
 
 Each test, with its commit and how it was shown to fail:
-- `test_admin_adds_seats`: RED `404 == 200` in `dcbd6bd` (test: add failing test for an admin adding seats), since the path did not exist. GREEN: `AddSeatsRequest` with `seats: int` and extra fields forbidden, the service starting with `get_event_to_change`, and `POST /events/{id}/add-seats` with `require_admin`. The 1 to 100000 and strict int rules wait for `test_add_seats_rejects_invalid_number`.
+- `test_admin_adds_seats`: RED `404 == 200` in `dcbd6bd` (test: add failing test for an admin adding seats), since the path did not exist. GREEN in `b4bc29c` (feat: let an admin add seats to an event): `AddSeatsRequest` with `seats: int` and extra fields forbidden, the service starting with `get_event_to_change`, and `POST /events/{id}/add-seats` with `require_admin`. The 1 to 100000 and strict int rules wait for `test_add_seats_rejects_invalid_number`.
+- `test_add_seats_rejects_other_roles` (user, root): passed at once. On a copy of the route without `require_admin`, both failed with `200 == 403`.
 <!-- end of decision 105 -->
 
 ## Mistakes and corrections

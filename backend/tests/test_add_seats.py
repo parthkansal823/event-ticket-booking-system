@@ -1,3 +1,5 @@
+import pytest
+
 from tests.helpers import EVENTS_URL, auth_header, save_event, saved_event, token_for_role
 
 
@@ -14,3 +16,15 @@ def test_admin_adds_seats(client):
     assert response.status_code == 200
     assert response.json()["seats_available"] == 150
     assert saved_event(event_id).seats_available == 150
+
+
+@pytest.mark.parametrize("role", ["user", "root"])
+def test_add_seats_rejects_other_roles(client, role):
+    event_id = save_event()
+    token = token_for_role(client, role)
+
+    response = client.post(add_seats_url(event_id), json={"seats": 30}, headers=auth_header(token))
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "FORBIDDEN"
+    assert saved_event(event_id).seats_available == 120

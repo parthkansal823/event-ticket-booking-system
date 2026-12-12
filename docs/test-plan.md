@@ -204,7 +204,7 @@ Deleting an event that has bookings is tested in step 4.
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
 | `test_admin_adds_seats` | 200, with seats increased by that number | FR-EVT-13 | Done |
-| `test_add_seats_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 | |
+| `test_add_seats_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 | Done |
 | `test_add_seats_rejects_missing_token` | 401 | FR-AUTH-06 | |
 | `test_add_seats_rejects_invalid_number` | 422, for `0`, `-1`, `2.5`, `"5"`, `100001` and missing | FR-EVT-14 | |
 | `test_add_seats_rejects_started_event` | 409 `EVENT_STARTED` | FR-EVT-21 | |
