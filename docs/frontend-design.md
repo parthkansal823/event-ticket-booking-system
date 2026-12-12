@@ -228,7 +228,7 @@ The look is in [section 7](#event-card-look).
 
 - Category badge and event code.
 - Name, as the card heading.
-- Date and time in the user's local time, such as "Fri, 15 Jan 2027, 7:00 pm" (NFR-DATA-05).
+- Date and time in the user's local time, such as "Fri, 15 Jan, 2027, 7:00 pm" (NFR-DATA-05).
 - Venue.
 - Price with the ₹ symbol, from the decimal string, such as "₹4,500.00" (NFR-DATA-04, decision 62). A price of `0.00` shows "Free".
 - Seats: "120 seats left", "Only 5 seats left" when 10 or fewer, or **Sold out** at 0.
@@ -514,7 +514,7 @@ Error alerts use `role="alert"`, so screen readers read them out (NFR-UX-04).
 
 ### Dates and times (NFR-DATA-05)
 
-- **Shown:** every date-time from the API ends in `Z`. It is shown in the user's local time zone with `Intl.DateTimeFormat` and a locale that `lib/dates` takes as a parameter, by default the browser's language (think.md F-20), such as "Fri, 15 Jan 2027, 7:00 pm", inside a `<time dateTime="…">` element. No date library is needed.
+- **Shown:** every date-time from the API ends in `Z`. It is shown in the user's local time zone with `Intl.DateTimeFormat` and a locale that `lib/dates` takes as a parameter, by default the browser's language (think.md F-20), such as "Fri, 15 Jan, 2027, 7:00 pm" in `en-IN`, inside a `<time dateTime="…">` element. No date library is needed.
 - **Sent:** `datetime-local` and `date` inputs give a local time with no zone. The app makes a `Date` in the local zone and sends `toISOString()`, which ends in `Z`. So every date-time sent has a time zone.
 - **Date filters:** From date is the start of that local day. To date is the end of that local day, so an event late that evening is included (FR-SRCH-04).
 - **"Has it started?":** compares `Date.parse(starts_at)` with the current time. The clock is passed in, so tests can control it.
@@ -656,7 +656,7 @@ Inputs are always at least 16 px, so phones do not zoom in when a field gets foc
 │ [Concert]                  ROCK-01  │  category badge; code in slate-600
 │                                     │
 │ Rock Night                          │  text-lg semibold, at most 2 lines
-│ (calendar) Fri, 15 Jan 2027, 7:00 pm│  icons are decorative (aria-hidden)
+│ (date) Fri, 15 Jan, 2027, 7:00 pm   │  icons are decorative (aria-hidden)
 │ (pin) City Arena                    │
 │                                     │
 │ ₹4,500.00           [Only 5 left]   │  price large; seats badge
@@ -680,7 +680,7 @@ Inputs are always at least 16 px, so phones do not zoom in when a field gets foc
 ┌──────────────────────────────────────┐
 │ Book tickets                      ✕  │
 │ Rock Night                           │
-│ Fri, 15 Jan 2027, 7:00 pm            │
+│ Fri, 15 Jan, 2027, 7:00 pm           │
 │ City Arena                           │
 │──────────────────────────────────────│
 │ Tickets                              │

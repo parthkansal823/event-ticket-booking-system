@@ -414,7 +414,7 @@ One row is one test and one RED/GREEN cycle, in build order. "Now" sections use 
 
 | Test | Requirement | Status |
 |---|---|---|
-| Shows an API time in local time: "2027-01-15T13:30:00Z" -> "Fri, 15 Jan 2027, 7:00 pm" (TZ Asia/Kolkata) | NFR-DATA-05 | |
+| Shows an API time in local time: "2027-01-15T13:30:00Z" -> "Fri, 15 Jan, 2027, 7:00 pm" (TZ Asia/Kolkata, locale "en-IN"; checked by a regex for the parts in order, not the exact text) | NFR-DATA-05 | |
 | Turns a datetime-local value into ISO with Z: "2027-01-15T19:00" -> "2027-01-15T13:30:00.000Z" | NFR-DATA-05 | |
 | Start of a local day for date_from: "2027-01-15" -> "2027-01-14T18:30:00.000Z" | FR-SRCH-04, NFR-DATA-05 | |
 | End of a local day for date_to: "2027-01-15" -> "2027-01-15T18:29:59.999Z" | FR-SRCH-04, NFR-DATA-05 | |
