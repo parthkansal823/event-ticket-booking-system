@@ -255,7 +255,7 @@ These run for both the list and search.
 | `test_page_rejects_invalid_offset` | 422, for `-1`, `2.5`, `abc` and empty | FR-EVT-16 | Done |
 | `test_offset_equal_to_total_is_empty` | 200 with empty `items` and the correct `total` | FR-EVT-18 | Done |
 | `test_offset_past_total_is_empty` | The same, including a number too large for the database, which must not cause a 500 | FR-EVT-18 | Done |
-| `test_pages_show_each_event_once` | When all events start at the same time, the pages are in ID order with no repeats or gaps | FR-EVT-17 | |
+| `test_pages_show_each_event_once` | When all events start at the same time, the pages are in ID order with no repeats or gaps | FR-EVT-17 | Done |
 | `test_total_leaves_out_past_events` | Past events are not counted | FR-EVT-07, FR-EVT-15 | |
 | `test_page_without_events_is_empty` | 200 with empty `items` and `total` 0 | FR-EVT-15 | |
 | `test_missing_token_is_rejected_before_parameters_are_checked` | 401, not 422, for `limit=abc` without a token | FR-AUTH-06 | |
@@ -275,7 +275,7 @@ These run for both the list and search, except the last one.
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
 | `test_sort_orders_events` | The right order, for `starts_at`, `-starts_at`, `price` and `-price` | FR-EVT-19 | |
-| `test_sort_orders_ties_by_id` | Events with the same price are in ID order | FR-EVT-19 | |
+| `test_sort_orders_ties_by_id` | Events with the same price are in ID order. Its GREEN adds `id` after every sort column, `starts_at` too (decision 111) | FR-EVT-19 | |
 | `test_sort_continues_on_next_page` | Sorted by price, page 2 continues where page 1 ended | FR-EVT-17, FR-EVT-19 | |
 | `test_sort_rejects_unknown_value` | 422, for `seats` and empty | FR-EVT-19 | |
 | `test_search_sorts_only_matching_events` | Filters and sort work together | FR-SRCH-08, FR-EVT-19 | |

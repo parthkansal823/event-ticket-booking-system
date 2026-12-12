@@ -1,7 +1,10 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from sqlalchemy import update
 
+from app.database import SessionLocal
+from app.models import Event
 from tests.helpers import EVENTS_URL, auth_header, save_event, token_for_role
 
 SEARCH_URL = f"{EVENTS_URL}/search"
@@ -13,12 +16,19 @@ def url(request) -> str:
     return request.param
 
 
-def get_page(client, url, **params) -> dict:
-    """Get a page as a user. Checks the request worked."""
+def get_pages(client, url, *params: dict) -> list[dict]:
+    """Get one page for each set of params, as one user. Checks each request worked."""
     token = token_for_role(client, "user")
-    response = client.get(url, params=params, headers=auth_header(token))
-    assert response.status_code == 200, response.json()
-    return response.json()
+    pages = []
+    for page_params in params:
+        response = client.get(url, params=page_params, headers=auth_header(token))
+        assert response.status_code == 200, response.json()
+        pages.append(response.json())
+    return pages
+
+
+def get_page(client, url, **params) -> dict:
+    return get_pages(client, url, params)[0]
 
 
 def save_events(count: int) -> list[str]:
@@ -117,3 +127,19 @@ def test_offset_past_total_is_empty(client, url, offset):
     page = get_page(client, url, offset=offset)
 
     assert (page["items"], page["total"], page["offset"]) == ([], 3, offset)
+
+
+def test_pages_show_each_event_once(client, url):
+    starts_at = datetime.now(UTC) + timedelta(days=1)
+    saved = [f"EV-{number:02}" for number in range(1, 26)]
+    for code in saved:
+        save_event(code=code, starts_at=starts_at)
+    # PostgreSQL writes an updated row as a new row at the end of the table. So the even IDs
+    # are now stored after the odd ones, and the test cannot pass just by storage order.
+    with SessionLocal() as db:
+        db.execute(update(Event).where(Event.id % 2 == 0).values(name=Event.name))
+        db.commit()
+
+    pages = get_pages(client, url, *({"limit": 10, "offset": offset} for offset in (0, 10, 20)))
+
+    assert [code for page in pages for code in codes(page)] == saved
