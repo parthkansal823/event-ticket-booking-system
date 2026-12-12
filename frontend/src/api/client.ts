@@ -36,11 +36,20 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
   // Content-Type describes the body, so it is sent only with one: a GET or DELETE has nothing
   // to describe. It is added next to Authorization, never in place of it.
   if (options.body !== undefined) headers['Content-Type'] = 'application/json'
-  const response = await fetch(`${baseUrl}${path}${queryString(options.query)}`, {
-    method: options.method,
-    headers,
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
-  })
+  let response: Response
+  // Only fetch is inside the try: it rejects when no usable response came back (server down,
+  // offline, or blocked by CORS). An unreadable body or a bug in our own code must not turn
+  // into NETWORK_ERROR.
+  try {
+    response = await fetch(`${baseUrl}${path}${queryString(options.query)}`, {
+      method: options.method,
+      headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    })
+  } catch {
+    // Status 0: the server sent nothing. People see the errorMessages text, not this message.
+    throw new ApiError(0, 'NETWORK_ERROR', 'The server could not be reached.')
+  }
   // 204 has no body, so there is nothing to parse (logout, delete).
   if (response.status === 204) return undefined as T
   const body = await response.json()
