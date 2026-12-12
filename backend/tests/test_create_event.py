@@ -223,3 +223,15 @@ def test_create_event_accepts_free_event(client):
 
     assert response.status_code == 201
     assert response.json()["price"] == "0.00"
+
+
+def test_create_event_rejects_price_with_three_decimals(client):
+    token = token_for_role(client, "admin")
+
+    response = client.post(
+        EVENTS_URL, json=event_details(price="4500.001"), headers=auth_header(token)
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert event_count() == 0
