@@ -1,3 +1,5 @@
+from datetime import UTC, datetime, timedelta
+
 import pytest
 
 from tests.helpers import EVENTS_URL, auth_header, save_event, token_for_role
@@ -51,3 +53,14 @@ def test_search_treats_wildcards_as_text(client, text, expected):
     page = search(client, name=text)
 
     assert codes(page) == expected
+
+
+@pytest.mark.parametrize("field", ["name", "venue"])
+@pytest.mark.parametrize("text", ["", "   "], ids=["empty", "spaces"])
+def test_search_treats_blank_text_as_no_filter(client, field, text):
+    save_event(code="ROCK-01", starts_at=datetime.now(UTC) + timedelta(days=1))
+    save_event(code="JAZZ-01", starts_at=datetime.now(UTC) + timedelta(days=2))
+
+    page = search(client, **{field: text})
+
+    assert codes(page) == ["ROCK-01", "JAZZ-01"]
