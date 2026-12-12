@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from app.errors import InvalidCredentials, InvalidToken
+from app.errors import InvalidCredentials, InvalidToken, RootEmailTaken
 from app.models import User
 from app.repositories import users
 from app.security import (
@@ -26,13 +26,20 @@ def register(db: Session, name: str, email: str, password: str) -> User:
 
 
 def create_root(db: Session, name: str, email: str, password: str) -> User | None:
-    """Create root, or return None if a root already exists. An existing root is never changed."""
+    """Create root, or return None if a root already exists. An existing root is never changed.
+
+    An account that already has the email is never made root: anyone can register, so someone
+    could register the root email first and become root.
+    """
     if users.root_exists(db):
         return None
+    email = normalize_email(email)
+    if users.get_user_by_email(db, email) is not None:
+        raise RootEmailTaken
     user = users.add_user(
         db,
         name=name,
-        email=normalize_email(email),
+        email=email,
         password_hash=hash_password(password),
         role="root",
     )

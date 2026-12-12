@@ -24,3 +24,7 @@ class InvalidToken(AppError):
     code = "INVALID_TOKEN"
     message = "Log in again."
     headers = {"WWW-Authenticate": "Bearer"}
+
+
+class RootEmailTaken(Exception):
+    """The root email already belongs to another account. Only the seed script raises it."""

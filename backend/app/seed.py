@@ -8,6 +8,7 @@ import os
 from pydantic import ValidationError
 
 from app.database import SessionLocal
+from app.errors import RootEmailTaken
 from app.schemas import RegisterRequest
 from app.services import auth
 
@@ -40,9 +41,14 @@ def main() -> None:
         password=read_setting("ROOT_PASSWORD"),
     )
     with SessionLocal() as db:
-        root = auth.create_root(
-            db, name=settings.name, email=settings.email, password=settings.password
-        )
+        try:
+            root = auth.create_root(
+                db, name=settings.name, email=settings.email, password=settings.password
+            )
+        except RootEmailTaken:
+            raise SystemExit(
+                "ROOT_EMAIL already belongs to another account. Nothing changed."
+            ) from None
     print("Root account created." if root else "Root already exists. Nothing changed.")
 
 
