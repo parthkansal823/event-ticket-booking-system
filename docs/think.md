@@ -959,8 +959,8 @@ Each test, with its commit and how it was shown to fail:
 - `test_page_without_events_is_empty`: passed at once. On a copy that raised `NotFound` when nothing was upcoming, it failed with the 404 body.
 - `test_missing_token_is_rejected_before_parameters_are_checked`: passed at once, because `require_member` is a route dependency, and FastAPI runs dependencies before it raises the query errors it collected. On a copy that checked the token in the route body instead, after the query was checked, it failed with `422 == 401`.
 - `test_search_total_counts_only_matching_events`: passed at once, because the count and the items use the same `search_conditions`. On a copy whose count used only the time condition, it failed with `6 == 3`. A helper, `save_in_turn`, saves matching and other events one after another by start time.
-- `test_search_second_page_keeps_filters`: passed at once. On a copy whose items query used only the time condition, page two held Jazz events: `'JAZZ-11' != 'ROCK-21'`-style failure at index 0.
-<!-- end of decision 111 -->
+- `test_search_second_page_keeps_filters`: passed at once. On a copy whose items query used only the time condition, page two started at the 21st event of either kind: `'ROCK-11' != 'ROCK-21'` at index 0, with Jazz events in the page.
+- `test_search_pages_work_with_combined_filters`: passed at once. Each round has a match and three events that miss one filter each (name, category, price by one paisa). On a copy whose items query kept only the time and name conditions, it failed with `'SPORT-01' != 'ROCK-02'` at index 1.
 
 ## Mistakes and corrections
 

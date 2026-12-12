@@ -266,7 +266,7 @@ These run for search only, with matching and other events mixed together:
 |---|---|---|---|
 | `test_search_total_counts_only_matching_events` | Events that do not match are not counted | FR-SRCH-08 | Done |
 | `test_search_second_page_keeps_filters` | With 25 matches, `offset=20` returns the other 5 matches and nothing else | FR-SRCH-08 | Done |
-| `test_search_pages_work_with_combined_filters` | Name, category and price together: the pages contain every match once | FR-SRCH-03, FR-SRCH-08 | |
+| `test_search_pages_work_with_combined_filters` | Name, category and price together: the pages contain every match once | FR-SRCH-03, FR-SRCH-08 | Done |
 
 ### Sort: `tests/test_sort_events.py`
 

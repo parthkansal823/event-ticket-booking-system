@@ -205,3 +205,32 @@ def test_search_second_page_keeps_filters(client):
 
     assert codes(page) == rock[20:]
     assert page["total"] == 25
+
+
+def test_search_pages_work_with_combined_filters(client):
+    match = {"code": "ROCK", "name": "Rock Night", "category": "concert", "price": "1000.00"}
+    rock = save_in_turn(
+        match,
+        match | {"code": "JAZZ", "name": "Jazz Evening"},
+        match | {"code": "SPORT", "category": "sports"},
+        match | {"code": "DEAR", "price": "1000.01"},
+        count=12,
+    )
+
+    pages = get_pages(
+        client,
+        SEARCH_URL,
+        *(
+            {
+                "name": "rock",
+                "category": "concert",
+                "price_max": "1000.00",
+                "limit": 5,
+                "offset": offset,
+            }
+            for offset in (0, 5, 10)
+        ),
+    )
+
+    assert [code for page in pages for code in codes(page)] == rock
+    assert all(page["total"] == 12 for page in pages)
