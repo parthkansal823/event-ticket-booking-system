@@ -1,6 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -35,3 +36,12 @@ def add_event(
             raise EventCodeTaken from error
         raise
     return event
+
+
+def list_upcoming_events(db: Session, now: datetime, limit: int, offset: int) -> list[Event]:
+    query = select(Event).where(Event.starts_at > now).limit(limit).offset(offset)
+    return list(db.scalars(query))
+
+
+def count_upcoming_events(db: Session, now: datetime) -> int:
+    return db.scalar(select(func.count()).select_from(Event).where(Event.starts_at > now))

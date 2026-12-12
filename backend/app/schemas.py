@@ -123,3 +123,10 @@ class EventResponse(BaseModel):
     starts_at: UtcDatetime
     price: Decimal
     seats_available: int
+
+
+class EventPage(BaseModel):
+    items: list[EventResponse]
+    total: int
+    limit: int
+    offset: int

@@ -1,8 +1,11 @@
+from datetime import UTC, datetime
+
 from sqlalchemy.orm import Session
 
+from app.limits import PAGE_LIMIT_DEFAULT
 from app.models import Event
 from app.repositories import events
-from app.schemas import EventCreateRequest
+from app.schemas import EventCreateRequest, EventPage
 
 
 def normalize_code(code: str) -> str:
@@ -16,3 +19,15 @@ def create_event(db: Session, details: EventCreateRequest) -> Event:
     )
     db.commit()
     return event
+
+
+def list_upcoming_events(db: Session) -> EventPage:
+    """Events that have not started yet, one page at a time."""
+    now = datetime.now(UTC)
+    limit, offset = PAGE_LIMIT_DEFAULT, 0
+    return EventPage(
+        items=events.list_upcoming_events(db, now, limit, offset),
+        total=events.count_upcoming_events(db, now),
+        limit=limit,
+        offset=offset,
+    )
