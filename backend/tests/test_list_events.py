@@ -15,3 +15,17 @@ def test_list_returns_only_upcoming_events(client):
     body = response.json()
     assert [event["code"] for event in body.pop("items")] == ["SOON-01"]
     assert body == {"total": 1, "limit": 20, "offset": 0}
+
+
+def test_list_is_ordered_by_start_time(client):
+    now = datetime.now(UTC)
+    save_event(code="LATE-01", starts_at=now + timedelta(days=3))
+    save_event(code="SOON-01", starts_at=now + timedelta(days=1))
+    save_event(code="NEXT-01", starts_at=now + timedelta(days=2))
+    token = token_for_role(client, "user")
+
+    response = client.get(EVENTS_URL, headers=auth_header(token))
+
+    assert response.status_code == 200
+    codes = [event["code"] for event in response.json()["items"]]
+    assert codes == ["SOON-01", "NEXT-01", "LATE-01"]
