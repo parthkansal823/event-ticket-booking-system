@@ -158,3 +158,10 @@ def test_page_without_events_is_empty(client, url):
     page = get_page(client, url)
 
     assert page == {"items": [], "total": 0, "limit": 20, "offset": 0}
+
+
+def test_missing_token_is_rejected_before_parameters_are_checked(client, url):
+    response = client.get(url, params={"limit": "abc"})
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "INVALID_TOKEN"

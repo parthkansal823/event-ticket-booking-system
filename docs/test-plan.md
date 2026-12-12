@@ -258,7 +258,7 @@ These run for both the list and search.
 | `test_pages_show_each_event_once` | When all events start at the same time, the pages are in ID order with no repeats or gaps | FR-EVT-17 | Done |
 | `test_total_leaves_out_past_events` | Past events are not counted | FR-EVT-07, FR-EVT-15 | Done |
 | `test_page_without_events_is_empty` | 200 with empty `items` and `total` 0 | FR-EVT-15 | Done |
-| `test_missing_token_is_rejected_before_parameters_are_checked` | 401, not 422, for `limit=abc` without a token | FR-AUTH-06 | |
+| `test_missing_token_is_rejected_before_parameters_are_checked` | 401, not 422, for `limit=abc` without a token | FR-AUTH-06 | Done |
 
 These run for search only, with matching and other events mixed together:
 
