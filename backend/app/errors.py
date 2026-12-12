@@ -36,5 +36,11 @@ class Forbidden(AppError):
     message = "You do not have permission for this action."
 
 
+class RootRoleLocked(AppError):
+    status_code = 409
+    code = "ROOT_ROLE_LOCKED"
+    message = "Root's role cannot be changed."
+
+
 class RootEmailTaken(Exception):
     """The root email already belongs to another account. Only the seed script raises it."""
