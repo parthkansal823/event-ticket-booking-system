@@ -47,6 +47,13 @@ How it works:
 
 Cookie settings: `HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age=86400`, plus `Secure` in production. `Secure` is a setting, so that local development and tests work over HTTP.
 
+## About the examples
+
+- Every request with a body uses `Content-Type: application/json`.
+- Every protected request sends `Authorization: Bearer <access_token>`. The examples write it as `Authorization: Bearer eyJ...`.
+- IDs, times and tokens in the examples are made up. Code and tests rely only on `code`. Error `message` texts are for people and may change, but the examples show the texts the API sends today. The frontend shows its own texts for each code (frontend-design.md), not these.
+- Examples for parts not built yet show the planned answer: cancelling, deleting an event with bookings, refresh and logout.
+
 ## Auth
 
 | Method | Path | Access | Body | Success |
@@ -62,6 +69,89 @@ Cookie settings: `HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age=86400`, plu
 - A user has one session at a time. Logging in on another device replaces the refresh token, so the first device has to log in again once its access token expires.
 - After logout, an access token that was already issued still works until it expires, at most 15 minutes later. The frontend discards it immediately.
 
+### Examples
+
+**Register**
+
+```http
+POST /api/auth/register
+```
+```json
+{ "name": "  Asha ", "email": "Asha@Example.com", "password": "secret123" }
+```
+`201 Created`
+```json
+{ "id": 2, "name": "Asha", "email": "asha@example.com", "role": "user" }
+```
+The email is saved in lowercase and the name without spaces at both ends.
+
+`409 Conflict`, email already used (in any letter case):
+```json
+{ "error": { "code": "EMAIL_ALREADY_REGISTERED", "message": "This email is already registered." } }
+```
+
+`422 Unprocessable Entity`, for example a short password or an extra field:
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "password: String should have at least 8 characters" } }
+```
+
+**Login**
+
+```http
+POST /api/auth/login
+```
+```json
+{ "email": "asha@example.com", "password": "secret123" }
+```
+`200 OK`
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": { "id": 2, "name": "Asha", "email": "asha@example.com", "role": "user" }
+}
+```
+`401 Unauthorized`, wrong email or wrong password (same answer for both):
+```json
+{ "error": { "code": "INVALID_CREDENTIALS", "message": "Email or password is incorrect." } }
+```
+
+**Refresh** (Step 6)
+
+```http
+POST /api/auth/refresh
+Cookie: refresh_token=...
+```
+`200 OK`
+```json
+{ "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." }
+```
+`401 Unauthorized`
+```json
+{ "error": { "code": "INVALID_REFRESH_TOKEN", "message": "Please log in again." } }
+```
+
+**Logout** (Step 6)
+
+```http
+POST /api/auth/logout
+```
+`204 No Content`, no body.
+
+**Current user**
+
+```http
+GET /api/auth/me
+Authorization: Bearer eyJ...
+```
+`200 OK`
+```json
+{ "id": 2, "name": "Asha", "email": "asha@example.com", "role": "user" }
+```
+`401 Unauthorized`, token missing, invalid or expired. The response also has `WWW-Authenticate: Bearer`.
+```json
+{ "error": { "code": "INVALID_TOKEN", "message": "Log in again." } }
+```
+
 ## Root
 
 Root's endpoints have their own path, `/root`, separate from the rest of the API.
@@ -75,6 +165,53 @@ Root's endpoints have their own path, `/root`, separate from the rest of the API
 - The frontend shows the user management page only when root is logged in.
 - Root logs in through the same `/auth/login` as everyone else.
 - `GET /root/users` returns users in `id` order, oldest first, so root is always first.
+
+### Examples
+
+**List users**
+
+```http
+GET /api/root/users
+Authorization: Bearer eyJ...
+```
+`200 OK`
+```json
+[
+  { "id": 1, "name": "Root", "email": "root@example.com", "role": "root" },
+  { "id": 2, "name": "Asha", "email": "asha@example.com", "role": "user" },
+  { "id": 3, "name": "Ravi", "email": "ravi@example.com", "role": "admin" }
+]
+```
+`403 Forbidden`, a user or admin calls it:
+```json
+{ "error": { "code": "FORBIDDEN", "message": "You do not have permission for this action." } }
+```
+
+**Change a role**
+
+```http
+PATCH /api/root/users/2/role
+Authorization: Bearer eyJ...
+```
+```json
+{ "role": "admin" }
+```
+`200 OK`
+```json
+{ "id": 2, "name": "Asha", "email": "asha@example.com", "role": "admin" }
+```
+`409 Conflict`, the target is root:
+```json
+{ "error": { "code": "ROOT_ROLE_LOCKED", "message": "Root's role cannot be changed." } }
+```
+`422 Unprocessable Entity`, a role other than `admin` or `user` (such as `"root"` or `"Admin"`):
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "role: Input should be 'admin' or 'user'" } }
+```
+`404 Not Found`, no user with that ID:
+```json
+{ "error": { "code": "NOT_FOUND", "message": "Not found." } }
+```
 
 ## Events
 
@@ -102,6 +239,207 @@ Root's endpoints have their own path, `/root`, separate from the rest of the API
 - An `offset` at or past `total` returns 200 with empty `items`, however high it is.
 - Search filters apply to every page and to `total`.
 
+### Examples
+
+**Add an event**
+
+```http
+POST /api/events
+Authorization: Bearer eyJ...
+```
+```json
+{
+  "code": "rock-01",
+  "name": "Rock Night",
+  "venue": "City Arena",
+  "category": "concert",
+  "starts_at": "2027-01-15T19:00:00+05:30",
+  "price": "4500.00",
+  "seats_available": 120
+}
+```
+`201 Created`
+```json
+{
+  "id": 7,
+  "code": "ROCK-01",
+  "name": "Rock Night",
+  "venue": "City Arena",
+  "category": "concert",
+  "starts_at": "2027-01-15T13:30:00Z",
+  "price": "4500.00",
+  "seats_available": 120
+}
+```
+The code is saved in capitals, and `starts_at` comes back in UTC.
+
+`409 Conflict`, another event has this code (in any letter case):
+```json
+{ "error": { "code": "EVENT_CODE_TAKEN", "message": "Another event uses this code." } }
+```
+`422 Unprocessable Entity`, for example a start time in the past:
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "starts_at: must be in the future" } }
+```
+
+**List upcoming events**
+
+```http
+GET /api/events?sort=price&limit=2&offset=0
+Authorization: Bearer eyJ...
+```
+`200 OK`
+```json
+{
+  "items": [
+    {
+      "id": 9,
+      "code": "TALK-01",
+      "name": "Tech Talk",
+      "venue": "Town Hall",
+      "category": "conference",
+      "starts_at": "2027-02-01T04:30:00Z",
+      "price": "0.00",
+      "seats_available": 300
+    },
+    {
+      "id": 7,
+      "code": "ROCK-01",
+      "name": "Rock Night",
+      "venue": "City Arena",
+      "category": "concert",
+      "starts_at": "2027-01-15T13:30:00Z",
+      "price": "4500.00",
+      "seats_available": 120
+    }
+  ],
+  "total": 5,
+  "limit": 2,
+  "offset": 0
+}
+```
+An offset at or past the total:
+```json
+{ "items": [], "total": 5, "limit": 2, "offset": 40 }
+```
+
+**Search**
+
+```http
+GET /api/events/search?name=rock&category=concert&date_from=2027-01-01T00:00:00%2B05:30&date_to=2027-01-31T23:59:59.999%2B05:30&price_max=5000&limit=20&offset=0
+Authorization: Bearer eyJ...
+```
+The `+` of a time zone is written `%2B` in a URL. A bare `+` would be read as a space.
+
+`200 OK`: the same page shape as the list, with only the matching events.
+```json
+{
+  "items": [
+    {
+      "id": 7,
+      "code": "ROCK-01",
+      "name": "Rock Night",
+      "venue": "City Arena",
+      "category": "concert",
+      "starts_at": "2027-01-15T13:30:00Z",
+      "price": "4500.00",
+      "seats_available": 120
+    }
+  ],
+  "total": 1,
+  "limit": 20,
+  "offset": 0
+}
+```
+No match gives an empty page, not an error:
+```json
+{ "items": [], "total": 0, "limit": 20, "offset": 0 }
+```
+`422 Unprocessable Entity`, for example a reversed range:
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "query: price_min must not be after price_max" } }
+```
+
+**Update an event**
+
+```http
+PUT /api/events/7
+Authorization: Bearer eyJ...
+```
+```json
+{
+  "code": "ROCK-01",
+  "name": "Rock Night Live",
+  "venue": "City Arena",
+  "category": "concert",
+  "starts_at": "2027-01-15T19:30:00+05:30",
+  "price": "5000.00"
+}
+```
+`200 OK`
+```json
+{
+  "id": 7,
+  "code": "ROCK-01",
+  "name": "Rock Night Live",
+  "venue": "City Arena",
+  "category": "concert",
+  "starts_at": "2027-01-15T14:00:00Z",
+  "price": "5000.00",
+  "seats_available": 120
+}
+```
+Existing bookings keep their old total price.
+
+`409 Conflict`, the event has started:
+```json
+{ "error": { "code": "EVENT_STARTED", "message": "This event has already started." } }
+```
+`422 Unprocessable Entity`, the body has `seats_available`:
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "seats_available: Extra inputs are not permitted" } }
+```
+
+**Delete an event**
+
+```http
+DELETE /api/events/7
+Authorization: Bearer eyJ...
+```
+`204 No Content`, no body.
+
+`409 Conflict`, the event has a booking, even a cancelled one (planned):
+```json
+{ "error": { "code": "EVENT_HAS_BOOKINGS", "message": "This event has bookings and cannot be deleted." } }
+```
+
+**Add seats**
+
+```http
+POST /api/events/7/add-seats
+Authorization: Bearer eyJ...
+```
+```json
+{ "seats": 30 }
+```
+`200 OK`: the updated event.
+```json
+{
+  "id": 7,
+  "code": "ROCK-01",
+  "name": "Rock Night",
+  "venue": "City Arena",
+  "category": "concert",
+  "starts_at": "2027-01-15T13:30:00Z",
+  "price": "4500.00",
+  "seats_available": 150
+}
+```
+`409 Conflict`, the new total would be over 100000:
+```json
+{ "error": { "code": "SEATS_LIMIT_EXCEEDED", "message": "An event cannot have more than 100000 seats." } }
+```
+
 ## Bookings
 
 | Method | Path | Access | Body / Query | Success |
@@ -112,6 +450,131 @@ Root's endpoints have their own path, `/root`, separate from the rest of the API
 
 - `limit` and `offset` follow the same rules as for events. The order is fixed, so there is no `sort`.
 - Bookings are ordered by `booked_at`, then `id`, both newest first.
+
+### Examples
+
+**Book tickets**
+
+```http
+POST /api/events/7/book
+Authorization: Bearer eyJ...
+```
+```json
+{ "tickets": 2 }
+```
+`201 Created`
+```json
+{
+  "id": 42,
+  "event": {
+    "id": 7,
+    "code": "ROCK-01",
+    "name": "Rock Night",
+    "venue": "City Arena",
+    "starts_at": "2027-01-15T13:30:00Z"
+  },
+  "tickets": 2,
+  "total_price": "9000.00",
+  "status": "confirmed",
+  "booked_at": "2026-12-11T06:30:00Z"
+}
+```
+The event's `seats_available` goes down by 2.
+
+`409 Conflict`, not enough seats:
+```json
+{ "error": { "code": "NOT_ENOUGH_SEATS", "message": "Only 1 seat is available." } }
+```
+`409 Conflict`, the event has started:
+```json
+{ "error": { "code": "EVENT_STARTED", "message": "This event has already started." } }
+```
+`422 Unprocessable Entity`, `tickets` is `0` or `-1`:
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "tickets: Input should be greater than or equal to 1" } }
+```
+`2.5` or `"2"` get the same code with "tickets: Input should be a valid integer", and a missing `tickets` gets "tickets: Field required".
+
+**My bookings**
+
+```http
+GET /api/bookings/me?limit=20&offset=0
+Authorization: Bearer eyJ...
+```
+`200 OK`: the booking made above, now cancelled, and a newer one.
+```json
+{
+  "items": [
+    {
+      "id": 43,
+      "event": {
+        "id": 9,
+        "code": "TALK-01",
+        "name": "Tech Talk",
+        "venue": "Town Hall",
+        "starts_at": "2027-02-01T04:30:00Z"
+      },
+      "tickets": 1,
+      "total_price": "0.00",
+      "status": "confirmed",
+      "booked_at": "2026-12-12T09:15:00Z"
+    },
+    {
+      "id": 42,
+      "event": {
+        "id": 7,
+        "code": "ROCK-01",
+        "name": "Rock Night",
+        "venue": "City Arena",
+        "starts_at": "2027-01-15T13:30:00Z"
+      },
+      "tickets": 2,
+      "total_price": "9000.00",
+      "status": "cancelled",
+      "booked_at": "2026-12-11T06:30:00Z"
+    }
+  ],
+  "total": 2,
+  "limit": 20,
+  "offset": 0
+}
+```
+
+**Cancel a booking** (planned)
+
+```http
+POST /api/bookings/42/cancel
+Authorization: Bearer eyJ...
+```
+`200 OK`: the booking, now cancelled. Its tickets go back to the event's seats.
+```json
+{
+  "id": 42,
+  "event": {
+    "id": 7,
+    "code": "ROCK-01",
+    "name": "Rock Night",
+    "venue": "City Arena",
+    "starts_at": "2027-01-15T13:30:00Z"
+  },
+  "tickets": 2,
+  "total_price": "9000.00",
+  "status": "cancelled",
+  "booked_at": "2026-12-11T06:30:00Z"
+}
+```
+`404 Not Found`, the booking does not exist or belongs to someone else (even for an admin):
+```json
+{ "error": { "code": "NOT_FOUND", "message": "Not found." } }
+```
+`409 Conflict`, already cancelled:
+```json
+{ "error": { "code": "ALREADY_CANCELLED", "message": "This booking is already cancelled." } }
+```
+`409 Conflict`, the event has started:
+```json
+{ "error": { "code": "EVENT_STARTED", "message": "This event has already started." } }
+```
 
 ## Response objects
 
@@ -215,6 +678,39 @@ Tests and the frontend should use `code`. `message` is for people and may change
 | 422 | `VALIDATION_ERROR` | Invalid input: missing fields, extra fields in any request body (such as `seats_available` when updating an event), a new role other than `admin` or `user`, unknown category, a value over its [limit](#limits), a `starts_at` that is not in the future, or `tickets` of `0`, `-1`, `2.5` or `"2"` |
 | Any other 4xx | `HTTP_ERROR` | Any other error the web framework gives, with its own status. Not expected from the app's own endpoints |
 | 500 | `INTERNAL_ERROR` | An error the API did not expect. The response never contains a traceback or other details |
+
+### Error examples for every endpoint
+
+`401 Unauthorized`, no or bad token (header `WWW-Authenticate: Bearer`):
+```json
+{ "error": { "code": "INVALID_TOKEN", "message": "Log in again." } }
+```
+`403 Forbidden`, logged in but the role is not allowed:
+```json
+{ "error": { "code": "FORBIDDEN", "message": "You do not have permission for this action." } }
+```
+`404 Not Found`, unknown ID or a path the API does not have:
+```json
+{ "error": { "code": "NOT_FOUND", "message": "Not found." } }
+```
+`405 Method Not Allowed`, for example `DELETE /api/events` (header `Allow: GET, POST`):
+```json
+{ "error": { "code": "METHOD_NOT_ALLOWED", "message": "This path does not accept this method." } }
+```
+`422 Unprocessable Entity`, several problems are joined with `; `:
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "name: String should have at least 1 character; password: String should have at least 8 characters" } }
+```
+Other 4xx from the web framework:
+```json
+{ "error": { "code": "HTTP_ERROR", "message": "The request could not be handled." } }
+```
+`500 Internal Server Error`:
+```json
+{ "error": { "code": "INTERNAL_ERROR", "message": "Something went wrong on the server." } }
+```
+
+### Which error comes first
 
 If several errors apply, the API returns the first one in this order:
 

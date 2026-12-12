@@ -1069,6 +1069,32 @@ Each test, with its commit and how it was shown to fail:
 - `test_my_bookings_second_page_has_only_own_bookings`: passed at once. On a copy whose page query lost the user filter it failed with `[4, 3] == [1]`: the second page showed the other person's bookings.
 <!-- end of decision 119 -->
 
+### 120. Examples in api.md
+
+- **Parth** wrote request and response examples for every endpoint, an "About the examples" section and error examples, and asked Claude to fix mistakes and put them in api.md.
+- **How Claude checked them:** a script sent the examples to the app on tickets_test and printed what came back: register (trimmed name, lowercase email, duplicate, two problems), login, `/auth/me` without a token, `/root/users` as a user, `DELETE /api/events`, an unknown path, a reversed price range, and booking with `0`, `2.5`, `"2"`, no `tickets` and too many tickets. The other messages were read from `app/errors.py` and `app/main.py`.
+- **Right as written:** shapes, status codes, UTC times, the `Allow: GET, POST` header, `query: price_min must not be after price_max`, `starts_at: must be in the future`, the joined 422 message, and the `NOT_ENOUGH_SEATS` text.
+- **Fixed, six messages that the API does not send.** They were the frontend's own texts from frontend-design.md:
+
+  | Code | Example had | The API sends |
+  |---|---|---|
+  | `INVALID_CREDENTIALS` | The email or password is wrong. | Email or password is incorrect. |
+  | `INVALID_TOKEN` | The access token is missing, invalid or expired. | Log in again. |
+  | `FORBIDDEN` | You are not allowed to do this. | You do not have permission for this action. |
+  | `ROOT_ROLE_LOCKED` | The root account's role cannot be changed. | Root's role cannot be changed. |
+  | `METHOD_NOT_ALLOWED` | Method not allowed. | This path does not accept this method. |
+  | `INTERNAL_ERROR` | Something went wrong. | Something went wrong on the server. |
+
+- **Fixed, the booking 422:** one message was shown for `0`, `-1`, `2.5`, `"2"` and a missing `tickets`. Only `0` and `-1` get "greater than or equal to 1"; `2.5` and `"2"` get "Input should be a valid integer", and a missing field gets "Field required".
+- **Added by Claude:**
+  - "About the examples" now says the messages are the ones the API sends today, and that the frontend shows its own texts per code.
+  - Examples for parts not built yet are marked planned (cancel, delete with bookings) or Step 6 (refresh, logout).
+  - The register example sends `"  Asha "`, so the trimming it describes can be seen.
+  - The search example explains `%2B`.
+  - An `HTTP_ERROR` example.
+  - A heading, "Which error comes first", for the error order.
+- **Not changed:** the code's messages. Messages are for people and may change; the frontend maps codes to its own texts, so the API texts do not need to match them.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
@@ -1111,6 +1137,7 @@ What each of us got wrong, how it was found and what we changed.
 | Claude | Wrote the check that stops the app without `FRONTEND_ORIGIN` in the GREEN of the first CORS test, with no test for it | Coverage showed the `raise` line never ran | Taken out before the commit. It gets its own RED and GREEN: `test_settings_reject_missing_frontend_origin` |
 | Claude | Told Parth to run `cd backend && uv run alembic upgrade head` on the dev database. `&&` does not work in his PowerShell 5, and without `--env-file .env` Alembic has no `DATABASE_URL` (`KeyError`), because `migrations/env.py` does not load `.env` | Parth ran it and pasted the errors | The command is `uv run --env-file .env alembic upgrade head`, run from `backend/`, as `app/seed.py` already says for the seed. Commands for Parth are given one per line, for PowerShell |
 | Claude | Split three booking access tests into one commit each by cutting the file, but left the `root_token` import in the first one, `930ad88` (test: check an admin can book), where it is unused. Ruff fails on that commit alone | Claude noticed while listing improvements for Parth | The next commit uses it, so the branch is clean. When a file is cut into commits, ruff runs on each cut first |
+| Parth | api.md examples showed six error messages the API does not send, copied from the frontend's texts, and one booking 422 message for five different inputs | Claude sent the examples to the app with a script and compared (decision 120) | The examples show what the API sends; the frontend keeps its own texts |
 
 ## Still open
 
