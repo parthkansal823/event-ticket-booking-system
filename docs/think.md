@@ -737,6 +737,18 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 - **`test_list_rejects_root`:** RED `200 == 403` in `54dfd25` (test: add failing test for root listing events). GREEN in `7f29ce7` (feat: let only users and admins list events): `require_member` in `dependencies.py`, used by the list route in place of `get_current_user`.
 - **`test_list_rejects_missing_token`:** `fbe7f45` (test: check listing events needs a token). It passed at once. On a copy of the route with no login check, it failed with `200 == 401`, and the root test with `200 == 403`.
 
+### 94. Search uses `require_member` from the start
+
+- **Decided by:** Parth. Claude had suggested using only `get_current_user` on the search route first, so that `test_search_rejects_root` would fail.
+- **Choice:** The search route gets `require_member` when it is created. Its root and missing token tests may then pass at once, and are checked on a copy of the code that breaks the rule, as `CLAUDE.md` says.
+- **Why:** Writing weaker code on purpose only to get a RED is not "minimum code". The rule already exists, and the check on a copy proves the test can fail just as well.
+
+### 95. The test plan shows which tests are done
+
+- **Decided by:** Parth asked for the plan to be kept up to date. Claude chose the form.
+- **Choice:** Every test table in `test-plan.md` has a **Status** column, which says "Done" when the test is written and passing. It is updated with each test's commit.
+- **How it was filled:** The test names in `backend/tests` were compared with the plan. All 77 are in the plan and were marked. No test in the code is missing from the plan.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
@@ -771,6 +783,7 @@ What each of us got wrong, how it was found and what we changed.
 | Claude | Drafted `test_demoted_admin_cannot_create_event_with_same_token` so that the admin's token was first used after the demotion. It passed even on a copy that cached the user per token, because nothing was cached yet. The next copy failed, but with `DetachedInstanceError`, not on the role | Running the test against copies that should fail, and reading why they failed | The token now creates an event before the demotion. The cache copy keeps the user out of the session and fails with `201 == 403`. A failure only counts when its reason is the rule under test |
 | Claude | Planned the index commit before the ordering test, so its `EXPLAIN` would show the index only for the filter and would have to be run again later | Parth | Ordering test first, then one `perf:` commit (decision 92) |
 | Claude | Called the index `ix_events_starts_at_id`, which does not follow the naming convention | Claude checked `DBdesign.md` before writing the migration | `ix_events_starts_at` |
+| Claude | Suggested leaving `require_member` off the search route at first, only so that its root test would fail | Parth | Use `require_member` from the start and check pass-at-once tests on a copy (decision 94) |
 
 ## Still open
 

@@ -12,6 +12,8 @@ For each test, one at a time:
 
 We stop for review after each step. Each test checks one behaviour. When several inputs break the same rule, they are cases of one parametrized test.
 
+**Status** says "Done" when the test is written and passing. It is updated with each test's commit.
+
 ## Test setup
 
 | | Backend | Frontend |
@@ -31,320 +33,320 @@ We stop for review after each step. Each test checks one behaviour. When several
 
 ### Database: `tests/test_database.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_session_runs_queries_on_test_database` | The connected database is `tickets_test` | Setup |
-| `test_get_db_closes_the_session` | After a request ends, the session has no open transaction | Setup |
-| `test_base_uses_constraint_naming_convention` | Unique constraints are named `uq_<table>_<column>` | Setup |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_session_runs_queries_on_test_database` | The connected database is `tickets_test` | Setup | Done |
+| `test_get_db_closes_the_session` | After a request ends, the session has no open transaction | Setup | Done |
+| `test_base_uses_constraint_naming_convention` | Unique constraints are named `uq_<table>_<column>` | Setup | Done |
 
 ## Step 1: Register and login
 
 ### Register: `tests/test_register.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_register_returns_created_user` | 201 with exactly id, name, email and role `user`, so no password or hash | FR-AUTH-01, NFR-SEC-01 |
-| `test_register_rejects_role_in_body` | 422 when `role` is sent | FR-AUTH-01, FR-ROLE-04 |
-| `test_register_stores_password_as_bcrypt_hash` | The stored value is a bcrypt hash that matches the password | NFR-SEC-01 |
-| `test_register_rejects_duplicate_email` | 409 `EMAIL_ALREADY_REGISTERED` | FR-AUTH-02 |
-| `test_register_rejects_duplicate_email_in_different_case` | 409 `EMAIL_ALREADY_REGISTERED` | FR-AUTH-02 |
-| `test_register_rejects_missing_field` | 422, for each field | FR-AUTH-03 |
-| `test_register_rejects_blank_name` | 422, for empty and only spaces | FR-AUTH-03 |
-| `test_register_trims_name` | 201, and `"  Ananya  "` comes back as `"Ananya"` | FR-AUTH-03 |
-| `test_register_rejects_name_over_100_characters` | 422 for 101 characters | FR-AUTH-03 |
-| `test_register_rejects_invalid_email` | 422 | FR-AUTH-03 |
-| `test_register_rejects_password_of_7_characters` | 422 | FR-AUTH-03 |
-| `test_register_accepts_password_of_8_characters` | 201 | FR-AUTH-03 |
-| `test_register_rejects_password_over_72_bytes` | 422, including a shorter password whose characters take several bytes | FR-AUTH-03 |
-| `test_validation_error_uses_standard_error_format` | `{ error: { code: VALIDATION_ERROR, message } }` | FR-AUTH-03 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_register_returns_created_user` | 201 with exactly id, name, email and role `user`, so no password or hash | FR-AUTH-01, NFR-SEC-01 | Done |
+| `test_register_rejects_role_in_body` | 422 when `role` is sent | FR-AUTH-01, FR-ROLE-04 | Done |
+| `test_register_stores_password_as_bcrypt_hash` | The stored value is a bcrypt hash that matches the password | NFR-SEC-01 | Done |
+| `test_register_rejects_duplicate_email` | 409 `EMAIL_ALREADY_REGISTERED` | FR-AUTH-02 | Done |
+| `test_register_rejects_duplicate_email_in_different_case` | 409 `EMAIL_ALREADY_REGISTERED` | FR-AUTH-02 | Done |
+| `test_register_rejects_missing_field` | 422, for each field | FR-AUTH-03 | Done |
+| `test_register_rejects_blank_name` | 422, for empty and only spaces | FR-AUTH-03 | Done |
+| `test_register_trims_name` | 201, and `"  Ananya  "` comes back as `"Ananya"` | FR-AUTH-03 | Done |
+| `test_register_rejects_name_over_100_characters` | 422 for 101 characters | FR-AUTH-03 | Done |
+| `test_register_rejects_invalid_email` | 422 | FR-AUTH-03 | Done |
+| `test_register_rejects_password_of_7_characters` | 422 | FR-AUTH-03 | Done |
+| `test_register_accepts_password_of_8_characters` | 201 | FR-AUTH-03 | Done |
+| `test_register_rejects_password_over_72_bytes` | 422, including a shorter password whose characters take several bytes | FR-AUTH-03 | Done |
+| `test_validation_error_uses_standard_error_format` | `{ error: { code: VALIDATION_ERROR, message } }` | FR-AUTH-03 | Done |
 
 ### Settings: `tests/test_settings.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_settings_reject_missing_or_short_jwt_secret` | Loading the settings fails, for a missing secret and one of 31 characters | NFR-SEC-03 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_settings_reject_missing_or_short_jwt_secret` | Loading the settings fails, for a missing secret and one of 31 characters | NFR-SEC-03 | Done |
 
 ### Login: `tests/test_login.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_login_returns_access_token_and_user` | 200 with both | FR-AUTH-04 |
-| `test_login_ignores_email_case` | 200 | FR-AUTH-02 |
-| `test_login_rejects_wrong_password` | 401 `INVALID_CREDENTIALS` | FR-AUTH-05 |
-| `test_login_unknown_email_gives_same_error_as_wrong_password` | Same status and body | FR-AUTH-05 |
-| `test_login_rejects_password_over_72_bytes` | 401 `INVALID_CREDENTIALS`, not 422 or 500 | FR-AUTH-05 |
-| `test_access_token_expires_after_15_minutes` | In the token from login, `exp - iat` is 900 seconds. No waiting | NFR-SEC-02 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_login_returns_access_token_and_user` | 200 with both | FR-AUTH-04 | Done |
+| `test_login_ignores_email_case` | 200 | FR-AUTH-02 | Done |
+| `test_login_rejects_wrong_password` | 401 `INVALID_CREDENTIALS` | FR-AUTH-05 | Done |
+| `test_login_unknown_email_gives_same_error_as_wrong_password` | Same status and body | FR-AUTH-05 | Done |
+| `test_login_rejects_password_over_72_bytes` | 401 `INVALID_CREDENTIALS`, not 422 or 500 | FR-AUTH-05 | Done |
+| `test_access_token_expires_after_15_minutes` | In the token from login, `exp - iat` is 900 seconds. No waiting | NFR-SEC-02 | Done |
 
 ### Current user: `tests/test_me.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_me_returns_logged_in_user` | 200 with the user's details | FR-AUTH-10 |
-| `test_me_rejects_missing_token` | 401 `INVALID_TOKEN` and the header `WWW-Authenticate: Bearer` | FR-AUTH-06 |
-| `test_me_rejects_expired_token` | 401 `INVALID_TOKEN`, for a token made 16 minutes ago with the `now` argument of `create_access_token`. No waiting | FR-AUTH-06, NFR-SEC-02 |
-| `test_me_rejects_token_of_unknown_user` | 401 `INVALID_TOKEN` | FR-AUTH-06 |
-| `test_me_rejects_invalid_token` | 401 `INVALID_TOKEN` for each of: wrong secret, not a JWT, `alg: none`, no `sub`, a `sub` that is not a number, no `exp`, no `iat`. Each case first checks that the untouched token gives 200 | FR-AUTH-06, NFR-SEC-02 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_me_returns_logged_in_user` | 200 with the user's details | FR-AUTH-10 | Done |
+| `test_me_rejects_missing_token` | 401 `INVALID_TOKEN` and the header `WWW-Authenticate: Bearer` | FR-AUTH-06 | Done |
+| `test_me_rejects_expired_token` | 401 `INVALID_TOKEN`, for a token made 16 minutes ago with the `now` argument of `create_access_token`. No waiting | FR-AUTH-06, NFR-SEC-02 | Done |
+| `test_me_rejects_token_of_unknown_user` | 401 `INVALID_TOKEN` | FR-AUTH-06 | Done |
+| `test_me_rejects_invalid_token` | 401 `INVALID_TOKEN` for each of: wrong secret, not a JWT, `alg: none`, no `sub`, a `sub` that is not a number, no `exp`, no `iat`. Each case first checks that the untouched token gives 200 | FR-AUTH-06, NFR-SEC-02 | Done |
 
 ## Step 2: Root and roles
 
 ### Seed script: `tests/test_seed_root.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_seed_creates_root_from_environment` | One root with the given name and email, who can log in | FR-ROLE-02 |
-| `test_seed_twice_changes_nothing` | Still one root, with the same password, even when the second run has another password | FR-ROLE-02 |
-| `test_seed_twice_with_another_email_changes_nothing` | Still one root, with the first email. The second email is not created | FR-ROLE-02 |
-| `test_seed_fails_when_a_setting_is_missing` | Clear error, and no root is created | FR-ROLE-02 |
-| `test_seed_rejects_invalid_settings` | Clear error, and no root is created, for each register rule: blank name, name over 100 characters, invalid email, password under 8 characters, password over 72 bytes | FR-ROLE-02 |
-| `test_seed_saves_email_in_lowercase` | `Root@Example.com` is stored as `root@example.com`, and root can log in | FR-ROLE-02 |
-| `test_seed_fails_when_email_belongs_to_a_user` | Clear error. That account's role stays `user`, and no root is created | FR-ROLE-02 |
-| `test_database_rejects_second_root` | Unique index error | FR-ROLE-02 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_seed_creates_root_from_environment` | One root with the given name and email, who can log in | FR-ROLE-02 | Done |
+| `test_seed_twice_changes_nothing` | Still one root, with the same password, even when the second run has another password | FR-ROLE-02 | Done |
+| `test_seed_twice_with_another_email_changes_nothing` | Still one root, with the first email. The second email is not created | FR-ROLE-02 | Done |
+| `test_seed_fails_when_a_setting_is_missing` | Clear error, and no root is created | FR-ROLE-02 | Done |
+| `test_seed_rejects_invalid_settings` | Clear error, and no root is created, for each register rule: blank name, name over 100 characters, invalid email, password under 8 characters, password over 72 bytes | FR-ROLE-02 | Done |
+| `test_seed_saves_email_in_lowercase` | `Root@Example.com` is stored as `root@example.com`, and root can log in | FR-ROLE-02 | Done |
+| `test_seed_fails_when_email_belongs_to_a_user` | Clear error. That account's role stays `user`, and no root is created | FR-ROLE-02 | Done |
+| `test_database_rejects_second_root` | Unique index error | FR-ROLE-02 | Done |
 
 ### User management: `tests/test_root_users.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_root_lists_users` | 200 with all users, in `id` order (root first), each with exactly id, name, email and role, so no password or hash | FR-ROLE-03, NFR-SEC-01 |
-| `test_list_users_rejects_other_roles` | 403, for user and admin | FR-ROLE-03, FR-ROLE-07 |
-| `test_list_users_rejects_missing_token` | 401 | FR-AUTH-06 |
-| `test_root_changes_role` | 200 with the whole user and the new role, and a new login shows it. For user to admin and admin to user | FR-ROLE-03 |
-| `test_change_role_rejects_other_roles` | 403, for user and admin | FR-ROLE-03, FR-ROLE-07 |
-| `test_change_role_rejects_invalid_new_role` | 422 `VALIDATION_ERROR`, and the role stays `user`, for `root`, an unknown role (`manager`), the wrong case (`Admin`) and an empty role | FR-ROLE-03, FR-ROLE-04 |
-| `test_change_role_of_root_is_rejected` | 409 `ROOT_ROLE_LOCKED` | FR-ROLE-04 |
-| `test_change_role_of_unknown_user` | 404 | FR-ROLE-03 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_root_lists_users` | 200 with all users, in `id` order (root first), each with exactly id, name, email and role, so no password or hash | FR-ROLE-03, NFR-SEC-01 | Done |
+| `test_list_users_rejects_other_roles` | 403, for user and admin | FR-ROLE-03, FR-ROLE-07 | Done |
+| `test_list_users_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
+| `test_root_changes_role` | 200 with the whole user and the new role, and a new login shows it. For user to admin and admin to user | FR-ROLE-03 | Done |
+| `test_change_role_rejects_other_roles` | 403, for user and admin | FR-ROLE-03, FR-ROLE-07 | Done |
+| `test_change_role_rejects_invalid_new_role` | 422 `VALIDATION_ERROR`, and the role stays `user`, for `root`, an unknown role (`manager`), the wrong case (`Admin`) and an empty role | FR-ROLE-03, FR-ROLE-04 | Done |
+| `test_change_role_of_root_is_rejected` | 409 `ROOT_ROLE_LOCKED` | FR-ROLE-04 | Done |
+| `test_change_role_of_unknown_user` | 404 | FR-ROLE-03 | Done |
 
 ## Step 3: Events and search
 
 ### Add event: `tests/test_create_event.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_admin_creates_event` | 201 with every field | FR-EVT-01 |
-| `test_create_event_returns_utc_when_database_time_zone_differs` | With the database session in `Asia/Kolkata`, `starts_at` still comes back as the same moment, ending in `Z` | NFR-DATA-05 |
-| `test_create_event_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 |
-| `test_create_event_rejects_missing_token` | 401 | FR-AUTH-06 |
-| `test_create_event_without_token_and_with_bad_body_gives_401` | 401, not 422 (general error order in api.md) | FR-AUTH-06 |
-| `test_create_event_as_user_with_bad_body_gives_403` | 403, not 422 (general error order in api.md) | FR-ROLE-01 |
-| `test_demoted_admin_cannot_create_event_with_same_token` | The token creates an event (201), root makes the admin a user, and the same token then gets 403 | FR-ROLE-05 |
-| `test_create_event_rejects_duplicate_code` | 409 `EVENT_CODE_TAKEN` | FR-EVT-02 |
-| `test_add_event_passes_on_other_database_errors` | Calling the repository with the lowercase code `rock-01` raises the database's `IntegrityError` for `ck_events_code_uppercase`, not `EVENT_CODE_TAKEN` | FR-EVT-02, FR-EVT-03 |
-| `test_create_event_rejects_duplicate_code_in_different_case` | 409 `EVENT_CODE_TAKEN` | FR-EVT-03 |
-| `test_create_event_saves_code_in_uppercase` | `abc1` becomes `ABC1` | FR-EVT-03 |
-| `test_create_event_rejects_blank_text` | 422 and nothing saved, for code, name and venue, each empty or only spaces | FR-EVT-04 |
-| `test_create_event_trims_text` | 201, and `"  ROCK-01  "`, `"  Rock Night  "` and `"  City Arena  "` come back without the spaces at the ends | FR-EVT-04 |
-| `test_create_event_rejects_unknown_category` | 422 and nothing saved, for `festival`, the wrong case `Concert` and an empty category | FR-EVT-05 |
-| `test_create_event_accepts_each_category` | 201, for all five | FR-EVT-05 |
-| `test_create_event_rejects_negative_price` | 422 | FR-EVT-04 |
-| `test_create_event_accepts_free_event` | 201 with price `"0.00"` | FR-EVT-04 |
-| `test_create_event_rejects_price_with_three_decimals` | 422 | NFR-DATA-04, FR-EVT-23 |
-| `test_create_event_rejects_text_over_limit` | 422, for a code of 51 characters, and a name and a venue of 201 | FR-EVT-23 |
-| `test_create_event_rejects_price_over_maximum` | 422 for `100000000.00` | FR-EVT-23 |
-| `test_create_event_rejects_seats_over_100000` | 422 for `100001` | FR-EVT-23 |
-| `test_create_event_accepts_values_at_the_limits` | 201 with code 50, name and venue 200 characters, price `99999999.99` and 100000 seats | FR-EVT-23 |
-| `test_create_event_rejects_negative_seats` | 422 | FR-EVT-04 |
-| `test_create_event_rejects_past_start` | 422 | FR-EVT-06 |
-| `test_create_event_rejects_start_without_time_zone` | 422 | NFR-DATA-05 |
-| `test_create_event_returns_start_in_utc` | A `+05:30` time comes back converted, ending in `Z` | NFR-DATA-05 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_admin_creates_event` | 201 with every field | FR-EVT-01 | Done |
+| `test_create_event_returns_utc_when_database_time_zone_differs` | With the database session in `Asia/Kolkata`, `starts_at` still comes back as the same moment, ending in `Z` | NFR-DATA-05 | Done |
+| `test_create_event_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 | Done |
+| `test_create_event_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
+| `test_create_event_without_token_and_with_bad_body_gives_401` | 401, not 422 (general error order in api.md) | FR-AUTH-06 | Done |
+| `test_create_event_as_user_with_bad_body_gives_403` | 403, not 422 (general error order in api.md) | FR-ROLE-01 | Done |
+| `test_demoted_admin_cannot_create_event_with_same_token` | The token creates an event (201), root makes the admin a user, and the same token then gets 403 | FR-ROLE-05 | Done |
+| `test_create_event_rejects_duplicate_code` | 409 `EVENT_CODE_TAKEN` | FR-EVT-02 | Done |
+| `test_add_event_passes_on_other_database_errors` | Calling the repository with the lowercase code `rock-01` raises the database's `IntegrityError` for `ck_events_code_uppercase`, not `EVENT_CODE_TAKEN` | FR-EVT-02, FR-EVT-03 | Done |
+| `test_create_event_rejects_duplicate_code_in_different_case` | 409 `EVENT_CODE_TAKEN` | FR-EVT-03 | Done |
+| `test_create_event_saves_code_in_uppercase` | `abc1` becomes `ABC1` | FR-EVT-03 | Done |
+| `test_create_event_rejects_blank_text` | 422 and nothing saved, for code, name and venue, each empty or only spaces | FR-EVT-04 | Done |
+| `test_create_event_trims_text` | 201, and `"  ROCK-01  "`, `"  Rock Night  "` and `"  City Arena  "` come back without the spaces at the ends | FR-EVT-04 | Done |
+| `test_create_event_rejects_unknown_category` | 422 and nothing saved, for `festival`, the wrong case `Concert` and an empty category | FR-EVT-05 | Done |
+| `test_create_event_accepts_each_category` | 201, for all five | FR-EVT-05 | Done |
+| `test_create_event_rejects_negative_price` | 422 | FR-EVT-04 | Done |
+| `test_create_event_accepts_free_event` | 201 with price `"0.00"` | FR-EVT-04 | Done |
+| `test_create_event_rejects_price_with_three_decimals` | 422 | NFR-DATA-04, FR-EVT-23 | Done |
+| `test_create_event_rejects_text_over_limit` | 422, for a code of 51 characters, and a name and a venue of 201 | FR-EVT-23 | Done |
+| `test_create_event_rejects_price_over_maximum` | 422 for `100000000.00` | FR-EVT-23 | Done |
+| `test_create_event_rejects_seats_over_100000` | 422 for `100001` | FR-EVT-23 | Done |
+| `test_create_event_accepts_values_at_the_limits` | 201 with code 50, name and venue 200 characters, price `99999999.99` and 100000 seats | FR-EVT-23 | Done |
+| `test_create_event_rejects_negative_seats` | 422 | FR-EVT-04 | Done |
+| `test_create_event_rejects_past_start` | 422 | FR-EVT-06 | Done |
+| `test_create_event_rejects_start_without_time_zone` | 422 | NFR-DATA-05 | Done |
+| `test_create_event_returns_start_in_utc` | A `+05:30` time comes back converted, ending in `Z` | NFR-DATA-05 | Done |
 
 ### List events: `tests/test_list_events.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_list_returns_only_upcoming_events` | Past events are left out. The page is `total` 1, `limit` 20, `offset` 0 | FR-EVT-07 |
-| `test_list_is_ordered_by_start_time` | Soonest first | FR-EVT-08 |
-| `test_admin_can_list_events` | 200 | FR-EVT-07 |
-| `test_list_rejects_root` | 403 | FR-ROLE-06 |
-| `test_list_rejects_missing_token` | 401 | FR-AUTH-06 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_list_returns_only_upcoming_events` | Past events are left out. The page is `total` 1, `limit` 20, `offset` 0 | FR-EVT-07 | Done |
+| `test_list_is_ordered_by_start_time` | Soonest first | FR-EVT-08 | Done |
+| `test_admin_can_list_events` | 200, and the admin sees the event | FR-EVT-07 | Done |
+| `test_list_rejects_root` | 403 | FR-ROLE-06 | Done |
+| `test_list_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
 
 ### Update event: `tests/test_update_event.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_admin_updates_event` | 200 with the new details | FR-EVT-09 |
-| `test_update_event_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 |
-| `test_update_event_rejects_missing_token` | 401 | FR-AUTH-06 |
-| `test_update_event_rejects_code_of_another_event` | 409 `EVENT_CODE_TAKEN` | FR-EVT-02 |
-| `test_update_event_can_keep_its_own_code` | 200 | FR-EVT-02 |
-| `test_update_event_does_not_change_seats` | Seats stay the same even if sent in the body | FR-EVT-10 |
-| `test_update_event_rejects_past_start` | 422 | FR-EVT-06 |
-| `test_update_event_rejects_started_event` | 409 `EVENT_STARTED` | FR-EVT-20 |
-| `test_update_started_event_checks_start_before_code` | 409 `EVENT_STARTED` for a started event whose new code is taken (error order in api.md) | FR-EVT-20 |
-| `test_update_event_rejects_values_over_limits` | 422, for the same values as when adding | FR-EVT-23 |
-| `test_update_unknown_event` | 404 | FR-EVT-09 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_admin_updates_event` | 200 with the new details | FR-EVT-09 | |
+| `test_update_event_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 | |
+| `test_update_event_rejects_missing_token` | 401 | FR-AUTH-06 | |
+| `test_update_event_rejects_code_of_another_event` | 409 `EVENT_CODE_TAKEN` | FR-EVT-02 | |
+| `test_update_event_can_keep_its_own_code` | 200 | FR-EVT-02 | |
+| `test_update_event_does_not_change_seats` | Seats stay the same even if sent in the body | FR-EVT-10 | |
+| `test_update_event_rejects_past_start` | 422 | FR-EVT-06 | |
+| `test_update_event_rejects_started_event` | 409 `EVENT_STARTED` | FR-EVT-20 | |
+| `test_update_started_event_checks_start_before_code` | 409 `EVENT_STARTED` for a started event whose new code is taken (error order in api.md) | FR-EVT-20 | |
+| `test_update_event_rejects_values_over_limits` | 422, for the same values as when adding | FR-EVT-23 | |
+| `test_update_unknown_event` | 404 | FR-EVT-09 | |
 
 ### Delete event: `tests/test_delete_event.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_admin_deletes_event_without_bookings` | 204, and the event is gone | FR-EVT-11 |
-| `test_delete_event_rejects_started_event` | 409 `EVENT_STARTED`, even when the event has no bookings, and the event is still there | FR-EVT-11 |
-| `test_delete_event_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 |
-| `test_delete_event_rejects_missing_token` | 401 | FR-AUTH-06 |
-| `test_delete_unknown_event` | 404 | FR-EVT-11 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_admin_deletes_event_without_bookings` | 204, and the event is gone | FR-EVT-11 | |
+| `test_delete_event_rejects_started_event` | 409 `EVENT_STARTED`, even when the event has no bookings, and the event is still there | FR-EVT-11 | |
+| `test_delete_event_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 | |
+| `test_delete_event_rejects_missing_token` | 401 | FR-AUTH-06 | |
+| `test_delete_unknown_event` | 404 | FR-EVT-11 | |
 
 Deleting an event that has bookings is tested in step 4.
 
 ### Add seats: `tests/test_add_seats.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_admin_adds_seats` | 200, with seats increased by that number | FR-EVT-13 |
-| `test_add_seats_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 |
-| `test_add_seats_rejects_missing_token` | 401 | FR-AUTH-06 |
-| `test_add_seats_rejects_invalid_number` | 422, for `0`, `-1`, `2.5`, `"5"`, `100001` and missing | FR-EVT-14 |
-| `test_add_seats_rejects_started_event` | 409 `EVENT_STARTED` | FR-EVT-21 |
-| `test_add_seats_rejects_total_over_100000` | 409 `SEATS_LIMIT_EXCEEDED`, and the seats do not change | FR-EVT-22 |
-| `test_add_seats_to_started_event_checks_start_before_limit` | 409 `EVENT_STARTED` for a started event when the total would be over 100000 (error order in api.md) | FR-EVT-21 |
-| `test_add_seats_accepts_total_of_100000` | 200 with 100000 seats | FR-EVT-22 |
-| `test_add_seats_to_unknown_event` | 404 | FR-EVT-13 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_admin_adds_seats` | 200, with seats increased by that number | FR-EVT-13 | |
+| `test_add_seats_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 | |
+| `test_add_seats_rejects_missing_token` | 401 | FR-AUTH-06 | |
+| `test_add_seats_rejects_invalid_number` | 422, for `0`, `-1`, `2.5`, `"5"`, `100001` and missing | FR-EVT-14 | |
+| `test_add_seats_rejects_started_event` | 409 `EVENT_STARTED` | FR-EVT-21 | |
+| `test_add_seats_rejects_total_over_100000` | 409 `SEATS_LIMIT_EXCEEDED`, and the seats do not change | FR-EVT-22 | |
+| `test_add_seats_to_started_event_checks_start_before_limit` | 409 `EVENT_STARTED` for a started event when the total would be over 100000 (error order in api.md) | FR-EVT-21 | |
+| `test_add_seats_accepts_total_of_100000` | 200 with 100000 seats | FR-EVT-22 | |
+| `test_add_seats_to_unknown_event` | 404 | FR-EVT-13 | |
 
 ### Search: `tests/test_search_events.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_search_by_part_of_name` | Matches in any case | FR-SRCH-01, FR-SRCH-02 |
-| `test_search_by_part_of_venue` | Matches in any case | FR-SRCH-01, FR-SRCH-02 |
-| `test_search_treats_percent_sign_as_text` | `%` does not match everything | FR-SRCH-02 |
-| `test_search_by_category` | Only that category | FR-SRCH-01 |
-| `test_search_rejects_unknown_category` | 422 | FR-EVT-05 |
-| `test_search_by_date_range_includes_both_ends` | Events exactly at each end are returned | FR-SRCH-01, FR-SRCH-04 |
-| `test_search_accepts_date_to_with_milliseconds` | `date_to` ending in `23:59:59.999Z` gets 200, and an event at `23:59:59Z` that day is returned | FR-SRCH-04, NFR-DATA-05 |
-| `test_search_by_price_range_includes_both_ends` | Events exactly at each end are returned | FR-SRCH-01, FR-SRCH-04 |
-| `test_search_accepts_one_end_of_a_range` | Works for each of the four range filters alone | FR-SRCH-04 |
-| `test_search_rejects_reversed_range` | 422, for dates and prices | FR-SRCH-05 |
-| `test_search_combines_filters` | Only events matching all filters | FR-SRCH-03 |
-| `test_search_leaves_out_past_events` | Past events are never returned | FR-SRCH-06 |
-| `test_search_without_filters_returns_all_upcoming_events` | Same as the list | FR-SRCH-06 |
-| `test_search_without_matches_returns_empty_list` | 200 with empty `items` and `total` 0 | FR-EVT-18 |
-| `test_search_rejects_root` | 403 | FR-ROLE-06 |
-| `test_search_rejects_missing_token` | 401 | FR-AUTH-06 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_search_by_part_of_name` | Matches in any case | FR-SRCH-01, FR-SRCH-02 | |
+| `test_search_by_part_of_venue` | Matches in any case | FR-SRCH-01, FR-SRCH-02 | |
+| `test_search_treats_percent_sign_as_text` | `%` does not match everything | FR-SRCH-02 | |
+| `test_search_by_category` | Only that category | FR-SRCH-01 | |
+| `test_search_rejects_unknown_category` | 422 | FR-EVT-05 | |
+| `test_search_by_date_range_includes_both_ends` | Events exactly at each end are returned | FR-SRCH-01, FR-SRCH-04 | |
+| `test_search_accepts_date_to_with_milliseconds` | `date_to` ending in `23:59:59.999Z` gets 200, and an event at `23:59:59Z` that day is returned | FR-SRCH-04, NFR-DATA-05 | |
+| `test_search_by_price_range_includes_both_ends` | Events exactly at each end are returned | FR-SRCH-01, FR-SRCH-04 | |
+| `test_search_accepts_one_end_of_a_range` | Works for each of the four range filters alone | FR-SRCH-04 | |
+| `test_search_rejects_reversed_range` | 422, for dates and prices | FR-SRCH-05 | |
+| `test_search_combines_filters` | Only events matching all filters | FR-SRCH-03 | |
+| `test_search_leaves_out_past_events` | Past events are never returned | FR-SRCH-06 | |
+| `test_search_without_filters_returns_all_upcoming_events` | Same as the list | FR-SRCH-06 | |
+| `test_search_without_matches_returns_empty_list` | 200 with empty `items` and `total` 0 | FR-EVT-18 | |
+| `test_search_rejects_root` | 403 | FR-ROLE-06 | |
+| `test_search_rejects_missing_token` | 401 | FR-AUTH-06 | |
 
 ### Pages: `tests/test_event_pages.py`
 
 These run for both the list and search.
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_page_has_exactly_the_agreed_keys` | `items`, `total`, `limit` and `offset`, and nothing else | FR-EVT-15 |
-| `test_page_uses_defaults_without_parameters` | `limit` is 20 and `offset` is 0 | FR-EVT-16 |
-| `test_default_page_is_first_20_events` | With 25 events, the 20 soonest, and `total` is 25 | FR-EVT-15, FR-EVT-16 |
-| `test_last_page_returns_remaining_events` | With 25 events, `limit=20&offset=20` returns the last 5, and `total` is 25 | FR-EVT-15 |
-| `test_limit_of_1_returns_one_event` | 1 event | FR-EVT-16 |
-| `test_limit_of_100_is_accepted` | 200 | FR-EVT-16 |
-| `test_page_rejects_invalid_limit` | 422, for `0`, `-1`, `101`, `2.5`, `abc` and empty | FR-EVT-16 |
-| `test_page_rejects_invalid_offset` | 422, for `-1`, `2.5`, `abc` and empty | FR-EVT-16 |
-| `test_offset_equal_to_total_is_empty` | 200 with empty `items` and the correct `total` | FR-EVT-18 |
-| `test_offset_past_total_is_empty` | The same, including a number too large for the database, which must not cause a 500 | FR-EVT-18 |
-| `test_pages_show_each_event_once` | When all events start at the same time, the pages are in ID order with no repeats or gaps | FR-EVT-17 |
-| `test_total_leaves_out_past_events` | Past events are not counted | FR-EVT-07, FR-EVT-15 |
-| `test_page_without_events_is_empty` | 200 with empty `items` and `total` 0 | FR-EVT-15 |
-| `test_missing_token_is_rejected_before_parameters_are_checked` | 401, not 422, for `limit=abc` without a token | FR-AUTH-06 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_page_has_exactly_the_agreed_keys` | `items`, `total`, `limit` and `offset`, and nothing else | FR-EVT-15 | |
+| `test_page_uses_defaults_without_parameters` | `limit` is 20 and `offset` is 0 | FR-EVT-16 | |
+| `test_default_page_is_first_20_events` | With 25 events, the 20 soonest, and `total` is 25 | FR-EVT-15, FR-EVT-16 | |
+| `test_last_page_returns_remaining_events` | With 25 events, `limit=20&offset=20` returns the last 5, and `total` is 25 | FR-EVT-15 | |
+| `test_limit_of_1_returns_one_event` | 1 event | FR-EVT-16 | |
+| `test_limit_of_100_is_accepted` | 200 | FR-EVT-16 | |
+| `test_page_rejects_invalid_limit` | 422, for `0`, `-1`, `101`, `2.5`, `abc` and empty | FR-EVT-16 | |
+| `test_page_rejects_invalid_offset` | 422, for `-1`, `2.5`, `abc` and empty | FR-EVT-16 | |
+| `test_offset_equal_to_total_is_empty` | 200 with empty `items` and the correct `total` | FR-EVT-18 | |
+| `test_offset_past_total_is_empty` | The same, including a number too large for the database, which must not cause a 500 | FR-EVT-18 | |
+| `test_pages_show_each_event_once` | When all events start at the same time, the pages are in ID order with no repeats or gaps | FR-EVT-17 | |
+| `test_total_leaves_out_past_events` | Past events are not counted | FR-EVT-07, FR-EVT-15 | |
+| `test_page_without_events_is_empty` | 200 with empty `items` and `total` 0 | FR-EVT-15 | |
+| `test_missing_token_is_rejected_before_parameters_are_checked` | 401, not 422, for `limit=abc` without a token | FR-AUTH-06 | |
 
 These run for search only, with matching and other events mixed together:
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_search_total_counts_only_matching_events` | Events that do not match are not counted | FR-SRCH-08 |
-| `test_search_second_page_keeps_filters` | With 25 matches, `offset=20` returns the other 5 matches and nothing else | FR-SRCH-08 |
-| `test_search_pages_work_with_combined_filters` | Name, category and price together: the pages contain every match once | FR-SRCH-03, FR-SRCH-08 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_search_total_counts_only_matching_events` | Events that do not match are not counted | FR-SRCH-08 | |
+| `test_search_second_page_keeps_filters` | With 25 matches, `offset=20` returns the other 5 matches and nothing else | FR-SRCH-08 | |
+| `test_search_pages_work_with_combined_filters` | Name, category and price together: the pages contain every match once | FR-SRCH-03, FR-SRCH-08 | |
 
 ### Sort: `tests/test_sort_events.py`
 
 These run for both the list and search, except the last one.
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_sort_orders_events` | The right order, for `starts_at`, `-starts_at`, `price` and `-price` | FR-EVT-19 |
-| `test_sort_orders_ties_by_id` | Events with the same price are in ID order | FR-EVT-19 |
-| `test_sort_continues_on_next_page` | Sorted by price, page 2 continues where page 1 ended | FR-EVT-17, FR-EVT-19 |
-| `test_sort_rejects_unknown_value` | 422, for `seats` and empty | FR-EVT-19 |
-| `test_search_sorts_only_matching_events` | Filters and sort work together | FR-SRCH-08, FR-EVT-19 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_sort_orders_events` | The right order, for `starts_at`, `-starts_at`, `price` and `-price` | FR-EVT-19 | |
+| `test_sort_orders_ties_by_id` | Events with the same price are in ID order | FR-EVT-19 | |
+| `test_sort_continues_on_next_page` | Sorted by price, page 2 continues where page 1 ended | FR-EVT-17, FR-EVT-19 | |
+| `test_sort_rejects_unknown_value` | 422, for `seats` and empty | FR-EVT-19 | |
+| `test_search_sorts_only_matching_events` | Filters and sort work together | FR-SRCH-08, FR-EVT-19 | |
 
 ## Step 4: Booking and cancellation
 
 ### Book: `tests/test_book_event.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_booking_returns_created_booking` | 201 with event, tickets, total price, time and status `confirmed` | FR-BOOK-01, FR-BOOK-05 |
-| `test_booking_is_stored_for_logged_in_user` | The row has the right user and event | FR-BOOK-05 |
-| `test_booking_reduces_seats` | Seats go down by the number of tickets | FR-BOOK-01 |
-| `test_booking_all_remaining_seats` | 201, and 0 seats are left | FR-BOOK-01 |
-| `test_admin_can_book` | 201 | FR-BOOK-01 |
-| `test_booking_rejects_root` | 403 | FR-ROLE-06 |
-| `test_booking_rejects_missing_token` | 401 | FR-AUTH-06 |
-| `test_booking_rejects_invalid_ticket_number` | 422, for `0`, `-1`, `2.5`, `"2"`, `100001` and missing | FR-BOOK-02 |
-| `test_invalid_ticket_number_does_not_change_seats` | Seats stay the same | FR-BOOK-02 |
-| `test_booking_rejects_more_tickets_than_seats` | 409 `NOT_ENOUGH_SEATS` | FR-BOOK-03 |
-| `test_booking_too_many_tickets_does_not_change_seats` | Seats stay the same | FR-BOOK-03 |
-| `test_booking_rejects_started_event` | 409 `EVENT_STARTED` | FR-BOOK-04 |
-| `test_booking_started_event_checks_start_before_seats` | 409 `EVENT_STARTED` for a started event when there are not enough seats (error order in api.md) | FR-BOOK-04 |
-| `test_booking_unknown_event` | 404 | FR-BOOK-01 |
-| `test_total_price_is_price_times_tickets` | 3 × `99.99` = `"299.97"` | FR-BOOK-06, NFR-DATA-04 |
-| `test_price_change_does_not_affect_existing_booking` | The total stays the same | FR-BOOK-06 |
-| `test_user_can_book_same_event_twice` | Two separate bookings | FR-BOOK-07 |
-| `test_failed_booking_rolls_back_seats` | If saving the booking fails, seats stay the same | NFR-DATA-02 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_booking_returns_created_booking` | 201 with event, tickets, total price, time and status `confirmed` | FR-BOOK-01, FR-BOOK-05 | |
+| `test_booking_is_stored_for_logged_in_user` | The row has the right user and event | FR-BOOK-05 | |
+| `test_booking_reduces_seats` | Seats go down by the number of tickets | FR-BOOK-01 | |
+| `test_booking_all_remaining_seats` | 201, and 0 seats are left | FR-BOOK-01 | |
+| `test_admin_can_book` | 201 | FR-BOOK-01 | |
+| `test_booking_rejects_root` | 403 | FR-ROLE-06 | |
+| `test_booking_rejects_missing_token` | 401 | FR-AUTH-06 | |
+| `test_booking_rejects_invalid_ticket_number` | 422, for `0`, `-1`, `2.5`, `"2"`, `100001` and missing | FR-BOOK-02 | |
+| `test_invalid_ticket_number_does_not_change_seats` | Seats stay the same | FR-BOOK-02 | |
+| `test_booking_rejects_more_tickets_than_seats` | 409 `NOT_ENOUGH_SEATS` | FR-BOOK-03 | |
+| `test_booking_too_many_tickets_does_not_change_seats` | Seats stay the same | FR-BOOK-03 | |
+| `test_booking_rejects_started_event` | 409 `EVENT_STARTED` | FR-BOOK-04 | |
+| `test_booking_started_event_checks_start_before_seats` | 409 `EVENT_STARTED` for a started event when there are not enough seats (error order in api.md) | FR-BOOK-04 | |
+| `test_booking_unknown_event` | 404 | FR-BOOK-01 | |
+| `test_total_price_is_price_times_tickets` | 3 × `99.99` = `"299.97"` | FR-BOOK-06, NFR-DATA-04 | |
+| `test_price_change_does_not_affect_existing_booking` | The total stays the same | FR-BOOK-06 | |
+| `test_user_can_book_same_event_twice` | Two separate bookings | FR-BOOK-07 | |
+| `test_failed_booking_rolls_back_seats` | If saving the booking fails, seats stay the same | NFR-DATA-02 | |
 
 ### Simultaneous requests: `tests/test_concurrency.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_simultaneous_bookings_do_not_oversell` | 10 people book 1 ticket each with 5 seats left: 5 succeed, 5 get 409, and 0 seats are left | NFR-DATA-01 |
-| `test_simultaneous_cancels_return_seats_once` | One succeeds, one gets 409, and seats are returned once | FR-CANC-04, NFR-DATA-01 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_simultaneous_bookings_do_not_oversell` | 10 people book 1 ticket each with 5 seats left: 5 succeed, 5 get 409, and 0 seats are left | NFR-DATA-01 | |
+| `test_simultaneous_cancels_return_seats_once` | One succeeds, one gets 409, and seats are returned once | FR-CANC-04, NFR-DATA-01 | |
 
 ### My Bookings: `tests/test_my_bookings.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_my_bookings_returns_only_own_bookings` | Other users' bookings are left out | FR-BOOK-08 |
-| `test_my_bookings_includes_cancelled_bookings` | Both statuses are returned | FR-BOOK-08 |
-| `test_my_bookings_includes_event_details` | Event name, venue and start time | FR-BOOK-08 |
-| `test_my_bookings_is_newest_first` | Ordered by booking time | FR-BOOK-09 |
-| `test_my_bookings_stay_newest_first_across_pages` | Page 2 continues where page 1 ended, with no repeats or gaps, even when bookings have the same time | FR-BOOK-09, FR-BOOK-10 |
-| `test_my_bookings_second_page_has_only_own_bookings` | Other users' bookings never appear, on any page | FR-BOOK-08, FR-BOOK-10 |
-| `test_my_bookings_total_counts_only_own_bookings` | Other users' bookings are not counted | FR-BOOK-08, FR-BOOK-10 |
-| `test_my_bookings_page_has_exactly_the_agreed_keys` | `items`, `total`, `limit` and `offset`, and nothing else | FR-BOOK-10 |
-| `test_my_bookings_uses_defaults_without_parameters` | `limit` is 20 and `offset` is 0 | FR-BOOK-10 |
-| `test_my_bookings_limit_sets_number_of_bookings` | `limit=1` returns 1 booking | FR-BOOK-10 |
-| `test_my_bookings_rejects_invalid_limit_or_offset` | 422, for the same values as events | FR-BOOK-10 |
-| `test_my_bookings_offset_equal_to_total_is_empty` | 200 with empty `items` and the correct `total` | FR-BOOK-10 |
-| `test_my_bookings_rejects_root` | 403 | FR-ROLE-06 |
-| `test_my_bookings_rejects_missing_token` | 401 | FR-AUTH-06 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_my_bookings_returns_only_own_bookings` | Other users' bookings are left out | FR-BOOK-08 | |
+| `test_my_bookings_includes_cancelled_bookings` | Both statuses are returned | FR-BOOK-08 | |
+| `test_my_bookings_includes_event_details` | Event name, venue and start time | FR-BOOK-08 | |
+| `test_my_bookings_is_newest_first` | Ordered by booking time | FR-BOOK-09 | |
+| `test_my_bookings_stay_newest_first_across_pages` | Page 2 continues where page 1 ended, with no repeats or gaps, even when bookings have the same time | FR-BOOK-09, FR-BOOK-10 | |
+| `test_my_bookings_second_page_has_only_own_bookings` | Other users' bookings never appear, on any page | FR-BOOK-08, FR-BOOK-10 | |
+| `test_my_bookings_total_counts_only_own_bookings` | Other users' bookings are not counted | FR-BOOK-08, FR-BOOK-10 | |
+| `test_my_bookings_page_has_exactly_the_agreed_keys` | `items`, `total`, `limit` and `offset`, and nothing else | FR-BOOK-10 | |
+| `test_my_bookings_uses_defaults_without_parameters` | `limit` is 20 and `offset` is 0 | FR-BOOK-10 | |
+| `test_my_bookings_limit_sets_number_of_bookings` | `limit=1` returns 1 booking | FR-BOOK-10 | |
+| `test_my_bookings_rejects_invalid_limit_or_offset` | 422, for the same values as events | FR-BOOK-10 | |
+| `test_my_bookings_offset_equal_to_total_is_empty` | 200 with empty `items` and the correct `total` | FR-BOOK-10 | |
+| `test_my_bookings_rejects_root` | 403 | FR-ROLE-06 | |
+| `test_my_bookings_rejects_missing_token` | 401 | FR-AUTH-06 | |
 
 ### Cancel: `tests/test_cancel_booking.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_owner_cancels_booking` | 200 with status `cancelled` | FR-CANC-01 |
-| `test_cancel_returns_seats` | Seats go up by the number of tickets | FR-CANC-01 |
-| `test_cancel_rejects_booking_of_someone_else` | 403, for another user and for an admin | FR-CANC-02 |
-| `test_cancel_rejects_root` | 403 | FR-ROLE-06 |
-| `test_cancel_rejects_missing_token` | 401 | FR-AUTH-06 |
-| `test_cancel_rejects_started_event` | 409 `EVENT_STARTED` | FR-CANC-03 |
-| `test_cancel_twice_is_rejected` | 409 `ALREADY_CANCELLED` | FR-CANC-04 |
-| `test_cancel_twice_returns_seats_once` | Seats do not go up again | FR-CANC-04 |
-| `test_cancel_someone_elses_cancelled_booking_gives_403` | 403, not 409 `ALREADY_CANCELLED` (error order in api.md) | FR-CANC-02 |
-| `test_cancel_cancelled_booking_of_started_event_gives_already_cancelled` | 409 `ALREADY_CANCELLED`, not `EVENT_STARTED` (error order in api.md) | FR-CANC-04 |
-| `test_cancel_unknown_booking` | 404 | FR-CANC-01 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_owner_cancels_booking` | 200 with status `cancelled` | FR-CANC-01 | |
+| `test_cancel_returns_seats` | Seats go up by the number of tickets | FR-CANC-01 | |
+| `test_cancel_rejects_booking_of_someone_else` | 403, for another user and for an admin | FR-CANC-02 | |
+| `test_cancel_rejects_root` | 403 | FR-ROLE-06 | |
+| `test_cancel_rejects_missing_token` | 401 | FR-AUTH-06 | |
+| `test_cancel_rejects_started_event` | 409 `EVENT_STARTED` | FR-CANC-03 | |
+| `test_cancel_twice_is_rejected` | 409 `ALREADY_CANCELLED` | FR-CANC-04 | |
+| `test_cancel_twice_returns_seats_once` | Seats do not go up again | FR-CANC-04 | |
+| `test_cancel_someone_elses_cancelled_booking_gives_403` | 403, not 409 `ALREADY_CANCELLED` (error order in api.md) | FR-CANC-02 | |
+| `test_cancel_cancelled_booking_of_started_event_gives_already_cancelled` | 409 `ALREADY_CANCELLED`, not `EVENT_STARTED` (error order in api.md) | FR-CANC-04 | |
+| `test_cancel_unknown_booking` | 404 | FR-CANC-01 | |
 
 ### Delete an event with bookings: added to `tests/test_delete_event.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_delete_event_with_confirmed_booking_is_rejected` | 409 `EVENT_HAS_BOOKINGS` | FR-EVT-12 |
-| `test_delete_event_with_only_cancelled_booking_is_rejected` | 409 `EVENT_HAS_BOOKINGS` | FR-EVT-12 |
-| `test_delete_started_event_with_bookings_checks_start_first` | 409 `EVENT_STARTED`, not `EVENT_HAS_BOOKINGS` (error order in api.md) | FR-EVT-11 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_delete_event_with_confirmed_booking_is_rejected` | 409 `EVENT_HAS_BOOKINGS` | FR-EVT-12 | |
+| `test_delete_event_with_only_cancelled_booking_is_rejected` | 409 `EVENT_HAS_BOOKINGS` | FR-EVT-12 | |
+| `test_delete_started_event_with_bookings_checks_start_first` | 409 `EVENT_STARTED`, not `EVENT_HAS_BOOKINGS` (error order in api.md) | FR-EVT-11 | |
 
 ### Database rules: `tests/test_database_rules.py`
 
 These write to the database directly, to prove it protects the data even if the application has a bug.
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_database_rejects_duplicate_event_code` | Constraint error | FR-EVT-02 |
-| `test_database_rejects_negative_seats` | Constraint error | NFR-DATA-01 |
-| `test_database_rejects_booking_without_tickets` | Constraint error | FR-BOOK-02 |
-| `test_database_rejects_deleting_event_with_booking` | Constraint error | FR-EVT-12 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_database_rejects_duplicate_event_code` | Constraint error | FR-EVT-02 | |
+| `test_database_rejects_negative_seats` | Constraint error | NFR-DATA-01 | |
+| `test_database_rejects_booking_without_tickets` | Constraint error | FR-BOOK-02 | |
+| `test_database_rejects_deleting_event_with_booking` | Constraint error | FR-EVT-12 | |
 
 ## Step 5: Frontend
 
@@ -352,135 +354,135 @@ These write to the database directly, to prove it protects the data even if the 
 
 ### Validation messages, on the backend: `tests/test_register.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_validation_error_message_has_no_value_error_prefix` | A password over 72 bytes gets the message `password: must be at most 72 bytes`, without `Value error, ` | NFR-UX-03 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_validation_error_message_has_no_value_error_prefix` | A password over 72 bytes gets the message `password: must be at most 72 bytes`, without `Value error, ` | NFR-UX-03 | Done |
 
 ### CORS, on the backend: `tests/test_cors.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_cors_allows_frontend_address` | The allow-origin header is the frontend address | NFR-SEC-05 |
-| `test_cors_does_not_allow_other_addresses` | No allow-origin header | NFR-SEC-05 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_cors_allows_frontend_address` | The allow-origin header is the frontend address | NFR-SEC-05 | |
+| `test_cors_does_not_allow_other_addresses` | No allow-origin header | NFR-SEC-05 | |
 
 ### Login and navigation
 
-| Test | Requirement |
-|---|---|
-| Register form sends the name, email and password | FR-UI-01 |
-| Register form shows the server's error, such as an email already in use | FR-UI-01, NFR-UX-03 |
-| Login form logs in and opens the dashboard | FR-UI-01 |
-| Login form shows an error for wrong details | FR-UI-01, NFR-UX-03 |
-| A visitor who is not logged in is sent to the login page | FR-UI-01 |
-| Logging out returns to the login page | FR-UI-02 |
-| The access token is not saved in `localStorage` | NFR-SEC-07 |
+| Test | Requirement | Status |
+|---|---|---|
+| Register form sends the name, email and password | FR-UI-01 | |
+| Register form shows the server's error, such as an email already in use | FR-UI-01, NFR-UX-03 | |
+| Login form logs in and opens the dashboard | FR-UI-01 | |
+| Login form shows an error for wrong details | FR-UI-01, NFR-UX-03 | |
+| A visitor who is not logged in is sent to the login page | FR-UI-01 | |
+| Logging out returns to the login page | FR-UI-02 | |
+| The access token is not saved in `localStorage` | NFR-SEC-07 | |
 
 ### Dashboard and search
 
-| Test | Requirement |
-|---|---|
-| Shows the upcoming events | FR-UI-03 |
-| Shows the start time in the user's local time | NFR-DATA-05 |
-| Shows a loading state | NFR-UX-03 |
-| Shows a message when there are no events | NFR-UX-03 |
-| Shows an error when events cannot be loaded | NFR-UX-03 |
-| Searching sends the chosen filters | FR-UI-04 |
-| Clearing the filters shows all upcoming events | FR-UI-04 |
-| Next and Previous load the right page | FR-UI-11 |
-| Previous is disabled on the first page and Next on the last | FR-UI-11 |
-| Changing the filters goes back to the first page | FR-UI-11 |
-| Moving to the next page keeps the filters and sort order | FR-UI-11, FR-SRCH-08 |
-| Choosing a sort order sends it and goes back to the first page | FR-UI-11, FR-UI-13 |
+| Test | Requirement | Status |
+|---|---|---|
+| Shows the upcoming events | FR-UI-03 | |
+| Shows the start time in the user's local time | NFR-DATA-05 | |
+| Shows a loading state | NFR-UX-03 | |
+| Shows a message when there are no events | NFR-UX-03 | |
+| Shows an error when events cannot be loaded | NFR-UX-03 | |
+| Searching sends the chosen filters | FR-UI-04 | |
+| Clearing the filters shows all upcoming events | FR-UI-04 | |
+| Next and Previous load the right page | FR-UI-11 | |
+| Previous is disabled on the first page and Next on the last | FR-UI-11 | |
+| Changing the filters goes back to the first page | FR-UI-11 | |
+| Moving to the next page keeps the filters and sort order | FR-UI-11, FR-SRCH-08 | |
+| Choosing a sort order sends it and goes back to the first page | FR-UI-11, FR-UI-13 | |
 
 ### Booking
 
-| Test | Requirement |
-|---|---|
-| The user can choose the number of tickets and book | FR-UI-05 |
-| The seats shown go down after booking | FR-UI-05 |
-| Shows the server's error, such as not enough seats | NFR-UX-03 |
-| Book is disabled when the event is sold out | FR-UI-06 |
-| Book is disabled when the event has started | FR-UI-06 |
-| Book becomes disabled when the event starts while the page is open | FR-UI-06 |
-| The submit button is disabled while the request is running | NFR-UX-05 |
+| Test | Requirement | Status |
+|---|---|---|
+| The user can choose the number of tickets and book | FR-UI-05 | |
+| The seats shown go down after booking | FR-UI-05 | |
+| Shows the server's error, such as not enough seats | NFR-UX-03 | |
+| Book is disabled when the event is sold out | FR-UI-06 | |
+| Book is disabled when the event has started | FR-UI-06 | |
+| Book becomes disabled when the event starts while the page is open | FR-UI-06 | |
+| The submit button is disabled while the request is running | NFR-UX-05 | |
 
 ### My Bookings
 
-| Test | Requirement |
-|---|---|
-| Lists the user's bookings | FR-UI-07 |
-| Shows Cancel on a confirmed booking for an upcoming event | FR-UI-07 |
-| Hides Cancel on a cancelled booking | FR-UI-07 |
-| Hides Cancel when the event has started | FR-UI-07 |
-| Cancelling shows the booking as cancelled | FR-UI-07 |
-| Next and Previous load the right page of bookings | FR-UI-12 |
-| Previous is disabled on the first page of bookings and Next on the last | FR-UI-12 |
+| Test | Requirement | Status |
+|---|---|---|
+| Lists the user's bookings | FR-UI-07 | |
+| Shows Cancel on a confirmed booking for an upcoming event | FR-UI-07 | |
+| Hides Cancel on a cancelled booking | FR-UI-07 | |
+| Hides Cancel when the event has started | FR-UI-07 | |
+| Cancelling shows the booking as cancelled | FR-UI-07 | |
+| Next and Previous load the right page of bookings | FR-UI-12 | |
+| Previous is disabled on the first page of bookings and Next on the last | FR-UI-12 | |
 
 ### Admin
 
-| Test | Requirement |
-|---|---|
-| An admin sees the event management controls | FR-UI-08 |
-| A normal user does not see them | FR-UI-08 |
-| The add form creates an event | FR-UI-08 |
-| The edit form opens with the current details and has no seats field | FR-UI-08, FR-EVT-10 |
-| Deleting asks for confirmation first | FR-UI-08 |
-| Shows why an event with bookings cannot be deleted | FR-UI-08, NFR-UX-03 |
-| The add seats form updates the seats shown | FR-UI-08 |
+| Test | Requirement | Status |
+|---|---|---|
+| An admin sees the event management controls | FR-UI-08 | |
+| A normal user does not see them | FR-UI-08 | |
+| The add form creates an event | FR-UI-08 | |
+| The edit form opens with the current details and has no seats field | FR-UI-08, FR-EVT-10 | |
+| Deleting asks for confirmation first | FR-UI-08 | |
+| Shows why an event with bookings cannot be deleted | FR-UI-08, NFR-UX-03 | |
+| The add seats form updates the seats shown | FR-UI-08 | |
 
 ### Root
 
-| Test | Requirement |
-|---|---|
-| Root sees only the user management page after logging in | FR-UI-09 |
-| A user or admin cannot open the user management page | FR-UI-09 |
-| Root can change a user to admin and back | FR-UI-09 |
-| Root's own row has no role control | FR-UI-09, FR-ROLE-04 |
+| Test | Requirement | Status |
+|---|---|---|
+| Root sees only the user management page after logging in | FR-UI-09 | |
+| A user or admin cannot open the user management page | FR-UI-09 | |
+| Root can change a user to admin and back | FR-UI-09 | |
+| Root's own row has no role control | FR-UI-09, FR-ROLE-04 | |
 
 ### Added from the frontend design
 
 Kept from the suggestions in `frontend-design.md` section 10 (decisions 87 and 88).
 
-| Test | Requirement |
-|---|---|
-| Money is formatted and multiplied from strings without floats (`"99.99"` × 3 = `"299.97"`) | NFR-DATA-04 |
-| A local date-time is sent with a time zone, and date filters cover the whole local day | NFR-DATA-05, FR-SRCH-04 |
-| Before Step 6, a 401 `INVALID_TOKEN` clears the session and opens login with "Your session has ended" | FR-AUTH-06, NFR-UX-03 |
-| After login, the user returns to the page they were sent from | FR-UI-01 |
-| Root who opens `/` is sent to `/users` | FR-ROLE-06 |
-| Every error code gets its message, and an unknown code gets the general one | NFR-UX-03 |
-| A network failure shows "We could not reach the server" | NFR-UX-03 |
-| A reversed date or price range shows an error and is not sent | FR-SRCH-05 |
-| A 403 reloads the current user and hides controls the role lost | FR-ROLE-05 |
+| Test | Requirement | Status |
+|---|---|---|
+| Money is formatted and multiplied from strings without floats (`"99.99"` × 3 = `"299.97"`) | NFR-DATA-04 | |
+| A local date-time is sent with a time zone, and date filters cover the whole local day | NFR-DATA-05, FR-SRCH-04 | |
+| Before Step 6, a 401 `INVALID_TOKEN` clears the session and opens login with "Your session has ended" | FR-AUTH-06, NFR-UX-03 | |
+| After login, the user returns to the page they were sent from | FR-UI-01 | |
+| Root who opens `/` is sent to `/users` | FR-ROLE-06 | |
+| Every error code gets its message, and an unknown code gets the general one | NFR-UX-03 | |
+| A network failure shows "We could not reach the server" | NFR-UX-03 | |
+| A reversed date or price range shows an error and is not sent | FR-SRCH-05 | |
+| A 403 reloads the current user and hides controls the role lost | FR-ROLE-05 | |
 
 ## Step 6: Refresh token and logout (extra)
 
 ### Backend: `tests/test_refresh.py` and `tests/test_logout.py`
 
-| Test | Expected | Requirement |
-|---|---|---|
-| `test_login_sets_refresh_cookie` | `HttpOnly`, `SameSite=Strict`, path `/api/auth`, 1 day | NFR-SEC-06 |
-| `test_refresh_cookie_is_secure_in_production` | `Secure` is set when the production setting is on | NFR-SEC-06 |
-| `test_database_stores_only_hash_of_refresh_token` | The token itself is not in the table | NFR-SEC-06 |
-| `test_refresh_returns_working_access_token` | 200, and the new token works on `/auth/me` | FR-AUTH-07 |
-| `test_refresh_rejects_missing_cookie` | 401 `INVALID_REFRESH_TOKEN` | FR-AUTH-08 |
-| `test_refresh_rejects_unknown_token` | 401 `INVALID_REFRESH_TOKEN` | FR-AUTH-08 |
-| `test_refresh_rejects_expired_token` | 401 `INVALID_REFRESH_TOKEN` | FR-AUTH-08 |
-| `test_refresh_does_not_extend_expiry` | `expires_at` stays the same | NFR-SEC-02 |
-| `test_login_replaces_earlier_refresh_token` | The earlier token gets 401 | FR-AUTH-11 |
-| `test_login_keeps_refresh_tokens_of_other_users` | Another user can still refresh | FR-AUTH-11 |
-| `test_logout_clears_cookie` | 204, and the cookie is cleared | FR-AUTH-09 |
-| `test_refresh_after_logout_is_rejected` | 401, even when the old cookie is sent again | FR-AUTH-09 |
-| `test_logout_without_cookie_succeeds` | 204 | FR-AUTH-09 |
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_login_sets_refresh_cookie` | `HttpOnly`, `SameSite=Strict`, path `/api/auth`, 1 day | NFR-SEC-06 | |
+| `test_refresh_cookie_is_secure_in_production` | `Secure` is set when the production setting is on | NFR-SEC-06 | |
+| `test_database_stores_only_hash_of_refresh_token` | The token itself is not in the table | NFR-SEC-06 | |
+| `test_refresh_returns_working_access_token` | 200, and the new token works on `/auth/me` | FR-AUTH-07 | |
+| `test_refresh_rejects_missing_cookie` | 401 `INVALID_REFRESH_TOKEN` | FR-AUTH-08 | |
+| `test_refresh_rejects_unknown_token` | 401 `INVALID_REFRESH_TOKEN` | FR-AUTH-08 | |
+| `test_refresh_rejects_expired_token` | 401 `INVALID_REFRESH_TOKEN` | FR-AUTH-08 | |
+| `test_refresh_does_not_extend_expiry` | `expires_at` stays the same | NFR-SEC-02 | |
+| `test_login_replaces_earlier_refresh_token` | The earlier token gets 401 | FR-AUTH-11 | |
+| `test_login_keeps_refresh_tokens_of_other_users` | Another user can still refresh | FR-AUTH-11 | |
+| `test_logout_clears_cookie` | 204, and the cookie is cleared | FR-AUTH-09 | |
+| `test_refresh_after_logout_is_rejected` | 401, even when the old cookie is sent again | FR-AUTH-09 | |
+| `test_logout_without_cookie_succeeds` | 204 | FR-AUTH-09 | |
 
 ### Frontend
 
-| Test | Requirement |
-|---|---|
-| A request that gets 401 `INVALID_TOKEN` refreshes once and is retried | FR-UI-10 |
-| Several failed requests at once cause only one refresh | FR-UI-10 |
-| Reloading the page keeps the user logged in | FR-UI-10 |
-| The user is sent to the login page when refresh fails | FR-UI-10, FR-AUTH-08 |
+| Test | Requirement | Status |
+|---|---|---|
+| A request that gets 401 `INVALID_TOKEN` refreshes once and is retried | FR-UI-10 | |
+| Several failed requests at once cause only one refresh | FR-UI-10 | |
+| Reloading the page keeps the user logged in | FR-UI-10 | |
+| The user is sent to the login page when refresh fails | FR-UI-10, FR-AUTH-08 | |
 
 ## Checked without automated tests
 
