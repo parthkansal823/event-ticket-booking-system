@@ -3,6 +3,7 @@ import {
   validateEmail,
   validateEventCode,
   validateEventName,
+  validateEventPrice,
   validateName,
   validatePassword,
   validateVenue,
@@ -61,4 +62,15 @@ test.each([
   { id: 'venue of 201 characters', check: validateVenue, value: 'a'.repeat(201), error: 'Use at most 200 characters.' },
 ])('event text: $id gives $error', ({ check, value, error }) => {
   expect(check(value)).toBe(error)
+})
+
+const PRICE_MESSAGE = 'Enter a price from 0 to 99999999.99, with at most two decimals.'
+
+test.each([
+  { id: 'zero', price: '0', error: undefined },
+  { id: 'the largest price', price: '99999999.99', error: undefined },
+  { id: 'one paisa over the largest', price: '100000000.00', error: PRICE_MESSAGE },
+  { id: 'three decimals', price: '10.001', error: PRICE_MESSAGE },
+])('validateEventPrice for $id gives $error', ({ price, error }) => {
+  expect(validateEventPrice(price)).toBe(error)
 })
