@@ -627,6 +627,12 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Why:** PostgreSQL returns a `TIMESTAMPTZ` in the connection's time zone. The test database is in UTC, so without this test a server in another time zone would return `+05:30` and no test would notice. Converting in the response covers every source in one place: values read from the database, and also a `+05:30` time the request sent (`test_create_event_returns_start_in_utc`). Setting the connection to UTC would cover only the first, and only for connections made by our engine.
 - **Cost:** Every response schema with a date-time must use the converting type.
 
+### 80. A repository test for database errors other than a duplicate code
+
+- **Decided by:** Parth, from Claude's suggestion.
+- **Choice:** `test_add_event_passes_on_other_database_errors` calls `events.add_event` directly with the lowercase code `rock-01` and expects the `IntegrityError` for `ck_events_code_uppercase`.
+- **Why:** `add_event` turns only `uq_events_code` into `EVENT_CODE_TAKEN` and raises every other database error as it is. Once the API validates its input, no request can reach that line, so only a direct call can test it. The test also shows that the uppercase check from decision 78 works. It passed at once. On a copy that turned every `IntegrityError` into `EventCodeTaken`, it failed with `EventCodeTaken`.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.

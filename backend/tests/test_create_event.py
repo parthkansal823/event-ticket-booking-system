@@ -1,5 +1,11 @@
-import pytest
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 
+import pytest
+from sqlalchemy.exc import IntegrityError
+
+from app.database import SessionLocal
+from app.repositories import events
 from tests.helpers import (
     EVENTS_URL,
     auth_header,
@@ -101,3 +107,21 @@ def test_create_event_rejects_duplicate_code(client):
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "EVENT_CODE_TAKEN"
     assert event_count() == 1
+
+
+def test_add_event_passes_on_other_database_errors(client):
+    # Only a duplicate code becomes EVENT_CODE_TAKEN. A lowercase code breaks another rule.
+    with (
+        SessionLocal() as db,
+        pytest.raises(IntegrityError, match="ck_events_code_uppercase"),
+    ):
+        events.add_event(
+            db,
+            code="rock-01",
+            name="Rock Night",
+            venue="City Arena",
+            category="concert",
+            starts_at=datetime.now(UTC) + timedelta(days=30),
+            price=Decimal("4500.00"),
+            seats_available=120,
+        )
