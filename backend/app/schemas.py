@@ -101,7 +101,7 @@ class EventCreateRequest(BaseModel):
     category: EventCategory
     starts_at: datetime
     price: Annotated[Decimal, Field(ge=0, le=EVENT_PRICE_MAX, decimal_places=2)]
-    seats_available: Annotated[int, Field(le=SEATS_MAX)]
+    seats_available: Annotated[int, Field(ge=0, le=SEATS_MAX)]
 
 
 class EventResponse(BaseModel):
