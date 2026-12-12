@@ -1,5 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
+import pytest
+
 from tests.helpers import EVENTS_URL, auth_header, save_event, saved_event, token_for_role
 
 
@@ -32,3 +34,15 @@ def test_delete_unknown_event(client):
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "NOT_FOUND"
+
+
+@pytest.mark.parametrize("role", ["user", "root"])
+def test_delete_event_rejects_other_roles(client, role):
+    event_id = save_event()
+    token = token_for_role(client, role)
+
+    response = client.delete(f"{EVENTS_URL}/{event_id}", headers=auth_header(token))
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "FORBIDDEN"
+    assert saved_event(event_id) is not None
