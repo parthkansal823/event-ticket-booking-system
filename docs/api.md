@@ -189,7 +189,7 @@ Tests and the frontend should use `code`. `message` is for people and may change
 | Status | Code | When |
 |---|---|---|
 | 401 | `INVALID_CREDENTIALS` | Wrong email or password. The response does not say which. |
-| 401 | `INVALID_TOKEN` | Access token missing, invalid or expired |
+| 401 | `INVALID_TOKEN` | Access token missing, invalid or expired. The response also has the header `WWW-Authenticate: Bearer` |
 | 401 | `INVALID_REFRESH_TOKEN` | Refresh cookie missing, unknown or expired |
 | 403 | `FORBIDDEN` | Role not allowed, such as root opening events or an admin listing users. Also cancelling someone else's booking, even as admin |
 | 404 | `NOT_FOUND` | Event, booking or user does not exist |

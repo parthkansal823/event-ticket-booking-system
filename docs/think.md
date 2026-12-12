@@ -456,6 +456,14 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Why it is good:** The tests are fast and give the same result every time.
 - **Cost:** `create_access_token` has a `now` argument that only tests use.
 
+### 55. A token error says which login is needed
+
+- **Decided by:** Claude proposed it. Parth agreed.
+- **Choice:** Every 401 `INVALID_TOKEN` has the header `WWW-Authenticate: Bearer`.
+- **Other option:** Only the error body, which the frontend reads anyway.
+- **Why it is good:** The HTTP standard asks for this header on a 401, so other clients and tools know a bearer token is needed.
+- **Cost:** One header. Login's 401 `INVALID_CREDENTIALS` does not have it, because login does not use a token.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
