@@ -49,6 +49,10 @@ test.each([
   { id: 'one decimal', price: '10.5', valid: true },
   { id: 'two decimals', price: '10.01', valid: true },
   { id: 'three decimals', price: '10.001', valid: false },
+  { id: 'a minus sign', price: '-5', valid: false },
+  { id: 'an exponent', price: '1e3', valid: false },
+  { id: 'a dot and no decimals', price: '10.', valid: false },
+  { id: 'nothing typed', price: '', valid: false },
 ])('isValidPrice says $valid for a price with $id: $price', ({ price, valid }) => {
   expect(isValidPrice(price)).toBe(valid)
 })
