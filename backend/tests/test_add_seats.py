@@ -67,3 +67,16 @@ def test_add_seats_rejects_started_event(client):
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "EVENT_STARTED"
     assert saved_event(event_id).seats_available == 120
+
+
+def test_add_seats_rejects_total_over_100000(client):
+    event_id = save_event()
+    token = token_for_role(client, "admin")
+
+    response = client.post(
+        add_seats_url(event_id), json={"seats": 99881}, headers=auth_header(token)
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "SEATS_LIMIT_EXCEEDED"
+    assert saved_event(event_id).seats_available == 120
