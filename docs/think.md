@@ -734,6 +734,7 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 - **Choice:** A new dependency, `require_member`, lets in a person whose role is `user` or `admin` and refuses everyone else with 403. It names the roles allowed (`role in ("user", "admin")`), not the one refused (`role != "root"`). The name comes from the "member" access level in `api.md`.
 - **Why:** Deny by default. A role added later gets no access until someone decides it should, instead of getting in because it is not `root`.
 - **`test_admin_can_list_events`:** `797133f` (test: check an admin can list events). It passed at once, because the route only needed a login. On a copy that let only `user` in, it failed with `403 == 200`. The test also checks the admin sees the event, not only 200.
+- **`test_list_rejects_root`:** RED `200 == 403` in `54dfd25` (test: add failing test for root listing events). GREEN in `7f29ce7` (feat: let only users and admins list events): `require_member` in `dependencies.py`, used by the list route in place of `get_current_user`.
 
 ## Mistakes and corrections
 
