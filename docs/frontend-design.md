@@ -398,7 +398,7 @@ The server checks `EVENT_STARTED` before `EVENT_CODE_TAKEN` (api.md error order)
 
 | Field | Input | Limit (api.md) | Client check |
 |---|---|---|---|
-| Seats to add | number | 1 to 100000, and the new total at most 100000 (FR-EVT-14, FR-EVT-22) | Whole number, at least 1, at most `100000 − seats_available`. Message: "An event can have at most 1,00,000 seats, including booked ones." (F-76) |
+| Seats to add | number | 1 to 100000, and the new total at most 100000 (FR-EVT-14, FR-EVT-22) | Whole number, at least 1, at most `100000 − seats_available`. Message: "An event can have at most 1,00,000 seats, including booked ones." (F-76) The server also counts booked tickets, which the page cannot see, so a number that passes here can still get 409 `SEATS_LIMIT_EXCEEDED` (decision 121). |
 
 The dialog shows the new total as the number changes: "New total: 170 seats."
 

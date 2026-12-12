@@ -61,7 +61,7 @@ The refresh token is an extra, built after all the features the spec requires. I
 - **FR-EVT-19:** The event list and search can be sorted by start time or price, in either direction. Events that tie are ordered by ID. Any other sort value is rejected.
 - **FR-EVT-20:** Updating an event that has started is rejected.
 - **FR-EVT-21:** Adding seats to an event that has started is rejected.
-- **FR-EVT-22:** Adding seats is rejected if it would make the seats available more than 100000. The seats do not change.
+- **FR-EVT-22:** Adding seats is rejected if the seats available plus the tickets of confirmed bookings would be more than 100000. The seats do not change. Counting booked tickets means a later cancellation can never take the seats available over 100000.
 - **FR-EVT-23:** When an event is added or updated, the code can have at most 50 characters, the name and venue at most 200, and the price can be at most 99999999.99 with at most two decimal places. When it is added, the seats available can be at most 100000. Anything more is rejected.
 
 The limit of 100000 seats is a business rule, chosen so that numbers stay realistic. The database column could hold more.

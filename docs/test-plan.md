@@ -212,6 +212,7 @@ Deleting an event that has bookings is tested in step 4.
 | `test_add_seats_rejects_total_over_100000` | 409 `SEATS_LIMIT_EXCEEDED`, and the seats do not change | FR-EVT-22 | Done |
 | `test_add_seats_to_started_event_checks_start_before_limit` | 409 `EVENT_STARTED` for a started event when the total would be over 100000 (error order in api.md) | FR-EVT-21 | Done |
 | `test_add_seats_accepts_total_of_100000` | 200 with 100000 seats | FR-EVT-22 | Done |
+| `test_add_seats_limit_counts_confirmed_tickets_only` | 99980 seats, a confirmed booking of 10 and a cancelled booking of 10: adding 11 gets 409 `SEATS_LIMIT_EXCEEDED` and the seats do not change; adding 10 succeeds, 99990 seats plus 10 confirmed tickets making 100000 (decision 121) | FR-EVT-22 | Done |
 | `test_add_seats_to_unknown_event` | 404 | FR-EVT-13 | Done |
 
 ### Search: `tests/test_search_events.py`
@@ -325,7 +326,8 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | `test_lock_reads_fresh_seats_when_event_already_loaded` | An event already loaded in the session, then changed by another connection: locking it gives the new seats, not the old ones | NFR-DATA-01 | Done |
 | `test_simultaneous_bookings_do_not_oversell` | 10 people book 1 ticket each with 5 seats left: 5 succeed, 5 get 409 `NOT_ENOUGH_SEATS`, 0 seats are left, and the stored bookings hold 5 tickets in all | NFR-DATA-01 | Done |
 | `test_simultaneous_booking_and_add_seats_keep_both` | With 5 seats, 5 bookings of 1 ticket and an admin adding 10 seats at the same time: all succeed, 10 seats are left (decision 118) | NFR-DATA-01, FR-EVT-13 | Done |
-| `test_simultaneous_cancels_return_seats_once` | One succeeds, one gets 409, and seats are returned once. Written in the Cancel section, once cancelling exists | FR-CANC-04, NFR-DATA-01 | |
+| `test_simultaneous_booking_and_add_seats_keep_the_limit` | 99990 seats; a booking of 10 holds the lock while adding 11 seats is sent 0.1 s later: the booking succeeds, adding gets 409 `SEATS_LIMIT_EXCEEDED`, and 99980 seats are left (decision 121) | NFR-DATA-01, FR-EVT-22 | Done |
+| `test_simultaneous_cancels_return_seats_once` | One succeeds, one gets 409 `ALREADY_CANCELLED`, and seats are returned once. Each cancel waits between finding the booking and locking the event. Written in the Cancel section, once cancelling exists (decision 121) | FR-CANC-04, NFR-DATA-01 | Done |
 
 ### My Bookings: `tests/test_my_bookings.py`
 
@@ -338,38 +340,38 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | `test_my_bookings_stay_newest_first_across_pages` | Page 2 continues where page 1 ended, with no repeats or gaps, even when bookings have the same time | FR-BOOK-09, FR-BOOK-10 | Done |
 | `test_my_bookings_second_page_has_only_own_bookings` | Other users' bookings never appear, on any page | FR-BOOK-08, FR-BOOK-10 | Done |
 | `test_my_bookings_total_counts_only_own_bookings` | Other users' bookings are not counted | FR-BOOK-08, FR-BOOK-10 | Done |
-| `test_my_bookings_page_has_exactly_the_agreed_keys` | `items`, `total`, `limit` and `offset`, and nothing else | FR-BOOK-10 | |
-| `test_my_bookings_uses_defaults_without_parameters` | `limit` is 20 and `offset` is 0 | FR-BOOK-10 | |
-| `test_my_bookings_limit_sets_number_of_bookings` | `limit=1` returns 1 booking | FR-BOOK-10 | |
-| `test_my_bookings_rejects_invalid_limit_or_offset` | 422, for the same values as events | FR-BOOK-10 | |
-| `test_my_bookings_offset_equal_to_total_is_empty` | 200 with empty `items` and the correct `total` | FR-BOOK-10 | |
-| `test_my_bookings_offset_past_total_is_empty` | The same, including `2**63`, too large for the database, which must not cause a 500 (decision 119) | FR-BOOK-10 | |
-| `test_my_bookings_rejects_root` | 403 | FR-ROLE-06 | |
-| `test_my_bookings_rejects_missing_token` | 401 | FR-AUTH-06 | |
+| `test_my_bookings_page_has_exactly_the_agreed_keys` | `items`, `total`, `limit` and `offset`, and nothing else | FR-BOOK-10 | Done |
+| `test_my_bookings_uses_defaults_without_parameters` | `limit` is 20 and `offset` is 0 | FR-BOOK-10 | Done |
+| `test_my_bookings_limit_sets_number_of_bookings` | `limit=1` returns 1 booking | FR-BOOK-10 | Done |
+| `test_my_bookings_rejects_invalid_limit_or_offset` | 422, for the same values as events | FR-BOOK-10 | Done |
+| `test_my_bookings_offset_equal_to_total_is_empty` | 200 with empty `items` and the correct `total` | FR-BOOK-10 | Done |
+| `test_my_bookings_offset_past_total_is_empty` | The same, including `2**63`, too large for the database, which must not cause a 500 (decision 119) | FR-BOOK-10 | Done |
+| `test_my_bookings_rejects_root` | 403 | FR-ROLE-06 | Done |
+| `test_my_bookings_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
 
 ### Cancel: `tests/test_cancel_booking.py`
 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
-| `test_owner_cancels_booking` | 200 with status `cancelled` | FR-CANC-01 | |
-| `test_cancel_returns_seats` | Seats go up by the number of tickets | FR-CANC-01 | |
-| `test_cancel_booking_of_someone_else_is_not_found` | 404 `NOT_FOUND`, for another user and for an admin, the same as an unknown booking | FR-CANC-02 | |
-| `test_cancel_rejects_root` | 403 | FR-ROLE-06 | |
-| `test_cancel_rejects_missing_token` | 401 | FR-AUTH-06 | |
-| `test_cancel_rejects_started_event` | 409 `EVENT_STARTED` | FR-CANC-03 | |
-| `test_cancel_twice_is_rejected` | 409 `ALREADY_CANCELLED` | FR-CANC-04 | |
-| `test_cancel_twice_returns_seats_once` | Seats do not go up again | FR-CANC-04 | |
-| `test_cancel_someone_elses_cancelled_booking_gives_404` | 404, not 409 `ALREADY_CANCELLED` (error order in api.md) | FR-CANC-02 | |
-| `test_cancel_cancelled_booking_of_started_event_gives_already_cancelled` | 409 `ALREADY_CANCELLED`, not `EVENT_STARTED` (error order in api.md) | FR-CANC-04 | |
-| `test_cancel_unknown_booking` | 404 | FR-CANC-01 | |
+| `test_owner_cancels_booking` | 200 with status `cancelled` | FR-CANC-01 | Done |
+| `test_cancel_returns_seats` | Seats go up by the number of tickets | FR-CANC-01 | Done |
+| `test_cancel_booking_of_someone_else_is_not_found` | 404 `NOT_FOUND`, for another user and for an admin, the same as an unknown booking | FR-CANC-02 | Done |
+| `test_cancel_rejects_root` | 403 | FR-ROLE-06 | Done |
+| `test_cancel_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
+| `test_cancel_rejects_started_event` | 409 `EVENT_STARTED` | FR-CANC-03 | Done |
+| `test_cancel_twice_is_rejected` | 409 `ALREADY_CANCELLED` | FR-CANC-04 | Done |
+| `test_cancel_twice_returns_seats_once` | Seats do not go up again | FR-CANC-04 | Done |
+| `test_cancel_someone_elses_cancelled_booking_gives_404` | 404, not 409 `ALREADY_CANCELLED` (error order in api.md) | FR-CANC-02 | Done |
+| `test_cancel_cancelled_booking_of_started_event_gives_already_cancelled` | 409 `ALREADY_CANCELLED`, not `EVENT_STARTED` (error order in api.md) | FR-CANC-04 | Done |
+| `test_cancel_unknown_booking` | 404 | FR-CANC-01 | Done |
 
 ### Delete an event with bookings: added to `tests/test_delete_event.py`
 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
-| `test_delete_event_with_confirmed_booking_is_rejected` | 409 `EVENT_HAS_BOOKINGS` | FR-EVT-12 | |
-| `test_delete_event_with_only_cancelled_booking_is_rejected` | 409 `EVENT_HAS_BOOKINGS` | FR-EVT-12 | |
-| `test_delete_started_event_with_bookings_checks_start_first` | 409 `EVENT_STARTED`, not `EVENT_HAS_BOOKINGS` (error order in api.md) | FR-EVT-11 | |
+| `test_delete_event_with_confirmed_booking_is_rejected` | 409 `EVENT_HAS_BOOKINGS` | FR-EVT-12 | Done |
+| `test_delete_event_with_only_cancelled_booking_is_rejected` | 409 `EVENT_HAS_BOOKINGS` | FR-EVT-12 | Done |
+| `test_delete_started_event_with_bookings_checks_start_first` | 409 `EVENT_STARTED`, not `EVENT_HAS_BOOKINGS` (error order in api.md) | FR-EVT-11 | Done |
 
 ### Database rules: `tests/test_database_rules.py`
 
@@ -377,10 +379,11 @@ These write to the database directly, to prove it protects the data even if the 
 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
-| `test_database_rejects_duplicate_event_code` | Constraint error | FR-EVT-02 | |
-| `test_database_rejects_negative_seats` | Constraint error | NFR-DATA-01 | |
-| `test_database_rejects_booking_without_tickets` | Constraint error | FR-BOOK-02 | |
-| `test_database_rejects_deleting_event_with_booking` | Constraint error | FR-EVT-12 | |
+| `test_database_rejects_duplicate_event_code` | `IntegrityError` from `uq_events_code` | FR-EVT-02 | Done |
+| `test_database_rejects_negative_seats` | `IntegrityError` from `ck_events_seats_available_not_negative` | NFR-DATA-01 | Done |
+| `test_database_rejects_booking_without_tickets` | `NULL` tickets: `NotNullViolation` on `tickets`. `0` tickets: `IntegrityError` from `ck_bookings_tickets_positive` | FR-BOOK-02 | Done |
+| `test_database_rejects_deleting_event_with_booking` | `IntegrityError` from `fk_bookings_event_id_events` | FR-EVT-12 | Done |
+| `test_database_rejects_unknown_booking_status` | `IntegrityError` from `ck_bookings_status_valid`, for `canceled` (decision 122) | FR-BOOK-08, FR-CANC-01 | Done |
 
 ## Step 5: Frontend
 

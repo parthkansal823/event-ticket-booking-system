@@ -1,9 +1,12 @@
 from datetime import UTC, datetime, timedelta
 
+import pytest
+
 from tests.helpers import (
     MY_BOOKINGS_URL,
     auth_header,
     event_details,
+    root_token,
     save_booking,
     save_event,
     token_for_role,
@@ -122,3 +125,89 @@ def test_my_bookings_total_counts_only_own_bookings(client):
     (page,) = get_my_pages(client, token, {})
 
     assert page["total"] == 2
+
+
+def test_my_bookings_page_has_exactly_the_agreed_keys(client):
+    token = token_for_role(client, "user")
+
+    (page,) = get_my_pages(client, token, {})
+
+    assert set(page) == {"items", "total", "limit", "offset"}
+
+
+def test_my_bookings_uses_defaults_without_parameters(client):
+    token = token_for_role(client, "user")
+
+    (page,) = get_my_pages(client, token, {})
+
+    assert (page["limit"], page["offset"]) == (20, 0)
+
+
+def test_my_bookings_limit_sets_number_of_bookings(client):
+    event_id = save_event()
+    token = token_for_role(client, "user")
+    for _ in range(3):
+        save_booking(event_id)
+
+    (page,) = get_my_pages(client, token, {"limit": 1})
+
+    assert (len(page["items"]), page["limit"], page["total"]) == (1, 1, 3)
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        *({"limit": limit} for limit in ["0", "-1", "101", "2.5", "abc", ""]),
+        *({"offset": offset} for offset in ["-1", "2.5", "abc", ""]),
+    ],
+    ids=repr,
+)
+def test_my_bookings_rejects_invalid_limit_or_offset(client, params):
+    token = token_for_role(client, "user")
+
+    response = client.get(MY_BOOKINGS_URL, params=params, headers=auth_header(token))
+
+    assert response.status_code == 422, response.json()
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_my_bookings_offset_equal_to_total_is_empty(client):
+    event_id = save_event()
+    token = token_for_role(client, "user")
+    for _ in range(3):
+        save_booking(event_id)
+
+    (page,) = get_my_pages(client, token, {"offset": 3})
+
+    assert (page["items"], page["total"], page["offset"]) == ([], 3, 3)
+
+
+# The second offset is too large for PostgreSQL's bigint, which ends at 2**63 - 1.
+@pytest.mark.parametrize("offset", [4, 2**63], ids=["past_total", "too_large_for_database"])
+def test_my_bookings_offset_past_total_is_empty(client, offset):
+    event_id = save_event()
+    token = token_for_role(client, "user")
+    for _ in range(3):
+        save_booking(event_id)
+
+    (page,) = get_my_pages(client, token, {"offset": offset})
+
+    assert (page["items"], page["total"], page["offset"]) == ([], 3, offset)
+
+
+def test_my_bookings_rejects_root(client):
+    response = client.get(MY_BOOKINGS_URL, headers=auth_header(root_token(client)))
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "FORBIDDEN"
+
+
+def test_my_bookings_rejects_missing_token(client):
+    # A user with a booking exists, but the request carries no token.
+    token_for_role(client, "user")
+    save_booking(save_event())
+
+    response = client.get(MY_BOOKINGS_URL)
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "INVALID_TOKEN"
