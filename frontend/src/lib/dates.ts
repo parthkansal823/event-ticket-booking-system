@@ -14,3 +14,9 @@ export function formatDateTime(iso: string, locale?: string): string {
 export function localInputToIso(value: string): string {
   return new Date(value).toISOString()
 }
+
+// new Date("2027-01-15") would read the day as UTC, so the parts are passed one by one.
+export function startOfLocalDay(day: string): string {
+  const [year, month, date] = day.split('-').map(Number)
+  return new Date(year, month - 1, date).toISOString()
+}
