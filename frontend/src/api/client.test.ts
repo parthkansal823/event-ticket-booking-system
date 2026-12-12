@@ -1,3 +1,4 @@
+import { format } from 'node:util'
 import { afterEach, expect, test, vi } from 'vitest'
 import { apiRequest } from './client'
 import { ApiError } from './errors'
@@ -14,6 +15,8 @@ afterEach(() => {
   setToken(null)
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
+  // Puts back console and any other spied method, so a spy never leaks into the next test.
+  vi.restoreAllMocks()
 })
 
 test('apiRequest builds the URL from VITE_API_BASE_URL', async () => {
@@ -150,4 +153,27 @@ test('apiRequest with a success body that is not JSON throws UNKNOWN_ERROR and k
 
   expect(error).toBeInstanceOf(ApiError)
   expect(error).toMatchObject({ status: 200, code: 'UNKNOWN_ERROR' })
+})
+
+test.each([
+  { id: 'a success', response: () => Response.json({ id: 1 }, { status: 201 }) },
+  {
+    id: 'an error',
+    response: () =>
+      Response.json({ error: { code: 'NOT_ENOUGH_SEATS', message: 'Only 1 seat is available.' } }, { status: 409 }),
+  },
+])('apiRequest never writes the token or request body to the console, after $id', async ({ response }) => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  stubFetch(response())
+  const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
+    vi.spyOn(console, method).mockImplementation(() => {}),
+  )
+  setToken('abc.def.ghi')
+
+  await apiRequest('/events/7/book', { method: 'POST', body: { tickets: 2 } }).catch(() => undefined)
+
+  // format() renders each call as the console would print it, objects included.
+  const printed = spies.flatMap((spy) => spy.mock.calls.map((args) => format(...args))).join('\n')
+  expect(printed).not.toContain('abc.def.ghi')
+  expect(printed).not.toContain('tickets')
 })

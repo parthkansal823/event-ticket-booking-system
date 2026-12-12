@@ -473,7 +473,7 @@ Added by think.md F-49, for large numbers in messages.
 | A network failure throws NETWORK_ERROR | NFR-UX-03 | Done |
 | An error body not in the error format throws UNKNOWN_ERROR and keeps the status (502 with JSON of another shape, and 502 with text that is not JSON) | NFR-UX-03 | Done |
 | A success body that is not JSON throws UNKNOWN_ERROR and keeps the status (200 with an HTML page) | NFR-UX-03 | Done |
-| Never writes the token or request body to the console | NFR-SEC-07 | |
+| Never writes the token or request body to the console | NFR-SEC-07 | Done |
 
 ### 5. errorMessages (Now)
 
