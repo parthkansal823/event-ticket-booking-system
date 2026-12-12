@@ -25,3 +25,9 @@ def create_access_token(user_id: int) -> str:
     issued_at = datetime.now(UTC)
     claims = {"sub": str(user_id), "iat": issued_at, "exp": issued_at + ACCESS_TOKEN_LIFETIME}
     return jwt.encode(claims, settings.jwt_secret, algorithm="HS256")
+
+
+def read_access_token(token: str) -> int:
+    """Check the token's signature and expiry, and return the user ID it was made for."""
+    claims = jwt.decode(token, settings.jwt_secret, algorithms=["HS256"])
+    return int(claims["sub"])

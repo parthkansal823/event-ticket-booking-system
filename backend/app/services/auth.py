@@ -4,7 +4,12 @@ from sqlalchemy.orm import Session
 from app.errors import InvalidCredentials
 from app.models import User
 from app.repositories import users
-from app.security import DUMMY_PASSWORD_HASH, create_access_token, verify_password
+from app.security import (
+    DUMMY_PASSWORD_HASH,
+    create_access_token,
+    read_access_token,
+    verify_password,
+)
 
 
 def register(db: Session, name: str, email: str, password: str) -> User:
@@ -22,3 +27,7 @@ def login(db: Session, email: str, password: str) -> tuple[str, User]:
     if not verify_password(password, user.password_hash):
         raise InvalidCredentials
     return create_access_token(user.id), user
+
+
+def get_current_user(db: Session, token: str) -> User:
+    return users.get_user_by_id(db, read_access_token(token))
