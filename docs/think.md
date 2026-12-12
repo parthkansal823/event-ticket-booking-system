@@ -1032,6 +1032,14 @@ Each test, with its commit and how it was shown to fail:
 - **Why it matters:** not a bug today, because each request has a new session and no flow loads the event before locking it. Cancel is where it could start: it finds the booking first, and touching `booking.event` before the lock would load the event early. DBdesign's "re-read the booking" step needs the same fresh read.
 - **Change:** `get_event_for_update` passes `populate_existing=True`. Test: `test_lock_reads_fresh_seats_when_event_already_loaded`, which loads the event, changes it from another connection, then locks it. The simultaneous-request tests cannot catch this, because each request there has its own session.
 
+### 117. Fast password hashing in tests only
+
+- **Found by Claude, agreed by Parth:** almost every test calls `token_for_role`, which hashes a password at register and checks it at login. With bcrypt's cost 12 that is about 550 ms each time, most of a 3 minute run. Cost 4 takes about 2 ms.
+- **How:** `BCRYPT_ROUNDS = 12` in `limits.py`, used by `hash_password`. `conftest.py` sets it to 4 before any test imports the app, so the dummy hash for unknown emails (which keeps login time the same for known and unknown emails) is made with the same cost as the test hashes.
+- **Why not an env setting:** production must never hash with a low cost by mistake. With a constant changed only in `conftest.py`, there is no switch to set wrongly in `.env`.
+- **The check:** `test_app_hashes_passwords_with_12_rounds` runs a fresh Python process, which `conftest.py` cannot touch, and checks that both a password hash and the dummy hash start with `$2b$12$`.
+- **Times:** before, 313 tests in 189.36 s (no coverage).
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
