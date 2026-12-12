@@ -43,8 +43,9 @@ def cancel_booking(db: Session, user: User, booking_id: int) -> Booking:
         raise NotFound
     # Every change to an event's seats or bookings locks the event first. Its bookings'
     # foreign key is RESTRICT, so the event of an existing booking is always there.
-    events.get_event_for_update(db, booking.event_id)
+    event = events.get_event_for_update(db, booking.event_id)
     booking = bookings.reread_booking(db, booking.id)
     booking.status = "cancelled"
+    event.seats_available += booking.tickets
     db.commit()
     return booking
