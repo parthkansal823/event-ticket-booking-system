@@ -46,3 +46,13 @@ def test_delete_event_rejects_other_roles(client, role):
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "FORBIDDEN"
     assert saved_event(event_id) is not None
+
+
+def test_delete_event_rejects_missing_token(client):
+    event_id = save_event()
+
+    response = client.delete(f"{EVENTS_URL}/{event_id}")
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "INVALID_TOKEN"
+    assert saved_event(event_id) is not None

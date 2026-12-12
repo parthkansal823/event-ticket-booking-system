@@ -837,7 +837,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_delete_unknown_event`: done before the refactor, out of plan order, so that the refactor would not change behaviour (a missing event gave 500 before it). RED `AttributeError: 'NoneType' object has no attribute 'starts_at'` in `ec1055a` (test: add failing test for deleting an event that does not exist). GREEN in `8380c0f` (feat: give 404 when deleting an event that does not exist): the delete service raises `NotFound`.
 - **REFACTOR:** `get_event_to_change(db, event_id)` in the events service locks the row, raises `NotFound` and raises `EventStarted`. Update and delete call it. All 149 tests stayed green. It came after `test_delete_unknown_event`, not straight after the started test as planned: before that, delete had no `NotFound` check, so moving it into the shared function would have changed delete's behaviour in a refactor.
 - `test_delete_event_rejects_other_roles` (user, root): passed at once. On a copy of the route without `require_admin`, both failed with `204 == 403`.
-<!-- end of decision 103 -->
+- `test_delete_event_rejects_missing_token`: passed at once. On the same copy it failed with `204 == 401`.
 
 ### 104. Whole sections run without stopping
 
