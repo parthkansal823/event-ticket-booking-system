@@ -833,7 +833,7 @@ Each test, with its commit and how it was shown to fail:
 
 Each test, with its commit and how it was shown to fail:
 - `test_admin_deletes_event_without_bookings`: RED `405 == 204` in `ace7927` (test: add failing test for an admin deleting an event), since `/events/{id}` had only `PUT`. GREEN in `04e8ce4` (feat: let an admin delete an event): `DELETE /events/{id}` with status 204 and an empty body, `require_admin`, the row lock from `get_event_for_update`, and `delete_event` in the repository.
-- `test_delete_event_rejects_started_event`: RED `204 == 409` in `750497b` (test: add failing test for deleting an event that has started). GREEN: the delete service checks the start after the lock, the same check as update.
+- `test_delete_event_rejects_started_event`: RED `204 == 409` in `750497b` (test: add failing test for deleting an event that has started). GREEN in `ba36f94` (feat: reject deleting an event that has started): the delete service checks the start after the lock, the same check as update.
 <!-- end of decision 103 -->
 
 ### 104. Whole sections run without stopping

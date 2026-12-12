@@ -23,3 +23,12 @@ def test_delete_event_rejects_started_event(client):
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "EVENT_STARTED"
     assert saved_event(event_id) is not None
+
+
+def test_delete_unknown_event(client):
+    token = token_for_role(client, "admin")
+
+    response = client.delete(f"{EVENTS_URL}/999", headers=auth_header(token))
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "NOT_FOUND"
