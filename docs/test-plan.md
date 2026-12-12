@@ -447,6 +447,14 @@ One row is one test and one RED/GREEN cycle, in build order. "Now" sections use 
 | Tickets are a whole number from 1 to the smaller of seats left and 100000 (today seats left never pass 100000, but the cap is kept and tested with 150000 seats left: "Book at most 1,00,000 tickets.") | FR-BOOK-02, FR-BOOK-03 | Done |
 | Seats to add keep the new total at most 100000 | FR-EVT-14, FR-EVT-22 | Done |
 
+### 3b. lib/numbers (Now)
+
+Added by think.md F-49, for large numbers in messages.
+
+| Test | Requirement | Status |
+|---|---|---|
+| Shows a count with Indian grouping: 254 -> "254", 1000 -> "1,000", 100000 -> "1,00,000" | NFR-UX-03 | Done |
+
 ### 4. API client (Now)
 
 | Test | Requirement | Status |
