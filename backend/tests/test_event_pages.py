@@ -107,3 +107,13 @@ def test_offset_equal_to_total_is_empty(client, url):
     page = get_page(client, url, offset=3)
 
     assert (page["items"], page["total"], page["offset"]) == ([], 3, 3)
+
+
+# The second offset is too large for PostgreSQL's bigint, which ends at 2**63 - 1.
+@pytest.mark.parametrize("offset", [4, 2**63], ids=["past_total", "too_large_for_database"])
+def test_offset_past_total_is_empty(client, url, offset):
+    save_events(3)
+
+    page = get_page(client, url, offset=offset)
+
+    assert (page["items"], page["total"], page["offset"]) == ([], 3, offset)
