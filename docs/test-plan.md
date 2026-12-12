@@ -280,6 +280,16 @@ These run for both the list and search, except the last one.
 | `test_sort_rejects_unknown_value` | 422, for `seats` and empty | FR-EVT-19 | Done |
 | `test_search_sorts_only_matching_events` | Filters and sort work together | FR-SRCH-08, FR-EVT-19 | Done |
 
+### CORS: `tests/test_cors.py`
+
+Moved here from Step 5 (decision 113), because it is backend code on `main`. The frontend address comes from `FRONTEND_ORIGIN` in `.env`. Tests set their own value.
+
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_cors_allows_frontend_address` | The allow-origin header is the frontend address | NFR-SEC-05 | |
+| `test_cors_does_not_allow_other_addresses` | No allow-origin header | NFR-SEC-05 | |
+| `test_cors_allows_preflight_with_authorization` | A preflight `OPTIONS` from the frontend, asking for `Authorization` and `Content-Type`, gets 200 with the allow headers, not our 405. For each method the frontend sends: `GET`, `POST`, `PUT`, `DELETE` and `PATCH` | NFR-SEC-05 | |
+
 ## Step 4: Booking and cancellation
 
 ### Book: `tests/test_book_event.py`
@@ -377,13 +387,6 @@ The frontend is built in parallel with Steps 3 and 4, on the `frontend` branch (
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
 | `test_validation_error_message_has_no_value_error_prefix` | A password over 72 bytes gets the message `password: must be at most 72 bytes`, without `Value error, ` | NFR-UX-03 | Done |
-
-### CORS, on the backend: `tests/test_cors.py`
-
-| Test | Expected | Requirement | Status |
-|---|---|---|---|
-| `test_cors_allows_frontend_address` | The allow-origin header is the frontend address | NFR-SEC-05 | |
-| `test_cors_does_not_allow_other_addresses` | No allow-origin header | NFR-SEC-05 | |
 
 ### Frontend tests
 

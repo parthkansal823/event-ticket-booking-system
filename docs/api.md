@@ -18,6 +18,13 @@ In the tables below, **Access** means:
 
 Anyone else who is logged in gets 403.
 
+## Browser access (CORS)
+
+- The API accepts browser requests only from the frontend address set in `FRONTEND_ORIGIN` (NFR-SEC-05). The app does not start without it.
+- A preflight `OPTIONS` request from that address gets 200, for the methods `GET`, `POST`, `PUT`, `PATCH` and `DELETE` and the headers `Authorization` and `Content-Type`. It never gets the 405 error body.
+- Other addresses get no `Access-Control-Allow-Origin` header, so the browser blocks the response.
+- Credentials (the refresh cookie) are not allowed yet. Step 6 adds them (frontend-design C3).
+
 ## Tokens
 
 | | Access token | Refresh token |

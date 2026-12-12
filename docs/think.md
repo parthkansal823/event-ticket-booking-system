@@ -975,6 +975,17 @@ Each test, with its commit and how it was shown to fail:
 - `test_sort_rejects_unknown_value` (`seats`, empty): passed at once, because `sort` was a `Literal` from its GREEN. On a copy where `sort` was any text, all four cases failed with `200 == 422`: the value was taken. With no events the items query is skipped, so the column lookup that would raise `KeyError` never ran.
 - `test_search_sorts_only_matching_events`: passed at once. Rock and Jazz events are mixed, with the dearest event a Jazz one. On a copy whose items query used only the time condition, it failed with `'JAZZ-01' != 'ROCK-02'` at index 0.
 
+### 113. CORS on main
+
+- **Decided by:** Parth, after Claude asked who does the two CORS tests that were in Step 5.
+- **Where:** Claude does them on `main`. The rows moved from Step 5 to a new "CORS" section at the end of Step 3, so Step 5 holds only frontend tests.
+- **Preflight test (Parth):** a preflight `OPTIONS` with `Authorization` must get 200, so that our 405 handler (decision 101) never blocks it. Claude made it one parametrized test over every method the frontend sends: `GET`, `POST`, `PUT`, `DELETE` and `PATCH`, each asking for `Authorization` and `Content-Type`.
+- **Origin from the environment (Parth):** `FRONTEND_ORIGIN`, read by `load_settings` like `JWT_SECRET`. Claude chose to stop the app when it is missing, as for `JWT_SECRET`, instead of a default, so a deploy never allows a wrong address by accident. Tests set `http://localhost:5173` in `conftest.py`, so they never depend on `.env`. **Parth must add `FRONTEND_ORIGIN=http://localhost:5173` to `backend/.env`;** Claude does not read or write `.env`.
+- **Not yet:** credentials for the refresh cookie (frontend-design C3) come with Step 6.
+
+Each test, with its commit and how it was shown to fail:
+<!-- end of decision 113 -->
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
