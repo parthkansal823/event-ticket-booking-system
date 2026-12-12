@@ -1039,7 +1039,7 @@ Each test, with its commit and how it was shown to fail:
 - **How:** `BCRYPT_ROUNDS = 12` in `limits.py`, used by `hash_password`. `conftest.py` sets it to 4 before any test imports the app, so the dummy hash for unknown emails (which keeps login time the same for known and unknown emails) is made with the same cost as the test hashes.
 - **Why not an env setting:** production must never hash with a low cost by mistake. With a constant changed only in `conftest.py`, there is no switch to set wrongly in `.env`.
 - **The check:** `test_app_hashes_passwords_with_12_rounds` runs a fresh Python process, which `conftest.py` cannot touch, and checks that both a password hash and the dummy hash start with `$2b$12$`.
-- **Times (full run, no coverage, same machine):** before, 313 tests in 189.36 s. After, 314 tests in 43.60 s, about 4.3 times faster (47.05 s with coverage). On a copy with `BCRYPT_ROUNDS = 11` in `limits.py`, the fresh-process test failed with `['$2b$11$', '$2b$11$'] == ['$2b$12$', '$2b$12$']`, so it guards the constant itself.
+- **Times, in `0402927` (perf: hash passwords with 4 bcrypt rounds in tests only), full run without coverage on the same machine:** before, 313 tests in 189.36 s. After, 314 tests in 43.60 s, about 4.3 times faster (47.05 s with coverage). On a copy with `BCRYPT_ROUNDS = 11` in `limits.py`, the fresh-process test failed with `['$2b$11$', '$2b$11$'] == ['$2b$12$', '$2b$12$']`, so it guards the constant itself.
 
 ## Mistakes and corrections
 
