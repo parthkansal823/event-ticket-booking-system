@@ -80,3 +80,14 @@ def test_admin_can_book(client):
 
     assert response.status_code == 201, response.json()
 
+
+def test_booking_rejects_root(client):
+    event_id = save_event()
+
+    response = client.post(
+        book_url(event_id), json={"tickets": 2}, headers=auth_header(root_token(client))
+    )
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "FORBIDDEN"
+
