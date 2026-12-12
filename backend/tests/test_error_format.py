@@ -33,7 +33,7 @@ def test_wrong_method_lists_allowed_methods(client):
 
 
 def test_other_http_error_uses_standard_error_format(client, monkeypatch):
-    def refuse(db):
+    def refuse(*args):
         raise HTTPException(status_code=400)
 
     monkeypatch.setattr(events, "list_upcoming_events", refuse)
@@ -49,7 +49,7 @@ def test_other_http_error_uses_standard_error_format(client, monkeypatch):
 
 
 def test_unexpected_error_gives_internal_error_without_details(api, clean_database, monkeypatch):
-    def crash(db):
+    def crash(*args):
         raise RuntimeError("database password is hunter2")
 
     monkeypatch.setattr(events, "list_upcoming_events", crash)

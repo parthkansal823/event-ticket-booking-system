@@ -248,7 +248,7 @@ These run for both the list and search.
 | `test_page_has_exactly_the_agreed_keys` | `items`, `total`, `limit` and `offset`, and nothing else | FR-EVT-15 | Done |
 | `test_page_uses_defaults_without_parameters` | `limit` is 20 and `offset` is 0 | FR-EVT-16 | Done |
 | `test_default_page_is_first_20_events` | With 25 events, the 20 soonest, and `total` is 25 | FR-EVT-15, FR-EVT-16 | Done |
-| `test_last_page_returns_remaining_events` | With 25 events, `limit=20&offset=20` returns the last 5, and `total` is 25 | FR-EVT-15 | |
+| `test_last_page_returns_remaining_events` | With 25 events, `limit=20&offset=20` returns the last 5, and `total` is 25 | FR-EVT-15 | Done |
 | `test_limit_of_1_returns_one_event` | 1 event | FR-EVT-16 | |
 | `test_limit_of_100_is_accepted` | 200 | FR-EVT-16 | |
 | `test_page_rejects_invalid_limit` | 422, for `0`, `-1`, `101`, `2.5`, `abc` and empty | FR-EVT-16 | |

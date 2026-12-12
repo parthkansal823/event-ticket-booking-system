@@ -19,6 +19,7 @@ from app.limits import (
     EVENT_NAME_MAX_LENGTH,
     EVENT_PRICE_MAX,
     EVENT_VENUE_MAX_LENGTH,
+    PAGE_LIMIT_DEFAULT,
     PASSWORD_MAX_BYTES,
     PASSWORD_MIN_LENGTH,
     SEATS_MAX,
@@ -138,8 +139,15 @@ SearchVenue = Annotated[
 ]
 
 
-class EventSearchQuery(BaseModel):
-    """Search filters, read from the query string. Every filter is optional."""
+class EventPageQuery(BaseModel):
+    """Which page of events to return, read from the query string."""
+
+    limit: int = PAGE_LIMIT_DEFAULT
+    offset: int = 0
+
+
+class EventSearchQuery(EventPageQuery):
+    """Search filters and the page, read from the query string. Every filter is optional."""
 
     name: SearchName | None = None
     venue: SearchVenue | None = None
