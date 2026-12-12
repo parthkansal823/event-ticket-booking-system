@@ -888,6 +888,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_search_accepts_one_end_of_a_range` (`date_from`, `date_to`, `price_min`, `price_max`): passed at once, because each end is its own condition. On a copy that used a range only when both ends were given, all four failed with both events returned. The milliseconds test failed too, since it sends only `date_to`. The two tests with both ends still passed.
 - `test_search_rejects_reversed_range` (dates, prices): RED `200 == 422` in `b4a750b` (test: add failing test for a reversed search range). GREEN in `0e43375` (feat: reject a reversed search range): a `model_validator` on `EventSearchQuery` refuses a low end after the high end. Equal ends are allowed. It checks `is not None`, because a `price_min` of 0 is falsy in Python and would otherwise be skipped. The 422 message reads `body: price_min must not be after price_max`: the handler labels an error with no field as `body`, though this one is in the query string. Left for Parth to decide (API message).
 - `test_search_combines_filters`: passed at once, because every condition goes into one `WHERE` and SQLAlchemy joins them with `AND`. On a copy that joined the filters with `OR`, it failed with all three events returned.
+- `test_search_leaves_out_past_events`: passed at once, because `search_conditions` always starts with `starts_at > now`. On a copy without that condition, it failed with `['PAST-01', 'SOON-01'] == ['SOON-01']`.
 <!-- end of decision 106 -->
 
 ### 107. The frontend is built in parallel, on its own branch

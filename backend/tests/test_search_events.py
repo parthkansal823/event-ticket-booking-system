@@ -184,3 +184,13 @@ def test_search_combines_filters(client):
     page = search(client, name="rock", category="concert")
 
     assert codes(page) == ["ROCK-01"]
+
+
+def test_search_leaves_out_past_events(client):
+    save_event(code="PAST-01", name="Rock Night", starts_at=datetime.now(UTC) - timedelta(days=1))
+    save_event(code="SOON-01", name="Rock Night", starts_at=datetime.now(UTC) + timedelta(days=1))
+
+    page = search(client, name="rock")
+
+    assert codes(page) == ["SOON-01"]
+    assert page["total"] == 1
