@@ -5,6 +5,7 @@ from sqlalchemy import (
     BigInteger,
     CheckConstraint,
     DateTime,
+    ForeignKey,
     Identity,
     Index,
     Integer,
@@ -13,7 +14,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 from app.limits import (
@@ -78,3 +79,25 @@ class Event(Base):
     price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     seats_available: Mapped[int] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Booking(Base):
+    __tablename__ = "bookings"
+    __table_args__ = (
+        CheckConstraint("tickets >= 1", name="tickets_positive"),
+        CheckConstraint("total_price >= 0", name="total_price_not_negative"),
+        CheckConstraint("status IN ('confirmed', 'cancelled')", name="status_valid"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    # RESTRICT: users and events with bookings are never deleted, so history stays whole.
+    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id", ondelete="RESTRICT"))
+    event_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("events.id", ondelete="RESTRICT"))
+    tickets: Mapped[int] = mapped_column(Integer)
+    # The price when booked times tickets. Never recalculated, so later price changes do not
+    # affect it.
+    total_price: Mapped[Decimal] = mapped_column(Numeric(20, 2))
+    status: Mapped[str] = mapped_column(String(10), server_default="confirmed")
+    booked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    event: Mapped[Event] = relationship()

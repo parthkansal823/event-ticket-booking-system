@@ -201,3 +201,32 @@ class EventPage(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+class BookingRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    tickets: int
+
+
+class BookedEvent(BaseModel):
+    """The event details a booking shows, so My Bookings needs no second request."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    code: str
+    name: str
+    venue: str
+    starts_at: UtcDatetime
+
+
+class BookingResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    event: BookedEvent
+    tickets: int
+    total_price: Decimal
+    status: str
+    booked_at: UtcDatetime

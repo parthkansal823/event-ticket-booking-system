@@ -994,6 +994,7 @@ Each test, with its commit and how it was shown to fail:
 - **`token_for_role` takes an email (Parth, asked during List events):** booking tests need two people, such as someone cancelling another person's booking. The helper registers and logs in with the given email and sets that person's role. Done as a refactor before the first booking test, all tests green.
 
 Each test, with its commit and how it was shown to fail:
+- `test_booking_returns_created_booking`: RED in `024e079` (test: add failing test for booking an event): 404, the path did not exist. GREEN: migration `0006` creates `bookings` as `DBdesign.md` says (foreign keys `ON DELETE RESTRICT`; checks `tickets >= 1`, `total_price >= 0`, `status IN (...)`), checked with downgrade, upgrade and `alembic check`. A new router, service and repository for bookings, so events code stays apart. `POST /events/{id}/book` locks the event row and saves the booking with `price × tickets`. The response nests a `BookedEvent` (id, code, name, venue, start). Still missing on purpose, for their own tests: seats going down, the 404 for an unknown event, ticket limits, and the started and not-enough-seats checks. The indexes on `bookings` come as `perf:` commits in their sections.
 <!-- end of decision 114 -->
 
 ## Mistakes and corrections
