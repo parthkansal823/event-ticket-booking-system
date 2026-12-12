@@ -30,3 +30,13 @@ def test_seed_twice_changes_nothing(client, root_settings, monkeypatch):
 
     assert login(client, email="root@example.com", password="root-secret-123").status_code == 200
     assert login(client, email="root@example.com", password="another-secret-456").status_code == 401
+
+
+def test_seed_twice_with_another_email_changes_nothing(client, root_settings, monkeypatch):
+    main()
+
+    monkeypatch.setenv("ROOT_EMAIL", "other-root@example.com")
+    main()
+
+    assert login(client, email="root@example.com", password="root-secret-123").status_code == 200
+    assert login(client, email="other-root@example.com", password="root-secret-123").status_code == 401
