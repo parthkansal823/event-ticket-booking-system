@@ -143,3 +143,12 @@ def test_pages_show_each_event_once(client, url):
     pages = get_pages(client, url, *({"limit": 10, "offset": offset} for offset in (0, 10, 20)))
 
     assert [code for page in pages for code in codes(page)] == saved
+
+
+def test_total_leaves_out_past_events(client, url):
+    save_event(code="PAST-01", starts_at=datetime.now(UTC) - timedelta(days=1))
+    save_events(2)
+
+    page = get_page(client, url)
+
+    assert page["total"] == 2

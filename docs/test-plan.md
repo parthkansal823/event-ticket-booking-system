@@ -256,7 +256,7 @@ These run for both the list and search.
 | `test_offset_equal_to_total_is_empty` | 200 with empty `items` and the correct `total` | FR-EVT-18 | Done |
 | `test_offset_past_total_is_empty` | The same, including a number too large for the database, which must not cause a 500 | FR-EVT-18 | Done |
 | `test_pages_show_each_event_once` | When all events start at the same time, the pages are in ID order with no repeats or gaps | FR-EVT-17 | Done |
-| `test_total_leaves_out_past_events` | Past events are not counted | FR-EVT-07, FR-EVT-15 | |
+| `test_total_leaves_out_past_events` | Past events are not counted | FR-EVT-07, FR-EVT-15 | Done |
 | `test_page_without_events_is_empty` | 200 with empty `items` and `total` 0 | FR-EVT-15 | |
 | `test_missing_token_is_rejected_before_parameters_are_checked` | 401, not 422, for `limit=abc` without a token | FR-AUTH-06 | |
 
