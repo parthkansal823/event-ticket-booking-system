@@ -39,3 +39,12 @@ def test_admin_can_list_events(client):
 
     assert response.status_code == 200
     assert [event["code"] for event in response.json()["items"]] == ["SOON-01"]
+
+
+def test_list_rejects_root(client):
+    token = token_for_role(client, "root")
+
+    response = client.get(EVENTS_URL, headers=auth_header(token))
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "FORBIDDEN"
