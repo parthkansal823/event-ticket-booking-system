@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from tests.helpers import codes, get_page, save_event, store_even_ids_last
+from tests.helpers import codes, get_page, get_pages, save_event, store_even_ids_last
 
 
 def save_three_events() -> None:
@@ -41,3 +41,20 @@ def test_sort_orders_ties_by_id(client, url, sort):
     page = get_page(client, url, sort=sort)
 
     assert codes(page) == saved
+
+
+def test_sort_continues_on_next_page(client, url):
+    start = datetime.now(UTC) + timedelta(days=1)
+    for number in range(1, 7):
+        # The later the event, the cheaper it is, so price order is the reverse of start order.
+        price = f"{700 - number * 100}.00"
+        save_event(code=f"EV-{number:02}", starts_at=start + timedelta(hours=number), price=price)
+
+    pages = get_pages(
+        client, url, *({"sort": "price", "limit": 3, "offset": offset} for offset in (0, 3))
+    )
+
+    assert [codes(page) for page in pages] == [
+        ["EV-06", "EV-05", "EV-04"],
+        ["EV-03", "EV-02", "EV-01"],
+    ]

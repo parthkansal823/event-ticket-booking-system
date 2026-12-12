@@ -966,9 +966,12 @@ Each test, with its commit and how it was shown to fail:
 
 - **Shared test helpers:** `get_pages`, `get_page`, `codes`, `SEARCH_URL` and `store_even_ids_last` moved to `tests/helpers.py`, and the `url` fixture (list and search) to `conftest.py`, because the sort tests need them too.
 
+- **Plans after the tie-break (EXPLAIN with seq scans off, in the scratchpad):** `starts_at, id` is a plain Index Scan on `ix_events_starts_at`, with no sort. `-starts_at, id` reads the index backwards and adds an Incremental Sort, which only orders rows with the same time. `price, id` sorts every matching row, because `price` has no index. That is fine at this size; an index on `(price, id)` can come later if the price sort gets slow.
+
 Each test, with its commit and how it was shown to fail:
 - `test_sort_orders_events` (`starts_at`, `-starts_at`, `price`, `-price`; list and search): RED in `89067c2` (test: add failing test for sorting events), GREEN in `17ec83d` (feat: sort the event list and search by start time or price): `sort` was not read, so six of the eight cases got the start order. GREEN: `sort` in `EventPageQuery` is a `Literal` of the four values, default `starts_at`. The service turns it into the repository's own `SortOrder(column, descending)`, as decision 108 did for filters, and the repository maps the column name to the model column. The `Literal` already refuses other values; `test_sort_rejects_unknown_value` will check that on a copy.
 - `test_sort_orders_ties_by_id` (all four sorts; list and search): RED in `c1bdc39` (test: add failing test for sorting tied events by id), GREEN in `0624025` (feat: order tied events by id in every sort), with all events at the same time and price and the even IDs stored last. As decision 111 expected: `starts_at` passed through the index; `-starts_at` read the index backwards and gave `EV-10` first; `price` and `-price` gave storage order, `'EV-03' != 'EV-02'`. GREEN: `Event.id` after the sort column, always ascending. This also settles the tie order that `test_pages_show_each_event_once` relied on the index for.
+- `test_sort_continues_on_next_page`: passed at once. Price order is the reverse of start order, with pages of three. On a copy that dropped the sort after the first page, page two was `['EV-04', 'EV-05', 'EV-06']` instead of `['EV-03', 'EV-02', 'EV-01']`.
 <!-- end of decision 112 -->
 
 ## Mistakes and corrections
