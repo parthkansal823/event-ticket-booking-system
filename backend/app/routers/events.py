@@ -6,13 +6,13 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies import require_admin, require_member
 from app.models import Event
-from app.schemas import EventCreateRequest, EventPage, EventResponse
+from app.schemas import EventCreateRequest, EventPage, EventResponse, EventUpdateRequest
 from app.services import events
 
 router = APIRouter(prefix="/events")
 
 
-# Only this route needs admin: the event list is for users too.
+# Each route sets its own access: users and admins list events, only admins change them.
 @router.post(
     "",
     status_code=status.HTTP_201_CREATED,
@@ -26,3 +26,10 @@ def create_event(body: EventCreateRequest, db: Annotated[Session, Depends(get_db
 @router.get("", response_model=EventPage, dependencies=[Depends(require_member)])
 def list_events(db: Annotated[Session, Depends(get_db)]) -> EventPage:
     return events.list_upcoming_events(db)
+
+
+@router.put("/{event_id}", response_model=EventResponse, dependencies=[Depends(require_admin)])
+def update_event(
+    event_id: int, body: EventUpdateRequest, db: Annotated[Session, Depends(get_db)]
+) -> Event:
+    return events.update_event(db, event_id, body)

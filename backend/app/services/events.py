@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.limits import PAGE_LIMIT_DEFAULT
 from app.models import Event
 from app.repositories import events
-from app.schemas import EventCreateRequest, EventPage
+from app.schemas import EventCreateRequest, EventPage, EventUpdateRequest
 
 
 def normalize_code(code: str) -> str:
@@ -31,3 +31,12 @@ def list_upcoming_events(db: Session) -> EventPage:
         limit=limit,
         offset=offset,
     )
+
+
+def update_event(db: Session, event_id: int, details: EventUpdateRequest) -> Event:
+    event = events.get_event_for_update(db, event_id)
+    for field, value in details.model_dump(exclude={"code"}).items():
+        setattr(event, field, value)
+    event.code = normalize_code(details.code)
+    db.commit()
+    return event

@@ -93,7 +93,10 @@ class LoginResponse(BaseModel):
     user: UserResponse
 
 
-class EventCreateRequest(BaseModel):
+class EventUpdateRequest(BaseModel):
+    """An event's details. Seats are left out: they change only by booking, cancelling and
+    adding seats."""
+
     model_config = ConfigDict(extra="forbid")
 
     code: EventCode
@@ -102,7 +105,6 @@ class EventCreateRequest(BaseModel):
     category: EventCategory
     starts_at: AwareDatetime
     price: Annotated[Decimal, Field(ge=0, le=EVENT_PRICE_MAX, decimal_places=2)]
-    seats_available: Annotated[int, Field(ge=0, le=SEATS_MAX)]
 
     @field_validator("starts_at")
     @classmethod
@@ -110,6 +112,10 @@ class EventCreateRequest(BaseModel):
         if starts_at <= datetime.now(UTC):
             raise ValueError("must be in the future")
         return starts_at
+
+
+class EventCreateRequest(EventUpdateRequest):
+    seats_available: Annotated[int, Field(ge=0, le=SEATS_MAX)]
 
 
 class EventResponse(BaseModel):
