@@ -206,3 +206,11 @@ def test_search_without_filters_returns_all_upcoming_events(client):
     assert codes(page) == ["SOON-01", "LATE-01"]
     token = login(client).json()["access_token"]
     assert page == client.get(EVENTS_URL, headers=auth_header(token)).json()
+
+
+def test_search_without_matches_returns_empty_list(client):
+    save_event(code="ROCK-01", name="Rock Night")
+
+    page = search(client, name="opera")
+
+    assert page == {"items": [], "total": 0, "limit": 20, "offset": 0}
