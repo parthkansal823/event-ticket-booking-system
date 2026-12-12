@@ -5,7 +5,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.errors import InvalidToken
+from app.errors import Forbidden, InvalidToken
 from app.models import User
 from app.services import auth
 
@@ -23,3 +23,9 @@ def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def require_root(user: CurrentUser) -> User:
+    if user.role != "root":
+        raise Forbidden
+    return user

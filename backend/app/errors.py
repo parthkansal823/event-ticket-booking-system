@@ -26,5 +26,11 @@ class InvalidToken(AppError):
     headers = {"WWW-Authenticate": "Bearer"}
 
 
+
+class Forbidden(AppError):
+    status_code = 403
+    code = "FORBIDDEN"
+    message = "You do not have permission for this action."
+
 class RootEmailTaken(Exception):
     """The root email already belongs to another account. Only the seed script raises it."""
