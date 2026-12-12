@@ -1,3 +1,5 @@
+from datetime import UTC, datetime, timedelta
+
 import pytest
 
 from tests.helpers import EVENTS_URL, auth_header, save_event, saved_event, token_for_role
@@ -53,4 +55,15 @@ def test_add_seats_rejects_invalid_number(client, body):
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert saved_event(event_id).seats_available == 120
+
+
+def test_add_seats_rejects_started_event(client):
+    event_id = save_event(starts_at=datetime.now(UTC) - timedelta(hours=1))
+    token = token_for_role(client, "admin")
+
+    response = client.post(add_seats_url(event_id), json={"seats": 30}, headers=auth_header(token))
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EVENT_STARTED"
     assert saved_event(event_id).seats_available == 120

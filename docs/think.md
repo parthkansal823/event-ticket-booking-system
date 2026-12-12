@@ -855,7 +855,8 @@ Each test, with its commit and how it was shown to fail:
 - `test_admin_adds_seats`: RED `404 == 200` in `dcbd6bd` (test: add failing test for an admin adding seats), since the path did not exist. GREEN in `b4bc29c` (feat: let an admin add seats to an event): `AddSeatsRequest` with `seats: int` and extra fields forbidden, the service starting with `get_event_to_change`, and `POST /events/{id}/add-seats` with `require_admin`. The 1 to 100000 and strict int rules wait for `test_add_seats_rejects_invalid_number`.
 - `test_add_seats_rejects_other_roles` (user, root): passed at once. On a copy of the route without `require_admin`, both failed with `200 == 403`.
 - `test_add_seats_rejects_missing_token`: passed at once. On the same copy it failed with `200 == 401`.
-- `test_add_seats_rejects_invalid_number` (`0`, `-1`, `2.5`, `"5"`, `100001`, missing): RED in `5a8438f` (test: add failing test for an invalid number of seats to add): four cases failed with `200 == 422`. `2.5` and a missing `seats` already got 422 from `int` and the required field. GREEN: `seats` is `Field(strict=True, ge=1, le=SEATS_MAX)`.
+- `test_add_seats_rejects_invalid_number` (`0`, `-1`, `2.5`, `"5"`, `100001`, missing): RED in `5a8438f` (test: add failing test for an invalid number of seats to add), GREEN in `cd32087` (feat: accept only a whole number from 1 to 100000 seats to add): four cases failed with `200 == 422`. `2.5` and a missing `seats` already got 422 from `int` and the required field. GREEN: `seats` is `Field(strict=True, ge=1, le=SEATS_MAX)`.
+- `test_add_seats_rejects_started_event`: passed at once, because add seats starts with `get_event_to_change`. On a copy that only locked the row, it failed with `200 == 409`.
 <!-- end of decision 105 -->
 
 ## Mistakes and corrections
