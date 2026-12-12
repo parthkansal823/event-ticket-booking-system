@@ -1,0 +1,1281 @@
+ ▐▛███▛█   Claude Code v2.1.346
+▝▜██████▀  Opus 5.5 · Claude Pro
+ ▝▝   ▝▝   /c/Users/palac/OneDrive/Desktop/event-ticket-booking-system
+
+
+❯ /clear                                                                        
+
+❯ go                                                                            
+
+  Read 2 files, ran 2 shell commands (ctrl+o to expand)
+
+● Bash(cd /c/Users/palac/OneDrive/Desktop/event-ticket-booking-system/backend &&
+      python3 - <<'E'
+      from pathlib import Path…)
+  ⎿  tests/test_root_users.py:51: AssertionError
+     ================================ tests coverage ======================
+     ==========
+     … +27 lines (ctrl+o to expand)
+  ⎿  Updated backend/tests/test_root_users.py +26 -1
+      1  import pytest
+      2 
+      3 -from tests.helpers import register, root_token, token_for_role  
+      3 +from tests.helpers import login, register, root_token, token_for
+        +_role                                                           
+      4 
+      5 
+      6  def test_root_lists_users(client):
+     ...
+      34 
+      35      assert response.status_code == 401
+      36      assert response.json()["error"]["code"] == "INVALID_TOKEN"
+      37 +                                                               
+      38 +                                                               
+      39 +def test_root_makes_user_an_admin(client):                     
+      40 +    token = root_token(client)                                 
+      41 +    registered = register(client)                              
+      42 +    assert registered.status_code == 201                       
+      43 +    user_id = registered.json()["id"]                          
+      44 +                                                               
+      45 +    response = client.patch(                                   
+      46 +        f"/api/root/users/{user_id}/role",                     
+      47 +        json={"role": "admin"},                                
+      48 +        headers={"Authorization": f"Bearer {token}"},          
+      49 +    )                                                          
+      50 +                                                               
+      51 +    assert response.status_code == 200                         
+      52 +    assert response.json() == {                                
+      53 +        "id": user_id,                                         
+      54 +        "name": "Ananya",                                      
+      55 +        "email": "ananya@example.com",                         
+      56 +        "role": "admin",                                       
+      57 +    }                                                          
+      58 +    # A new login reads the role from the database, so this sho
+         +ws the change was saved.                                       
+      59 +    logged_in = login(client)                                  
+      60 +    assert logged_in.status_code == 200                        
+      61 +    assert logged_in.json()["user"]["role"] == "admin"         
+  ⎿  (timeout 5m)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● RED ho gaya: test_root_makes_user_an_admin 404 == 200 par fail hota hai,
+  kyunki PATCH route abhi hai hi nahi. Baaki 63 tests pass hain.
+
+  >       assert response.status_code == 200
+  E       assert 404 == 200
+  FAILED tests/test_root_users.py::test_root_makes_user_an_admin
+  1 failed, 63 passed
+
+  Discuss kiye draft se do farak, dono setup-check wale niyam ki wajah se:
+  - register(client) ka 201 pehle check hota hai, phir id liya jaata hai.
+  - Aakhri login ka 200 pehle check hota hai, phir role. Warna login fail hone
+    par KeyError aata, aur asli wajah samajh nahi aati.
+
+  login ab import mein bhi hai.
+
+  Commit
+  git add backend/tests/test_root_users.py
+  git commit -m "test: add failing test for root making a user an admin" -m 
+  "Root sends PATCH /api/root/users/{id}/role with role admin and must get 200 
+  with the whole user. A new login must show the new role, so the change is 
+  saved. Today the route does not exist and gives 404." -m "Co-authored-by: 
+  Claude <AI@users.noreply.github.com>"
+
+  Dhyan dein: backend/2026-12-12-071054-go.txt (pichhle session ki transcript)
+  untracked padi hai. git add backend ya git add -A mat chalaiye, warna woh bhi
+  commit mein chali jaayegi. Chahein toh ise .gitignore mein daal dein ya kahin
+  aur rakh dein.
+
+  GREEN ka plan (jaisa pehle tay hua):
+  - app/schemas.py: RoleChangeRequest, jisme role: Literal["admin", "user"] aur
+    extra="forbid" ho.
+  - app/services/users.py: change_role(db, user_id, role). Yeh get_user_by_id se
+    user laata hai, role badalta hai aur commit karta hai.
+  - app/routers/root.py: PATCH /users/{user_id}/role, jo UserResponse lautata
+    hai.
+
+  Unknown user (404) aur root lock (409) is cycle mein nahi aayenge, unke apne
+  tests hain.
+
+  Commit karke "go" likhein.
+
+✻ Cooked for 57s · done 7:12 AM
+
+❯ go                                                                            
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Bash(python3 - <<'E'
+      from pathlib import Path…)
+  ⎿  ................................................................
+        [100%]
+     ================================ tests coverage ======================
+     … +27 lines (ctrl+o to expand)
+  ⎿  Updated backend/app/schemas.py +6
+      30      password: str
+      31 
+      32 
+      33 +class RoleChangeRequest(BaseModel):                            
+      34 +    model_config = ConfigDict(extra="forbid")                  
+      35 +                                                               
+      36 +    role: str                                                  
+      37 +                                                               
+      38 +                                                               
+      39  class UserResponse(BaseModel):
+      40      model_config = ConfigDict(from_attributes=True)
+      41 
+  ⎿  Updated backend/app/services/users.py +7
+       7  def list_users(db: Session) -> list[User]:
+       8      """Every user, oldest first, so root is first."""
+       9      return users.list_users(db)
+      10 +                                                               
+      11 +                                                               
+      12 +def change_role(db: Session, user_id: int, role: str) -> User: 
+      13 +    user = users.get_user_by_id(db, user_id)                   
+      14 +    user.role = role                                           
+      15 +    db.commit()                                                
+      16 +    return user                                                
+  ⎿  Updated backend/app/routers/root.py +8 -1
+       6  from app.database import get_db
+       7  from app.dependencies import require_root
+       8  from app.models import User
+       9 -from app.schemas import UserResponse                           
+       9 +from app.schemas import RoleChangeRequest, UserResponse        
+      10  from app.services import users
+      11 
+      12  # Every root route checks the root role on every request.
+     ...
+      16  @router.get("/users", response_model=list[UserResponse])
+      17  def list_users(db: Annotated[Session, Depends(get_db)]) -> list
+          [User]:
+      18      return users.list_users(db)
+      19 +                                                               
+      20 +                                                               
+      21 +@router.patch("/users/{user_id}/role", response_model=UserRespo
+         +nse)                                                           
+      22 +def change_role(                                               
+      23 +    user_id: int, body: RoleChangeRequest, db: Annotated[Sessio
+         +n, Depends(get_db)]                                            
+      24 +) -> User:                                                     
+      25 +    return users.change_role(db, user_id, body.role)           
+  ⎿  (timeout 5m)
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● GREEN tests pass. Now I'm adding a short think.md note about the role type.
+
+● Update(docs/think.md)
+  ⎿  Added 6 lines
+      590  - **Choice:** `test_user_list_does_not_contain_password_hashes
+           ` is removed from the plan. `test_root_lists_users` checks the
+            whole body with `==`, so any extra field, a hash included, fa
+           ils it. NFR-SEC-01 is now linked to that test, as it is for `t
+           est_register_returns_created_user`.
+      591  - **Why:** The separate test could never fail when the first o
+           ne passes.
+      592 
+      593 +### 74. The role change request takes any text until its own t
+          +est                                                           
+      594 +                                                              
+      595 +- **Decided by:** Claude, during GREEN for `test_root_makes_us
+          +er_an_admin`.                                                 
+      596 +- **Choice:** `RoleChangeRequest.role` is a plain `str` for no
+          +w. The plan in chat said `Literal["admin", "user"]`. The limit
+          + comes with `test_change_role_rejects_root_as_new_role`.      
+      597 +- **Why:** Strict TDD: the first test only sends `admin`, so t
+          +he limit is not needed yet. Adding it now would make the 422 t
+          +est pass at once, and it would never be seen failing. Until th
+          +en `root` or an unknown role reaches the database, where the o
+          +ne-root index or the `role_valid` check stops it with a 500.  
+      598 +                                                              
+      599  ## Mistakes and corrections
+      600 
+      601  What each of us got wrong, how it was found and what we change
+           d.
+
+● GREEN ho gaya: saare 64 tests pass hain, coverage 99%. Root ab PATCH 
+  /api/root/users/{id}/role se user ko admin bana sakta hai.
+
+  ┌───────────────────────┬──────────────────────────────────────────────────┐
+  │         File          │                       Kaam                       │
+  ├───────────────────────┼──────────────────────────────────────────────────┤
+  │ app/schemas.py        │ Naya RoleChangeRequest, jisme extra="forbid" aur │
+  │                       │  role: str hai                                   │
+  ├───────────────────────┼──────────────────────────────────────────────────┤
+  │ app/services/users.py │ Naya change_role(): user laata hai, role badalta │
+  │                       │  hai, commit karta hai                           │
+  ├───────────────────────┼──────────────────────────────────────────────────┤
+  │                       │ Naya PATCH /users/{user_id}/role, jo             │
+  │ app/routers/root.py   │ UserResponse lautata hai. require_root router se │
+  │                       │  apne aap lagta hai                              │
+  ├───────────────────────┼──────────────────────────────────────────────────┤
+  │ docs/think.md         │ Decision 74 (neeche dekhiye)                     │
+  └───────────────────────┴──────────────────────────────────────────────────┘
+
+  Plan se ek farak (decision 74): maine role ko Literal["admin", "user"] nahi,
+  sirf str rakha. Yeh test sirf admin bhejta hai, toh abhi Literal ki zaroorat
+  nahi. Agar abhi daal deta, toh test_change_role_rejects_root_as_new_role
+  likhte hi pass ho jaata, aur use kabhi fail hote nahi dekhte. Tab tak "root"
+  ya koi galat role database tak pahunchega. Wahan one-root index ya role_valid
+  check use rokega, par jawab 500 hoga. Woh test yahi pakdega.
+
+  Abhi yeh bhi kachcha hai: unknown id par None.role se 500 aata hai. Ise
+  test_change_role_of_unknown_user theek karega.
+
+  ruff sandbox mein install nahi hai, toh lint nahi chala.
+
+  Commit
+  git add backend/app docs/think.md
+  git commit -m "feat: let root change a user's role" -m "Add PATCH 
+  /api/root/users/{id}/role. It sets the new role, saves it and returns the 
+  user. The role is plain text for now: the limit to admin or user comes with 
+  its own test (decision 74)." -m "Co-authored-by: Claude 
+  <AI@users.noreply.github.com>"
+
+  Agla kadam, REFACTOR: {"Authorization": f"Bearer {token}"} ab 8 jagah likha
+  hai (test_me.py mein 5, test_root_users.py mein 3). Main tests/helpers.py mein
+  auth_header(token) banaunga aur in sab jagah use karunga. Tests ka behaviour
+  nahi badlega, aur saare green rehne chahiye.
+
+  Commit karke batayein:
+  1. Refactor karein? ("go")
+  2. Ya seedha agla RED test, test_root_makes_admin_a_user?
+
+✻ Churned for 1m 1s · done 7:14 AM
+
+❯ Refactor, go                                                                  
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+❯ Aur ruff dev dependency mein add kar do                                       
+
+❯ jo aaye woh alag chore commit mein theek karna.                               
+
+  Read 1 file (ctrl+o to expand)
+
+● Background command "python3 - <<'E' import re from pathlib import Path h =
+  Path("tests/helpers.py"); s = h.read_text() s = s.replace('''def
+  root_token(client) -> str:''', '''def auth_header(token: str) -> dict[str,
+  str]: """The header that sends an access token.""" return {"Authorization":
+  f"Bearer {token}"} def root_token(client) -> str:''') h.write_text(s) pat =
+  re.compile(r'\{"Authorization": f"Bearer \{(.+?)\}"\}') for name, old_imp,
+  new_imp in [ ("tests/test_me.py", "from te ... [505 characters truncated] ...
+  headers=auth_header(logged_in['access_token']) )''', ''' response =
+  client.get("/api/auth/me", headers=auth_header(logged_in["access_token"]))''')
+  p.write_text(s); print(name, n) E grep -rn "Bearer\|auth_header" tests/ && uv
+  run pytest --cov=app -q 2>&1 | tail -3" completed (exit code 0)
+
+  Read 1 file (ctrl+o to expand)
+
+● Refactor green hai (64 pass). Ab ruff dev dependency mein add kar raha hoon.
+
+  Ran 3 shell commands · 1 failed (ctrl+o to expand)
+
+● Bash(chmod 644 app/database.py && python3 - <<'E'
+      from pathlib import Path…)
+  ⎿  3 files reformatted
+     All checks passed!
+     31 files already formatted
+     … +83 lines (ctrl+o to expand)
+  ⎿  Updated backend/app/errors.py +7 -3
+       1 +from typing import ClassVar                                    
+       2 +                                                               
+       3 +                                                               
+       4  class AppError(Exception):
+       5      """A broken business rule, returned to the client in the st
+          andard error format."""
+       6 
+       7      status_code: int
+       8      code: str
+       9      message: str
+       7 -    headers: dict[str, str] = {}                               
+      10 +    # Shared by every error of the class, and never changed.   
+      11 +    headers: ClassVar[dict[str, str]] = {}                     
+      12 
+      13 
+      14  class EmailAlreadyRegistered(AppError):
+     ...
+      27      status_code = 401
+      28      code = "INVALID_TOKEN"
+      29      message = "Log in again."
+      26 -    headers = {"WWW-Authenticate": "Bearer"}                   
+      30 +    headers: ClassVar[dict[str, str]] = {"WWW-Authenticate": "B
+         +earer"}                                                        
+      31 
+      32 
+      29 -                                                               
+      33  class Forbidden(AppError):
+      34      status_code = 403
+      35      code = "FORBIDDEN"
+      36      message = "You do not have permission for this action."
+      37 
+      38 +                                                               
+      39  class RootEmailTaken(Exception):
+      40      """The root email already belongs to another account. Only 
+          the seed script raises it."""
+  ⎿  Updated backend/pyproject.toml +3
+      24  [tool.pytest.ini_options]
+      25  testpaths = ["tests"]
+      26  pythonpath = ["."]
+      27 +                                                               
+      28 +[tool.ruff]                                                    
+      29 +line-length = 100                                              
+  ⎿  Updated backend/app/security.py -1
+      11  ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)
+      12 
+      13 
+      14 -                                                               
+      14  def hash_password(password: str) -> str:
+      15      return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).d
+          ecode()
+      16 
+  ⎿  Updated backend/tests/test_seed_root.py +3 -1
+      42      main()
+      43 
+      44      assert login(client, email="root@example.com", password="ro
+          ot-secret-123").status_code == 200
+      45 -    assert login(client, email="other-root@example.com", passwo
+         -rd="root-secret-123").status_code == 401                       
+      45 +    assert (                                                   
+      46 +        login(client, email="other-root@example.com", password=
+         +"root-secret-123").status_code == 401                          
+      47 +    )                                                          
+      48 
+      49 
+      50  @pytest.mark.parametrize("value", [None, ""], ids=["missing", "
+          empty"])
+  ⎿  (timeout 5m)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Bash(python3 - <<'E'
+      from pathlib import Path…)
+  ⎿  ### 75. Ruff checks and formats the backend
+
+     - **Decided by:** Parth asked for ruff. Claude chose the settings.
+     … +21 lines (ctrl+o to expand)
+  ⎿  Updated docs/think.md +7
+      596  - **Choice:** `RoleChangeRequest.role` is a plain `str` for no
+           w. The plan in chat said `Literal["admin", "user"]`. The limit
+            comes with `test_change_role_rejects_root_as_new_role`.
+      597  - **Why:** Strict TDD: the first test only sends `admin`, so t
+           he limit is not needed yet. Adding it now would make the 422 t
+           est pass at once, and it would never be seen failing. Until th
+           en `root` or an unknown role reaches the database, where the o
+           ne-root index or the `role_valid` check stops it with a 500.
+      598 
+      599 +### 75. Ruff checks and formats the backend                   
+      600 +                                                              
+      601 +- **Decided by:** Parth asked for ruff. Claude chose the setti
+          +ngs.                                                          
+      602 +- **Choice:** `ruff` is a dev dependency. `[tool.ruff]` in `py
+          +project.toml` sets only `line-length = 100`, the width the cod
+          +e already used. The rules are ruff's defaults. `AppError.heade
+          +rs` is now `ClassVar[dict[str, str]]`, because ruff warns abou
+          +t a mutable value shared by every instance (RUF012). Nothing c
+          +hanges it, so behaviour stays the same.                       
+      603 +- **Why:** The code had no linter, and small format slips (ext
+          +ra blank lines, one line too long) went unnoticed. Check with 
+          +`uv run ruff check .` and `uv run ruff format --check .` in `b
+          +ackend`.                                                      
+      604 +                                                              
+      605  ## Mistakes and corrections
+      606 
+      607  What each of us got wrong, how it was found and what we change
+           d.
+     ...
+      632  | Parth | Asked to reuse `normalize_email` and `hash_password`
+           , which do not exist yet | Claude searched the code | A refact
+           or adds them before the seed's GREEN (decision 70) |
+      633  | Parth | Committed the chat exports as `f796d37` with the mes
+           sage "Implement code changes to enhance functionality and impr
+           ove performance", which has no code, and without the co-author
+            trailer | Claude checked the commit | Already pushed, so left
+            as it is. Commits should say what they contain |
+      634  | Claude | Wrote `test_root_lists_users` so that Ananya regist
+           ered before root was made, but expected root first in `id` ord
+           er. The RED failed with 404, which hid the wrong order | The G
+           REEN run failed on the order, not on the code | The test makes
+            root first, as the seed does. A copy that listed newest first
+            still failed the test |
+      635 +| Claude | Left extra or missing blank lines in `app/errors.py
+          +` and `app/security.py`, and one line over 100 characters in `
+          +tests/test_seed_root.py` | The first `ruff format --check` | F
+          +ixed with `ruff format` in a separate chore commit (decision 7
+          +5) |                                                          
+      636 
+      637  ## Still open
+      638 
+
+● Refactor aur ruff dono ho gaye. Saare 64 tests pass hain, ruff check aur ruff 
+  format --check bhi saaf hain. Dono kaam alag files mein hain, toh do alag
+  commit ban jaayenge.
+
+  1. Refactor: auth_header(token)
+  - tests/helpers.py: naya auth_header(token), jo {"Authorization": f"Bearer 
+    {token}"} lautata hai.
+  - Aathon jagah ab yahi helper hai: test_me.py mein 5, test_root_users.py
+    mein 3. WWW-Authenticate == "Bearer" wali line waisi hi hai, kyunki woh
+    response check karti hai.
+
+  2. Chore: ruff
+  - pyproject.toml: ruff>=0.17.7 dev group mein, aur [tool.ruff] line-length = 
+    100, kyunki code pehle se isi chaudai mein likha hai. Rules ruff ke default
+    hain. uv.lock bhi badla hai.
+  - Ruff ko ye mila, aur sab theek kar diya:
+    - RUF012, app/errors.py: headers = {} ek mutable class value hai jo har
+      instance share karta hai. Ab yeh ClassVar[dict[str, str]] hai. Ise koi
+      badalta nahi, toh behaviour wahi hai.
+    - Format: errors.py aur security.py mein blank lines galat thi, aur
+      test_seed_root.py mein ek line 103 characters ki thi. ruff format se theek
+      kiya. Yeh galtiyan pichhli edits mein meri thi.
+    - EXE002: app/database.py sirf disk par executable tha. Git mein woh 100644
+      hai, toh chmod 644 kiya. Commit mein isse kuch nahi badlega.
+  - think.md: decision 75, aur blank lines wali galti "Mistakes" table mein.
+
+  Commits, isi order mein
+  git add backend/tests/helpers.py backend/tests/test_me.py 
+  backend/tests/test_root_users.py
+  git commit -m "refactor: send tokens in tests with an auth_header helper" -m 
+  "The Bearer header was written out in eight places. Tests behave the same." -m
+  "Co-authored-by: Claude <AI@users.noreply.github.com>"
+
+  git add backend/pyproject.toml backend/uv.lock backend/app/errors.py 
+  backend/app/security.py backend/tests/test_seed_root.py docs/think.md
+  git commit -m "chore: add ruff and fix what it finds" -m "Add ruff as a dev 
+  dependency with line length 100 and the default rules. Make AppError.headers a
+  ClassVar (RUF012) and format three files (decision 75)." -m "Co-authored-by: 
+  Claude <AI@users.noreply.github.com>"
+
+  Do suggestions
+
+  1. CLAUDE.md: Stack mein ek line jodein: Lint backend: cd backend && uv run 
+     ruff check . && uv run ruff format --check .. Yeh aapki file hai, isliye
+     maine nahi badli.
+  2. Agla test, test_root_makes_admin_a_user: yeh likhte hi pass ho jaayega,
+     kyunki change_role koi bhi role save kar deta hai. Yeh naya behaviour bhi
+     nahi hai. "Root role badalta hai" ek hi rule hai, bas input alag hai. Aapke
+     niyam ke hisaab se aise inputs ek parametrized test banate hain. Meri
+     salah:
+  @pytest.mark.parametrize(("old_role", "new_role"), [("user", "admin"),
+  ("admin", "user")])
+  def test_root_changes_role(client, old_role, new_role): ...
+     Yeh test_root_makes_user_an_admin ki jagah lega. Ise sach mein fail hote
+     dikhane ke liye ek scratch copy mein "admin" hard-code karunga, tab admin →
+     user wala case fail hoga. test-plan.md mein dono rows ek ho jaayengi.
+
+  Commit karke batayein:
+  1. Do tests ko ek parametrized test banayein? Ya alag
+     test_root_makes_admin_a_user rakhein?
+  2. CLAUDE.md mein lint line aap khud jodenge?
+
+✻ Cogitated for 1m 29s · done 7:17 AM
+❯ parametrized test banao, CLAUDE.md aap krdo mein dekh lunga, go               
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Bash(cd /c/Users/palac/OneDrive/Desktop/event-ticket-booking-system/backend &&
+      python3 - <<'E'
+      from pathlib import Path…)
+  ⎿  == real code
+     ......
+        [100%]
+     … +10 lines (ctrl+o to expand)
+  ⎿  Updated backend/tests/test_root_users.py +9 -7
+  ⎿  (a git step in this command can move the working tree, so these may be
+     its changes, not edits) (ctrl+o to expand)
+  ⎿  (timeout 5m)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Test real code par pass hota hai. Jab code mein "admin" hard-code kiya, toh
+  admin → user wala case fail hua, aur code ab wapas pehle jaisa hai. Ab docs
+  update kar raha hoon.
+
+● Bash(cd /c/Users/palac/OneDrive/Desktop/event-ticket-booking-system && python3
+      - <<'E'
+      from pathlib import Path…)
+  ⎿  TOTAL                            283      1    99%
+     65 passed in 20.06s
+     All checks passed!
+     … +15 lines (ctrl+o to expand)
+  ⎿  Updated docs/test-plan.md +1 -2
+      106  | `test_root_lists_users` | 200 with all users, in `id` order
+           (root first), each with exactly id, name, email and role, so n
+           o password or hash | FR-ROLE-03, NFR-SEC-01 |
+      107  | `test_list_users_rejects_other_roles` | 403, for user and ad
+           min | FR-ROLE-03, FR-ROLE-07 |
+      108  | `test_list_users_rejects_missing_token` | 401 | FR-AUTH-06 |
+      109 -| `test_root_makes_user_an_admin` | 200 with role `admin` | FR
+          --ROLE-03 |                                                    
+      110 -| `test_root_makes_admin_a_user` | 200 with role `user` | FR-R
+          -OLE-03 |                                                      
+      109 +| `test_root_changes_role` | 200 with the whole user and the n
+          +ew role, and a new login shows it. For user to admin and admin
+          + to user | FR-ROLE-03 |                                       
+      110  | `test_change_role_rejects_other_roles` | 403, for user and a
+           dmin | FR-ROLE-03, FR-ROLE-07 |
+      111  | `test_change_role_rejects_root_as_new_role` | 422 | FR-ROLE-
+           04 |
+      112  | `test_change_role_of_root_is_rejected` | 409 `ROOT_ROLE_LOCK
+           ED` | FR-ROLE-04 |
+  ⎿  Updated docs/think.md +6
+      602  - **Choice:** `ruff` is a dev dependency. `[tool.ruff]` in `py
+           project.toml` sets only `line-length = 100`, the width the cod
+           e already used. The rules are ruff's defaults. `AppError.heade
+           rs` is now `ClassVar[dict[str, str]]`, because ruff warns abou
+           t a mutable value shared by every instance (RUF012). Nothing c
+           hanges it, so behaviour stays the same.
+      603  - **Why:** The code had no linter, and small format slips (ext
+           ra blank lines, one line too long) went unnoticed. Check with
+           `uv run ruff check .` and `uv run ruff format --check .` in `b
+           ackend`.
+      604 
+      605 +### 76. One parametrized test for changing a role             
+      606 +                                                              
+      607 +- **Decided by:** Parth, from Claude's suggestion.            
+      608 +- **Choice:** `test_root_makes_user_an_admin` and `test_root_m
+          +akes_admin_a_user` are now one test, `test_root_changes_role`,
+          + with two cases: user to admin and admin to user.             
+      609 +- **Why:** Both check one rule, that root sets the role it is 
+          +sent. Only the input differs, and CLAUDE.md asks for one param
+          +etrized test then. The second case passed at once, so it was c
+          +hecked on a copy of the code that always saved `admin`: the ad
+          +min to user case failed there.                                
+      610 +                                                              
+      611  ## Mistakes and corrections
+      612 
+      613  What each of us got wrong, how it was found and what we change
+           d.
+  ⎿  Updated CLAUDE.md +1
+      14  Backend: Python 3.12, FastAPI, SQLAlchemy 2.0, Alembic, Postgre
+          SQL, PyJWT, bcrypt, uv.
+      15  Backend tests: pytest + httpx2 TestClient + pytest-cov, against
+           tickets_test (port 5433).
+      16  Run backend tests: cd backend && uv run pytest --cov=app
+      17 +Lint backend: cd backend && uv run ruff check . && uv run ruff 
+         +format --check .                                               
+      18  Frontend: React + Vite + TypeScript + Tailwind v4 + react-route
+          r-dom.
+      19  Frontend tests: Vitest + RTL.
+      20  Run frontend tests: cd frontend && npm test
+  ⎿  (timeout 5m)
+
+● Ho gaya. Saare 65 tests pass hain, coverage 99%, aur ruff saaf hai.
+
+  - test_root_changes_role: test_root_makes_user_an_admin ki jagah ab ek
+    parametrized test hai, jisme do case hain: user → admin aur admin → user.
+    Purana user token_for_role se banta hai. Har case mein poori body exact
+    match hoti hai, aur naye login se pakka hota hai ki role database mein save
+    hua.
+  - Fail hote dekha: test likhte hi pass hua, jaisa socha tha. Phir
+    app/services/users.py mein role ki jagah "admin" hard-code kiya. Tab admin →
+    user case {'role': 'admin'} != {'role': 'user'} par fail hua. Uske baad
+    file git se wapas pehle jaisi kar di, app/ mein koi badlav nahi bacha.
+  - test-plan.md: purani do rows ki jagah ab ek row hai.
+  - think.md: decision 76.
+  - CLAUDE.md: test wali line ke neeche Lint backend: cd backend && uv run ruff 
+    check . && uv run ruff format --check . jod di. Aap dekh lijiye.
+
+  Commit
+  git add backend/tests/test_root_users.py docs/test-plan.md docs/think.md 
+  CLAUDE.md
+  git commit -m "test: check root changes a role both ways" -m "Turn the admin 
+  test into one parametrized test for user to admin and admin to user. It passes
+  at once; on a copy that always saved admin, the admin to user case failed 
+  (decision 76). Add the backend lint command to CLAUDE.md." -m "Co-authored-by:
+  Claude <AI@users.noreply.github.com>"
+
+  Agla test: test_change_role_rejects_other_roles
+  @pytest.mark.parametrize("role", ["user", "admin"])
+  def test_change_role_rejects_other_roles(client, role):
+      token = token_for_role(client, role)
+      target = register(client, email="ravi@example.com")
+      assert target.status_code == 201
+
+      response = client.patch(
+          f"/api/root/users/{target.json()['id']}/role",
+          json={"role": "admin"},
+          headers=auth_header(token),
+      )
+
+      assert response.status_code == 403
+      assert response.json()["error"]["code"] == "FORBIDDEN"
+      still = login(client, email="ravi@example.com")
+      assert still.status_code == 200
+      assert still.json()["user"]["role"] == "user"
+  - Ek dusre account (Ravi) ko admin banane ki koshish hoti hai. Asli khatra
+    yahi hai: koi user ya admin kisi aur ko upar uthaye.
+  - Aakhri teen lines check karti hain ki 403 ke baad bhi role database mein
+    user hi rehta hai.
+  - Yeh bhi likhte hi pass hoga, kyunki require_root poore router par laga hai.
+    Phir bhi yeh kaam ka hai: agar kabhi yeh route router se bahar chala gaya,
+    toh yahi test pakdega. Ise fail hote dikhane ke liye router se require_root
+    hata kar chalaunga.
+
+  Iske baad pehla asli RED aayega: test_change_role_rejects_root_as_new_role
+  (422). Wahan decision 74 wala Literal["admin", "user"] aayega.
+
+  Commit karke "go" likhein.
+
+✻ Cogitated for 1m 21s · done 7:20 AM
+
+❯ go                                                                            
+
+● Bash(cd /c/Users/palac/OneDrive/Desktop/event-ticket-booking-system/backend &&
+      git log --oneline -1 && git status --short && python3 - <<'E'
+      from pathlib import Path…)
+  ⎿  ba24bfc test: check root changes a role both ways
+     ?? ../prompts/Step-2_Backend_FrontendDesign/2026-12-12-071054-go.txt
+     == real code
+     … +16 lines (ctrl+o to expand)
+  ⎿  Updated backend/tests/test_root_users.py +19
+  ⎿  (a git step in this command can move the working tree, so these may be
+     its changes, not edits) (ctrl+o to expand)
+  ⎿  (timeout 5m)
+
+● Yeh test bhi likhte hi pass hua. Saare 67 tests pass hain, coverage 99%, ruff
+  saaf hai.
+
+  Fail hote dekha: maine router se require_root hata kar test chalaya. Tab 4
+  case 200 == 403 par fail hue: role badalne wale test ke 2, aur user list wale
+  test ke 2. Matlab dono routes ka role check sach mein test ho raha hai.
+  app/routers/root.py git se wapas pehle jaisi kar di, ab sirf test file badli
+  hai.
+
+  Commit
+  git add backend/tests/test_root_users.py
+  git commit -m "test: check that only root can change a role" -m "A user or 
+  admin trying to make another account admin gets 403 FORBIDDEN, and that 
+  account stays user. The test passes at once, because require_root covers the 
+  whole /root router. In a copy without it, the test got 200." -m 
+  "Co-authored-by: Claude <AI@users.noreply.github.com>"
+
+  Agla test (asli RED): naya role sirf admin ya user
+
+  Plan mein iska naam test_change_role_rejects_root_as_new_role hai, aur yeh
+  sirf root check karta hai. Meri salah hai ise thoda badha dein. Niyam ek hi
+  hai: "naya role sirf admin ya user ho sakta hai". Jo bhi input ise todta hai,
+  woh isi parametrized test mein aata hai.
+
+  @pytest.mark.parametrize("new_role", ["root", "manager", "Admin", ""])
+  def test_change_role_rejects_invalid_new_role(client, new_role):
+      token = root_token(client)
+      target = register(client)
+      assert target.status_code == 201
+
+      response = client.patch(
+          f"/api/root/users/{target.json()['id']}/role",
+          json={"role": new_role},
+          headers=auth_header(token),
+      )
+
+      assert response.status_code == 422
+      assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+      still = login(client)
+      assert still.status_code == 200
+      assert still.json()["user"]["role"] == "user"
+  - root: dusra root nahi ban sakta (FR-ROLE-04).
+  - manager: aisa role hai hi nahi.
+  - Admin: role case-sensitive hai.
+  - "": khaali role.
+  - Abhi kya hota hai: role: str sab kuch database tak bhej deta hai. root par
+    one-root index rokta hai, baaki par role_valid check. Dono baar 500 aata
+    hai, 422 nahi. Toh charon case fail honge.
+  - GREEN mein: RoleChangeRequest.role ko Literal["admin", "user"] banana.
+    Decision 74 yahi kehta hai.
+  - Docs: test-plan mein naam aur Expected badlega, aur think.md mein ek
+    decision aayega.
+
+  Commit karke batayein:
+  1. Naam aur parametrize aise theek hain? Ya plan jaisa sirf root wala test
+     rakhein?
+  2. "go"
+
+✻ Sautéed for 51s · done 7:21 AM
+
+❯ Name aur parametrize dono theek hain. Go.                                     
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Bash(python3 - <<'E'
+      from pathlib import Path…)
+  ⎿  FAILED tests/test_root_users.py::test_change_role_rejects_invalid_new_
+     role[root]
+     FAILED tests/test_root_users.py::test_change_role_rejects_invalid_new_
+     … +14 lines (ctrl+o to expand)
+  ⎿  Updated backend/tests/test_root_users.py +19
+       80      still = login(client, email="ravi@example.com")
+       81      assert still.status_code == 200
+       82      assert still.json()["user"]["role"] == "user"
+       83 +                                                              
+       84 +                                                              
+       85 +@pytest.mark.parametrize("new_role", ["root", "manager", "Admi
+          +n", ""])                                                      
+       86 +def test_change_role_rejects_invalid_new_role(client, new_role
+          +):                                                            
+       87 +    token = root_token(client)                                
+       88 +    target = register(client)                                 
+       89 +    assert target.status_code == 201                          
+       90 +                                                              
+       91 +    response = client.patch(                                  
+       92 +        f"/api/root/users/{target.json()['id']}/role",        
+       93 +        json={"role": new_role},                              
+       94 +        headers=auth_header(token),                           
+       95 +    )                                                         
+       96 +                                                              
+       97 +    assert response.status_code == 422                        
+       98 +    assert response.json()["error"]["code"] == "VALIDATION_ERR
+          +OR"                                                           
+       99 +    still = login(client)                                     
+      100 +    assert still.status_code == 200                           
+      101 +    assert still.json()["user"]["role"] == "user"             
+  ⎿  Updated docs/test-plan.md +1 -1
+      108  | `test_list_users_rejects_missing_token` | 401 | FR-AUTH-06 |
+      109  | `test_root_changes_role` | 200 with the whole user and the n
+           ew role, and a new login shows it. For user to admin and admin
+            to user | FR-ROLE-03 |
+      110  | `test_change_role_rejects_other_roles` | 403, for user and a
+           dmin | FR-ROLE-03, FR-ROLE-07 |
+      111 -| `test_change_role_rejects_root_as_new_role` | 422 | FR-ROLE-
+          -04 |                                                          
+      111 +| `test_change_role_rejects_invalid_new_role` | 422 `VALIDATIO
+          +N_ERROR`, and the role stays `user`, for `root`, an unknown ro
+          +le (`manager`), the wrong case (`Admin`) and an empty role | F
+          +R-ROLE-03, FR-ROLE-04 |                                       
+      112  | `test_change_role_of_root_is_rejected` | 409 `ROOT_ROLE_LOCK
+           ED` | FR-ROLE-04 |
+      113  | `test_change_role_of_unknown_user` | 404 | FR-ROLE-03 |
+      114 
+  ⎿  Updated docs/api.md +1 -1
+      201  | 409 | `ALREADY_CANCELLED` | Booking is already cancelled |
+      202  | 409 | `EVENT_HAS_BOOKINGS` | Deleting an event that has any
+           booking, even a cancelled one |
+      203  | 409 | `ROOT_ROLE_LOCKED` | Trying to change root's role |
+      204 -| 422 | `VALIDATION_ERROR` | Invalid input: missing fields, ex
+          -tra fields when registering, unknown category, a value over it
+          -s [limit](#limits), a `starts_at` that is not in the future, o
+          -r `tickets` of `0`, `-1`, `2.5` or `"2"` |                    
+      204 +| 422 | `VALIDATION_ERROR` | Invalid input: missing fields, ex
+          +tra fields when registering, a new role other than `admin` or 
+          +`user`, unknown category, a value over its [limit](#limits), a
+          + `starts_at` that is not in the future, or `tickets` of `0`, `
+          +-1`, `2.5` or `"2"` |                                         
+      205 
+      206  If several errors apply, the API returns the first one in this
+            order:
+      207 
+  ⎿  Updated docs/think.md +6
+      608  - **Choice:** `test_root_makes_user_an_admin` and `test_root_m
+           akes_admin_a_user` are now one test, `test_root_changes_role`,
+            with two cases: user to admin and admin to user.
+      609  - **Why:** Both check one rule, that root sets the role it is
+           sent. Only the input differs, and CLAUDE.md asks for one param
+           etrized test then. The second case passed at once, so it was c
+           hecked on a copy of the code that always saved `admin`: the ad
+           min to user case failed there.
+      610 
+      611 +### 77. One test for every role root cannot set               
+      612 +                                                              
+      613 +- **Decided by:** Parth, from Claude's suggestion.            
+      614 +- **Choice:** `test_change_role_rejects_root_as_new_role` beca
+          +me `test_change_role_rejects_invalid_new_role`, with four case
+          +s: `root`, an unknown role (`manager`), the wrong case (`Admin
+          +`) and an empty role. Each gets 422 `VALIDATION_ERROR`, and th
+          +e role stays `user`. `api.md` now lists this among the 422 cau
+          +ses.                                                          
+      615 +- **Why:** They all break one rule: the new role is `admin` or
+          + `user`. Testing only `root` would let an unknown role still r
+          +each the database and give 500 (decision 74).                 
+      616 +                                                              
+      617  ## Mistakes and corrections
+      618 
+      619  What each of us got wrong, how it was found and what we change
+           d.
+  ⎿  (timeout 5m)
+
+● Bash(cd /c/Users/palac/OneDrive/Desktop/event-ticket-booking-system && grep -n
+      "the \`role_valid\` check" docs/think.md && sed -i 's/the `role_valid`
+      check stops it…)
+  ⎿  597:- **Why:** Strict TDD: the first test only sends `admin`, so the l
+     imit is not needed yet. Adding it now would make the 422 test pass at
+     once, and it would never be seen failing. Until then `root` or an unkn
+     … +12 lines (ctrl+o to expand)
+  ⎿  Updated docs/think.md +1 -1
+      594 
+      595  - **Decided by:** Claude, during GREEN for `test_root_makes_us
+           er_an_admin`.
+      596  - **Choice:** `RoleChangeRequest.role` is a plain `str` for no
+           w. The plan in chat said `Literal["admin", "user"]`. The limit
+            comes with `test_change_role_rejects_root_as_new_role`.
+      597 -- **Why:** Strict TDD: the first test only sends `admin`, so t
+          -he limit is not needed yet. Adding it now would make the 422 t
+          -est pass at once, and it would never be seen failing. Until th
+          -en `root` or an unknown role reaches the database, where the o
+          -ne-root index or the `role_valid` check stops it with a 500.  
+      597 +- **Why:** Strict TDD: the first test only sends `admin`, so t
+          +he limit is not needed yet. Adding it now would make the 422 t
+          +est pass at once, and it would never be seen failing. Until th
+          +en `root` or an unknown role reaches the database, where the o
+          +ne-root index or the `ck_users_role_valid` check stops it with
+          + a 500.                                                       
+      598 
+      599  ### 75. Ruff checks and formats the backend
+      600 
+
+● RED ho gaya: test_change_role_rejects_invalid_new_role ke charon case fail
+  hote hain. Baaki 67 tests pass hain, ruff saaf hai.
+
+  FAILED test_change_role_rejects_invalid_new_role[root]     UniqueViolation: 
+  uq_users_one_root
+  FAILED test_change_role_rejects_invalid_new_role[manager]  CheckViolation: 
+  ck_users_role_valid
+  FAILED test_change_role_rejects_invalid_new_role[Admin]    CheckViolation: 
+  ck_users_role_valid
+  FAILED test_change_role_rejects_invalid_new_role[]         CheckViolation: 
+  ck_users_role_valid
+  4 failed, 67 passed
+
+  Har galat role database tak pahunch jaata hai. Wahan index ya check use rokta
+  hai, aur IntegrityError aata hai. Asli server par yahi 500 hota. Test client
+  server ki exception seedha test mein dikhata hai, isliye yahan IntegrityError
+  dikh raha hai, 422 nahi.
+
+  Docs
+  - test-plan.md: row ka naam aur Expected badle, ab charon case likhe hain.
+    Requirement mein FR-ROLE-03 bhi joda.
+  - api.md: 422 VALIDATION_ERROR ki wajahon mein "a new role other than admin or
+    user" joda.
+  - think.md: decision 77. Decision 74 mein check ka poora naam
+    ck_users_role_valid likha, kyunki error mein yahi naam aata hai.
+
+  Commit
+  git add backend/tests/test_root_users.py docs/test-plan.md docs/api.md 
+  docs/think.md
+  git commit -m "test: add failing test for an invalid new role" -m "Root 
+  setting the role to root, an unknown role, the wrong case or an empty role 
+  must get 422 VALIDATION_ERROR, and the role must stay user. Today each one 
+  reaches the database and fails there with an IntegrityError (decision 77)." -m
+  "Co-authored-by: Claude <AI@users.noreply.github.com>"
+
+  GREEN ka plan
+  - app/schemas.py: role: str ki jagah role: Literal["admin", "user"]. Pydantic
+    galat value par 422 deta hai, aur hamara validation handler use
+    VALIDATION_ERROR mein badal deta hai.
+  - Bas itna hi. Service, router ya database kuch nahi badlega.
+
+  Commit karke "go" likhein.
+
+✻ Baked for 1m 3s · done 7:23 AM
+
+❯ go                                                                            
+
+● Bash(cd /c/Users/palac/OneDrive/Desktop/event-ticket-booking-system/backend &&
+      git log --oneline -1 && git status --short && python3 - <<'E'
+      from pathlib import Path…)
+  ⎿  002a5a3 test: add failing test for an invalid new role
+     ?? ../prompts/Step-2_Backend_FrontendDesign/2026-12-12-071054-go.txt
+     --------------------------------------------------
+     … +24 lines (ctrl+o to expand)
+  ⎿  Updated backend/app/schemas.py +3 -2
+      1 -from typing import Annotated                                    
+      1 +from typing import Annotated, Literal                           
+      2 
+      3  from pydantic import BaseModel, ConfigDict, EmailStr, StringCons
+         traints, field_validator
+      4 
+     ...
+      33  class RoleChangeRequest(BaseModel):
+      34      model_config = ConfigDict(extra="forbid")
+      35 
+      36 -    role: str                                                  
+      36 +    # Root cannot be given by the API: there is only one, made 
+         +by the seed.                                                   
+      37 +    role: Literal["admin", "user"]                             
+      38 
+      39 
+      40  class UserResponse(BaseModel):
+  ⎿  (timeout 5m)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● GREEN ho gaya: saare 71 tests pass hain, coverage 99%, ruff saaf hai.
+
+  Sirf ek badlav hua, app/schemas.py mein: role: str ab role: Literal["admin", 
+  "user"] hai, aur saath mein ek comment hai ki API root kyun nahi de sakti. Ab
+  galat role database tak pahunchta hi nahi. Pydantic use rok deta hai, aur
+  hamara handler 422 VALIDATION_ERROR lautata hai.
+
+  Commit
+  git add backend/app/schemas.py
+  git commit -m "feat: accept only admin or user as a new role" -m "The role 
+  change request now takes only admin or user. Root, unknown roles, the wrong 
+  case and an empty role get 422 VALIDATION_ERROR before they reach the 
+  database." -m "Co-authored-by: Claude <AI@users.noreply.github.com>"
+
+  Agla test (RED): root ka role badla nahi ja sakta
+  @pytest.mark.parametrize("new_role", ["admin", "user"])
+  def test_change_role_of_root_is_rejected(client, new_role):
+      token = root_token(client)
+      root = login(client, email="root@example.com", password="root-secret-123")
+      assert root.status_code == 200
+
+      response = client.patch(
+          f"/api/root/users/{root.json()['user']['id']}/role",
+          json={"role": new_role},
+          headers=auth_header(token),
+      )
+
+      assert response.status_code == 409
+      assert response.json()["error"]["code"] == "ROOT_ROLE_LOCKED"
+      still = login(client, email="root@example.com",
+  password="root-secret-123")
+      assert still.status_code == 200
+      assert still.json()["user"]["role"] == "root"
+  - Sirf root hi yeh route chala sakta hai, toh yeh test root ka apna role
+    badalne ki koshish hai (FR-ROLE-04).
+  - admin aur user dono ek hi niyam todte hain, isliye ek parametrized test.
+  - Abhi kya hota hai: 200 aata hai, aur root sach mein admin ya user ban jaata
+    hai. Uske baad system mein koi root nahi bachta. Toh dono case 200 == 409
+    par fail honge.
+  - Root ka id login ke jawab se liya hai. root_token sirf token lautata hai.
+
+  GREEN ka plan
+  - app/errors.py: naya RootRoleLocked: 409 ROOT_ROLE_LOCKED. api.md mein yeh
+    pehle se likha hai.
+  - app/services/users.py: change_role mein, agar user.role == "root" hai toh
+    RootRoleLocked.
+
+  Iske baad test_change_role_of_unknown_user (404 NOT_FOUND) aayega. Woh user
+  step ka aakhri test hai.
+
+  Commit karke "go" likhein.
+
+✻ Cooked for 49s · done 7:24 AM
+
+❯ go                                                                            
+
+● Bash(cd /c/Users/palac/OneDrive/Desktop/event-ticket-booking-system/backend &&
+      git log --oneline -1 && git status --short && python3 - <<'E'
+      from pathlib import Path…)
+  ⎿  002a5a3 test: add failing test for an invalid new role
+      M app/schemas.py
+     ?? ../prompts/Step-2_Backend_FrontendDesign/2026-12-12-071054-go.txt
+     … +11 lines (ctrl+o to expand)
+  ⎿  Updated backend/tests/test_root_users.py +19
+       99      still = login(client)
+      100      assert still.status_code == 200
+      101      assert still.json()["user"]["role"] == "user"
+      102 +                                                              
+      103 +                                                              
+      104 +@pytest.mark.parametrize("new_role", ["admin", "user"])       
+      105 +def test_change_role_of_root_is_rejected(client, new_role):   
+      106 +    token = root_token(client)                                
+      107 +    root = login(client, email="root@example.com", password="r
+          +oot-secret-123")                                              
+      108 +    assert root.status_code == 200                            
+      109 +                                                              
+      110 +    response = client.patch(                                  
+      111 +        f"/api/root/users/{root.json()['user']['id']}/role",  
+      112 +        json={"role": new_role},                              
+      113 +        headers=auth_header(token),                           
+      114 +    )                                                         
+      115 +                                                              
+      116 +    assert response.status_code == 409                        
+      117 +    assert response.json()["error"]["code"] == "ROOT_ROLE_LOCK
+          +ED"                                                           
+      118 +    still = login(client, email="root@example.com", password="
+          +root-secret-123")                                             
+      119 +    assert still.status_code == 200                           
+      120 +    assert still.json()["user"]["role"] == "root"             
+  ⎿  (timeout 5m)
+
+● RED ho gaya: test_change_role_of_root_is_rejected ke dono case 200 == 409 par
+  fail hote hain. Matlab abhi root apna role badal sakta hai, aur tab system
+  mein koi root nahi bachta. Baaki 71 tests pass hain, ruff saaf hai.
+
+  FAILED test_change_role_of_root_is_rejected[admin]   assert 200 == 409
+  FAILED test_change_role_of_root_is_rejected[user]    assert 200 == 409
+  2 failed, 71 passed
+
+  Dhyan dein: pichhla GREEN (app/schemas.py, jisme Literal hai) abhi commit nahi
+  hua hai. Dono commit isi order mein karein:
+
+  git add backend/app/schemas.py
+  git commit -m "feat: accept only admin or user as a new role" -m "The role 
+  change request now takes only admin or user. Root, unknown roles, the wrong 
+  case and an empty role get 422 VALIDATION_ERROR before they reach the 
+  database." -m "Co-authored-by: Claude <AI@users.noreply.github.com>"
+
+  git add backend/tests/test_root_users.py
+  git commit -m "test: add failing test for changing root's role" -m "Root 
+  setting its own role to admin or user must get 409 ROOT_ROLE_LOCKED and stay 
+  root. Today it gets 200 and the system is left without a root." -m 
+  "Co-authored-by: Claude <AI@users.noreply.github.com>"
+
+  GREEN ka plan
+  - app/errors.py: naya RootRoleLocked(AppError): 409 ROOT_ROLE_LOCKED, aur ek
+    saaf message, jaise "Root's role cannot be changed."
+  - app/services/users.py: change_role mein, agar user.role == "root" hai toh
+    RootRoleLocked, role badalne se pehle.
+
+  Commit karke "go" likhein.
+
+✻ Cooked for 47s · done 7:25 AM
+
+❯ go                                                                            
+  Ran 1 shell command (ctrl+o to expand)
+
+● Bash(python3 - <<'E'
+      from pathlib import Path…)
+  ⎿  --------------------------------------------------
+     TOTAL                            290      1    99%
+     73 passed in 29.38s
+     … +39 lines (ctrl+o to expand)
+  ⎿  Updated backend/app/errors.py +6
+      36      message = "You do not have permission for this action."
+      37 
+      38 
+      39 +class RootRoleLocked(AppError):                                
+      40 +    status_code = 409                                          
+      41 +    code = "ROOT_ROLE_LOCKED"                                  
+      42 +    message = "Root's role cannot be changed."                 
+      43 +                                                               
+      44 +                                                               
+      45  class RootEmailTaken(Exception):
+      46      """The root email already belongs to another account. Only 
+          the seed script raises it."""
+  ⎿  Updated backend/app/services/users.py +4
+      1  from sqlalchemy.orm import Session
+      2 
+      3 +from app.errors import RootRoleLocked                           
+      4  from app.models import User
+      5  from app.repositories import users
+      6 
+     ...
+      12 
+      13  def change_role(db: Session, user_id: int, role: str) -> User:
+      14      user = users.get_user_by_id(db, user_id)
+      15 +    # Without this, root could make itself admin or user and le
+         +ave the system with no root.                                   
+      16 +    if user.role == "root":                                    
+      17 +        raise RootRoleLocked                                   
+      18      user.role = role
+      19      db.commit()
+      20      return user
+  ⎿  (timeout 5m)
+
+● GREEN ho gaya: saare 73 tests pass hain, coverage 99%, ruff saaf hai. Ab root
+  apna role nahi badal sakta, use 409 ROOT_ROLE_LOCKED milta hai.
+
+  ┌───────────────────────┬──────────────────────────────────────────────────┐
+  │         File          │                       Kaam                       │
+  ├───────────────────────┼──────────────────────────────────────────────────┤
+  │ app/errors.py         │ Naya RootRoleLocked: 409 ROOT_ROLE_LOCKED,       │
+  │                       │ "Root's role cannot be changed."                 │
+  ├───────────────────────┼──────────────────────────────────────────────────┤
+  │                       │ change_role role badalne se pehle check karta    │
+  │ app/services/users.py │ hai. User root hai toh RootRoleLocked. Comment   │
+  │                       │ mein wajah likhi hai: warna system mein koi root │
+  │                       │  nahi bachta                                     │
+  └───────────────────────┴──────────────────────────────────────────────────┘
+
+  Commit
+  git add backend/app/errors.py backend/app/services/users.py
+  git commit -m "feat: keep root's role from changing" -m "Changing root's role 
+  now gets 409 ROOT_ROLE_LOCKED, so the system always keeps its one root." -m 
+  "Co-authored-by: Claude <AI@users.noreply.github.com>"
+
+  Agla test (RED): jo user hai hi nahi
+  def test_change_role_of_unknown_user(client):
+      token = root_token(client)
+
+      response = client.patch(
+          "/api/root/users/999/role",
+          json={"role": "admin"},
+          headers=auth_header(token),
+      )
+
+      assert response.status_code == 404
+      assert response.json()["error"]["code"] == "NOT_FOUND"
+  - Database mein sirf root hai, toh 999 kisi ka id nahi hai. test_me mein bhi
+    unknown user ke liye 999 hi use hota hai.
+  - Abhi kya hota hai: get_user_by_id None lautata hai, aur None.role par
+    AttributeError aata hai. Asli server par yeh 500 hota.
+
+  GREEN ka plan
+  - app/errors.py: naya NotFound: 404 NOT_FOUND. api.md ke hisaab se yahi code
+    event aur booking ke liye bhi chalega, toh message aam rakhunga, jaise "Not
+    found."
+  - app/services/users.py: agar user None hai toh NotFound, root wale check se
+    pehle.
+
+  Yeh user management ka aakhri test hai. Iske baad Step 2 ke docs ek baar
+  milaunga, phir Step 3 (events) shuru hoga.
+
+  Commit karke "go" likhein.
+
+✻ Crunched for 47s · done 7:26 AM
+
+❯ go                                                                            
+
+● Bash(git log --oneline -1 && git status --short && python3 - <<'E'
+      from pathlib import Path…)
+  ⎿  4dc0336 test: add failing test for changing root's role
+      M app/errors.py
+      M app/services/users.py
+     … +7 lines (ctrl+o to expand)
+  ⎿  Updated backend/tests/test_root_users.py +13
+      118      still = login(client, email="root@example.com", password="
+           root-secret-123")
+      119      assert still.status_code == 200
+      120      assert still.json()["user"]["role"] == "root"
+      121 +                                                              
+      122 +                                                              
+      123 +def test_change_role_of_unknown_user(client):                 
+      124 +    token = root_token(client)                                
+      125 +                                                              
+      126 +    response = client.patch(                                  
+      127 +        "/api/root/users/999/role",                           
+      128 +        json={"role": "admin"},                               
+      129 +        headers=auth_header(token),                           
+      130 +    )                                                         
+      131 +                                                              
+      132 +    assert response.status_code == 404                        
+      133 +    assert response.json()["error"]["code"] == "NOT_FOUND"    
+  ⎿  (timeout 5m)
+
+● RED ho gaya: test_change_role_of_unknown_user AttributeError par fail hota
+  hai. Baaki 73 tests pass hain, ruff saaf hai.
+
+  FAILED tests/test_root_users.py::test_change_role_of_unknown_user
+  E       AttributeError: 'NoneType' object has no attribute 'role'
+  1 failed, 73 passed
+
+  999 naam ka koi user nahi hai, toh get_user_by_id None lautata hai. Phir
+  change_role usi par .role padhta hai, aur crash ho jaata hai. Asli server par
+  yeh 500 hota, 404 nahi.
+
+  Dhyan dein: pichhla GREEN (RootRoleLocked) abhi commit nahi hua hai. Dono
+  commit isi order mein karein:
+
+  git add backend/app/errors.py backend/app/services/users.py
+  git commit -m "feat: keep root's role from changing" -m "Changing root's role 
+  now gets 409 ROOT_ROLE_LOCKED, so the system always keeps its one root." -m 
+  "Co-authored-by: Claude <AI@users.noreply.github.com>"
+
+  git add backend/tests/test_root_users.py
+  git commit -m "test: add failing test for changing an unknown user's role" -m 
+  "Root changing the role of a user id that does not exist must get 404 
+  NOT_FOUND. Today the service reads the role of None and crashes." -m 
+  "Co-authored-by: Claude <AI@users.noreply.github.com>"
+
+  GREEN ka plan
+  - app/errors.py: naya NotFound: 404 NOT_FOUND, message "Not found.". api.md ke
+    hisaab se yahi code event aur booking ke liye bhi chalega, isliye message
+    aam hai.
+  - app/services/users.py: agar user None hai toh NotFound, root wale check se
+    pehle.
+
+  Commit karke "go" likhein.
+
+✻ Baked for 44s · done 7:27 AM
+
+❯ go                                                                            
+
+● Bash(git log --oneline -2 && git status --short && python3 - <<'E'
+      from pathlib import Path…)
+  ⎿  c7f4d87 test: add failing test for changing an unknown user's role
+     c4ce220 feat: keep root's role from changing
+     ?? ../prompts/Step-2_Backend_FrontendDesign/2026-12-12-071054-go.txt
+     … +43 lines (ctrl+o to expand)
+  ⎿  Updated backend/app/errors.py +6
+      36      message = "You do not have permission for this action."
+      37 
+      38 
+      39 +class NotFound(AppError):                                      
+      40 +    status_code = 404                                          
+      41 +    code = "NOT_FOUND"                                         
+      42 +    message = "Not found."                                     
+      43 +                                                               
+      44 +                                                               
+      45  class RootRoleLocked(AppError):
+      46      status_code = 409
+      47      code = "ROOT_ROLE_LOCKED"
+  ⎿  Updated backend/app/services/users.py +3 -1
+      1  from sqlalchemy.orm import Session
+      2 
+      3 -from app.errors import RootRoleLocked                           
+      3 +from app.errors import NotFound, RootRoleLocked                 
+      4  from app.models import User
+      5  from app.repositories import users
+      6 
+     ...
+      12 
+      13  def change_role(db: Session, user_id: int, role: str) -> User:
+      14      user = users.get_user_by_id(db, user_id)
+      15 +    if user is None:                                           
+      16 +        raise NotFound                                         
+      17      # Without this, root could make itself admin or user and le
+          ave the system with no root.
+      18      if user.role == "root":
+      19          raise RootRoleLocked
+  ⎿  (timeout 5m)
+
+● GREEN ho gaya, 74 tests pass. Ab Step 2 ke tests ko docs se mila raha hoon.
+
+  Searched for 1 pattern, ran 2 shell commands (ctrl+o to expand)
+
+● GREEN ho gaya: saare 74 tests pass hain, coverage 99%, ruff saaf hai. User
+  management ka kaam poora ho gaya.
+
+  ┌───────────────────────┬──────────────────────────────────────────────────┐
+  │         File          │                       Kaam                       │
+  ├───────────────────────┼──────────────────────────────────────────────────┤
+  │                       │ Naya NotFound: 404 NOT_FOUND, "Not found." Yahi  │
+  │ app/errors.py         │ error baad mein event aur booking ke liye bhi    │
+  │                       │ chalega                                          │
+  ├───────────────────────┼──────────────────────────────────────────────────┤
+  │ app/services/users.py │ change_role mein user None ho toh NotFound. Yeh  │
+  │                       │ check root wale check se pehle hai               │
+  └───────────────────────┴──────────────────────────────────────────────────┘
+
+  Commit
+  git add backend/app/errors.py backend/app/services/users.py
+  git commit -m "feat: return 404 for an unknown user's role change" -m "Add a 
+  general 404 NOT_FOUND error. Changing the role of a user id that does not 
+  exist now gets it instead of a crash." -m "Co-authored-by: Claude 
+  <AI@users.noreply.github.com>"
+
+  Step 2 ko docs se milaya
+  - Test plan: Step 2 ki har row ka test code mein hai, aur code mein aisa koi
+    test nahi jo plan mein na ho. Teen database tests code mein hain, par woh
+    plan ke Step 1 "Setup" mein likhe hain, toh woh theek hain.
+  - FR-ROLE-01 se 07:
+    - FR-ROLE-02, 03, 04 aur 07 Step 2 mein poore ho gaye.
+    - FR-ROLE-05 (role badle toh agli request se hi lagu ho) ka test
+      test_demoted_admin_cannot_create_event_with_same_token Step 3 mein hai.
+      Code pehle se har request par user database se padhta hai, toh yeh chalna
+      chahiye.
+    - FR-ROLE-01 aur FR-ROLE-06 events aur bookings ke saath aayenge.
+  - Coverage ka 1 missed statement: app/seed.py:56. Yeh if __name__ == 
+    "__main__": ke neeche wali main() line hai, jo sirf script ko seedha chalane
+    par chalti hai. Decision 26 kehta hai ki coverage ka koi target nahi hai.
+    Chahein toh pyproject.toml mein [tool.coverage.report] exclude_also = ['if 
+    __name__ == "__main__":'] jod sakte hain. Isse report 100% dikhayegi aur yeh
+    line ab bhi dikhegi nahi chhupegi... nahi, yeh line report se hat jaayegi.
+    Meri salah: ise waisa hi rehne dein. Yeh ek line hai, aur report mein dikhna
+    imaandari hai.
+
+  Agla kadam: Step 3, events. Plan ka pehla test test_admin_creates_event hai
+  (tests/test_create_event.py). Iske liye events table ki Alembic migration,
+  model, schema, repository, service aur router sab naye banenge. Isliye shuru
+  karne se pehle main DBdesign.md, api.md aur requirements ka events wala hissa
+  padh kar test ka draft aapke saamne rakhunga.
+
+  Commit karke batayein:
+  1. Coverage wali line ko waisa hi rehne dein? ("haan" ya exclude karein)
+  2. "go", toh Step 3 ka pehla test draft karunga.
+
+✻ Brewed for 1m 32s · done 7:29 AM
