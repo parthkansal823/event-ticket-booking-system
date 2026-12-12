@@ -25,7 +25,10 @@ def register(db: Session, name: str, email: str, password: str) -> User:
     return user
 
 
-def create_root(db: Session, name: str, email: str, password: str) -> User:
+def create_root(db: Session, name: str, email: str, password: str) -> User | None:
+    """Create root, or return None if a root already exists. An existing root is never changed."""
+    if users.root_exists(db):
+        return None
     user = users.add_user(
         db,
         name=name,

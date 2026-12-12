@@ -11,13 +11,13 @@ from app.services import auth
 
 def main() -> None:
     with SessionLocal() as db:
-        auth.create_root(
+        root = auth.create_root(
             db,
             name=os.environ["ROOT_NAME"],
             email=os.environ["ROOT_EMAIL"],
             password=os.environ["ROOT_PASSWORD"],
         )
-    print("Root account created.")
+    print("Root account created." if root else "Root already exists. Nothing changed.")
 
 
 if __name__ == "__main__":
