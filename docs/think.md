@@ -810,6 +810,7 @@ Each test, with its commit and how it was shown to fail:
 
 Each test, with its commit and how it was shown to fail:
 - `test_unknown_path_uses_standard_error_format`: RED `{'detail': 'Not Found'}` in `c808714` (test: add failing test for the error format of an unknown path). The first draft failed with a bare `KeyError: 'error'`, so an `assert "error" in body, body` was added first to show the body. GREEN in `8068870` (feat: give an unknown path the standard 404 error): a handler for Starlette's `HTTPException` gives `NotFound` for 404 and passes other statuses to FastAPI's own handler.
+- `test_wrong_method_uses_standard_error_format`: RED `{'detail': 'Method Not Allowed'}` in `2f58506` (test: add failing test for the error format of a wrong method). GREEN: `MethodNotAllowed` (405 `METHOD_NOT_ALLOWED`) in `errors.py`, and the handler gives it for 405. It keeps Starlette's headers, `Allow` included, until the `Allow` test (decision 102).
 <!-- end of decision 101 -->
 
 ## Mistakes and corrections

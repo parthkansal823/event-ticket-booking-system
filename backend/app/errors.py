@@ -54,6 +54,12 @@ class NotFound(AppError):
     message = "Not found."
 
 
+class MethodNotAllowed(AppError):
+    status_code = 405
+    code = "METHOD_NOT_ALLOWED"
+    message = "This path does not accept this method."
+
+
 class RootRoleLocked(AppError):
     status_code = 409
     code = "ROOT_ROLE_LOCKED"

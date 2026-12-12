@@ -4,7 +4,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.errors import AppError, NotFound
+from app.errors import AppError, MethodNotAllowed, NotFound
 from app.routers import auth, events, root
 
 app = FastAPI(title="Event Ticket Booking System")
@@ -46,4 +46,11 @@ async def handle_http_error(request: Request, error: StarletteHTTPException) -> 
     """Errors from the web framework itself, such as a path the API does not have."""
     if error.status_code == NotFound.status_code:
         return error_response(NotFound.status_code, NotFound.code, NotFound.message)
+    if error.status_code == MethodNotAllowed.status_code:
+        return error_response(
+            MethodNotAllowed.status_code,
+            MethodNotAllowed.code,
+            MethodNotAllowed.message,
+            error.headers,
+        )
     return await http_exception_handler(request, error)
