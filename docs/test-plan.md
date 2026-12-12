@@ -433,6 +433,7 @@ One row is one test and one RED/GREEN cycle, in build order. "Now" sections use 
 | Name is required after trimming spaces | FR-AUTH-03 | Done |
 | Name is at most 100 characters after trimming | FR-AUTH-03 | Done |
 | Email is at most 254 characters | FR-AUTH-03 | Done |
+| Email length counts UTF-8 bytes like the API, with "This email is too long." (254 characters with 10 "é" are 264 bytes, too long) | FR-AUTH-03 | |
 | Password needs at least 8 characters | FR-AUTH-03 | Done |
 | Password length counts characters like the API, not UTF-16 units ("😀" x 4 is too short) | FR-AUTH-03 | Done |
 | Name length counts characters like the API, not UTF-16 units ("😀" x 100 is ok) | FR-AUTH-03 | Done |
