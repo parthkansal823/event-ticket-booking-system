@@ -793,6 +793,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_update_event_rejects_code_of_another_event`: RED `UniqueViolation` on `uq_events_code`, a 500, in `5edccfb` (test: add failing test for updating an event to another event's code). GREEN in `d2e0b6e` (feat: reject updating an event to another event's code): the flush and its `IntegrityError` check moved from `add_event` into `save_changes`, which create and update both use.
 - `test_update_event_can_keep_its_own_code` (`ROCK-01`, `rock-01`): passed at once, because the unique constraint never compares a row with itself. On a copy that refused any event with the new code, itself included, both cases failed with `409 == 200`. The lower case case also checks that the code is saved in uppercase.
 - `test_update_event_rejects_seats`: first failed with `200 == 422` because of the helper bug (see Mistakes), fixed in `5613d0d` (test: let update_details send seats_available when asked). After that it passed at once, and on a copy whose update schema had `extra="ignore"` it failed with `200 == 422`. It also checks seats and name stayed the same.
+- `test_update_event_rejects_past_start`: passed at once, because the update schema has the start time check. On a copy whose check never raised, it failed with `200 == 422`.
 <!-- end of decision 100 -->
 
 ## Mistakes and corrections

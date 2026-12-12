@@ -169,7 +169,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_update_event_rejects_code_of_another_event` | 409 `EVENT_CODE_TAKEN` | FR-EVT-02 | Done |
 | `test_update_event_can_keep_its_own_code` | 200 | FR-EVT-02 | Done |
 | `test_update_event_rejects_seats` | 422 when the body has `seats_available`, and the seats stay the same | FR-EVT-10 | Done |
-| `test_update_event_rejects_past_start` | 422 | FR-EVT-06 | |
+| `test_update_event_rejects_past_start` | 422 | FR-EVT-06 | Done |
 | `test_update_event_rejects_started_event` | 409 `EVENT_STARTED` | FR-EVT-20 | |
 | `test_update_started_event_checks_start_before_code` | 409 `EVENT_STARTED` for a started event whose new code is taken (error order in api.md) | FR-EVT-20 | |
 | `test_update_event_rejects_values_over_limits` | 422, for the same values as when adding | FR-EVT-23 | |

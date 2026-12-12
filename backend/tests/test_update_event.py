@@ -108,3 +108,19 @@ def test_update_event_rejects_seats(client):
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
     event = saved_event(event_id)
     assert (event.seats_available, event.name) == (120, "Rock Night")
+
+
+def test_update_event_rejects_past_start(client):
+    event_id = save_event()
+    token = token_for_role(client, "admin")
+    a_minute_ago = (datetime.now(UTC) - timedelta(minutes=1)).isoformat()
+
+    response = client.put(
+        f"{EVENTS_URL}/{event_id}",
+        json=update_details(starts_at=a_minute_ago),
+        headers=auth_header(token),
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert saved_event(event_id).name == "Rock Night"
