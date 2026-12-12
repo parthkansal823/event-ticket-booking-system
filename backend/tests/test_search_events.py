@@ -122,3 +122,15 @@ def test_search_accepts_date_to_with_milliseconds(client):
     page = search(client, date_to=f"{day.isoformat()}T23:59:59.999Z")
 
     assert codes(page) == ["LAST-01"]
+
+
+def test_search_by_price_range_includes_both_ends(client):
+    soon = datetime.now(UTC) + timedelta(days=1)
+    save_event(code="CHEAP-01", price="999.99", starts_at=soon)
+    save_event(code="MIN-01", price="1000.00", starts_at=soon + timedelta(hours=1))
+    save_event(code="MAX-01", price="2000.00", starts_at=soon + timedelta(hours=2))
+    save_event(code="DEAR-01", price="2000.01", starts_at=soon + timedelta(hours=3))
+
+    page = search(client, price_min="1000.00", price_max="2000.00")
+
+    assert codes(page) == ["MIN-01", "MAX-01"]
