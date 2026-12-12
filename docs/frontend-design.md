@@ -502,7 +502,7 @@ The message shown depends on `error.code`, not on the status (think.md decision 
 
 **When `error.message` is shown:**
 
-- For `VALIDATION_ERROR`, always, after the default text. Only the server message says which field failed, such as `email: value is not a valid email address`. The backend removes the `Value error, ` prefix first (test-plan Step 5). When there are several problems, the backend joins them with `; `, and the frontend shows each on its own line.
+- For `VALIDATION_ERROR`, always, after the default text. Only the server message says which field failed, such as `email: value is not a valid email address`. The backend removes the `Value error, ` prefix first (decision 89). When there are several problems, the backend joins them with `; `, and the frontend shows each on its own line.
 - For `NOT_ENOUGH_SEATS`, as a second line, because it gives the number left, such as "Only 3 seats are available."
 - Never for other codes. The mapped text is clear, and it does not change when the server's wording changes.
 - Tests check the mapped text, never the server's `message`.

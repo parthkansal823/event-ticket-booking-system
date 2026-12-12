@@ -419,6 +419,7 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 - **Other option:** Remove it now.
 - **Why it is good:** Only people read `message`, and no person sees it until the frontend exists.
 - **Cost:** API messages look a little untidy until then.
+- **Changed by decision 89:** the prefix was removed during Step 3, before the frontend.
 
 ### 50. Tests use their own JWT secret
 
@@ -687,6 +688,14 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 - **Decided by:** Parth, after Claude pointed out that decision 68 depends on a test that decision 87 dropped.
 - **Choice:** "A 403 reloads the current user and hides controls the role lost" is kept, so nine added frontend tests stay. All nine are now in `test-plan.md` Step 5 under "Added from the frontend design", so the plan lists every test we will write.
 - **Why:** Decision 68 accepts that a new role shows only after the next login, because a demoted admin's first 403 reloads the role. Without a test, nothing checks that this reload happens. A test only in `frontend-design.md` is easy to miss when working from the plan.
+
+### 89. The `Value error, ` prefix goes before the event list
+
+- **Decided by:** Parth.
+- **Choice:** `test_validation_error_message_has_no_value_error_prefix` and its fix were done right after the create-event tests, not at the start of Step 5. The API's validation handler removes the prefix with `removeprefix`, so `password: Value error, must be at most 72 bytes` becomes `password: must be at most 72 bytes`. The test stays listed under Step 5 in the plan, marked done.
+- **Why:** The create-event tests added a second message with the prefix (`starts_at: Value error, must be in the future`), and every new validator would add another. Fixing it once now keeps all later messages clean.
+- **Other option:** Raise `PydanticCustomError` in each validator. That needs every validator to remember it, while the handler covers them all in one place.
+- **RED:** `'password: Value error, must be at most 72 bytes' == 'password: must be at most 72 bytes'`.
 
 ## Mistakes and corrections
 
