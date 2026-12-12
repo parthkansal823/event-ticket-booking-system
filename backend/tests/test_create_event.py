@@ -34,3 +34,27 @@ def test_create_event_rejects_other_roles(client, role):
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "FORBIDDEN"
     assert event_count() == 0
+
+
+def test_create_event_rejects_missing_token(client):
+    response = client.post(EVENTS_URL, json=event_details())
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "INVALID_TOKEN"
+    assert event_count() == 0
+
+
+def test_create_event_without_token_and_with_bad_body_gives_401(client):
+    response = client.post(EVENTS_URL, json={})
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "INVALID_TOKEN"
+
+
+def test_create_event_as_user_with_bad_body_gives_403(client):
+    token = token_for_role(client, "user")
+
+    response = client.post(EVENTS_URL, json={}, headers=auth_header(token))
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "FORBIDDEN"
