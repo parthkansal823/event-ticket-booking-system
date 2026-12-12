@@ -7,6 +7,7 @@ import {
   validateEventSeats,
   validateName,
   validatePassword,
+  validateTickets,
   validateVenue,
 } from './validation'
 
@@ -93,4 +94,19 @@ test.each([
   { id: 'nothing typed', seats: '', error: SEATS_MESSAGE },
 ])('validateEventSeats for $id gives $error', ({ seats, error }) => {
   expect(validateEventSeats(seats)).toBe(error)
+})
+
+const TICKETS_MESSAGE = 'Enter a whole number of tickets, at least 1.'
+
+test.each([
+  { id: 'one ticket', tickets: '1', seatsLeft: 5, error: undefined },
+  { id: 'every seat left', tickets: '5', seatsLeft: 5, error: undefined },
+  { id: 'one more than the seats left', tickets: '6', seatsLeft: 5, error: 'Only 5 seats are left.' },
+  { id: 'two when one seat is left', tickets: '2', seatsLeft: 1, error: 'Only 1 seat is left.' },
+  { id: 'over 100000', tickets: '100001', seatsLeft: 100000, error: 'Only 100000 seats are left.' },
+  { id: 'zero', tickets: '0', seatsLeft: 5, error: TICKETS_MESSAGE },
+  { id: 'a fraction', tickets: '2.5', seatsLeft: 5, error: TICKETS_MESSAGE },
+  { id: 'nothing typed', tickets: '', seatsLeft: 5, error: TICKETS_MESSAGE },
+])('validateTickets for $id gives $error', ({ tickets, seatsLeft, error }) => {
+  expect(validateTickets(tickets, seatsLeft)).toBe(error)
 })
