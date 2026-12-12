@@ -51,5 +51,7 @@ def update_event(db: Session, event_id: int, details: EventUpdateRequest) -> Eve
 
 def delete_event(db: Session, event_id: int) -> None:
     event = events.get_event_for_update(db, event_id)
+    if event.starts_at <= datetime.now(UTC):
+        raise EventStarted
     events.delete_event(db, event)
     db.commit()
