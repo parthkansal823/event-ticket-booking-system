@@ -214,3 +214,12 @@ def test_search_without_matches_returns_empty_list(client):
     page = search(client, name="opera")
 
     assert page == {"items": [], "total": 0, "limit": 20, "offset": 0}
+
+
+def test_search_rejects_root(client):
+    token = token_for_role(client, "root")
+
+    response = client.get(SEARCH_URL, headers=auth_header(token))
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "FORBIDDEN"

@@ -233,7 +233,7 @@ Deleting an event that has bookings is tested in step 4.
 | `test_search_leaves_out_past_events` | Past events are never returned | FR-SRCH-06 | Done |
 | `test_search_without_filters_returns_all_upcoming_events` | Same as the list | FR-SRCH-06 | Done |
 | `test_search_without_matches_returns_empty_list` | 200 with empty `items` and `total` 0 | FR-EVT-18 | Done |
-| `test_search_rejects_root` | 403 | FR-ROLE-06 | |
+| `test_search_rejects_root` | 403 | FR-ROLE-06 | Done |
 | `test_search_rejects_missing_token` | 401 | FR-AUTH-06 | |
 
 ### Pages: `tests/test_event_pages.py`
