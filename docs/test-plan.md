@@ -435,7 +435,7 @@ One row is one test and one RED/GREEN cycle, in build order. "Now" sections use 
 | Email is at most 254 characters | FR-AUTH-03 | Done |
 | Password needs at least 8 characters | FR-AUTH-03 | Done |
 | Password length counts characters like the API, not UTF-16 units ("😀" x 4 is too short) | FR-AUTH-03 | Done |
-| Name length counts characters like the API, not UTF-16 units ("😀" x 100 is ok) | FR-AUTH-03 | |
+| Name length counts characters like the API, not UTF-16 units ("😀" x 100 is ok) | FR-AUTH-03 | Done |
 | Password over 72 bytes is too long, counted in bytes ("क" x 24 ok, "क" x 25 too long) | FR-AUTH-03 | |
 | Event code is 1 to 50, name and venue 1 to 200 characters after trimming | FR-EVT-04, FR-EVT-23 | |
 | Event price is 0 to 99999999.99 with at most two decimals ("0" ok, "99999999.99" ok, "100000000.00" too big) | FR-EVT-04, FR-EVT-23 | |

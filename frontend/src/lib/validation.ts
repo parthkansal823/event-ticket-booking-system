@@ -9,7 +9,7 @@ function charCount(text: string): number {
 export function validateName(name: string): string | undefined {
   const trimmed = name.trim()
   if (trimmed === '') return 'Enter your name.'
-  if (trimmed.length > NAME_MAX) return `Use at most ${NAME_MAX} characters.`
+  if (charCount(trimmed) > NAME_MAX) return `Use at most ${NAME_MAX} characters.`
   return undefined
 }
 
