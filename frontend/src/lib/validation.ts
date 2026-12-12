@@ -9,7 +9,8 @@ import {
   SEATS_MAX,
   TICKETS_MAX,
 } from './limits'
-import { isMinPriceAfterMax, isValidPrice } from './money'
+import { formatMoney, isMinPriceAfterMax, isValidPrice } from './money'
+import { formatCount } from './numbers'
 
 // Counts characters (code points), as the API's Python len() does; .length would count an emoji twice.
 function charCount(text: string): number {
@@ -70,29 +71,29 @@ export function validateVenue(venue: string): string | undefined {
 // The format check also refuses a minus sign, so the price cannot be below 0.
 export function validateEventPrice(price: string): string | undefined {
   if (!isValidPrice(price) || isMinPriceAfterMax(price, PRICE_MAX)) {
-    return `Enter a price from 0 to ${PRICE_MAX}, with at most two decimals.`
+    return `Enter a price from ₹0 to ${formatMoney(PRICE_MAX)}, with at most two decimals.`
   }
   return undefined
 }
 
 export function validateEventSeats(seats: string): string | undefined {
   const count = wholeNumber(seats)
-  if (count === undefined || count > SEATS_MAX) return `Enter a whole number from 0 to ${SEATS_MAX}.`
+  if (count === undefined || count > SEATS_MAX) return `Enter a whole number from 0 to ${formatCount(SEATS_MAX)}.`
   return undefined
 }
 
 export function validateTickets(tickets: string, seatsLeft: number): string | undefined {
   const count = wholeNumber(tickets)
   if (count === undefined || count < 1) return 'Enter a whole number of tickets, at least 1.'
-  if (count > seatsLeft) return seatsLeft === 1 ? 'Only 1 seat is left.' : `Only ${seatsLeft} seats are left.`
+  if (count > seatsLeft) return seatsLeft === 1 ? 'Only 1 seat is left.' : `Only ${formatCount(seatsLeft)} seats are left.`
   // Seats left never pass 100000 today, but the API also caps tickets on their own.
-  if (count > TICKETS_MAX) return `Book at most ${TICKETS_MAX} tickets.`
+  if (count > TICKETS_MAX) return `Book at most ${formatCount(TICKETS_MAX)} tickets.`
   return undefined
 }
 
 export function validateSeatsToAdd(seats: string, seatsNow: number): string | undefined {
   const count = wholeNumber(seats)
   if (count === undefined || count < 1) return 'Enter a whole number of seats, at least 1.'
-  if (seatsNow + count > SEATS_MAX) return 'The total cannot be more than 100,000 seats.'
+  if (seatsNow + count > SEATS_MAX) return `The total cannot be more than ${formatCount(SEATS_MAX)} seats.`
   return undefined
 }
