@@ -55,3 +55,12 @@ def test_default_page_is_first_20_events(client, url):
 
     assert codes(page) == saved[:20]
     assert page["total"] == 25
+
+
+def test_last_page_returns_remaining_events(client, url):
+    saved = save_events(25)
+
+    page = get_page(client, url, limit=20, offset=20)
+
+    assert codes(page) == saved[20:]
+    assert (page["total"], page["limit"], page["offset"]) == (25, 20, 20)
