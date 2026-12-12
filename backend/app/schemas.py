@@ -81,7 +81,7 @@ class EventCreateRequest(BaseModel):
     venue: EventText
     category: EventCategory
     starts_at: datetime
-    price: Annotated[Decimal, Field(ge=0)]
+    price: Annotated[Decimal, Field(ge=0, decimal_places=2)]
     seats_available: int
 
 
