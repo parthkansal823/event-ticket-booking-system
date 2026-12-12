@@ -461,7 +461,7 @@ Added by think.md F-49, for large numbers in messages.
 |---|---|---|
 | Builds the URL from VITE_API_BASE_URL | Setup | Done |
 | A missing or empty VITE_API_BASE_URL gives a clear error and calls nothing | Setup | Done |
-| Sends Authorization: Bearer when the session has a token, and none when it does not | FR-AUTH-06 | |
+| Sends Authorization: Bearer when the session has a token, and none when it does not | FR-AUTH-06 | Done |
 | Leaves out empty query values | FR-UI-04 | |
 | Returns the parsed body | Setup | |
 | Returns nothing for 204 | Setup | |
