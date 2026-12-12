@@ -49,3 +49,13 @@ def test_login_rejects_password_over_72_bytes(client):
 
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "INVALID_CREDENTIALS"
+
+
+def test_login_ignores_email_case(client):
+    assert register(client, email="ananya@example.com").status_code == 201
+
+    response = client.post(
+        "/api/auth/login", json={"email": "ANANYA@Example.com", "password": "secret123"}
+    )
+
+    assert response.status_code == 200
