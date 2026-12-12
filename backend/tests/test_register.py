@@ -117,6 +117,19 @@ def test_register_accepts_password_of_8_characters(client):
     assert response.status_code == 201
 
 
+@pytest.mark.parametrize(
+    "password", ["a" * 73, "क" * 25], ids=["73_ascii_characters", "25_hindi_characters"]
+)
+def test_register_rejects_password_over_72_bytes(client, password):
+    response = client.post(
+        "/api/auth/register",
+        json={"name": "Ananya", "email": "ananya@example.com", "password": password},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
 def test_validation_error_uses_standard_error_format(client):
     response = client.post("/api/auth/register", json={})
 
