@@ -1,4 +1,5 @@
 import { getToken } from '../session/sessionStore'
+import { ApiError } from './errors'
 
 type QueryValue = string | number | null | undefined
 
@@ -29,5 +30,8 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
   const response = await fetch(`${baseUrl}${path}${queryString(options.query)}`, { headers })
   // 204 has no body, so there is nothing to parse (logout, delete).
   if (response.status === 204) return undefined as T
-  return response.json() as Promise<T>
+  const body = await response.json()
+  // Every API error has the format { error: { code, message } } (api.md).
+  if (!response.ok) throw new ApiError(response.status, body.error.code, body.error.message)
+  return body as T
 }

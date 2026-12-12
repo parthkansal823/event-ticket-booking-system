@@ -468,7 +468,7 @@ Added by think.md F-49, for large numbers in messages.
 | Leaves out empty query values | FR-UI-04 | Done |
 | Returns the parsed body | Setup | Done |
 | Returns nothing for 204 | Setup | Done |
-| Throws ApiError with status, code and message from the error body | NFR-UX-03 | |
+| Throws ApiError with status, code and message from the error body | NFR-UX-03 | Done |
 | Sends the method and a JSON body with Content-Type: application/json, and keeps Authorization (the test sends a token and a body together) | Setup, FR-AUTH-06 | |
 | A network failure throws NETWORK_ERROR | NFR-UX-03 | |
 | A body not in the error format throws UNKNOWN_ERROR | NFR-UX-03 | |
