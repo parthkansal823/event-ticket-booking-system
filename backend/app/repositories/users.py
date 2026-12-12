@@ -28,3 +28,7 @@ def get_user_by_id(db: Session, user_id: int) -> User | None:
 
 def root_exists(db: Session) -> bool:
     return db.scalar(select(select(User).where(User.role == "root").exists()))
+
+
+def list_users(db: Session) -> list[User]:
+    return list(db.scalars(select(User).order_by(User.id)))
