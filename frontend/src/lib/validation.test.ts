@@ -28,6 +28,7 @@ test.each([
 test.each([
   { id: '7 characters', password: 'a'.repeat(7), error: 'At least 8 characters.' },
   { id: '8 characters', password: 'a'.repeat(8), error: undefined },
+  { id: '4 emoji, 8 UTF-16 units', password: '😀'.repeat(4), error: 'At least 8 characters.' },
 ])('validatePassword for $id gives $error', ({ password, error }) => {
   expect(validatePassword(password)).toBe(error)
 })
