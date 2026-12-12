@@ -15,10 +15,10 @@ export function formatMoney(amount: string): string {
   return `${CURRENCY_SYMBOL}${groupIndian(whole)}.${fraction}`
 }
 
-// Prices from the API always have two decimals, such as "4500.00".
+// The API sends two decimals ("4500.00"), but a typed price may have none or one ("500", "10.5").
 function toCents(amount: string): bigint {
-  const [whole, fraction] = amount.split('.')
-  return BigInt(whole + fraction)
+  const [whole, fraction = ''] = amount.split('.')
+  return BigInt(whole + fraction.padEnd(2, '0'))
 }
 
 function fromCents(cents: bigint): string {
