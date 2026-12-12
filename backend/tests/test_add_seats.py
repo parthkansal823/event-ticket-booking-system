@@ -1,0 +1,16 @@
+from tests.helpers import EVENTS_URL, auth_header, save_event, saved_event, token_for_role
+
+
+def add_seats_url(event_id: int) -> str:
+    return f"{EVENTS_URL}/{event_id}/add-seats"
+
+
+def test_admin_adds_seats(client):
+    event_id = save_event()
+    token = token_for_role(client, "admin")
+
+    response = client.post(add_seats_url(event_id), json={"seats": 30}, headers=auth_header(token))
+
+    assert response.status_code == 200
+    assert response.json()["seats_available"] == 150
+    assert saved_event(event_id).seats_available == 150

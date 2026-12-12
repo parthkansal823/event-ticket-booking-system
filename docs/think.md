@@ -846,6 +846,14 @@ Each test, with its commit and how it was shown to fail:
 - **Why:** Most stops in Step 3 ended with "go" and no change. The decisions came from the design questions, the doc conflicts and the unexpected failures, so those are the stops that stay.
 - **Still the same:** one test per cycle, every failure shown, a commit after each step, and a check on a copy of the code for a test that passes at once.
 
+### 105. The add seats tests
+
+- **Decided by:** the test plan and `api.md`. Nothing needed a new choice.
+- **Plan:** `POST /events/{id}/add-seats` with `{ "seats": n }`. The request schema forbids extra fields and takes `seats` as a strict whole number from 1 to `SEATS_MAX`, so `"5"` and `2.5` get 422. The service starts with `get_event_to_change` (decision 103), so the started and missing event tests pass at once and are checked on a copy of the code. A new total over `SEATS_MAX` gets 409 `SEATS_LIMIT_EXCEEDED`.
+
+Each test, with its commit and how it was shown to fail:
+<!-- end of decision 105 -->
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
