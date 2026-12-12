@@ -94,6 +94,9 @@ export function validateTickets(tickets: string, seatsLeft: number): string | un
 export function validateSeatsToAdd(seats: string, seatsNow: number): string | undefined {
   const count = wholeNumber(seats)
   if (count === undefined || count < 1) return 'Enter a whole number of seats, at least 1.'
-  if (seatsNow + count > SEATS_MAX) return `The total cannot be more than ${formatCount(SEATS_MAX)} seats.`
+  // "including booked ones": the server also counts booked tickets, which the page cannot see (F-76).
+  if (seatsNow + count > SEATS_MAX) {
+    return `An event can have at most ${formatCount(SEATS_MAX)} seats, including booked ones.`
+  }
   return undefined
 }
