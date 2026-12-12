@@ -743,7 +743,7 @@ Tailwind is mobile-first. Every page is checked at three widths, and none scroll
 
 - Visible focus on everything: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600`. Never `outline-none` without a replacement.
 - **Dialogs:** on open, focus moves to the first field, or to the safe button in a confirm dialog. Tab stays inside the dialog. Escape closes it, except while a request runs. On close, focus returns to the button that opened it. If that button is gone (for example after a delete), focus goes to the page title.
-- **Page change:** when the pathname changes, focus moves to the new page's `<h1>`. A change to the query string alone (new filters, sort or page) does not move focus; the result line is read out instead. The browser tab title changes, such as "My bookings · Tickets".
+- **Page change:** when the pathname changes, focus moves to the new page's `<h1>`. A change to the query string alone (new filters, sort or page) does not move focus; the result line is read out instead. The browser tab title changes, such as "My bookings · Event Ticket Booking" (think.md F-2).
 - **Form errors:** after a failed submit, focus moves to the first field with an error, or to the alert if the error is not about one field.
 
 **Read-out messages**

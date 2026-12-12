@@ -382,6 +382,14 @@ The frontend is built in parallel with Steps 3 and 4, on the `frontend` branch (
 | `test_cors_allows_frontend_address` | The allow-origin header is the frontend address | NFR-SEC-05 | |
 | `test_cors_does_not_allow_other_addresses` | No allow-origin header | NFR-SEC-05 | |
 
+### Scaffold
+
+A smoke test for the tools, before the first real test (think.md F-4). It checks no requirement.
+
+| Test | Requirement | Status |
+|---|---|---|
+| The app starts and shows its name, "Event Ticket Booking", in the header | None | |
+
 ### Login and navigation
 
 | Test | Requirement | Status |
