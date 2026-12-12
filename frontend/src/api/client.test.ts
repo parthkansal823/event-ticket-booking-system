@@ -1,13 +1,15 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { apiRequest } from './client'
+import { setToken } from '../session/sessionStore'
 
 function stubFetch() {
-  const fetchMock = vi.fn(async () => Response.json({}))
+  const fetchMock = vi.fn<typeof fetch>(async () => Response.json({}))
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }
 
 afterEach(() => {
+  setToken(null)
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
 })
@@ -30,4 +32,18 @@ test.each([
 
   await expect(apiRequest('/events')).rejects.toThrow('VITE_API_BASE_URL is not set')
   expect(fetchMock).not.toHaveBeenCalled()
+})
+
+test.each([
+  { id: 'a token', token: 'abc.def.ghi', header: 'Bearer abc.def.ghi' },
+  { id: 'no token', token: null, header: null },
+])('apiRequest with $id sends Authorization: $header', async ({ token, header }) => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  const fetchMock = stubFetch()
+  setToken(token)
+
+  await apiRequest('/auth/me')
+
+  const init = fetchMock.mock.calls[0][1]
+  expect(new Headers(init?.headers).get('Authorization')).toBe(header)
 })
