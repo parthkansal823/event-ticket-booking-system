@@ -112,8 +112,9 @@ Folders as in frontend-design.md section 9.
 ## Commands (from frontend/)
 - In the sandbox, after every restart and before any npm command:
   `bash scripts/sandbox-node-modules.sh` (think.md F-7).
-- `npm test`, `npm run build`, `npm run lint`, `npx tsc --noEmit`: all must pass at
-  the end of a section.
+- `npm test`, `npm run build`, `npm run lint`, `npx tsc -b`: all must pass at
+  the end of a section. Not `npx tsc --noEmit`: the root `tsconfig.json` has
+  `files: []`, so it checks nothing (think.md F-8).
 - Dev server on `0.0.0.0:5173`. API address from `VITE_API_BASE_URL`
   (`.env.example` has `http://localhost:8000/api`).
 

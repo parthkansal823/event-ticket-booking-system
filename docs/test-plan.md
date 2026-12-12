@@ -388,7 +388,7 @@ A smoke test for the tools, before the first real test (think.md F-4). It checks
 
 | Test | Requirement | Status |
 |---|---|---|
-| The app starts and shows its name, "Event Ticket Booking", in the header | None | |
+| The app starts and shows its name, "Event Ticket Booking", in the header | None | Done |
 
 ### Login and navigation
 
