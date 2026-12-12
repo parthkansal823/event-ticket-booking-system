@@ -64,3 +64,12 @@ def test_search_treats_blank_text_as_no_filter(client, field, text):
     page = search(client, **{field: text})
 
     assert codes(page) == ["ROCK-01", "JAZZ-01"]
+
+
+def test_search_by_category(client):
+    save_event(code="ROCK-01", category="concert")
+    save_event(code="TALK-01", category="conference")
+
+    page = search(client, category="conference")
+
+    assert codes(page) == ["TALK-01"]
