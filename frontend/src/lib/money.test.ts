@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { formatMoney, multiplyMoney } from './money'
+import { formatEventPrice, formatMoney, multiplyMoney } from './money'
 
 test.each([
   { id: 'price with ₹ and two decimals', amount: '4500.00', shown: '₹4,500.00' },
@@ -20,4 +20,11 @@ test.each([
   },
 ])('multiplyMoney gives the $id exactly: $price x $tickets -> $total', ({ price, tickets, total }) => {
   expect(multiplyMoney(price, tickets)).toBe(total)
+})
+
+test.each([
+  { id: 'free event', price: '0.00', shown: 'Free' },
+  { id: 'paid event', price: '4500.00', shown: '₹4,500.00' },
+])('formatEventPrice shows a $id: $price -> $shown', ({ price, shown }) => {
+  expect(formatEventPrice(price)).toBe(shown)
 })
