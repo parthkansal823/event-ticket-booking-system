@@ -2,3 +2,4 @@
 // The two must change together.
 export const NAME_MAX = 100
 export const EMAIL_MAX = 254
+export const PASSWORD_MIN = 8

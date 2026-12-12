@@ -1,4 +1,4 @@
-import { EMAIL_MAX, NAME_MAX } from './limits'
+import { EMAIL_MAX, NAME_MAX, PASSWORD_MIN } from './limits'
 
 // Each check returns the message to show under the field, or undefined when the value is fine.
 export function validateName(name: string): string | undefined {
@@ -11,5 +11,11 @@ export function validateName(name: string): string | undefined {
 // The browser's type="email" checks the format; this checks only the length.
 export function validateEmail(email: string): string | undefined {
   if (email.length > EMAIL_MAX) return `Use at most ${EMAIL_MAX} characters.`
+  return undefined
+}
+
+// Not trimmed: a space can be part of a password.
+export function validatePassword(password: string): string | undefined {
+  if (password.length < PASSWORD_MIN) return `At least ${PASSWORD_MIN} characters.`
   return undefined
 }
