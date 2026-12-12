@@ -670,7 +670,7 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 ### 86. Validation and error tests run without stopping
 
 - **Decided by:** Parth.
-- **Choice:** Tests that only check validation, limits or an error response go RED, commit, GREEN, commit, and on to the next, without waiting for Parth between steps. Claude still stops when a test needs a design choice, fails for an unexpected reason, or a section of the test plan ends. A test that passes at once is still checked on a temporary copy of the code that breaks its rule. Both rules are in `CLAUDE.md`.
+- **Choice:** Tests that only check validation, limits or an error response go RED, commit, GREEN, commit, and on to the next, without waiting for Parth between steps. Claude still stops when a test needs a design choice, fails for an unexpected reason, something could be improved, or a section of the test plan ends. Parth added the stop for improvements after the first two cycles. A test that passes at once is still checked on a temporary copy of the code that breaks its rule. Both rules are in `CLAUDE.md`.
 - **Why:** These tests follow the plan and `api.md` closely, so stopping after each step added waiting without adding decisions. Each step is still its own commit, so every step can be reviewed in the history.
 
 ## Mistakes and corrections
