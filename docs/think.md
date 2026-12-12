@@ -599,6 +599,7 @@ What each of us got wrong, how it was found and what we changed.
 | Parth | Decision 45 let an admin delete a started event, but the UI shows only upcoming events, so the UI could never do it | The frontend design agent (C1) | Started events are read-only (decision 64) |
 | Claude | Made started events read-only (decision 64) but left two `api.md` lines that still said a started event can be deleted | The frontend audit agent | Removed one line and fixed the other. Searched every doc for the old rule |
 | Parth | Asked to reuse `normalize_email` and `hash_password`, which do not exist yet | Claude searched the code | A refactor adds them before the seed's GREEN (decision 70) |
+| Parth | Committed the chat exports as `f796d37` with the message "Implement code changes to enhance functionality and improve performance", which has no code, and without the co-author trailer | Claude checked the commit | Already pushed, so left as it is. Commits should say what they contain |
 
 ## Still open
 

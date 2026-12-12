@@ -3,7 +3,7 @@ import pytest
 from app.database import SessionLocal
 from app.repositories import users
 from app.seed import main
-from tests.helpers import login
+from tests.helpers import login, register
 
 
 @pytest.fixture
@@ -88,3 +88,15 @@ def test_seed_saves_email_in_lowercase(client, root_settings, monkeypatch):
     response = login(client, email="root@example.com", password="root-secret-123")
     assert response.status_code == 200
     assert response.json()["user"]["email"] == "root@example.com"
+
+
+def test_seed_fails_when_email_belongs_to_a_user(client, root_settings):
+    assert register(client, email="root@example.com").status_code == 201
+
+    with pytest.raises(SystemExit, match="ROOT_EMAIL"):
+        main()
+
+    response = login(client, email="root@example.com")
+    assert response.json()["user"]["role"] == "user"
+    with SessionLocal() as db:
+        assert not users.root_exists(db)
