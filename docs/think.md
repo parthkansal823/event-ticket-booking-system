@@ -948,6 +948,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_default_page_is_first_20_events`: passed at once, for the same reason. On a copy without `.limit(limit)` it failed for both URLs: all 25 events came back.
 - `test_last_page_returns_remaining_events`: RED in `06e9979` (test: add failing test for the last page of events), GREEN in `c6ccdae` (feat: read limit and offset for the event list and search): `offset` was not read, so the first page came back. GREEN: `EventPageQuery` (`limit`, `offset`) is read for the list, and `EventSearchQuery` extends it; the service passes the page to `upcoming_page`. No limits yet: the next tests add them. The two fake services in `test_error_format.py` took only `db` and broke on the new argument. They now take `*args`. The `crash` one had even kept passing, because the `TypeError` also gave a 500: a pass for the wrong reason.
 - `test_limit_of_1_returns_one_event`: passed at once, after the GREEN above. On a copy where the query always used 20, it failed with both events on the page.
+- `test_limit_of_100_is_accepted`: passed at once, since there was no maximum yet. It guards the edge of the maximum the next test adds. On a copy with `lt=100` it failed with a 422 (`limit: Input should be less than 100`).
 <!-- end of decision 111 -->
 
 ## Mistakes and corrections

@@ -73,3 +73,9 @@ def test_limit_of_1_returns_one_event(client, url):
 
     assert codes(page) == saved[:1]
     assert (page["total"], page["limit"]) == (2, 1)
+
+
+def test_limit_of_100_is_accepted(client, url):
+    page = get_page(client, url, limit=100)
+
+    assert page["limit"] == 100
