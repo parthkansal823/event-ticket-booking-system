@@ -893,7 +893,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_search_without_filters_returns_all_upcoming_events`: passed at once, because after the refactor the list is a search with no filters. It checks the codes and that the whole page equals `GET /events`. On a copy where a search with no filters returned an empty page, it failed with `[] == ['SOON-01', 'LATE-01']`, and the blank text test failed too, since blank text is no filter.
 - `test_search_without_matches_returns_empty_list`: passed at once, and checks the whole page. On a copy that raised `NotFound` when nothing matched, it failed with the 404 `NOT_FOUND` body.
 - `test_search_rejects_root`: passed at once, because the route had `require_member` from the start (decision 94). On a copy without it, it failed with `200 == 403`.
-<!-- end of decision 106 -->
+- `test_search_rejects_missing_token`: passed at once. On the same copy it failed with `200 == 401`.
 
 ### 107. The frontend is built in parallel, on its own branch
 
