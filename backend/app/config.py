@@ -17,8 +17,11 @@ def load_settings() -> Settings:
         raise RuntimeError(
             f"JWT_SECRET must be set and at least {JWT_SECRET_MIN_LENGTH} characters long."
         )
-    # The only address browsers may call the API from (CORS).
+    # The only address browsers may call the API from (CORS). No default, so a missing value
+    # stops the app instead of allowing a wrong address.
     frontend_origin = os.environ.get("FRONTEND_ORIGIN", "")
+    if not frontend_origin:
+        raise RuntimeError("FRONTEND_ORIGIN must be set to the frontend's address.")
     return Settings(jwt_secret=secret, frontend_origin=frontend_origin)
 
 
