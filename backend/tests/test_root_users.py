@@ -1,6 +1,6 @@
 import pytest
 
-from tests.helpers import register, root_token, token_for_role
+from tests.helpers import login, register, root_token, token_for_role
 
 
 def test_root_lists_users(client):
@@ -34,3 +34,28 @@ def test_list_users_rejects_missing_token(client):
 
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "INVALID_TOKEN"
+
+
+def test_root_makes_user_an_admin(client):
+    token = root_token(client)
+    registered = register(client)
+    assert registered.status_code == 201
+    user_id = registered.json()["id"]
+
+    response = client.patch(
+        f"/api/root/users/{user_id}/role",
+        json={"role": "admin"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "id": user_id,
+        "name": "Ananya",
+        "email": "ananya@example.com",
+        "role": "admin",
+    }
+    # A new login reads the role from the database, so this shows the change was saved.
+    logged_in = login(client)
+    assert logged_in.status_code == 200
+    assert logged_in.json()["user"]["role"] == "admin"
