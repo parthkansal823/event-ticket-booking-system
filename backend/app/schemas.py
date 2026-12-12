@@ -2,20 +2,24 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, EmailStr, StringConstraints, field_validator
 
+from app.limits import PASSWORD_MAX_BYTES, PASSWORD_MIN_LENGTH, USER_NAME_MAX_LENGTH
+
 
 class RegisterRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+    name: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=USER_NAME_MAX_LENGTH)
+    ]
     email: EmailStr
-    password: Annotated[str, StringConstraints(min_length=8)]
+    password: Annotated[str, StringConstraints(min_length=PASSWORD_MIN_LENGTH)]
 
     @field_validator("password")
     @classmethod
     def password_fits_bcrypt(cls, password: str) -> str:
-        # bcrypt uses at most 72 bytes, and a character can take up to 4 bytes.
-        if len(password.encode()) > 72:
-            raise ValueError("must be at most 72 bytes")
+        # Count bytes, not characters: one character can take up to 4 bytes.
+        if len(password.encode()) > PASSWORD_MAX_BYTES:
+            raise ValueError(f"must be at most {PASSWORD_MAX_BYTES} bytes")
         return password
 
 

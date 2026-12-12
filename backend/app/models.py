@@ -4,6 +4,7 @@ from sqlalchemy import BigInteger, CheckConstraint, DateTime, Identity, String, 
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
+from app.limits import EMAIL_MAX_LENGTH, USER_NAME_MAX_LENGTH
 
 
 class User(Base):
@@ -14,8 +15,8 @@ class User(Base):
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
-    name: Mapped[str] = mapped_column(String(100))
-    email: Mapped[str] = mapped_column(String(255), unique=True)
+    name: Mapped[str] = mapped_column(String(USER_NAME_MAX_LENGTH))
+    email: Mapped[str] = mapped_column(String(EMAIL_MAX_LENGTH), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     # TODO: allow only one root (partial unique index), after we write the test for it.
     role: Mapped[str] = mapped_column(String(10), server_default="user")

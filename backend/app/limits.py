@@ -1,0 +1,9 @@
+"""Every input limit in one place. The models and the request schemas both use these.
+
+Migrations write the numbers themselves, because an old migration must never change.
+"""
+
+USER_NAME_MAX_LENGTH = 100
+EMAIL_MAX_LENGTH = 255
+PASSWORD_MIN_LENGTH = 8
+PASSWORD_MAX_BYTES = 72  # bcrypt uses at most 72 bytes of a password.
