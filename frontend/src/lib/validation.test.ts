@@ -4,6 +4,7 @@ import {
   validateEventCode,
   validateEventName,
   validateEventPrice,
+  validateEventSeats,
   validateName,
   validatePassword,
   validateVenue,
@@ -73,4 +74,17 @@ test.each([
   { id: 'three decimals', price: '10.001', error: PRICE_MESSAGE },
 ])('validateEventPrice for $id gives $error', ({ price, error }) => {
   expect(validateEventPrice(price)).toBe(error)
+})
+
+const SEATS_MESSAGE = 'Enter a whole number from 0 to 100000.'
+
+test.each([
+  { id: 'zero', seats: '0', error: undefined },
+  { id: 'the most seats', seats: '100000', error: undefined },
+  { id: 'one over the most', seats: '100001', error: SEATS_MESSAGE },
+  { id: 'a negative number', seats: '-1', error: SEATS_MESSAGE },
+  { id: 'a fraction', seats: '2.5', error: SEATS_MESSAGE },
+  { id: 'nothing typed', seats: '', error: SEATS_MESSAGE },
+])('validateEventSeats for $id gives $error', ({ seats, error }) => {
+  expect(validateEventSeats(seats)).toBe(error)
 })
