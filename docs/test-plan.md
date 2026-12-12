@@ -354,7 +354,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 |---|---|---|---|
 | `test_owner_cancels_booking` | 200 with status `cancelled` | FR-CANC-01 | Done |
 | `test_cancel_returns_seats` | Seats go up by the number of tickets | FR-CANC-01 | Done |
-| `test_cancel_booking_of_someone_else_is_not_found` | 404 `NOT_FOUND`, for another user and for an admin, the same as an unknown booking | FR-CANC-02 | |
+| `test_cancel_booking_of_someone_else_is_not_found` | 404 `NOT_FOUND`, for another user and for an admin, the same as an unknown booking | FR-CANC-02 | Done |
 | `test_cancel_rejects_root` | 403 | FR-ROLE-06 | |
 | `test_cancel_rejects_missing_token` | 401 | FR-AUTH-06 | |
 | `test_cancel_rejects_started_event` | 409 `EVENT_STARTED` | FR-CANC-03 | |

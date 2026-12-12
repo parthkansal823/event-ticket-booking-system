@@ -1,3 +1,5 @@
+import pytest
+
 from tests.helpers import EVENTS_URL, auth_header, save_event, saved_event, token_for_role
 
 
@@ -34,3 +36,16 @@ def test_cancel_returns_seats(client):
 
     assert response.status_code == 200, response.json()
     assert saved_event(event_id).seats_available == 10
+
+
+@pytest.mark.parametrize("role", ["user", "admin"])
+def test_cancel_booking_of_someone_else_is_not_found(client, role):
+    event_id = save_event(seats_available=10)
+    booking_id = book(client, token_for_role(client, "user"), event_id)
+    other = token_for_role(client, role, email="someone.else@example.com")
+
+    response = client.post(cancel_url(booking_id), headers=auth_header(other))
+
+    assert response.status_code == 404, response.json()
+    assert response.json()["error"]["code"] == "NOT_FOUND"
+    assert saved_event(event_id).seats_available == 8
