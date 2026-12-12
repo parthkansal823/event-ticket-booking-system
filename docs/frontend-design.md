@@ -453,7 +453,7 @@ The client:
 3. Sends the method, and a body as JSON with `Content-Type: application/json`, next to `Authorization`. Reads JSON. Leaves out empty query values, because the API rejects an empty `limit` or `offset`, and an empty filter means "no filter".
 4. On success, returns the parsed body, or nothing for 204.
 5. On failure, throws an `ApiError` with `status`, `code` and `message`, taken from `{ error: { code, message } }`.
-6. If the server cannot be reached, throws an `ApiError` with the client-only code `NETWORK_ERROR`. If the body is not in the error format (such as a 500 from a proxy), the code is `UNKNOWN_ERROR`.
+6. If the server cannot be reached, throws an `ApiError` with the client-only code `NETWORK_ERROR`. If the body is not in the error format (such as a 500 from a proxy), the code is `UNKNOWN_ERROR`. A success answer whose body is not JSON (a Wi-Fi login page, or a base URL that points at the frontend) is `UNKNOWN_ERROR` too, with its status.
 7. From Step 6, sends `credentials: "include"` on `/auth/*` calls so the refresh cookie goes with them (Q9).
 
 ### Where the token lives
