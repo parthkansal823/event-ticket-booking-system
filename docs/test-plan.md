@@ -334,7 +334,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | `test_my_bookings_returns_only_own_bookings` | Other users' bookings are left out | FR-BOOK-08 | Done |
 | `test_my_bookings_includes_cancelled_bookings` | Both statuses are returned | FR-BOOK-08 | Done |
 | `test_my_bookings_includes_event_details` | Event name, venue and start time | FR-BOOK-08 | Done |
-| `test_my_bookings_is_newest_first` | Ordered by booking time | FR-BOOK-09 | |
+| `test_my_bookings_is_newest_first` | Ordered by booking time | FR-BOOK-09 | Done |
 | `test_my_bookings_stay_newest_first_across_pages` | Page 2 continues where page 1 ended, with no repeats or gaps, even when bookings have the same time | FR-BOOK-09, FR-BOOK-10 | |
 | `test_my_bookings_second_page_has_only_own_bookings` | Other users' bookings never appear, on any page | FR-BOOK-08, FR-BOOK-10 | |
 | `test_my_bookings_total_counts_only_own_bookings` | Other users' bookings are not counted | FR-BOOK-08, FR-BOOK-10 | |

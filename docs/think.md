@@ -1062,6 +1062,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_my_bookings_returns_only_own_bookings`: RED in `7bdd618` (test: add failing test for My Bookings showing only own bookings), GREEN in `2505161` (feat: list the logged-in user's own bookings): 404, the path did not exist. GREEN: `GET /bookings/me` for members; `PageQuery` (`limit`, `offset`) became the base that `EventPageQuery` adds `sort` to, since My Bookings has a fixed order; `BookingPage`; the repository filters by the logged-in user and counts the same way. Not yet: the order, the event loaded with `selectinload`, and the skip past the end. A new helper, `save_booking`, saves a booking for a registered email with a chosen time and status.
 - `test_my_bookings_includes_cancelled_bookings`: passed at once, because the query filters only by user. On a copy that listed only confirmed bookings it failed with `['confirmed'] == ['cancelled', 'confirmed']`.
 - `test_my_bookings_includes_event_details`: passed at once, because My Bookings uses the same `BookingResponse` with its nested `BookedEvent`. On a copy whose `BookedEvent` left out `venue` it failed: the expected event "contains 1 more item".
+- `test_my_bookings_is_newest_first`: RED in `23d6e15` (test: add failing test for My Bookings newest first): `[1, 2, 3] == [2, 1, 3]`, storage order. GREEN: `order_by(booked_at desc)`. The ID tie-break waits for the next test.
 <!-- end of decision 119 -->
 
 ## Mistakes and corrections
