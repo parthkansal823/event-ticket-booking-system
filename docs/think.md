@@ -550,8 +550,9 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 ### 68. A role change shows on screen after the next login
 
 - **Decided by:** Parth (Q18).
-- **Choice:** The screen does not ask for the role again. A user who is made admin sees the admin controls after they log in again. An admin who is made a user gets 403 from the API on the next admin action, and the screen shows "You no longer have permission for this action."
+- **Choice:** The screen does not ask for the role on every page change. A user who is made admin sees the admin controls after they log in again. An admin who is made a user gets 403 from the API on the next admin action. The screen then shows "You no longer have permission for this action." and calls `GET /auth/me` once for the current role, so the page shows the right controls or sends the person to their home page. This is what `frontend-design.md` section 5 says (Q8, decision 57).
 - **Other option:** Call `/auth/me` on every page change. More requests for a rare event.
+- **Changed:** The first version left out the `/auth/me` call after a 403, which section 5 already had. Parth asked for the two to match.
 - **Safe because:** The API reads the role from the database on every request (decision 11), so the old role is never trusted.
 
 ### 69. Every error order has a test
@@ -672,6 +673,13 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 - **Decided by:** Parth.
 - **Choice:** Tests that only check validation, limits or an error response go RED, commit, GREEN, commit, and on to the next, without waiting for Parth between steps. Claude still stops when a test needs a design choice, fails for an unexpected reason, something could be improved, or a section of the test plan ends. Parth added the stop for improvements after the first two cycles. A test that passes at once is still checked on a temporary copy of the code that breaks its rule. Both rules are in `CLAUDE.md`.
 - **Why:** These tests follow the plan and `api.md` closely, so stopping after each step added waiting without adding decisions. Each step is still its own commit, so every step can be reviewed in the history.
+
+### 87. Eight added frontend tests and two backend tests from the frontend review
+
+- **Decided by:** Parth, from the suggestions in `frontend-design.md` section 10 and section 11.
+- **Choice:** Of the suggested frontend tests, these eight stay: money multiplied from strings, a local date-time sent with a time zone, a 401 logging out before Step 6, returning to the page after login, root sent from `/` to `/users`, a message for every error code, a network failure message, and a reversed range not sent. The others are dropped. The backend plan gets `test_validation_error_message_has_no_value_error_prefix` (gap C2) and `test_search_accepts_date_to_with_milliseconds` (Q14).
+- **Why:** The eight cover money, time, sessions and error handling, where a mistake is easy and hard to see. Each of the two backend tests checks something the frontend depends on: plain messages it can show, and the `23:59:59.999` end of a day it sends.
+- **Cost:** Some designed behaviour now has no planned test, such as focus returning after a dialog closes, and the role reload after a 403 (decision 68).
 
 ## Mistakes and corrections
 

@@ -927,40 +927,20 @@ Frontend tests use Vitest and React Testing Library, with the API modules mocked
 | Reloading the page keeps the user logged in | `SessionProvider` start-up (`refresh`, then `me`) |
 | The user is sent to the login page when refresh fails | `api/client`, `SessionProvider`, `ProtectedRoute` |
 
-### Behaviour in this design with no planned test (suggested additions)
+### Behaviour in this design with no planned test (added tests)
 
-Each is one behaviour, so each would be one test. They are only suggestions until Parth agrees.
+Parth kept these eight of the suggested tests (decision 87). Each is one behaviour, so each is one test.
 
-| Suggested test | Module | Why |
+| Test | Module | Why |
 |---|---|---|
 | Before Step 6, a 401 `INVALID_TOKEN` clears the session and opens login with "Your session has ended" | `api/client`, `SessionProvider` | Happens every 15 minutes before Step 6 |
 | After login, the user returns to the page they were sent from | `LoginPage`, `ProtectedRoute` | Section 2 |
-| A logged-in person who opens `/login` goes to their home page | `ProtectedRoute` | Section 2 |
 | Root who opens `/` is sent to `/users` | `ProtectedRoute` | FR-ROLE-06 |
 | Every error code gets its message, and an unknown code gets the general one | `api/errorMessages` | Section 5 |
 | A network failure shows "We could not reach the server" | `api/client` | NFR-UX-03 |
-| A 403 reloads the current user and hides controls the role lost | `SessionProvider`, `api/client` | FR-ROLE-05 |
-| The client sends `Authorization: Bearer` and leaves out empty query values | `api/client` | Section 5 |
 | Money is formatted and multiplied from strings without floats (`"99.99"` × 3 = `"299.97"`) | `lib/money` | NFR-DATA-04 |
 | A local date-time is sent with a time zone, and date filters cover the whole local day | `lib/dates` | NFR-DATA-05, FR-SRCH-04 |
 | A reversed date or price range shows an error and is not sent | `EventFilters` | FR-SRCH-05 |
-| Each form checks the api.md limits before sending (one test per rule) | Register, EventFormDialog, AddSeatsDialog, BookingDialog | Think.md decision 40 |
-| The booking dialog does not allow more tickets than the seats left | `BookingDialog` | FR-BOOK-03 |
-| Filters, sort and page are read from the URL when the page opens | `useEventQuery` | Section 6 |
-| A page past the end loads the last page with items | `DashboardPage` | FR-EVT-18 |
-| No events at all and no matches show different messages | `DashboardPage` | NFR-UX-03 |
-| Edit and Add seats are disabled on a started event | `EventCard` | FR-EVT-20, FR-EVT-21 |
-| Delete is disabled on a started event | `EventCard` | FR-EVT-11, decision 64 |
-| A code that is taken shows next to the Code field | `EventFormDialog` | FR-EVT-02 |
-| Adding seats past 100000 in total is not allowed | `AddSeatsDialog` | FR-EVT-22 |
-| Cancel disappears when an event starts while My Bookings is open | `BookingItem`, `useNow` | FR-UI-07 |
-| Cancelling a booking asks for confirmation | `CancelBookingDialog` | Decision 61 |
-| A dialog returns focus to the button that opened it, and Escape closes it | `components/Dialog` | NFR-UX-04 |
-| Error alerts have `role="alert"` | `components/Alert` | NFR-UX-04 |
-| Every submit button, not only booking, is disabled while its request runs | Each form | NFR-UX-05 |
-| Logging out clears loaded data, so the next person does not see it | `SessionProvider` | Privacy |
-| From Step 6, Log out calls `POST /auth/logout` and still logs out if it fails | `Header`, `api/auth` | FR-AUTH-09 |
-| From Step 6, a retry that gets 401 again logs out instead of refreshing again | `api/client` | No loop |
 
 ## 11. Open questions and conflicts
 
@@ -983,18 +963,18 @@ Parth answered every question on 2026-12-12, so none is open. The owner question
 | Q11 | Dark mode? Not asked for. | No |
 | Q12 | In what order does `GET /root/users` return users? api.md does not say. | **Decided:** `id` order, oldest first, so root is first (decision 72). Show them in the order received |
 | Q13 | Page size fixed at 20, or a choice for the user? | Fixed at 20 |
-| Q14 | Does the API accept milliseconds in `date_to` (`23:59:59.999Z`)? api.md says ISO 8601 with a time zone, but not the precision. | Yes. If not, send `23:59:59` local time |
+| Q14 | Does the API accept milliseconds in `date_to` (`23:59:59.999Z`)? api.md says ISO 8601 with a time zone, but not the precision. | **Decided:** yes. The backend test `test_search_accepts_date_to_with_milliseconds` checks it (decision 87) |
 | Q15 | api.md has limits for stored fields, but none for the search values `name`, `venue`, `price_min` and `price_max`. | The same limits as the event fields (200 characters; price rules) |
 | Q16 (owner) | Thousands grouping for ₹: Western (₹4,500,000.00) or Indian (₹45,00,000.00)? | **Decided:** Indian grouping, as `en-IN` does: ₹99,99,99,999.99 (decision 66) |
 | Q17 (owner) | Tailwind version? v3 needs a `tailwind.config` file and hex colours, as section 7 assumes. v4 uses `@theme` and OKLCH colours, so the contrast ratios would need checking again. | **Decided:** v4, with `@theme` and no config file. Check the contrast again with a tool (decision 67) |
-| Q18 (owner) | A user whom root makes an admin sees no admin controls until they log in again, because the role comes from login. Accept this, or call `GET /auth/me` on each page change? | **Decided:** accept it. A role change shows after the next login. A demoted admin's 403 shows "You no longer have permission for this action." (decision 68) |
+| Q18 (owner) | A user whom root makes an admin sees no admin controls until they log in again, because the role comes from login. Accept this, or call `GET /auth/me` on each page change? | **Decided:** accept it. A new role shows after the next login. A demoted admin's 403 shows "You no longer have permission for this action." and calls `GET /auth/me`, as section 5 says (decision 68) |
 
 ### Conflicts and gaps in the docs
 
 | ID | Where | Problem | Suggestion |
 |---|---|---|---|
 | C1 (owner) | FR-EVT-11 against FR-EVT-07 and FR-SRCH-06 | An admin may delete a started event that has no bookings, but list and search return only upcoming events. The UI can never show a started event, so this rule cannot be used from the frontend. | **Decided:** started events are read-only. FR-EVT-11 now forbids deleting them: 409 `EVENT_STARTED` (decision 64, which replaces 63) |
-| C2 | test-plan Step 5 note | It says to remove the `Value error, ` prefix "with its own test", but no such test is named in any table. | Add a backend test, such as `test_validation_error_message_has_no_value_error_prefix`, to the plan |
+| C2 | test-plan Step 5 note | It says to remove the `Value error, ` prefix "with its own test", but no such test is named in any table. | **Done:** `test_validation_error_message_has_no_value_error_prefix` is in the plan (decision 87) |
 | C3 | test-plan Step 5, `tests/test_cors.py` | The CORS tests check only the allow-origin header. Step 6 also needs credentials to be allowed (Q9), or the refresh cookie will not be sent. | Add a CORS credentials test to Step 6, or decide on the dev proxy |
 | C4 | FR-UI-06 and the Step 5 test "Book becomes disabled when the event starts while the page is open" | After an event starts it is no longer upcoming, so the next load removes it. The docs do not say whether the card should stay (disabled) or go at once. | Keep it, disabled, until the next load (as designed). Removing it would shift the page under the user. |
 | C5 | FR-AUTH-04 against api.md "Tokens" | FR-AUTH-04 says login returns a refresh token. api.md says login returns only the access token until Step 6. requirements.md explains this under Authentication, so it is only a wording issue. | None needed. The Step 5 frontend reads only `access_token` and `user` |
