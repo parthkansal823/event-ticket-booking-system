@@ -932,3 +932,9 @@ What each of us got wrong, how it was found and what we changed.
 ## Still open
 
 Nothing in `requirements.md`. Parth accepted all the remaining proposed items on 2026-12-11, and we removed three that repeated others: NFR-SEC-04 (covered by FR-AUTH-06 and the role requirements), FR-SRCH-07 (covered by FR-EVT-18) and NFR-TEST-03 (merged into NFR-TEST-02).
+
+## Frontend decisions
+
+| No. | Decision | Why |
+|---|---|---|
+| F-1 | The frontend works step by step: Claude stops after every RED, every GREEN and every REFACTOR, and waits for Parth's "go". This replaces the root `CLAUDE.md` rule "do not stop between tests" for the frontend only. Written in `frontend/CLAUDE.md`, Workflow | Parth wants to review each frontend step before the next one (2026-12-12) |

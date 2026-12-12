@@ -42,8 +42,13 @@ Extras (sort, the 30-second clock, filters in the URL) come last, only when aske
   lint and type check at the end of each section.
 - A test that passes at once: for auth, session, money and dates, break the code
   in a copy to prove the test can fail, then restore it. Say so in the commit.
-- Keep going without asking while RED and GREEN follow the plan.
-  Stop only for: a design question, docs that disagree, a change that alters
+- Step by step, with Parth's "go" (F-1). This replaces the root CLAUDE.md rule
+  "do not stop between tests" for the frontend:
+  - After every RED (test written, failure shown, committed): stop and wait for "go".
+  - After every GREEN (code written, tests pass, committed): stop and wait for "go".
+  - After a REFACTOR, if there is one: stop and wait for "go".
+  - Never start the next step without Parth's "go".
+- Also stop and ask for: a design question, docs that disagree, a change that alters
   behaviour or docs, or an unexpected failure.
 - At the end of each section, give a short summary: tests, commits, decisions, what is left.
 - Record every test like the backend does: mark it "Done" in the test plan, and write
