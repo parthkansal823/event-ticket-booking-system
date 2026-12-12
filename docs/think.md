@@ -697,6 +697,31 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 - **Other option:** Raise `PydanticCustomError` in each validator. That needs every validator to remember it, while the handler covers them all in one place.
 - **RED:** `'password: Value error, must be at most 72 bytes' == 'password: must be at most 72 bytes'`.
 
+### 90. The first list test saves events straight to the database and checks the whole page
+
+- **Decided by:** Parth chose to check all four page fields. Claude chose the helper.
+- **Choice:** `test_list_returns_only_upcoming_events` saves a past and an upcoming event with a new helper, `save_event(code, starts_at)`, then lists as a user. It checks the codes in `items` and that the rest of the page is exactly `total` 1, `limit` 20, `offset` 0. Commits: `26b10ea` (test: add failing test for listing only upcoming events), `97c053b` (feat: list upcoming events one page at a time).
+- **Why the helper:** The API refuses a start in the past, so a past event can only be saved directly. `token_for_role` always registers the same email, so one test cannot get both an admin token to create events and a user token to list them.
+- **Why all four fields:** `CLAUDE.md` says lists return exactly `items`, `total`, `limit` and `offset`. The first test fixes that shape, so later tests only check what they are about.
+- **GREEN:** `EventPage` schema, `PAGE_LIMIT_DEFAULT = 20` in `limits.py`, and two repository functions: one lists events with `starts_at > now`, one counts them. The service takes `now` once and passes the same value to both, so the list and the total agree. `offset` is fixed at 0 until a test asks for it.
+- **Later (Parth):** when the booking tests need two users, `token_for_role` gets an email parameter in a refactor step.
+
+### 91. Root is kept out of the event list only with its own test
+
+- **Decided by:** Parth, from Claude's recommendation.
+- **Choice:** The list route only needs a logged-in person for now, through `dependencies=[Depends(get_current_user)]`. Root is refused when `test_list_rejects_root` is written and fails, as `require_admin` came with its own test in create event.
+- **Why:** Adding the role check in the first GREEN would be code no failing test asked for.
+- **Style:** The check sits in `dependencies=[...]`, like the create route, instead of an unused `user` parameter.
+
+### 92. Order by start time comes before the index
+
+- **Decided by:** Parth. Claude had planned the index commit first.
+- **Choice:** `test_list_is_ordered_by_start_time` is done before the index. The index then gets its own commit of type `perf:`, with `EXPLAIN` run once with `enable_seqscan = off`, because PostgreSQL reads a small table without the index.
+- **Why:** Before the query has `ORDER BY`, `EXPLAIN` could only show the index used for `starts_at > now`. After it, one `EXPLAIN` shows the index both filtering and giving the order, with no separate sort step.
+- **RED:** `['LATE-01', 'SOON-01', 'NEXT-01'] == ['SOON-01', 'NEXT-01', 'LATE-01']`, in `4c297b3` (test: add failing test for listing events by start time). The events are saved in an order that differs from start order, so the order they were saved in cannot pass the test.
+- **Not yet:** Ties ordered by `id` (`api.md`) wait for `test_sort_orders_ties_by_id`. The GREEN orders by `starts_at` only.
+- **Index name:** `ix_events_starts_at`, from the naming convention `ix_<table>_<first column>` in `DBdesign.md`.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
@@ -729,6 +754,8 @@ What each of us got wrong, how it was found and what we changed.
 | Claude | Wrote `test_root_lists_users` so that Ananya registered before root was made, but expected root first in `id` order. The RED failed with 404, which hid the wrong order | The GREEN run failed on the order, not on the code | The test makes root first, as the seed does. A copy that listed newest first still failed the test |
 | Claude | Left extra or missing blank lines in `app/errors.py` and `app/security.py`, and one line over 100 characters in `tests/test_seed_root.py` | The first `ruff format --check` | Fixed with `ruff format` in a separate chore commit (decision 75) |
 | Claude | Drafted `test_demoted_admin_cannot_create_event_with_same_token` so that the admin's token was first used after the demotion. It passed even on a copy that cached the user per token, because nothing was cached yet. The next copy failed, but with `DetachedInstanceError`, not on the role | Running the test against copies that should fail, and reading why they failed | The token now creates an event before the demotion. The cache copy keeps the user out of the session and fails with `201 == 403`. A failure only counts when its reason is the rule under test |
+| Claude | Planned the index commit before the ordering test, so its `EXPLAIN` would show the index only for the filter and would have to be run again later | Parth | Ordering test first, then one `perf:` commit (decision 92) |
+| Claude | Called the index `ix_events_starts_at_id`, which does not follow the naming convention | Claude checked `DBdesign.md` before writing the migration | `ix_events_starts_at` |
 
 ## Still open
 
