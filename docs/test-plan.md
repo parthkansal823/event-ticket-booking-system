@@ -71,7 +71,8 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_login_ignores_email_case` | 200 | FR-AUTH-02 |
 | `test_login_rejects_wrong_password` | 401 `INVALID_CREDENTIALS` | FR-AUTH-05 |
 | `test_login_unknown_email_gives_same_error_as_wrong_password` | Same status and body | FR-AUTH-05 |
-| `test_access_token_expires_after_15_minutes` | `exp` is 15 minutes after `iat` | NFR-SEC-02 |
+| `test_login_rejects_password_over_72_bytes` | 401 `INVALID_CREDENTIALS`, not 422 or 500 | FR-AUTH-05 |
+| `test_access_token_expires_after_15_minutes` | In the token from login, `exp - iat` is 900 seconds. No waiting | NFR-SEC-02 |
 
 ### Current user: `tests/test_me.py`
 
@@ -80,7 +81,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_me_returns_logged_in_user` | 200 with the user's details | FR-AUTH-10 |
 | `test_me_rejects_missing_token` | 401 `INVALID_TOKEN` | FR-AUTH-06 |
 | `test_me_rejects_token_with_wrong_signature` | 401 `INVALID_TOKEN` | FR-AUTH-06 |
-| `test_me_rejects_expired_token` | 401 `INVALID_TOKEN` | FR-AUTH-06 |
+| `test_me_rejects_expired_token` | 401 `INVALID_TOKEN`, for a token made 16 minutes ago with the `now` argument of `create_access_token`. No waiting | FR-AUTH-06, NFR-SEC-02 |
 | `test_me_rejects_token_of_unknown_user` | 401 `INVALID_TOKEN` | FR-AUTH-06 |
 
 ## Step 2: Root and roles

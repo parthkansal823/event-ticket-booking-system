@@ -50,6 +50,7 @@ Cookie settings: `HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age=86400`, plu
 | POST | `/auth/logout` | public | - | 204, deletes the refresh token and clears the cookie |
 | GET | `/auth/me` | any role | - | 200 user |
 
+- Login checks only the email and password, not the register rules. A wrong password, an unknown email, or a value that register would reject (such as a password over 72 bytes) all get the same 401 `INVALID_CREDENTIALS`. A missing field or a body that is not JSON gets 422, as on every endpoint.
 - Logout returns 204 even if the cookie is missing or expired.
 - A user has one session at a time. Logging in on another device replaces the refresh token, so the first device has to log in again once its access token expires.
 - After logout, an access token that was already issued still works until it expires, at most 15 minutes later. The frontend discards it immediately.

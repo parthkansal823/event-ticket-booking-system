@@ -432,6 +432,30 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Why it is good:** A missing secret is found at once instead of at the first login. A short secret can be guessed by trying many values against a token, because HS256 is only as strong as its key.
 - **Cost:** Every environment needs a 32 character secret, including local development.
 
+### 52. Login does not reuse the register rules
+
+- **Decided by:** Parth
+- **Choice:** The login request has no length rules. Anything wrong with the email or password gets 401 `INVALID_CREDENTIALS`.
+- **Other option:** Reuse the register rules, so a short or very long password gets 422.
+- **Why it is good:** A 422 would tell an attacker something about the password rules, and a user typing a wrong password gets one clear answer.
+- **Cost:** Login does a database lookup even for a value that could never be valid.
+
+### 53. `verify_password` owns the 72 byte rule
+
+- **Decided by:** Parth. Claude found that login gave 500 for a password over 72 bytes.
+- **Choice:** `verify_password` returns `False` for a password over 72 bytes instead of calling bcrypt. Login, and the check made when the email is unknown, both use it.
+- **Other option:** Check the length in each caller.
+- **Why it is good:** bcrypt raises an error for such a password. One function decides what happens, so every path gives the same 401.
+- **Cost:** None.
+
+### 54. Time tests do not wait
+
+- **Decided by:** Parth
+- **Choice:** The expiry test reads `exp - iat` from a real token and expects 900. The expired token test makes a token with a `now` 16 minutes in the past, using an argument of `create_access_token`.
+- **Other option:** Sleep for 15 minutes, or change the clock.
+- **Why it is good:** The tests are fast and give the same result every time.
+- **Cost:** `create_access_token` has a `now` argument that only tests use.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
