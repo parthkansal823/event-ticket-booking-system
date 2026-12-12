@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 
 from sqlalchemy import func, select, update
 
@@ -76,3 +77,15 @@ def event_count() -> int:
     """How many events are saved, read from the database."""
     with SessionLocal() as db:
         return db.scalar(select(func.count()).select_from(Event))
+
+
+def save_event(code: str, starts_at: datetime) -> None:
+    """Save an event straight to the database.
+
+    The API refuses a start in the past, so this is how a test gets an event that has started.
+    """
+    details = event_details(code=code)
+    details |= {"starts_at": starts_at, "price": Decimal(details["price"])}
+    with SessionLocal() as db:
+        db.add(Event(**details))
+        db.commit()

@@ -150,7 +150,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 
 | Test | Expected | Requirement |
 |---|---|---|
-| `test_list_returns_only_upcoming_events` | Past events are left out | FR-EVT-07 |
+| `test_list_returns_only_upcoming_events` | Past events are left out. The page is `total` 1, `limit` 20, `offset` 0 | FR-EVT-07 |
 | `test_list_is_ordered_by_start_time` | Soonest first | FR-EVT-08 |
 | `test_admin_can_list_events` | 200 | FR-EVT-07 |
 | `test_list_rejects_root` | 403 | FR-ROLE-06 |

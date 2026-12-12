@@ -1,0 +1,17 @@
+from datetime import UTC, datetime, timedelta
+
+from tests.helpers import EVENTS_URL, auth_header, save_event, token_for_role
+
+
+def test_list_returns_only_upcoming_events(client):
+    now = datetime.now(UTC)
+    save_event(code="PAST-01", starts_at=now - timedelta(days=1))
+    save_event(code="SOON-01", starts_at=now + timedelta(days=1))
+    token = token_for_role(client, "user")
+
+    response = client.get(EVENTS_URL, headers=auth_header(token))
+
+    assert response.status_code == 200
+    body = response.json()
+    assert [event["code"] for event in body.pop("items")] == ["SOON-01"]
+    assert body == {"total": 1, "limit": 20, "offset": 0}
