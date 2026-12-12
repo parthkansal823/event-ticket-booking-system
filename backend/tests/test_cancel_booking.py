@@ -1,6 +1,13 @@
 import pytest
 
-from tests.helpers import EVENTS_URL, auth_header, save_event, saved_event, token_for_role
+from tests.helpers import (
+    EVENTS_URL,
+    auth_header,
+    root_token,
+    save_event,
+    saved_event,
+    token_for_role,
+)
 
 
 def book(client, token: str, event_id: int, tickets: int = 2) -> int:
@@ -48,4 +55,15 @@ def test_cancel_booking_of_someone_else_is_not_found(client, role):
 
     assert response.status_code == 404, response.json()
     assert response.json()["error"]["code"] == "NOT_FOUND"
+    assert saved_event(event_id).seats_available == 8
+
+
+def test_cancel_rejects_root(client):
+    event_id = save_event(seats_available=10)
+    booking_id = book(client, token_for_role(client, "user"), event_id)
+
+    response = client.post(cancel_url(booking_id), headers=auth_header(root_token(client)))
+
+    assert response.status_code == 403, response.json()
+    assert response.json()["error"]["code"] == "FORBIDDEN"
     assert saved_event(event_id).seats_available == 8
