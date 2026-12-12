@@ -922,6 +922,7 @@ Each test, with its commit and how it was shown to fail:
 Each test, with its commit and how it was shown to fail:
 - `test_reversed_range_message_names_the_query`: RED `'body: price_min must not be after price_max' == 'query: …'` in `6145d2f` (test: add failing test for the location in a whole-query error). GREEN in `03047d0` (feat: label a whole-query error with query, not body): the validation handler labels an error with no field by its location, `loc[0]`, instead of the fixed word `body`. A whole-body error has `loc[0] == "body"`, so it reads as before.
 - `test_search_rejects_price_filter_over_limits` (`price_min`, `price_max`; negative, over the maximum, three decimals): RED in `466348b` (test: add failing test for price filters over the limits), GREEN in `9611118` (feat: apply the event price rules to price filters): all six failed with `200 == 422`. GREEN: one type, `EventPrice`, for an event's price and both price filters, so the rules are written once.
+- `test_search_rejects_text_over_limit` (`name`, `venue`): RED in `a6e0b62` (test: add failing test for search text over the length limit): both failed with `200 == 422`. GREEN: types `SearchName` and `SearchVenue`, with the event limits and `strip_whitespace`, but no minimum length. The constraints now do the trimming, so the blank text validator only turns an empty string into `None`.
 <!-- end of decision 109 -->
 
 ### 110. One list of frontend tests

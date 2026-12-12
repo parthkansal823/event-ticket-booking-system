@@ -230,7 +230,7 @@ Deleting an event that has bookings is tested in step 4.
 | `test_search_accepts_one_end_of_a_range` | Works for each of the four range filters alone | FR-SRCH-04 | Done |
 | `test_search_rejects_reversed_range` | 422, for dates and prices | FR-SRCH-05 | Done |
 | `test_reversed_range_message_names_the_query` | The 422 message is `query: price_min must not be after price_max`, not `body: …` | NFR-UX-03 | Done |
-| `test_search_rejects_text_over_limit` | 422, for a `name` or `venue` over 200 characters after trimming | FR-SRCH-01 | |
+| `test_search_rejects_text_over_limit` | 422, for a `name` or `venue` over 200 characters after trimming | FR-SRCH-01 | Done |
 | `test_search_rejects_price_filter_over_limits` | 422, for `price_min` and `price_max` that are negative, over 99999999.99 or have three decimals | FR-SRCH-01 | Done |
 | `test_search_combines_filters` | Only events matching all filters | FR-SRCH-03 | Done |
 | `test_search_leaves_out_past_events` | Past events are never returned | FR-SRCH-06 | Done |

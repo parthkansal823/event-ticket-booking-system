@@ -128,11 +128,21 @@ class AddSeatsRequest(BaseModel):
     seats: Annotated[int, Field(strict=True, ge=1, le=SEATS_MAX)]
 
 
+# Search text has the length limits of an event's name and venue, counted after trimming.
+# Unlike them it may be empty, which means no filter.
+SearchName = Annotated[
+    str, StringConstraints(strip_whitespace=True, max_length=EVENT_NAME_MAX_LENGTH)
+]
+SearchVenue = Annotated[
+    str, StringConstraints(strip_whitespace=True, max_length=EVENT_VENUE_MAX_LENGTH)
+]
+
+
 class EventSearchQuery(BaseModel):
     """Search filters, read from the query string. Every filter is optional."""
 
-    name: str | None = None
-    venue: str | None = None
+    name: SearchName | None = None
+    venue: SearchVenue | None = None
     category: EventCategory | None = None
     date_from: AwareDatetime | None = None
     date_to: AwareDatetime | None = None
@@ -142,11 +152,12 @@ class EventSearchQuery(BaseModel):
     @field_validator("name", "venue")
     @classmethod
     def blank_is_no_filter(cls, text: str) -> str | None:
-        """Spaces at both ends are removed, and text that is then empty is no filter.
+        """Text that is empty once spaces at both ends are removed is no filter.
 
-        Pydantic runs this only for a value that was sent, never for the default None.
+        The field's constraints have already removed the spaces. Pydantic runs this only
+        for a value that was sent, never for the default None.
         """
-        return text.strip() or None
+        return text or None
 
     @model_validator(mode="after")
     def ranges_not_reversed(self) -> "EventSearchQuery":
