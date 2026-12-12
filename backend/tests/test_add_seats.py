@@ -105,3 +105,12 @@ def test_add_seats_accepts_total_of_100000(client):
     assert response.status_code == 200
     assert response.json()["seats_available"] == 100000
     assert saved_event(event_id).seats_available == 100000
+
+
+def test_add_seats_to_unknown_event(client):
+    token = token_for_role(client, "admin")
+
+    response = client.post(add_seats_url(999), json={"seats": 30}, headers=auth_header(token))
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "NOT_FOUND"
