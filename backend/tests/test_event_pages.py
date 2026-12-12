@@ -79,3 +79,13 @@ def test_limit_of_100_is_accepted(client, url):
     page = get_page(client, url, limit=100)
 
     assert page["limit"] == 100
+
+
+@pytest.mark.parametrize("limit", ["0", "-1", "101", "2.5", "abc", ""])
+def test_page_rejects_invalid_limit(client, url, limit):
+    token = token_for_role(client, "user")
+
+    response = client.get(url, params={"limit": limit}, headers=auth_header(token))
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
