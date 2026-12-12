@@ -469,7 +469,7 @@ Added by think.md F-49, for large numbers in messages.
 | Returns the parsed body | Setup | Done |
 | Returns nothing for 204 | Setup | Done |
 | Throws ApiError with status, code and message from the error body | NFR-UX-03 | Done |
-| Sends the method and a JSON body with Content-Type: application/json, and keeps Authorization (the test books with a token: POST /events/7/book with { tickets: 2 }, sent as a number) | Setup, FR-AUTH-06, FR-BOOK-01 | |
+| Sends the method and a JSON body with Content-Type: application/json, and keeps Authorization (the test books with a token: POST /events/7/book with { tickets: 2 }, sent as a number) | Setup, FR-AUTH-06, FR-BOOK-01 | Done |
 | A network failure throws NETWORK_ERROR | NFR-UX-03 | |
 | An error body not in the error format throws UNKNOWN_ERROR and keeps the status (502 with JSON of another shape, and 502 with text that is not JSON) | NFR-UX-03 | |
 | Never writes the token or request body to the console | NFR-SEC-07 | |

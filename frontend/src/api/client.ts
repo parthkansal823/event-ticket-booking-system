@@ -3,8 +3,14 @@ import { ApiError } from './errors'
 
 type QueryValue = string | number | null | undefined
 
+// The methods the API uses (api.md). Leaving it out sends GET.
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+
 export interface RequestOptions {
+  method?: Method
   query?: Record<string, QueryValue>
+  // Sent as JSON, so numbers stay numbers, such as { tickets: 2 }.
+  body?: unknown
 }
 
 // The API rejects an empty limit or offset, and an empty filter means "no filter", so empty values
@@ -27,7 +33,14 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
   if (!baseUrl) throw new Error('VITE_API_BASE_URL is not set. Copy .env.example to .env.')
   const token = getToken()
   const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {}
-  const response = await fetch(`${baseUrl}${path}${queryString(options.query)}`, { headers })
+  // Content-Type describes the body, so it is sent only with one: a GET or DELETE has nothing
+  // to describe. It is added next to Authorization, never in place of it.
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+  const response = await fetch(`${baseUrl}${path}${queryString(options.query)}`, {
+    method: options.method,
+    headers,
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+  })
   // 204 has no body, so there is nothing to parse (logout, delete).
   if (response.status === 204) return undefined as T
   const body = await response.json()
