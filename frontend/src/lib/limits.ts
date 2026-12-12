@@ -2,7 +2,7 @@
 // Change them together. The backend may keep a database size instead of the API limit, such as
 // EMAIL_MAX_LENGTH = 255 (the column) where api.md allows 254 for an email.
 export const NAME_MAX = 100
-export const EMAIL_MAX = 254
+export const EMAIL_MAX_BYTES = 254
 export const PASSWORD_MIN = 8
 export const PASSWORD_MAX_BYTES = 72
 export const EVENT_CODE_MAX = 50
