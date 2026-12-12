@@ -164,7 +164,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
 | `test_admin_updates_event` | 200 with the new details, which the list also shows | FR-EVT-09 | Done |
-| `test_update_event_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 | |
+| `test_update_event_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 | Done |
 | `test_update_event_rejects_missing_token` | 401 | FR-AUTH-06 | |
 | `test_update_event_rejects_code_of_another_event` | 409 `EVENT_CODE_TAKEN` | FR-EVT-02 | |
 | `test_update_event_can_keep_its_own_code` | 200 | FR-EVT-02 | |

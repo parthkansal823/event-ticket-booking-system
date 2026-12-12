@@ -781,6 +781,16 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 - **Choice:** A handler for Starlette's `HTTPException` returns 404 `NOT_FOUND` and 405 `METHOD_NOT_ALLOWED` in the standard format. Two tests, in a new section after the update event tests. `api.md` lists `METHOD_NOT_ALLOWED`, and the frontend shows the general message for it.
 - **Why:** Every error from the API has one format, so the frontend can always read `error.code`. It also means a 404 test must check `NOT_FOUND`, not only the status, or a mistyped route would pass it.
 
+### 100. The update event tests, one by one
+
+- **Decided by:** Parth agreed the order and that access, validation and error tests run without stopping.
+- **Helpers:** `save_event` now returns the event's id and starts in 30 days by default, so a test without an admin token still has an event to change. `saved_event(id)` reads an event from the database, so a refused request can be shown to have left it alone. `update_details()` in the test file is the create request without seats, with a new name.
+- **Docs in the same commit:** from here, each test's commit also marks it Done in the test plan and adds its line below.
+
+Each test, with its commit and how it was shown to fail:
+- `test_update_event_rejects_other_roles` (user, root): passed at once. On a copy of the route without `require_admin`, both cases failed with `200 == 403`.
+<!-- end of decision 100 -->
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.

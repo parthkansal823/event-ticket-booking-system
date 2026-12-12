@@ -1,6 +1,22 @@
 from datetime import UTC, datetime, timedelta
 
-from tests.helpers import EVENTS_URL, auth_header, event_details, token_for_role
+import pytest
+
+from tests.helpers import (
+    EVENTS_URL,
+    auth_header,
+    event_details,
+    save_event,
+    saved_event,
+    token_for_role,
+)
+
+
+def update_details(**changes) -> dict:
+    """A valid update request: the create request without seats. Pass a field to change it."""
+    details = event_details(**({"name": "Rock Night Live"} | changes))
+    del details["seats_available"]
+    return details
 
 
 def test_admin_updates_event(client):
@@ -24,3 +40,17 @@ def test_admin_updates_event(client):
     assert response.json() == changes | {"id": event_id, "seats_available": 120}
     listed = client.get(EVENTS_URL, headers=auth_header(token)).json()["items"]
     assert listed == [response.json()]
+
+
+@pytest.mark.parametrize("role", ["user", "root"])
+def test_update_event_rejects_other_roles(client, role):
+    event_id = save_event()
+    token = token_for_role(client, role)
+
+    response = client.put(
+        f"{EVENTS_URL}/{event_id}", json=update_details(), headers=auth_header(token)
+    )
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "FORBIDDEN"
+    assert saved_event(event_id).name == "Rock Night"

@@ -79,13 +79,24 @@ def event_count() -> int:
         return db.scalar(select(func.count()).select_from(Event))
 
 
-def save_event(code: str, starts_at: datetime) -> None:
-    """Save an event straight to the database.
+def save_event(code: str = "ROCK-01", starts_at: datetime | None = None) -> int:
+    """Save an event straight to the database and return its id. It starts in 30 days unless
+    starts_at is given.
 
     The API refuses a start in the past, so this is how a test gets an event that has started.
+    It also lets a test that has no admin token have an event.
     """
     details = event_details(code=code)
-    details |= {"starts_at": starts_at, "price": Decimal(details["price"])}
+    details["price"] = Decimal(details["price"])
+    details["starts_at"] = starts_at or datetime.fromisoformat(details["starts_at"])
+    event = Event(**details)
     with SessionLocal() as db:
-        db.add(Event(**details))
+        db.add(event)
         db.commit()
+        return event.id
+
+
+def saved_event(event_id: int) -> Event:
+    """Read an event from the database, to check what a request saved or left alone."""
+    with SessionLocal() as db:
+        return db.get(Event, event_id)
