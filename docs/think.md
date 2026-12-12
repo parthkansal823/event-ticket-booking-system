@@ -1016,6 +1016,12 @@ Each test, with its commit and how it was shown to fail:
 - **4. Alembic loads `.env`:** `migrations/env.py` calls `load_dotenv(override=False)`, so `uv run alembic upgrade head` works without `--env-file`. `override=False` keeps a `DATABASE_URL` that is already set, so the tests still migrate `tickets_test`. Added to CLAUDE.md's commands.
 - **Not suggested:** an Idempotency-Key against double bookings. The disabled submit button (NFR-UX-05) covers double clicks, and retries are out of scope.
 
+### 116. The lock reads the row fresh
+
+- **Found by Claude, agreed by Parth:** `db.get(Event, id, with_for_update=True)` always sends `SELECT ... FOR UPDATE` (SQLAlchemy skips its identity map when `with_for_update` is given; checked in `Session._get_impl`). But if the event is already in the session, the new row does not overwrite the object's old values without `populate_existing=True`. The code would hold the lock and still read the old `seats_available`, and a change made meanwhile by another request would be lost.
+- **Why it matters:** not a bug today, because each request has a new session and no flow loads the event before locking it. Cancel is where it could start: it finds the booking first, and touching `booking.event` before the lock would load the event early. DBdesign's "re-read the booking" step needs the same fresh read.
+- **Change:** `get_event_for_update` passes `populate_existing=True`. Test: `test_lock_reads_fresh_seats_when_event_already_loaded`, which loads the event, changes it from another connection, then locks it. The simultaneous-request tests cannot catch this, because each request there has its own session.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.

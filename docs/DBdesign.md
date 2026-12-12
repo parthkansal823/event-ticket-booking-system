@@ -180,7 +180,7 @@ An event with any booking cannot be deleted, even if all its bookings are cancel
 
 ## Transactions
 
-Two people may try to book the last seat at the same moment. To prevent overselling, every operation that changes an existing event or its bookings (book, cancel, add seats, update, delete) runs in one transaction and locks the event row first, using `SELECT ... FOR UPDATE`. The second request waits, then sees the updated seat count.
+Two people may try to book the last seat at the same moment. To prevent overselling, every operation that changes an existing event or its bookings (book, cancel, add seats, update, delete) runs in one transaction and locks the event row first, using `SELECT ... FOR UPDATE`. The second request waits, then sees the updated seat count. The lock always reads the row fresh (`populate_existing`), even if the event was already loaded in the same session, so the code never works from an old seat count (decision 116).
 
 **Book**
 
