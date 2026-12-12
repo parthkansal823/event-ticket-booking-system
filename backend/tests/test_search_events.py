@@ -111,3 +111,14 @@ def test_search_rejects_date_without_time_zone(client, field):
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_search_accepts_date_to_with_milliseconds(client):
+    day = (datetime.now(UTC) + timedelta(days=10)).date()
+    last_second = datetime(day.year, day.month, day.day, 23, 59, 59, tzinfo=UTC)
+    save_event(code="LAST-01", starts_at=last_second)
+    save_event(code="NEXT-01", starts_at=last_second + timedelta(seconds=1))
+
+    page = search(client, date_to=f"{day.isoformat()}T23:59:59.999Z")
+
+    assert codes(page) == ["LAST-01"]

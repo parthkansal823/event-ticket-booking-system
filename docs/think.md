@@ -883,6 +883,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_search_rejects_unknown_category` (`festival`, `Concert`): passed at once, because search uses `EventCategory`. On a copy where `category` was any text, both failed with `200 == 422`.
 - `test_search_by_date_range_includes_both_ends`: RED `['EARLY-01', …, 'LATE-01'] == ['FROM-01', 'TO-01']` in `01491ed` (test: add failing test for searching events by date range), GREEN in `965ae05` (feat: search upcoming events by date range). Events one second outside each end show the ends are exact. GREEN: `date_from` and `date_to` as `AwareDatetime`, and `>=` and `<=` on `starts_at`.
 - `test_search_rejects_date_without_time_zone` (`date_from`, `date_to`): passed at once, because both are `AwareDatetime`. On a copy where they were plain `datetime`, both failed with `200 == 422`: PostgreSQL would have read the time in the session's time zone.
+- `test_search_accepts_date_to_with_milliseconds`: passed at once. On a copy that accepted only whole seconds in `date_to`, it failed with the 422 `date_to: must be whole seconds`. An event one second after the end is left out, so the end is still exact.
 <!-- end of decision 106 -->
 
 ### 107. The frontend is built in parallel, on its own branch

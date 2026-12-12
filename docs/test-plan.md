@@ -225,7 +225,7 @@ Deleting an event that has bookings is tested in step 4.
 | `test_search_rejects_unknown_category` | 422 | FR-EVT-05 | Done |
 | `test_search_by_date_range_includes_both_ends` | Events exactly at each end are returned | FR-SRCH-01, FR-SRCH-04 | Done |
 | `test_search_rejects_date_without_time_zone` | 422, for `date_from` and `date_to` | NFR-DATA-05 | Done |
-| `test_search_accepts_date_to_with_milliseconds` | `date_to` ending in `23:59:59.999Z` gets 200, and an event at `23:59:59Z` that day is returned | FR-SRCH-04, NFR-DATA-05 | |
+| `test_search_accepts_date_to_with_milliseconds` | `date_to` ending in `23:59:59.999Z` gets 200, and an event at `23:59:59Z` that day is returned | FR-SRCH-04, NFR-DATA-05 | Done |
 | `test_search_by_price_range_includes_both_ends` | Events exactly at each end are returned | FR-SRCH-01, FR-SRCH-04 | |
 | `test_search_accepts_one_end_of_a_range` | Works for each of the four range filters alone | FR-SRCH-04 | |
 | `test_search_rejects_reversed_range` | 422, for dates and prices | FR-SRCH-05 | |
