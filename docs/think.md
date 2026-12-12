@@ -912,6 +912,16 @@ Each test, with its commit and how it was shown to fail:
 - **Which choices Claude asks about:** only those about layers, the API, the docs, data or security. Claude makes smaller choices itself, such as a helper's shape or which validator to use, and lists them in the section summary. `CLAUDE.md` says so.
 - **Why:** Claude had made a layer choice (the repository taking an API schema) without asking, while asking about small things would slow every section down.
 
+### 109. Two fixes after the search section
+
+- **Decided by:** Parth, from two questions in the search summary.
+- **Where a whole-request error is:** an error that belongs to no single field, such as a reversed range, was labelled `body:` even when it came from the query string. The handler now uses the error's own location (`query` or `body`) in that case. Errors in a body read the same as before. Test: `test_reversed_range_message_names_the_query`.
+- **Price filters:** `price_min` and `price_max` take the event price rules: 0 to 99999999.99, at most two decimals. `frontend-design.md` Q15 already expects this. One parametrized test: `test_search_rejects_price_filter_over_limits`.
+- **Open:** Q15 also gives `name` and `venue` a 200 character limit. Parth asked only about prices, so Claude asks before adding it.
+
+Each test, with its commit and how it was shown to fail:
+<!-- end of decision 109 -->
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
