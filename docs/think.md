@@ -959,6 +959,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_page_without_events_is_empty`: passed at once. On a copy that raised `NotFound` when nothing was upcoming, it failed with the 404 body.
 - `test_missing_token_is_rejected_before_parameters_are_checked`: passed at once, because `require_member` is a route dependency, and FastAPI runs dependencies before it raises the query errors it collected. On a copy that checked the token in the route body instead, after the query was checked, it failed with `422 == 401`.
 - `test_search_total_counts_only_matching_events`: passed at once, because the count and the items use the same `search_conditions`. On a copy whose count used only the time condition, it failed with `6 == 3`. A helper, `save_in_turn`, saves matching and other events one after another by start time.
+- `test_search_second_page_keeps_filters`: passed at once. On a copy whose items query used only the time condition, page two held Jazz events: `'JAZZ-11' != 'ROCK-21'`-style failure at index 0.
 <!-- end of decision 111 -->
 
 ## Mistakes and corrections

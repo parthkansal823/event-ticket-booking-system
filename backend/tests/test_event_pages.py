@@ -196,3 +196,12 @@ def test_search_total_counts_only_matching_events(client):
     page = get_page(client, SEARCH_URL, name="rock")
 
     assert page["total"] == 3
+
+
+def test_search_second_page_keeps_filters(client):
+    rock = save_in_turn(ROCK, JAZZ, count=25)
+
+    page = get_page(client, SEARCH_URL, name="rock", offset=20)
+
+    assert codes(page) == rock[20:]
+    assert page["total"] == 25
