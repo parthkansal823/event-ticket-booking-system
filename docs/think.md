@@ -1134,6 +1134,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_cancel_booking_of_someone_else_is_not_found` (user and admin): passed at once, because the booking is found by ID and user ID together. On a copy that found it by ID only, both cases failed with `200 == 404`: another user and an admin could cancel it. The test also checks the seats stay taken (8 of 10).
 - `test_cancel_rejects_root`: passed at once, through `require_member`. On a copy whose cancel route took any role it failed with `404 == 403`: root reached the service and was told the booking does not exist, instead of being refused for its role.
 - `test_cancel_rejects_missing_token`: passed at once. A user with a booking exists first, so the copy fails for the right reason. On a copy whose route took the first user without a token it failed with `200 == 401`.
+- `test_cancel_rejects_started_event`: RED in `8d44fc2` (test: add failing test for cancelling a booking of a started event): `200 == 409`. GREEN: after the lock and re-read, a started event gives `EVENT_STARTED`. The booking is saved straight to the database by a helper, `started_event_with_booking`, because the API cannot book a started event.
 <!-- end of decision 121 -->
 
 ## Mistakes and corrections

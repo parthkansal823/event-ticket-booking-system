@@ -357,7 +357,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | `test_cancel_booking_of_someone_else_is_not_found` | 404 `NOT_FOUND`, for another user and for an admin, the same as an unknown booking | FR-CANC-02 | Done |
 | `test_cancel_rejects_root` | 403 | FR-ROLE-06 | Done |
 | `test_cancel_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
-| `test_cancel_rejects_started_event` | 409 `EVENT_STARTED` | FR-CANC-03 | |
+| `test_cancel_rejects_started_event` | 409 `EVENT_STARTED` | FR-CANC-03 | Done |
 | `test_cancel_twice_is_rejected` | 409 `ALREADY_CANCELLED` | FR-CANC-04 | |
 | `test_cancel_twice_returns_seats_once` | Seats do not go up again | FR-CANC-04 | |
 | `test_cancel_someone_elses_cancelled_booking_gives_404` | 404, not 409 `ALREADY_CANCELLED` (error order in api.md) | FR-CANC-02 | |
