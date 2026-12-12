@@ -248,3 +248,15 @@ def test_create_event_rejects_text_over_limit(client, field, length):
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
     assert event_count() == 0
+
+
+def test_create_event_rejects_price_over_maximum(client):
+    token = token_for_role(client, "admin")
+
+    response = client.post(
+        EVENTS_URL, json=event_details(price="100000000.00"), headers=auth_header(token)
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert event_count() == 0
