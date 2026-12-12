@@ -67,3 +67,14 @@ def test_cancel_rejects_root(client):
     assert response.status_code == 403, response.json()
     assert response.json()["error"]["code"] == "FORBIDDEN"
     assert saved_event(event_id).seats_available == 8
+
+
+def test_cancel_rejects_missing_token(client):
+    event_id = save_event(seats_available=10)
+    booking_id = book(client, token_for_role(client, "user"), event_id)
+
+    response = client.post(cancel_url(booking_id))
+
+    assert response.status_code == 401, response.json()
+    assert response.json()["error"]["code"] == "INVALID_TOKEN"
+    assert saved_event(event_id).seats_available == 8

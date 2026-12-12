@@ -1133,6 +1133,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_cancel_returns_seats`: RED in `ed1aa61` (test: add failing test for cancelling returning the seats), GREEN in `395a503` (feat: return the tickets of a cancelled booking to the seats): `7 == 10`. GREEN: the locked event gets the booking's tickets back. The test checks the booking took the seats first (10 to 7).
 - `test_cancel_booking_of_someone_else_is_not_found` (user and admin): passed at once, because the booking is found by ID and user ID together. On a copy that found it by ID only, both cases failed with `200 == 404`: another user and an admin could cancel it. The test also checks the seats stay taken (8 of 10).
 - `test_cancel_rejects_root`: passed at once, through `require_member`. On a copy whose cancel route took any role it failed with `404 == 403`: root reached the service and was told the booking does not exist, instead of being refused for its role.
+- `test_cancel_rejects_missing_token`: passed at once. A user with a booking exists first, so the copy fails for the right reason. On a copy whose route took the first user without a token it failed with `200 == 401`.
 <!-- end of decision 121 -->
 
 ## Mistakes and corrections
