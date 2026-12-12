@@ -528,6 +528,48 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Cost:** One more check, inside the same row lock as the other delete checks. The test `test_admin_deletes_started_event_without_bookings` is replaced by `test_delete_event_rejects_started_event`.
 - **Later:** An admin view of past events is a possible future improvement.
 
+### 65. The started check runs every 30 seconds
+
+- **Decided by:** Parth, from the audit's comparison. This settles the live timer left open in decision 57.
+- **Choice:** `useNow(30_000)`: the page checks the time every 30 seconds, and disables Book (and Confirm in an open booking dialog) for an event that has started.
+- **Other options:** A timer that wakes at the soonest start. It is exact to about a second, but it needs scheduling, re-scheduling and splitting of waits over 24.8 days. Or no live update at all, which breaks FR-UI-06.
+- **Why it is good:** It meets FR-UI-06 with one `setInterval`, and a test only needs `advanceTimersByTime(30_000)`. For the few seconds it can be late, the server's 409 `EVENT_STARTED` gives a clear message.
+
+### 66. Rupees use Indian grouping
+
+- **Decided by:** Parth (Q16).
+- **Choice:** Prices use Indian grouping, as `en-IN` does: ₹99,99,99,999.99. `money.ts` formats the decimal string by hand, so it never goes through `Number` (decision 62).
+
+### 67. Tailwind v4
+
+- **Decided by:** Parth (Q17).
+- **Choice:** Tailwind v4, the current version. Its theme is set in CSS with `@theme`, and it has no `tailwind.config.ts`. Its colours are OKLCH, so the contrast ratios in the design must be checked again when the theme is built. Added to `CLAUDE.md`.
+
+### 68. A role change shows on screen after the next login
+
+- **Decided by:** Parth (Q18).
+- **Choice:** The screen does not ask for the role again. A user who is made admin sees the admin controls after they log in again. An admin who is made a user gets 403 from the API on the next admin action, and the screen shows "You no longer have permission for this action."
+- **Other option:** Call `/auth/me` on every page change. More requests for a rare event.
+- **Safe because:** The API reads the role from the database on every request (decision 11), so the old role is never trusted.
+
+### 69. Every error order has a test
+
+- **Decided by:** Parth. Claude found that `api.md` lists the error order but no test checked it.
+- **Choice:** Six tests, one per order, in Steps 3 and 4: update, add seats, book, two for cancel, and delete. Each sends a request that breaks two rules and checks that the first one in `api.md` wins.
+- **General order:** Parth added two tests on `POST /events` in Step 3: no token with a bad body gives 401, and a user with a bad body gives 403. Both check that 422 does not come first. The 404 part of the order is not tested yet.
+
+### 70. Seeding root follows the register rules and never promotes
+
+- **Decided by:** Parth, from Claude's questions.
+- **Choice:**
+  - The seed script checks `ROOT_NAME`, `ROOT_EMAIL` and `ROOT_PASSWORD` with the register rules, and stops with a clear error if one is wrong or missing.
+  - The email is saved in lowercase, the same way register saves it.
+  - If root already exists, the script changes nothing.
+  - If `ROOT_EMAIL` already belongs to a user or admin, the script stops with an error and changes nothing.
+- **Why it never promotes:** Anyone can register. If the script turned an existing account into root, someone could register the root email first, wait for the seed, and become root.
+- **Reuse:** Parth asked to reuse `normalize_email` and `hash_password`. They do not exist yet: register lowercases and hashes inline. So a refactor moves them into functions first, and then the seed uses them.
+- **`.env.example`:** has the three names with empty values. The real values are only in `backend/.env`.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
@@ -555,6 +597,7 @@ What each of us got wrong, how it was found and what we changed.
 | Claude | Called catching `jwt.InvalidTokenError` a refactor. It changes behaviour: some tokens go from 500 to 401, and a token without `exp` was even accepted with 200 | Parth | Treated as a new rule: one parametrized test first (decision 56) |
 | Parth | Decision 45 let an admin delete a started event, but the UI shows only upcoming events, so the UI could never do it | The frontend design agent (C1) | Started events are read-only (decision 64) |
 | Claude | Made started events read-only (decision 64) but left two `api.md` lines that still said a started event can be deleted | The frontend audit agent | Removed one line and fixed the other. Searched every doc for the old rule |
+| Parth | Asked to reuse `normalize_email` and `hash_password`, which do not exist yet | Claude searched the code | A refactor adds them before the seed's GREEN (decision 70) |
 
 ## Still open
 

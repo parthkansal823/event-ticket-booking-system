@@ -93,6 +93,9 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_seed_creates_root_from_environment` | One root with the given name and email, who can log in | FR-ROLE-02 |
 | `test_seed_twice_changes_nothing` | Still one root, with the same password | FR-ROLE-02 |
 | `test_seed_fails_when_a_setting_is_missing` | Clear error, and no root is created | FR-ROLE-02 |
+| `test_seed_rejects_invalid_settings` | Clear error, and no root is created, for each register rule: blank name, name over 100 characters, invalid email, password under 8 characters, password over 72 bytes | FR-ROLE-02 |
+| `test_seed_saves_email_in_lowercase` | `Root@Example.com` is stored as `root@example.com`, and root can log in | FR-ROLE-02 |
+| `test_seed_fails_when_email_belongs_to_a_user` | Clear error. The user stays a user and no root is created | FR-ROLE-02 |
 | `test_database_rejects_second_root` | Unique index error | FR-ROLE-02 |
 
 ### User management: `tests/test_root_users.py`
@@ -119,6 +122,8 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_admin_creates_event` | 201 with every field | FR-EVT-01 |
 | `test_create_event_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 |
 | `test_create_event_rejects_missing_token` | 401 | FR-AUTH-06 |
+| `test_create_event_without_token_and_with_bad_body_gives_401` | 401, not 422 (general error order in api.md) | FR-AUTH-06 |
+| `test_create_event_as_user_with_bad_body_gives_403` | 403, not 422 (general error order in api.md) | FR-ROLE-01 |
 | `test_demoted_admin_cannot_create_event_with_same_token` | 403 on the next request | FR-ROLE-05 |
 | `test_create_event_rejects_duplicate_code` | 409 `EVENT_CODE_TAKEN` | FR-EVT-02 |
 | `test_create_event_rejects_duplicate_code_in_different_case` | 409 `EVENT_CODE_TAKEN` | FR-EVT-03 |
@@ -160,6 +165,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_update_event_does_not_change_seats` | Seats stay the same even if sent in the body | FR-EVT-10 |
 | `test_update_event_rejects_past_start` | 422 | FR-EVT-06 |
 | `test_update_event_rejects_started_event` | 409 `EVENT_STARTED` | FR-EVT-20 |
+| `test_update_started_event_checks_start_before_code` | 409 `EVENT_STARTED` for a started event whose new code is taken (error order in api.md) | FR-EVT-20 |
 | `test_update_event_rejects_values_over_limits` | 422, for the same values as when adding | FR-EVT-23 |
 | `test_update_unknown_event` | 404 | FR-EVT-09 |
 
@@ -185,6 +191,7 @@ Deleting an event that has bookings is tested in step 4.
 | `test_add_seats_rejects_invalid_number` | 422, for `0`, `-1`, `2.5`, `"5"`, `100001` and missing | FR-EVT-14 |
 | `test_add_seats_rejects_started_event` | 409 `EVENT_STARTED` | FR-EVT-21 |
 | `test_add_seats_rejects_total_over_100000` | 409 `SEATS_LIMIT_EXCEEDED`, and the seats do not change | FR-EVT-22 |
+| `test_add_seats_to_started_event_checks_start_before_limit` | 409 `EVENT_STARTED` for a started event when the total would be over 100000 (error order in api.md) | FR-EVT-21 |
 | `test_add_seats_accepts_total_of_100000` | 200 with 100000 seats | FR-EVT-22 |
 | `test_add_seats_to_unknown_event` | 404 | FR-EVT-13 |
 
@@ -267,6 +274,7 @@ These run for both the list and search, except the last one.
 | `test_booking_rejects_more_tickets_than_seats` | 409 `NOT_ENOUGH_SEATS` | FR-BOOK-03 |
 | `test_booking_too_many_tickets_does_not_change_seats` | Seats stay the same | FR-BOOK-03 |
 | `test_booking_rejects_started_event` | 409 `EVENT_STARTED` | FR-BOOK-04 |
+| `test_booking_started_event_checks_start_before_seats` | 409 `EVENT_STARTED` for a started event when there are not enough seats (error order in api.md) | FR-BOOK-04 |
 | `test_booking_unknown_event` | 404 | FR-BOOK-01 |
 | `test_total_price_is_price_times_tickets` | 3 × `99.99` = `"299.97"` | FR-BOOK-06, NFR-DATA-04 |
 | `test_price_change_does_not_affect_existing_booking` | The total stays the same | FR-BOOK-06 |
@@ -311,6 +319,8 @@ These run for both the list and search, except the last one.
 | `test_cancel_rejects_started_event` | 409 `EVENT_STARTED` | FR-CANC-03 |
 | `test_cancel_twice_is_rejected` | 409 `ALREADY_CANCELLED` | FR-CANC-04 |
 | `test_cancel_twice_returns_seats_once` | Seats do not go up again | FR-CANC-04 |
+| `test_cancel_someone_elses_cancelled_booking_gives_403` | 403, not 409 `ALREADY_CANCELLED` (error order in api.md) | FR-CANC-02 |
+| `test_cancel_cancelled_booking_of_started_event_gives_already_cancelled` | 409 `ALREADY_CANCELLED`, not `EVENT_STARTED` (error order in api.md) | FR-CANC-04 |
 | `test_cancel_unknown_booking` | 404 | FR-CANC-01 |
 
 ### Delete an event with bookings: added to `tests/test_delete_event.py`
@@ -319,6 +329,7 @@ These run for both the list and search, except the last one.
 |---|---|---|
 | `test_delete_event_with_confirmed_booking_is_rejected` | 409 `EVENT_HAS_BOOKINGS` | FR-EVT-12 |
 | `test_delete_event_with_only_cancelled_booking_is_rejected` | 409 `EVENT_HAS_BOOKINGS` | FR-EVT-12 |
+| `test_delete_started_event_with_bookings_checks_start_first` | 409 `EVENT_STARTED`, not `EVENT_HAS_BOOKINGS` (error order in api.md) | FR-EVT-11 |
 
 ### Database rules: `tests/test_database_rules.py`
 
