@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { formatMoney, multiplyMoney } from './money'
+import { compareMoney, formatMoney, multiplyMoney } from './money'
 
 test.each([
   ['99.99', '₹99.99'],
@@ -16,4 +16,14 @@ test.each([
   ['99999999.99', 100000, '9999999999000.00'],
 ])('multiplyMoney gives %s × %i = %s exactly', (price, tickets, total) => {
   expect(multiplyMoney(price, tickets)).toBe(total)
+})
+
+test.each([
+  ['9.00', '10.00', -1],
+  ['10.00', '10.00', 0],
+  ['100', '99.99', 1],
+  ['10.5', '10.49', 1],
+  ['10.5', '10.50', 0],
+])('compareMoney compares %s with %s as cents: %i', (a, b, order) => {
+  expect(compareMoney(a, b)).toBe(order)
 })
