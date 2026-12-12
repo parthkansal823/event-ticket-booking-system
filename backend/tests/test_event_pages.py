@@ -1,34 +1,17 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from sqlalchemy import update
 
-from app.database import SessionLocal
-from app.models import Event
-from tests.helpers import EVENTS_URL, auth_header, save_event, token_for_role
-
-SEARCH_URL = f"{EVENTS_URL}/search"
-
-
-@pytest.fixture(params=[EVENTS_URL, SEARCH_URL], ids=["list", "search"])
-def url(request) -> str:
-    """Every page rule holds for the list and for search."""
-    return request.param
-
-
-def get_pages(client, url, *params: dict) -> list[dict]:
-    """Get one page for each set of params, as one user. Checks each request worked."""
-    token = token_for_role(client, "user")
-    pages = []
-    for page_params in params:
-        response = client.get(url, params=page_params, headers=auth_header(token))
-        assert response.status_code == 200, response.json()
-        pages.append(response.json())
-    return pages
-
-
-def get_page(client, url, **params) -> dict:
-    return get_pages(client, url, params)[0]
+from tests.helpers import (
+    SEARCH_URL,
+    auth_header,
+    codes,
+    get_page,
+    get_pages,
+    save_event,
+    store_even_ids_last,
+    token_for_role,
+)
 
 
 def save_events(count: int) -> list[str]:
@@ -38,10 +21,6 @@ def save_events(count: int) -> list[str]:
     for hours, code in enumerate(codes):
         save_event(code=code, starts_at=start + timedelta(hours=hours))
     return codes
-
-
-def codes(page: dict) -> list[str]:
-    return [event["code"] for event in page["items"]]
 
 
 def test_page_has_exactly_the_agreed_keys(client, url):
@@ -134,11 +113,7 @@ def test_pages_show_each_event_once(client, url):
     saved = [f"EV-{number:02}" for number in range(1, 26)]
     for code in saved:
         save_event(code=code, starts_at=starts_at)
-    # PostgreSQL writes an updated row as a new row at the end of the table. So the even IDs
-    # are now stored after the odd ones, and the test cannot pass just by storage order.
-    with SessionLocal() as db:
-        db.execute(update(Event).where(Event.id % 2 == 0).values(name=Event.name))
-        db.commit()
+    store_even_ids_last()
 
     pages = get_pages(client, url, *({"limit": 10, "offset": offset} for offset in (0, 10, 20)))
 

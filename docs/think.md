@@ -962,6 +962,13 @@ Each test, with its commit and how it was shown to fail:
 - `test_search_second_page_keeps_filters`: passed at once. On a copy whose items query used only the time condition, page two started at the 21st event of either kind: `'ROCK-11' != 'ROCK-21'` at index 0, with Jazz events in the page.
 - `test_search_pages_work_with_combined_filters`: passed at once. Each round has a match and three events that miss one filter each (name, category, price by one paisa). On a copy whose items query kept only the time and name conditions, it failed with `'SPORT-01' != 'ROCK-02'` at index 1.
 
+### 112. Sort section
+
+- **Shared test helpers:** `get_pages`, `get_page`, `codes`, `SEARCH_URL` and `store_even_ids_last` moved to `tests/helpers.py`, and the `url` fixture (list and search) to `conftest.py`, because the sort tests need them too.
+
+Each test, with its commit and how it was shown to fail:
+<!-- end of decision 112 -->
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.

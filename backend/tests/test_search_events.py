@@ -2,9 +2,15 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from tests.helpers import EVENTS_URL, auth_header, login, save_event, token_for_role
-
-SEARCH_URL = f"{EVENTS_URL}/search"
+from tests.helpers import (
+    EVENTS_URL,
+    SEARCH_URL,
+    auth_header,
+    codes,
+    login,
+    save_event,
+    token_for_role,
+)
 
 
 def search(client, **filters) -> dict:
@@ -13,10 +19,6 @@ def search(client, **filters) -> dict:
     response = client.get(SEARCH_URL, params=filters, headers=auth_header(token))
     assert response.status_code == 200, response.json()
     return response.json()
-
-
-def codes(page: dict) -> list[str]:
-    return [event["code"] for event in page["items"]]
 
 
 def test_search_by_part_of_name(client):

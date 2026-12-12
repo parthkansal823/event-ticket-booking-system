@@ -75,3 +75,9 @@ def database_in_kolkata(api, monkeypatch):
     monkeypatch.setitem(api.dependency_overrides, get_db, get_db_in_kolkata)
     yield
     engine.dispose()
+
+
+@pytest.fixture(params=["/api/events", "/api/events/search"], ids=["list", "search"])
+def url(request) -> str:
+    """For rules that hold for the event list and for search: the test runs once for each."""
+    return request.param
