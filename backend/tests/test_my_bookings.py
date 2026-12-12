@@ -200,3 +200,14 @@ def test_my_bookings_rejects_root(client):
 
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "FORBIDDEN"
+
+
+def test_my_bookings_rejects_missing_token(client):
+    # A user with a booking exists, but the request carries no token.
+    token_for_role(client, "user")
+    save_booking(save_event())
+
+    response = client.get(MY_BOOKINGS_URL)
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "INVALID_TOKEN"

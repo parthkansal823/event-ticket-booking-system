@@ -345,7 +345,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | `test_my_bookings_offset_equal_to_total_is_empty` | 200 with empty `items` and the correct `total` | FR-BOOK-10 | Done |
 | `test_my_bookings_offset_past_total_is_empty` | The same, including `2**63`, too large for the database, which must not cause a 500 (decision 119) | FR-BOOK-10 | Done |
 | `test_my_bookings_rejects_root` | 403 | FR-ROLE-06 | Done |
-| `test_my_bookings_rejects_missing_token` | 401 | FR-AUTH-06 | |
+| `test_my_bookings_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
 
 ### Cancel: `tests/test_cancel_booking.py`
 

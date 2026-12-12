@@ -1075,6 +1075,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_my_bookings_offset_equal_to_total_is_empty`: passed at once. On a copy whose offset was one short it failed: the page held the oldest booking instead of nothing.
 - `test_my_bookings_offset_past_total_is_empty` (decision 119): RED in `fc96772` (test: add failing test for My Bookings with an offset too large for the database), GREEN in `005cc64` (fix: give an empty My Bookings page for any offset past the total): the `past_total` case passed, and `2**63` failed with `bigint out of range`, a 500. GREEN: `my_bookings` counts first and asks for the page only when `offset < total`, as `upcoming_page` does for events.
 - `test_my_bookings_rejects_root`: passed at once, through `require_member`. On a copy whose My Bookings route took any logged-in user it failed with `200 == 403`. (This commit also writes the GREEN hash of the offset fix into think.md.)
+- `test_my_bookings_rejects_missing_token`: passed at once. The test saves a user with a booking first, so its copy fails for the right reason (the book section's copy once failed only because no user existed). On a copy whose route took the first user in the database without a token it failed with `200 == 401`.
 <!-- end of decision 119 -->
 
 ### 120. Examples in api.md
