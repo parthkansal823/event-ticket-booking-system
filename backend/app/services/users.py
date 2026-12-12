@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from app.errors import RootRoleLocked
+from app.errors import NotFound, RootRoleLocked
 from app.models import User
 from app.repositories import users
 
@@ -12,6 +12,8 @@ def list_users(db: Session) -> list[User]:
 
 def change_role(db: Session, user_id: int, role: str) -> User:
     user = users.get_user_by_id(db, user_id)
+    if user is None:
+        raise NotFound
     # Without this, root could make itself admin or user and leave the system with no root.
     if user.role == "root":
         raise RootRoleLocked

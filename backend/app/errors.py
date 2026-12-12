@@ -36,6 +36,12 @@ class Forbidden(AppError):
     message = "You do not have permission for this action."
 
 
+class NotFound(AppError):
+    status_code = 404
+    code = "NOT_FOUND"
+    message = "Not found."
+
+
 class RootRoleLocked(AppError):
     status_code = 409
     code = "ROOT_ROLE_LOCKED"
