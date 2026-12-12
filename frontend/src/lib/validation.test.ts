@@ -104,6 +104,7 @@ test.each([
   { id: 'one more than the seats left', tickets: '6', seatsLeft: 5, error: 'Only 5 seats are left.' },
   { id: 'two when one seat is left', tickets: '2', seatsLeft: 1, error: 'Only 1 seat is left.' },
   { id: 'over 100000', tickets: '100001', seatsLeft: 100000, error: 'Only 100000 seats are left.' },
+  { id: 'over 100000 with more seats left', tickets: '100001', seatsLeft: 150000, error: 'Book at most 100000 tickets.' },
   { id: 'zero', tickets: '0', seatsLeft: 5, error: TICKETS_MESSAGE },
   { id: 'a fraction', tickets: '2.5', seatsLeft: 5, error: TICKETS_MESSAGE },
   { id: 'nothing typed', tickets: '', seatsLeft: 5, error: TICKETS_MESSAGE },
