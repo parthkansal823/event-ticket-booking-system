@@ -378,6 +378,8 @@ New decisions are added at the end with the next number. If a decision changes, 
 
 ### 45. Started events cannot be updated or given seats, but can be deleted
 
+> **Changed by decision 64:** started events can no longer be deleted either.
+
 - **Decided by:** Parth, from options
 - **Choice:** Updating an event that has started (FR-EVT-20) and adding seats to it (FR-EVT-21) get 409 `EVENT_STARTED`. Deleting has no time rule: an event with no bookings can be deleted even after it starts.
 - **Other options:** Change FR-EVT-06 to mean this, which Parth suggested first. Claude pointed out that two tests already link to FR-EVT-06 for "the start must be in the future", so the rule got its own ID. For deleting, also block started events.
@@ -511,9 +513,20 @@ New decisions are added at the end with the next number. If a decision changes, 
 
 ### 63. Known limitation: a started event cannot be deleted from the UI
 
+> **Replaced by decision 64**, the same day: instead of accepting the limitation, started events became read-only.
+
 - **Decided by:** Parth (C1).
 - **Problem:** FR-EVT-11 lets an admin delete a started event that has no bookings. But list and search return only upcoming events (FR-EVT-07, FR-SRCH-06), so the UI never shows a started event.
 - **Choice:** Accept it. The rule works through the API and is tested there. An admin view of past events can come later.
+
+### 64. Started events are read-only
+
+- **Decided by:** Parth, on 2026-12-12, after the design agent found conflict C1.
+- **Choice:** FR-EVT-11 (same ID) now says an admin can delete an event only if it has not started and has no bookings. Deleting a started event gets 409 `EVENT_STARTED`. It is checked before `EVENT_HAS_BOOKINGS`, the same order as for updating.
+- **Other option:** Keep decision 45 and accept that the UI can never delete a started event (decision 63).
+- **Why it is good:** List and search show only upcoming events, so the UI never shows a started event. A rule the UI can never use was only a back door through the API. Now every change to a started event is refused the same way: update, add seats and delete.
+- **Cost:** One more check, inside the same row lock as the other delete checks. The test `test_admin_deletes_started_event_without_bookings` is replaced by `test_delete_event_rejects_started_event`.
+- **Later:** An admin view of past events is a possible future improvement.
 
 ## Mistakes and corrections
 
@@ -540,6 +553,7 @@ What each of us got wrong, how it was found and what we changed.
 | Parth | Put the failing test and the code for blank names in one commit (`c1bfdb9`), and left the AI co-author line out of several commits | Claude read the git history | Not fixed yet. One commit per step, with the co-author line |
 | Parth | Used `localhost` in the links, which inside the sandbox means the sandbox itself | Claude checked the links | Use `host.docker.internal` |
 | Claude | Called catching `jwt.InvalidTokenError` a refactor. It changes behaviour: some tokens go from 500 to 401, and a token without `exp` was even accepted with 200 | Parth | Treated as a new rule: one parametrized test first (decision 56) |
+| Parth | Decision 45 let an admin delete a started event, but the UI shows only upcoming events, so the UI could never do it | The frontend design agent (C1) | Started events are read-only (decision 64) |
 
 ## Still open
 

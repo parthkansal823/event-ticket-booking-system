@@ -50,7 +50,7 @@ The refresh token is an extra, built after all the features the spec requires. I
 - **FR-EVT-08:** The list is ordered by start time, soonest first, unless the request asks for another order.
 - **FR-EVT-09:** An admin can update an event's details.
 - **FR-EVT-10:** Updating an event does not change its seats available. Seats change only through booking, cancelling and adding seats.
-- **FR-EVT-11:** An admin can delete an event that has no bookings, even one that has started.
+- **FR-EVT-11:** An admin can delete an event only if it has not started and has no bookings.
 - **FR-EVT-12:** Deleting an event that has any booking, even a cancelled one, is rejected.
 - **FR-EVT-13:** An admin can add seats to an event, which increases its seats available by that number.
 - **FR-EVT-14:** The number of seats to add must be a whole number from 1 to 100000.

@@ -174,7 +174,7 @@ The application checks every rule so it can return a clear error. The database a
 
 The rules about time are only in the application because a `CHECK` cannot safely depend on the current time. An event counts as started when `starts_at <= now()`.
 
-An event with any booking cannot be deleted, even if all its bookings are cancelled, because they are part of users' booking history.
+An event with any booking cannot be deleted, even if all its bookings are cancelled, because they are part of users' booking history. An event that has started cannot be deleted either (FR-EVT-11). The API checks that, not the database, because it depends on the current time.
 
 ## Transactions
 

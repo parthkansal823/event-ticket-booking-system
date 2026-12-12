@@ -80,7 +80,7 @@ Root's endpoints have their own path, `/root`, separate from the rest of the API
 | POST | `/events/{id}/add-seats` | admin | `{ seats }` | 200 event |
 
 - `starts_at` must be in the future when an event is added or updated. A past or current time gets 422 `VALIDATION_ERROR`.
-- An event that has started cannot be updated and cannot get more seats: 409 `EVENT_STARTED`.
+- An event that has started cannot be updated, deleted or given more seats: 409 `EVENT_STARTED`.
 - An event that has started can still be deleted, as long as it has no bookings.
 - Adding seats that would make `seats_available` more than 100000 gets 409 `SEATS_LIMIT_EXCEEDED`, and the seats do not change.
 - Search filters are combined: an event must match all of them.
@@ -196,7 +196,7 @@ Tests and the frontend should use `code`. `message` is for people and may change
 | 409 | `EMAIL_ALREADY_REGISTERED` | Email already registered |
 | 409 | `EVENT_CODE_TAKEN` | Another event uses this code |
 | 409 | `NOT_ENOUGH_SEATS` | More tickets requested than seats available |
-| 409 | `EVENT_STARTED` | Booking, cancelling, updating the event or adding seats after the event has started |
+| 409 | `EVENT_STARTED` | Booking, cancelling, updating or deleting the event, or adding seats, after the event has started |
 | 409 | `SEATS_LIMIT_EXCEEDED` | Adding seats would make `seats_available` more than 100000 |
 | 409 | `ALREADY_CANCELLED` | Booking is already cancelled |
 | 409 | `EVENT_HAS_BOOKINGS` | Deleting an event that has any booking, even a cancelled one |
@@ -209,6 +209,7 @@ If several errors apply, the API returns the first one in this order:
 - **Book:** `EVENT_STARTED`, then `NOT_ENOUGH_SEATS`.
 - **Cancel:** 403 for someone else's booking, then `ALREADY_CANCELLED`, then `EVENT_STARTED`.
 - **Update event:** `EVENT_STARTED`, then `EVENT_CODE_TAKEN`.
+- **Delete event:** `EVENT_STARTED`, then `EVENT_HAS_BOOKINGS`.
 - **Add seats:** `EVENT_STARTED`, then `SEATS_LIMIT_EXCEEDED`.
 
 ## Rules
