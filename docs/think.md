@@ -646,6 +646,12 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Choice:** `test_create_event_trims_text` (code, name and venue) and `test_register_trims_name` check that spaces at both ends are removed from what is saved and returned.
 - **Why:** The blank tests only check that a value of spaces is rejected. A validator that rejected blank values but saved the rest untrimmed would pass them. Both tests passed at once. On a copy with exactly that validator, all eight blank cases still passed and all four trim cases failed, such as `'  ROCK-01  ' == 'ROCK-01'`.
 
+### 83. Test the unknown category before the five known ones
+
+- **Decided by:** Parth, from Claude's suggestion.
+- **Choice:** `test_create_event_rejects_unknown_category` now comes before `test_create_event_accepts_each_category` in the plan.
+- **Why:** While category accepts any text, the test for the five categories would pass at once and drive no code. Rejecting unknown categories first brings in the fixed list. The five-category test then checks that no category was left out of it.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.

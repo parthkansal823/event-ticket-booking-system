@@ -132,8 +132,8 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_create_event_saves_code_in_uppercase` | `abc1` becomes `ABC1` | FR-EVT-03 |
 | `test_create_event_rejects_blank_text` | 422 and nothing saved, for code, name and venue, each empty or only spaces | FR-EVT-04 |
 | `test_create_event_trims_text` | 201, and `"  ROCK-01  "`, `"  Rock Night  "` and `"  City Arena  "` come back without the spaces at the ends | FR-EVT-04 |
+| `test_create_event_rejects_unknown_category` | 422 and nothing saved, for `festival`, the wrong case `Concert` and an empty category | FR-EVT-05 |
 | `test_create_event_accepts_each_category` | 201, for all five | FR-EVT-05 |
-| `test_create_event_rejects_unknown_category` | 422 | FR-EVT-05 |
 | `test_create_event_rejects_negative_price` | 422 | FR-EVT-04 |
 | `test_create_event_accepts_free_event` | 201 with price `"0.00"` | FR-EVT-04 |
 | `test_create_event_rejects_price_with_three_decimals` | 422 | NFR-DATA-04, FR-EVT-23 |
