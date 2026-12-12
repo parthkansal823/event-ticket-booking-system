@@ -10,8 +10,9 @@ function groupIndian(whole: string): string {
   return `${pairs},${lastThree}`
 }
 
+// Through cents first, so a typed "500" or "10.5" also shows two decimals.
 export function formatMoney(amount: string): string {
-  const [whole, fraction] = amount.split('.')
+  const [whole, fraction] = fromCents(toCents(amount)).split('.')
   return `${CURRENCY_SYMBOL}${groupIndian(whole)}.${fraction}`
 }
 
