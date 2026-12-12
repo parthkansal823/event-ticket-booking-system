@@ -122,7 +122,7 @@ The status codes, error codes and response format are in [api.md](api.md#errors)
 
 - **NFR-SEC-01:** Passwords are stored only as bcrypt hashes. Passwords and hashes never appear in responses or logs.
 - **NFR-SEC-02:** Access tokens expire after 15 minutes. Refresh tokens expire 1 day after login, and refreshing does not extend this.
-- **NFR-SEC-03:** The JWT secret, database URL and root credentials come from environment variables and are never committed.
+- **NFR-SEC-03:** The JWT secret, database URL and root credentials come from environment variables and are never committed. The application refuses to start if the JWT secret is missing or shorter than 32 characters.
 - **NFR-SEC-05:** The API accepts browser requests only from the configured frontend address (CORS).
 - **NFR-SEC-06:** The refresh token is sent only in an `HttpOnly`, `SameSite=Strict` cookie, which is also `Secure` in production. The database stores only its hash.
 - **NFR-SEC-07:** The frontend keeps the access token in memory, never in `localStorage`.

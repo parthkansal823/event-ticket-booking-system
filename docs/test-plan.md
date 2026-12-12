@@ -24,6 +24,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 - **Isolation:** all tables are emptied before each API test, with one `TRUNCATE ... RESTART IDENTITY CASCADE`. We do not use a rolled-back transaction, because the simultaneous booking tests need real commits.
 - **Past events:** the API refuses to create them, so tests insert them directly into the database.
 - **Roles:** fixtures create a logged-in user, admin and root directly in the database, so event tests do not depend on the role endpoints.
+- **JWT secret:** `tests/conftest.py` sets a fixed test secret before the app is imported, so tests never read or reveal the real `JWT_SECRET` from `.env`.
 - **Requirement IDs:** only in this plan, not in the test code. Test names say what is being checked.
 
 ## Step 0: Database connection
@@ -55,6 +56,12 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_register_accepts_password_of_8_characters` | 201 | FR-AUTH-03 |
 | `test_register_rejects_password_over_72_bytes` | 422, including a shorter password whose characters take several bytes | FR-AUTH-03 |
 | `test_validation_error_uses_standard_error_format` | `{ error: { code: VALIDATION_ERROR, message } }` | FR-AUTH-03 |
+
+### Settings: `tests/test_settings.py`
+
+| Test | Expected | Requirement |
+|---|---|---|
+| `test_settings_reject_missing_or_short_jwt_secret` | Loading the settings fails, for a missing secret and one of 31 characters | NFR-SEC-03 |
 
 ### Login: `tests/test_login.py`
 
@@ -324,6 +331,8 @@ These write to the database directly, to prove it protects the data even if the 
 | `test_database_rejects_deleting_event_with_booking` | Constraint error | FR-EVT-12 |
 
 ## Step 5: Frontend
+
+**Before starting:** some 422 messages contain Pydantic's `Value error, ` prefix, such as `password: Value error, must be at most 72 bytes`. Remove it in the API's validation error handler, with its own test, before the frontend shows these messages to users.
 
 ### CORS, on the backend: `tests/test_cors.py`
 

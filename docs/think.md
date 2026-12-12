@@ -400,6 +400,38 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Why it is good:** A change in one copy could be missed in the others, and the docs would disagree.
 - **Cost:** The reader has to follow a link.
 
+### 48. All input limits in one module
+
+- **Decided by:** Claude proposed it. Parth asked for one module for every limit.
+- **Choice:** `app/limits.py` holds every limit, such as the name length and the password length. The models and the request schemas both use it. Event limits will go there too.
+- **Other option:** Write each number where it is used.
+- **Why it is good:** The model and the schema cannot drift apart, which was the cost of decision 43.
+- **Cost:** Migrations still write the numbers, because an old migration must never change.
+
+### 49. The `Value error, ` prefix stays until the frontend
+
+- **Decided by:** Claude proposed it. Parth agreed and asked for a note in the test plan.
+- **Choice:** Leave Pydantic's `Value error, ` prefix in 422 messages for now. The test plan says to remove it before the frontend shows the messages.
+- **Other option:** Remove it now.
+- **Why it is good:** Only people read `message`, and no person sees it until the frontend exists.
+- **Cost:** API messages look a little untidy until then.
+
+### 50. Tests use their own JWT secret
+
+- **Decided by:** Claude proposed it. Parth agreed.
+- **Choice:** `tests/conftest.py` sets `JWT_SECRET` to a fixed test value before the app is imported. The real secret stays only in `backend/.env`.
+- **Other option:** Let tests read the real secret from `.env`.
+- **Why it is good:** Tests give the same result on every machine, and a failing test can never print the real secret.
+- **Cost:** The test value is in the repository, so it must never be used outside tests.
+
+### 51. The app does not start without a strong JWT secret
+
+- **Decided by:** Parth
+- **Choice:** Loading the settings fails if `JWT_SECRET` is missing or shorter than 32 characters, so the app stops at startup.
+- **Other option:** Fail only when the first token is made, or accept any secret.
+- **Why it is good:** A missing secret is found at once instead of at the first login. A short secret can be guessed by trying many values against a token, because HS256 is only as strong as its key.
+- **Cost:** Every environment needs a 32 character secret, including local development.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
