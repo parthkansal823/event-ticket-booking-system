@@ -122,3 +122,11 @@ def test_my_bookings_total_counts_only_own_bookings(client):
     (page,) = get_my_pages(client, token, {})
 
     assert page["total"] == 2
+
+
+def test_my_bookings_page_has_exactly_the_agreed_keys(client):
+    token = token_for_role(client, "user")
+
+    (page,) = get_my_pages(client, token, {})
+
+    assert set(page) == {"items", "total", "limit", "offset"}
