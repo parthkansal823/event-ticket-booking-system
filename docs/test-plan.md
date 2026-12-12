@@ -251,7 +251,7 @@ These run for both the list and search.
 | `test_last_page_returns_remaining_events` | With 25 events, `limit=20&offset=20` returns the last 5, and `total` is 25 | FR-EVT-15 | Done |
 | `test_limit_of_1_returns_one_event` | 1 event | FR-EVT-16 | Done |
 | `test_limit_of_100_is_accepted` | 200 | FR-EVT-16 | Done |
-| `test_page_rejects_invalid_limit` | 422, for `0`, `-1`, `101`, `2.5`, `abc` and empty | FR-EVT-16 | |
+| `test_page_rejects_invalid_limit` | 422, for `0`, `-1`, `101`, `2.5`, `abc` and empty | FR-EVT-16 | Done |
 | `test_page_rejects_invalid_offset` | 422, for `-1`, `2.5`, `abc` and empty | FR-EVT-16 | |
 | `test_offset_equal_to_total_is_empty` | 200 with empty `items` and the correct `total` | FR-EVT-18 | |
 | `test_offset_past_total_is_empty` | The same, including a number too large for the database, which must not cause a 500 | FR-EVT-18 | |
