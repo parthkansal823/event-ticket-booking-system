@@ -331,7 +331,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
-| `test_my_bookings_returns_only_own_bookings` | Other users' bookings are left out | FR-BOOK-08 | |
+| `test_my_bookings_returns_only_own_bookings` | Other users' bookings are left out | FR-BOOK-08 | Done |
 | `test_my_bookings_includes_cancelled_bookings` | Both statuses are returned | FR-BOOK-08 | |
 | `test_my_bookings_includes_event_details` | Event name, venue and start time | FR-BOOK-08 | |
 | `test_my_bookings_is_newest_first` | Ordered by booking time | FR-BOOK-09 | |
