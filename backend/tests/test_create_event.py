@@ -202,3 +202,15 @@ def test_create_event_accepts_each_category(client, category):
 
     assert response.status_code == 201
     assert response.json()["category"] == category
+
+
+def test_create_event_rejects_negative_price(client):
+    token = token_for_role(client, "admin")
+
+    response = client.post(
+        EVENTS_URL, json=event_details(price="-0.01"), headers=auth_header(token)
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert event_count() == 0
