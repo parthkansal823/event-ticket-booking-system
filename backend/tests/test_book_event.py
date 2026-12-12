@@ -8,6 +8,7 @@ from tests.helpers import (
     EVENTS_URL,
     auth_header,
     event_details,
+    root_token,
     save_event,
     saved_event,
     token_for_role,
@@ -69,3 +70,13 @@ def test_booking_reduces_seats(client):
 
     assert response.status_code == 201, response.json()
     assert saved_event(event_id).seats_available == 7
+
+
+def test_admin_can_book(client):
+    event_id = save_event()
+    token = token_for_role(client, "admin")
+
+    response = client.post(book_url(event_id), json={"tickets": 2}, headers=auth_header(token))
+
+    assert response.status_code == 201, response.json()
+

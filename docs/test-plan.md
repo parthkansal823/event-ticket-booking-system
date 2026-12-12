@@ -301,7 +301,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | `test_booking_is_stored_for_logged_in_user` | The row has the right user and event | FR-BOOK-05 | Done |
 | `test_booking_reduces_seats` | Seats go down by the number of tickets | FR-BOOK-01 | Done |
 | `test_booking_all_remaining_seats` | 201, and 0 seats are left | FR-BOOK-01 | |
-| `test_admin_can_book` | 201 | FR-BOOK-01 | |
+| `test_admin_can_book` | 201 | FR-BOOK-01 | Done |
 | `test_booking_rejects_root` | 403 | FR-ROLE-06 | |
 | `test_booking_rejects_missing_token` | 401 | FR-AUTH-06 | |
 | `test_booking_rejects_invalid_ticket_number` | 422, for `0`, `-1`, `2.5`, `"2"`, `100001` and missing | FR-BOOK-02 | |
