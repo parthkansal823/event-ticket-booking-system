@@ -125,3 +125,19 @@ test('apiRequest throws NETWORK_ERROR with status 0 when the server cannot be re
   expect(error).toBeInstanceOf(ApiError)
   expect(error).toMatchObject({ status: 0, code: 'NETWORK_ERROR' })
 })
+
+test.each([
+  { id: 'JSON of another shape', response: () => Response.json({ detail: 'Bad Gateway' }, { status: 502 }) },
+  {
+    id: 'text that is not JSON',
+    response: () => new Response('<html>502 Bad Gateway</html>', { status: 502, headers: { 'Content-Type': 'text/html' } }),
+  },
+])('apiRequest with an error body of $id throws UNKNOWN_ERROR and keeps the status', async ({ response }) => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  stubFetch(response())
+
+  const error = await apiRequest('/events').catch((caught: unknown) => caught)
+
+  expect(error).toBeInstanceOf(ApiError)
+  expect(error).toMatchObject({ status: 502, code: 'UNKNOWN_ERROR' })
+})
