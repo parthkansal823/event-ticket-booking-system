@@ -6,6 +6,7 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     EmailStr,
+    Field,
     PlainSerializer,
     StringConstraints,
     field_validator,
@@ -80,7 +81,7 @@ class EventCreateRequest(BaseModel):
     venue: EventText
     category: EventCategory
     starts_at: datetime
-    price: Decimal
+    price: Annotated[Decimal, Field(ge=0)]
     seats_available: int
 
 
