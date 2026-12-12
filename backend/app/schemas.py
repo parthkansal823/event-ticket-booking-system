@@ -19,6 +19,10 @@ UtcDatetime = Annotated[
 ]
 
 
+# Spaces at both ends are removed first, so a value of only spaces counts as empty.
+EventText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+
 class RegisterRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -68,9 +72,9 @@ class LoginResponse(BaseModel):
 class EventCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    code: str
-    name: str
-    venue: str
+    code: EventText
+    name: EventText
+    venue: EventText
     category: str
     starts_at: datetime
     price: Decimal
