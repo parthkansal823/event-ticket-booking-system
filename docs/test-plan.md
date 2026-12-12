@@ -339,7 +339,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | `test_my_bookings_second_page_has_only_own_bookings` | Other users' bookings never appear, on any page | FR-BOOK-08, FR-BOOK-10 | Done |
 | `test_my_bookings_total_counts_only_own_bookings` | Other users' bookings are not counted | FR-BOOK-08, FR-BOOK-10 | Done |
 | `test_my_bookings_page_has_exactly_the_agreed_keys` | `items`, `total`, `limit` and `offset`, and nothing else | FR-BOOK-10 | Done |
-| `test_my_bookings_uses_defaults_without_parameters` | `limit` is 20 and `offset` is 0 | FR-BOOK-10 | |
+| `test_my_bookings_uses_defaults_without_parameters` | `limit` is 20 and `offset` is 0 | FR-BOOK-10 | Done |
 | `test_my_bookings_limit_sets_number_of_bookings` | `limit=1` returns 1 booking | FR-BOOK-10 | |
 | `test_my_bookings_rejects_invalid_limit_or_offset` | 422, for the same values as events | FR-BOOK-10 | |
 | `test_my_bookings_offset_equal_to_total_is_empty` | 200 with empty `items` and the correct `total` | FR-BOOK-10 | |

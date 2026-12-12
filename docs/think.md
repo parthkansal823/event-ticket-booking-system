@@ -1069,6 +1069,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_my_bookings_second_page_has_only_own_bookings`: passed at once. On a copy whose page query lost the user filter it failed with `[4, 3] == [1]`: the second page showed the other person's bookings.
 - `test_my_bookings_total_counts_only_own_bookings`: passed at once. On a copy whose count had no user filter it failed with `5 == 2`.
 - `test_my_bookings_page_has_exactly_the_agreed_keys`: passed at once, because `BookingPage` has the four fields. On a copy with an extra `has_more` field it failed: "Extra items in the left set".
+- `test_my_bookings_uses_defaults_without_parameters`: passed at once, because My Bookings uses the shared `PageQuery`. On a copy with `PAGE_LIMIT_DEFAULT = 10` it failed with `(10, 0) == (20, 0)`, and on a copy whose `offset` defaulted to 1 with `(20, 1) == (20, 0)`.
 <!-- end of decision 119 -->
 
 ### 120. Examples in api.md

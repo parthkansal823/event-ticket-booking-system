@@ -130,3 +130,11 @@ def test_my_bookings_page_has_exactly_the_agreed_keys(client):
     (page,) = get_my_pages(client, token, {})
 
     assert set(page) == {"items", "total", "limit", "offset"}
+
+
+def test_my_bookings_uses_defaults_without_parameters(client):
+    token = token_for_role(client, "user")
+
+    (page,) = get_my_pages(client, token, {})
+
+    assert (page["limit"], page["offset"]) == (20, 0)
