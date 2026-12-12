@@ -7,3 +7,4 @@ USER_NAME_MAX_LENGTH = 100
 EMAIL_MAX_LENGTH = 255
 PASSWORD_MIN_LENGTH = 8
 PASSWORD_MAX_BYTES = 72  # bcrypt uses at most 72 bytes of a password.
+JWT_SECRET_MIN_LENGTH = 32  # A shorter HS256 key can be guessed by trying many values.
