@@ -315,3 +315,16 @@ def test_create_event_rejects_past_start(client):
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
     assert event_count() == 0
+
+
+def test_create_event_rejects_start_without_time_zone(client):
+    token = token_for_role(client, "admin")
+    no_time_zone = (datetime.now(UTC) + timedelta(days=30)).replace(tzinfo=None).isoformat()
+
+    response = client.post(
+        EVENTS_URL, json=event_details(starts_at=no_time_zone), headers=auth_header(token)
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert event_count() == 0
