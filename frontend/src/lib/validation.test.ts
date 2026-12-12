@@ -73,7 +73,7 @@ test.each([
   expect(check(value)).toBe(error)
 })
 
-const PRICE_MESSAGE = 'Enter a price from 0 to 99999999.99, with at most two decimals.'
+const PRICE_MESSAGE = 'Enter a price from ₹0 to ₹9,99,99,999.99, with at most two decimals.'
 
 test.each([
   { id: 'zero', price: '0', error: undefined },
@@ -84,7 +84,7 @@ test.each([
   expect(validateEventPrice(price)).toBe(error)
 })
 
-const SEATS_MESSAGE = 'Enter a whole number from 0 to 100000.'
+const SEATS_MESSAGE = 'Enter a whole number from 0 to 1,00,000.'
 
 test.each([
   { id: 'zero', seats: '0', error: undefined },
@@ -104,8 +104,8 @@ test.each([
   { id: 'every seat left', tickets: '5', seatsLeft: 5, error: undefined },
   { id: 'one more than the seats left', tickets: '6', seatsLeft: 5, error: 'Only 5 seats are left.' },
   { id: 'two when one seat is left', tickets: '2', seatsLeft: 1, error: 'Only 1 seat is left.' },
-  { id: 'over 100000', tickets: '100001', seatsLeft: 100000, error: 'Only 100000 seats are left.' },
-  { id: 'over 100000 with more seats left', tickets: '100001', seatsLeft: 150000, error: 'Book at most 100000 tickets.' },
+  { id: 'over 100000', tickets: '100001', seatsLeft: 100000, error: 'Only 1,00,000 seats are left.' },
+  { id: 'over 100000 with more seats left', tickets: '100001', seatsLeft: 150000, error: 'Book at most 1,00,000 tickets.' },
   { id: 'zero', tickets: '0', seatsLeft: 5, error: TICKETS_MESSAGE },
   { id: 'a fraction', tickets: '2.5', seatsLeft: 5, error: TICKETS_MESSAGE },
   { id: 'nothing typed', tickets: '', seatsLeft: 5, error: TICKETS_MESSAGE },
@@ -113,7 +113,7 @@ test.each([
   expect(validateTickets(tickets, seatsLeft)).toBe(error)
 })
 
-const TOTAL_MESSAGE = 'The total cannot be more than 100,000 seats.'
+const TOTAL_MESSAGE = 'The total cannot be more than 1,00,000 seats.'
 const ADD_MESSAGE = 'Enter a whole number of seats, at least 1.'
 
 test.each([
