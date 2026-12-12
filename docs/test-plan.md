@@ -406,7 +406,7 @@ One row is one test and one RED/GREEN cycle, in build order. "Now" sections use 
 | Multiplies a price by tickets exactly: "99.99" x 3 -> "299.97" | NFR-DATA-04, FR-BOOK-06 | Done |
 | Multiplies the largest price by 100000 tickets without losing a paisa | NFR-DATA-04 | Done |
 | Says min price is after max price when it is ("500.00" vs "499.99") | FR-SRCH-05 | Done |
-| Treats equal min and max price as a valid range | FR-SRCH-04 | |
+| Treats equal min and max price as a valid range | FR-SRCH-04 | Done |
 | Compares typed prices with no or one decimal as cents ("500" vs "499.99", "10.5" vs "10.49": min is after max) | FR-SRCH-05, NFR-DATA-04 | |
 | Accepts a price with up to two decimals and rejects three ("10.001") | FR-EVT-23 | |
 

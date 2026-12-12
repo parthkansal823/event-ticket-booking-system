@@ -31,6 +31,7 @@ test.each([
 
 test.each([
   { id: 'min after max', min: '500.00', max: '499.99', after: true },
+  { id: 'equal min and max', min: '500.00', max: '500.00', after: false },
 ])('isMinPriceAfterMax says $after for $id: $min vs $max', ({ min, max, after }) => {
   expect(isMinPriceAfterMax(min, max)).toBe(after)
 })
