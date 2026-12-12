@@ -200,3 +200,12 @@ def test_booking_started_event_checks_start_before_seats(client):
 
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "EVENT_STARTED"
+
+
+def test_booking_unknown_event(client):
+    token = token_for_role(client, "user")
+
+    response = client.post(book_url(999), json={"tickets": 2}, headers=auth_header(token))
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "NOT_FOUND"
