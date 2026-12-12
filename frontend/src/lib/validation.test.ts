@@ -30,7 +30,13 @@ test.each([
 // '@example.com' is 12 characters, so a 242 character local part gives 254 in all.
 test.each([
   { id: '254 characters', email: `${'a'.repeat(242)}@example.com`, error: undefined },
-  { id: '255 characters', email: `${'a'.repeat(243)}@example.com`, error: 'Use at most 254 characters.' },
+  { id: '255 characters', email: `${'a'.repeat(243)}@example.com`, error: 'This email is too long.' },
+  // 'é' is 2 bytes: 10 of them make 254 characters into 264 bytes.
+  {
+    id: '254 characters, 264 bytes',
+    email: `${'é'.repeat(10)}${'a'.repeat(232)}@example.com`,
+    error: 'This email is too long.',
+  },
 ])('validateEmail for $id gives $error', ({ email, error }) => {
   expect(validateEmail(email)).toBe(error)
 })
