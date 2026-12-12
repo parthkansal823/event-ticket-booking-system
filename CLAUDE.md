@@ -23,7 +23,7 @@ Run frontend tests: cd frontend && npm test
 - Running Claude Code inside a microVM Docker. Postgres runs in Docker on my host, not in the sandbox: tickets on port 5432, tickets_test on port 5433. From the sandbox, the host is host.docker.internal, not localhost.
 - Bind servers to 0.0.0.0 (backend :8000, frontend :5173). 
 - backend/.env has DATABASE_URL (development) and TEST_DATABASE_URL (tests).
-- Never run git commit or git push. I commit from the host.
+- Claude runs git commit after every step. Never run git push: I push from the host.
 
 ## Build order
 1. Register and login (access token only)
@@ -41,7 +41,7 @@ Run frontend tests: cd frontend && npm test
 - REFACTOR: if needed, tests stay green -> STOP.
 - One behaviour per test. Several inputs that break the same rule are one parametrized test.
 - No requirement IDs in test code. They are only in docs/test-plan.md.
-- After every step, give me a commit message that describes that step and ends with the AI co-author trailer (required by the spec). Always use exactly: `Co-authored-by: Claude <AI@users.noreply.github.com>`
+- After every step, commit only that step's files, with a message that describes that step and ends with the AI co-author trailer (required by the spec). Always use exactly: `Co-authored-by: Claude <AI@users.noreply.github.com>`. Show me the commit in the reply.
 
 ## Code rules
 - Keep request handling, business rules and database access in separate layers.

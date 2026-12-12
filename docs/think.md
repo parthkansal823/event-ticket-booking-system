@@ -652,6 +652,12 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Choice:** `test_create_event_rejects_unknown_category` now comes before `test_create_event_accepts_each_category` in the plan.
 - **Why:** While category accepts any text, the test for the five categories would pass at once and drive no code. Rejecting unknown categories first brings in the fixed list. The five-category test then checks that no category was left out of it.
 
+### 84. Claude commits each step
+
+- **Decided by:** Parth.
+- **Choice:** From `2620d2e` on, Claude runs `git commit` after every step, with only that step's files and the co-author trailer. Claude never pushes. Before this, Claude only wrote the commit messages and Parth committed from the host. The author is set in this repository's own git config, not the global one.
+- **Why:** Parth was copying every message by hand, and twice a RED was left uncommitted until after its GREEN. With direct mode the commits land in the host repository at once. Pushing stays with Parth, because it publishes the work.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
