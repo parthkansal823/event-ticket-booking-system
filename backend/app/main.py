@@ -1,8 +1,10 @@
 from fastapi import FastAPI, Request
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.errors import AppError
+from app.errors import AppError, NotFound
 from app.routers import auth, events, root
 
 app = FastAPI(title="Event Ticket Booking System")
@@ -37,3 +39,11 @@ def handle_validation_error(request: Request, error: RequestValidationError) -> 
         for problem in error.errors()
     )
     return error_response(422, "VALIDATION_ERROR", message)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def handle_http_error(request: Request, error: StarletteHTTPException) -> Response:
+    """Errors from the web framework itself, such as a path the API does not have."""
+    if error.status_code == NotFound.status_code:
+        return error_response(NotFound.status_code, NotFound.code, NotFound.message)
+    return await http_exception_handler(request, error)

@@ -809,6 +809,7 @@ Each test, with its commit and how it was shown to fail:
 - **Each test drives one branch:** the first GREEN handles only 404 and passes other statuses to FastAPI's own handler, so the 405 and `HTTP_ERROR` tests each fail first.
 
 Each test, with its commit and how it was shown to fail:
+- `test_unknown_path_uses_standard_error_format`: RED `{'detail': 'Not Found'}` in `c808714` (test: add failing test for the error format of an unknown path). The first draft failed with a bare `KeyError: 'error'`, so an `assert "error" in body, body` was added first to show the body. GREEN: a handler for Starlette's `HTTPException` gives `NotFound` for 404 and passes other statuses to FastAPI's own handler.
 <!-- end of decision 101 -->
 
 ## Mistakes and corrections
