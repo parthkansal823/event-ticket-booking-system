@@ -144,7 +144,7 @@ Primary keys and unique columns are indexed automatically. The others are:
 | `ix_events_starts_at`: `events(starts_at, id)` | Listing upcoming events in page order and searching by date range |
 | `ix_events_name`: `events(name)`, trigram (GIN) | Searching by part of a name |
 | `ix_events_venue`: `events(venue)`, trigram (GIN) | Searching by part of a venue |
-| `ix_bookings_user_id`: `bookings(user_id, booked_at DESC, id DESC)` | "My Bookings", newest first, with ties in ID order so pages are stable (decision 115) |
+| `ix_bookings_user_id`: `bookings(user_id, booked_at, id)` | "My Bookings", newest first, with ties in ID order so pages are stable. PostgreSQL reads it backwards for `booked_at DESC, id DESC` (decisions 115, 119) |
 | `bookings(event_id)` | Checking for bookings before an event is deleted |
 
 Search by name or venue matches text anywhere in the value (`ILIKE '%rock%'`), which a normal index cannot speed up. A trigram index can, because it stores every group of three characters. It needs the `pg_trgm` extension, which comes with PostgreSQL and is enabled in the migration.
