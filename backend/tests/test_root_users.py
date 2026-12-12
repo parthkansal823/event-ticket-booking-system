@@ -118,3 +118,16 @@ def test_change_role_of_root_is_rejected(client, new_role):
     still = login(client, email="root@example.com", password="root-secret-123")
     assert still.status_code == 200
     assert still.json()["user"]["role"] == "root"
+
+
+def test_change_role_of_unknown_user(client):
+    token = root_token(client)
+
+    response = client.patch(
+        "/api/root/users/999/role",
+        json={"role": "admin"},
+        headers=auth_header(token),
+    )
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "NOT_FOUND"
