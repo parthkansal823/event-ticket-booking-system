@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, StringConstraints, field_v
 class RegisterRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
     email: EmailStr
     password: Annotated[str, StringConstraints(min_length=8)]
 
