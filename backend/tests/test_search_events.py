@@ -256,3 +256,13 @@ def test_search_rejects_price_filter_over_limits(client, field, price):
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+@pytest.mark.parametrize("field", ["name", "venue"])
+def test_search_rejects_text_over_limit(client, field):
+    token = token_for_role(client, "user")
+
+    response = client.get(SEARCH_URL, params={field: "a" * 201}, headers=auth_header(token))
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
