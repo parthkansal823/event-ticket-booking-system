@@ -81,6 +81,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_me_returns_logged_in_user` | 200 with the user's details | FR-AUTH-10 |
 | `test_me_rejects_missing_token` | 401 `INVALID_TOKEN` and the header `WWW-Authenticate: Bearer` | FR-AUTH-06 |
 | `test_me_rejects_token_with_wrong_signature` | 401 `INVALID_TOKEN` | FR-AUTH-06 |
+| `test_me_rejects_malformed_token` | 401 `INVALID_TOKEN`, for a token that is not a JWT, such as `abc` | FR-AUTH-06 |
 | `test_me_rejects_expired_token` | 401 `INVALID_TOKEN`, for a token made 16 minutes ago with the `now` argument of `create_access_token`. No waiting | FR-AUTH-06, NFR-SEC-02 |
 | `test_me_rejects_token_of_unknown_user` | 401 `INVALID_TOKEN` | FR-AUTH-06 |
 
