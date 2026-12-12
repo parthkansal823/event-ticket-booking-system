@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from app.errors import NotEnoughSeats, NotFound
+from app.errors import AlreadyCancelled, NotEnoughSeats, NotFound
 from app.models import Booking, User
 from app.repositories import bookings, events
 from app.schemas import BookingPage, BookingRequest, PageQuery
@@ -45,6 +45,10 @@ def cancel_booking(db: Session, user: User, booking_id: int) -> Booking:
     # foreign key is RESTRICT, so the event of an existing booking is always there.
     event = events.get_event_for_update(db, booking.event_id)
     booking = bookings.reread_booking(db, booking.id)
+    # Checked on the re-read booking, so a cancel that just finished is seen; and before the
+    # start, as api.md orders the errors.
+    if booking.status == "cancelled":
+        raise AlreadyCancelled
     ensure_not_started(event)
     booking.status = "cancelled"
     event.seats_available += booking.tickets

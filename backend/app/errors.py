@@ -69,6 +69,12 @@ class NotEnoughSeats(AppError):
             self.message = f"Only {available} seats are available."
 
 
+class AlreadyCancelled(AppError):
+    status_code = 409
+    code = "ALREADY_CANCELLED"
+    message = "This booking is already cancelled."
+
+
 class NotFound(AppError):
     status_code = 404
     code = "NOT_FOUND"
