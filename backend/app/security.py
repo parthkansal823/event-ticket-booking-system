@@ -33,6 +33,6 @@ def read_access_token(token: str) -> int:
     """Check the token's signature and expiry, and return the user ID it was made for."""
     try:
         claims = jwt.decode(token, settings.jwt_secret, algorithms=["HS256"])
-    except (jwt.InvalidSignatureError, jwt.ExpiredSignatureError) as error:
+    except (jwt.InvalidSignatureError, jwt.ExpiredSignatureError, jwt.DecodeError) as error:
         raise InvalidToken from error
     return int(claims["sub"])
