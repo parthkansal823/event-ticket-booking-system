@@ -131,6 +131,15 @@ class EventSearchQuery(BaseModel):
     name: str | None = None
     venue: str | None = None
 
+    @field_validator("name", "venue")
+    @classmethod
+    def blank_is_no_filter(cls, text: str) -> str | None:
+        """Spaces at both ends are removed, and text that is then empty is no filter.
+
+        Pydantic runs this only for a value that was sent, never for the default None.
+        """
+        return text.strip() or None
+
 
 class EventResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
