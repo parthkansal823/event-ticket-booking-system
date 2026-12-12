@@ -1127,6 +1127,7 @@ Each test, with its commit and how it was shown to fail:
   - Cancel has no 404 branch for a missing event after the lock: `bookings.event_id` is a RESTRICT foreign key, so the event of an existing booking cannot be gone. The branch would never run.
 
 Each test, with its commit and how it was shown to fail:
+- `test_add_seats_limit_counts_confirmed_tickets_only`: RED in `aa1e755` (test: add failing test for the seat limit counting confirmed tickets): adding 11 got `200 == 409`. GREEN: `confirmed_tickets` adds up the confirmed bookings' tickets after the lock, and add seats checks seats + booked + new against 100000. On a copy that added up every booking, as Parth warned, adding 10 failed with `409 == 200`. The plan row first said adding 10 "gives 100000"; it gives 99990 seats, which with 10 confirmed tickets make 100000.
 <!-- end of decision 121 -->
 
 ## Mistakes and corrections
@@ -1172,6 +1173,7 @@ What each of us got wrong, how it was found and what we changed.
 | Claude | Told Parth to run `cd backend && uv run alembic upgrade head` on the dev database. `&&` does not work in his PowerShell 5, and without `--env-file .env` Alembic has no `DATABASE_URL` (`KeyError`), because `migrations/env.py` does not load `.env` | Parth ran it and pasted the errors | The command is `uv run --env-file .env alembic upgrade head`, run from `backend/`, as `app/seed.py` already says for the seed. Commands for Parth are given one per line, for PowerShell |
 | Claude | Split three booking access tests into one commit each by cutting the file, but left the `root_token` import in the first one, `930ad88` (test: check an admin can book), where it is unused. Ruff fails on that commit alone | Claude noticed while listing improvements for Parth | The next commit uses it, so the branch is clean. When a file is cut into commits, ruff runs on each cut first |
 | Parth | api.md examples showed six error messages the API does not send, copied from the frontend's texts, and one booking 422 message for five different inputs | Claude sent the examples to the app with a script and compared (decision 120) | The examples show what the API sends; the frontend keeps its own texts |
+| Claude | Restored a copy check with `git checkout` on `repositories/bookings.py` while the file held the uncommitted GREEN, so the new `confirmed_tickets` function was lost too | `git status` after the copy showed the file unchanged, though the GREEN had not been committed | Wrote the function again and reran all tests (342 passed). A copy of a file with uncommitted changes is now made from a backup in the scratchpad, and restored from it |
 
 ## Still open
 

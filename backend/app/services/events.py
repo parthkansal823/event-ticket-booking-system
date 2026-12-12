@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.errors import EventStarted, NotFound, SeatsLimitExceeded
 from app.limits import SEATS_MAX
 from app.models import Event
-from app.repositories import events
+from app.repositories import bookings, events
 from app.schemas import (
     AddSeatsRequest,
     EventCreateRequest,
@@ -66,7 +66,10 @@ def delete_event(db: Session, event_id: int) -> None:
 
 def add_seats(db: Session, event_id: int, request: AddSeatsRequest) -> Event:
     event = get_event_to_change(db, event_id)
-    if event.seats_available + request.seats > SEATS_MAX:
+    # The limit is on capacity: seats left plus confirmed tickets, which a cancel gives back.
+    # Added up after the lock, so no booking or cancel can change them meanwhile.
+    booked = bookings.confirmed_tickets(db, event.id)
+    if event.seats_available + booked + request.seats > SEATS_MAX:
         raise SeatsLimitExceeded
     event.seats_available += request.seats
     db.commit()

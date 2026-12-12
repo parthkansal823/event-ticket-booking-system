@@ -31,3 +31,11 @@ def list_user_bookings(db: Session, user_id: int, limit: int, offset: int) -> li
 
 def count_user_bookings(db: Session, user_id: int) -> int:
     return db.scalar(select(func.count()).select_from(Booking).where(Booking.user_id == user_id))
+
+
+def confirmed_tickets(db: Session, event_id: int) -> int:
+    """All tickets of the event's confirmed bookings. Cancelled tickets are back in the seats."""
+    query = select(func.coalesce(func.sum(Booking.tickets), 0)).where(
+        Booking.event_id == event_id, Booking.status == "confirmed"
+    )
+    return db.scalar(query)
