@@ -103,6 +103,13 @@ class EventCreateRequest(BaseModel):
     price: Annotated[Decimal, Field(ge=0, le=EVENT_PRICE_MAX, decimal_places=2)]
     seats_available: Annotated[int, Field(ge=0, le=SEATS_MAX)]
 
+    @field_validator("starts_at")
+    @classmethod
+    def starts_in_the_future(cls, starts_at: datetime) -> datetime:
+        if starts_at <= datetime.now(UTC):
+            raise ValueError("must be in the future")
+        return starts_at
+
 
 class EventResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
