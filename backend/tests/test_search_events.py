@@ -1,3 +1,5 @@
+import pytest
+
 from tests.helpers import EVENTS_URL, auth_header, save_event, token_for_role
 
 SEARCH_URL = f"{EVENTS_URL}/search"
@@ -33,3 +35,19 @@ def test_search_by_part_of_venue(client):
 
     assert codes(page) == ["JAZZ-01"]
     assert page["total"] == 1
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [("%", ["SALE-01"]), ("_", ["MIC-01"]), ("\\", ["ACDC-01"])],
+    ids=["percent", "underscore", "backslash"],
+)
+def test_search_treats_wildcards_as_text(client, text, expected):
+    save_event(code="ROCK-01", name="Rock Night")
+    save_event(code="SALE-01", name="50% Off Gala")
+    save_event(code="MIC-01", name="Open_Mic Night")
+    save_event(code="ACDC-01", name="AC\\DC Tribute")
+
+    page = search(client, name=text)
+
+    assert codes(page) == expected
