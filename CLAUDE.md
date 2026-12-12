@@ -55,3 +55,4 @@ Run frontend tests: cd frontend && npm test
 - Don't read .env files
 - Regular update think.md it should contain everything, what you did wrong and what i did wrong. also, think process
 - Before doing anything match in the docs
+- If found an error/scope of improve, tell me will discuss. 
