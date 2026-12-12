@@ -7,6 +7,7 @@ import {
   validateEventSeats,
   validateName,
   validatePassword,
+  validateSeatsToAdd,
   validateTickets,
   validateVenue,
 } from './validation'
@@ -110,4 +111,19 @@ test.each([
   { id: 'nothing typed', tickets: '', seatsLeft: 5, error: TICKETS_MESSAGE },
 ])('validateTickets for $id gives $error', ({ tickets, seatsLeft, error }) => {
   expect(validateTickets(tickets, seatsLeft)).toBe(error)
+})
+
+const TOTAL_MESSAGE = 'The total cannot be more than 100,000 seats.'
+const ADD_MESSAGE = 'Enter a whole number of seats, at least 1.'
+
+test.each([
+  { id: 'one seat', seats: '1', seatsNow: 120, error: undefined },
+  { id: 'a total of exactly 100000', seats: '99880', seatsNow: 120, error: undefined },
+  { id: 'a total of 100001', seats: '99881', seatsNow: 120, error: TOTAL_MESSAGE },
+  { id: 'over 100000 on an empty event', seats: '100001', seatsNow: 0, error: TOTAL_MESSAGE },
+  { id: 'zero', seats: '0', seatsNow: 120, error: ADD_MESSAGE },
+  { id: 'a fraction', seats: '2.5', seatsNow: 120, error: ADD_MESSAGE },
+  { id: 'nothing typed', seats: '', seatsNow: 120, error: ADD_MESSAGE },
+])('validateSeatsToAdd for $id gives $error', ({ seats, seatsNow, error }) => {
+  expect(validateSeatsToAdd(seats, seatsNow)).toBe(error)
 })
