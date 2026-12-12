@@ -1,0 +1,34 @@
+from datetime import UTC, datetime, timedelta
+
+from tests.helpers import EVENTS_URL, auth_header, event_details, save_event, token_for_role
+
+
+def book_url(event_id: int) -> str:
+    return f"{EVENTS_URL}/{event_id}/book"
+
+
+def test_booking_returns_created_booking(client):
+    details = event_details()
+    event_id = save_event(starts_at=datetime.fromisoformat(details["starts_at"]))
+    token = token_for_role(client, "user")
+
+    response = client.post(book_url(event_id), json={"tickets": 2}, headers=auth_header(token))
+
+    assert response.status_code == 201, response.json()
+    booking = response.json()
+    assert isinstance(booking.pop("id"), int)
+    booked_at = booking.pop("booked_at")
+    assert booked_at.endswith("Z")
+    assert abs(datetime.fromisoformat(booked_at) - datetime.now(UTC)) < timedelta(minutes=1)
+    assert booking == {
+        "event": {
+            "id": event_id,
+            "code": details["code"],
+            "name": details["name"],
+            "venue": details["venue"],
+            "starts_at": details["starts_at"],
+        },
+        "tickets": 2,
+        "total_price": "9000.00",
+        "status": "confirmed",
+    }
