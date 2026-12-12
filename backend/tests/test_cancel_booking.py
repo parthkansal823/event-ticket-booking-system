@@ -114,3 +114,13 @@ def test_cancel_twice_is_rejected(client):
 
     assert response.status_code == 409, response.json()
     assert response.json()["error"]["code"] == "ALREADY_CANCELLED"
+
+
+def test_cancel_twice_returns_seats_once(client):
+    event_id = save_event(seats_available=10)
+    token = token_for_role(client, "user")
+    booking_id = book(client, token, event_id)
+    for _ in range(2):
+        client.post(cancel_url(booking_id), headers=auth_header(token))
+
+    assert saved_event(event_id).seats_available == 10

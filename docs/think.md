@@ -1135,7 +1135,8 @@ Each test, with its commit and how it was shown to fail:
 - `test_cancel_rejects_root`: passed at once, through `require_member`. On a copy whose cancel route took any role it failed with `404 == 403`: root reached the service and was told the booking does not exist, instead of being refused for its role.
 - `test_cancel_rejects_missing_token`: passed at once. A user with a booking exists first, so the copy fails for the right reason. On a copy whose route took the first user without a token it failed with `200 == 401`.
 - `test_cancel_rejects_started_event`: RED in `8d44fc2` (test: add failing test for cancelling a booking of a started event), GREEN in `e5748db` (feat: refuse to cancel a booking once its event has started): `200 == 409`. GREEN: after the lock and re-read, a started event gives `EVENT_STARTED`. The booking is saved straight to the database by a helper, `started_event_with_booking`, because the API cannot book a started event.
-- `test_cancel_twice_is_rejected`: RED in `002ebad` (test: add failing test for cancelling a booking twice): `200 == 409`. GREEN: `AlreadyCancelled` (409 `ALREADY_CANCELLED`), checked on the re-read booking and before the start check, as api.md orders the errors. The order test that follows therefore passes at once and gets a copy check.
+- `test_cancel_twice_is_rejected`: RED in `002ebad` (test: add failing test for cancelling a booking twice), GREEN in `fa5b293` (feat: refuse to cancel a booking twice): `200 == 409`. GREEN: `AlreadyCancelled` (409 `ALREADY_CANCELLED`), checked on the re-read booking and before the start check, as api.md orders the errors. The order test that follows therefore passes at once and gets a copy check.
+- `test_cancel_twice_returns_seats_once`: passed at once. On a copy without the already-cancelled check it failed with `12 == 10`: the second cancel gave the seats back again.
 <!-- end of decision 121 -->
 
 ## Mistakes and corrections
