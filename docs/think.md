@@ -354,6 +354,8 @@ New decisions are added at the end with the next number. If a decision changes, 
 
 ### 42. One fixed co-author line
 
+_Replaced by decision 85: the address is now `noreply@anthropic.com`._
+
 - **Decided by:** Parth
 - **Choice:** Every commit made with AI ends with `Co-authored-by: Claude <AI@users.noreply.github.com>`. The rule is in `CLAUDE.md`.
 - **Other option:** The line Claude suggested before, with the model name and an Anthropic address.
@@ -657,6 +659,13 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Decided by:** Parth.
 - **Choice:** From `2620d2e` on, Claude runs `git commit` after every step, with only that step's files and the co-author trailer. Claude never pushes. Before this, Claude only wrote the commit messages and Parth committed from the host. The author is set in this repository's own git config, not the global one.
 - **Why:** Parth was copying every message by hand, and twice a RED was left uncommitted until after its GREEN. With direct mode the commits land in the host repository at once. Pushing stays with Parth, because it publishes the work.
+
+### 85. The co-author line uses Anthropic's address
+
+- **Decided by:** Parth.
+- **Choice:** From the commit after `97b3a2f` on, every commit ends with `Co-authored-by: Claude <noreply@anthropic.com>`, not `Co-authored-by: Claude <AI@users.noreply.github.com>` (decision 42). `CLAUDE.md` says this.
+- **Why:** `noreply@anthropic.com` is the address Claude's commits use, so GitHub can link the co-author to Claude. The spec's example address is a placeholder next to "AI Tool Name", and the spec only asks that the AI is named as a co-author.
+- **Cost:** Commits up to `97b3a2f` keep the old line. The README's "My AI Usage" section should mention both.
 
 ## Mistakes and corrections
 

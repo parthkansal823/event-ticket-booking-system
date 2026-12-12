@@ -41,7 +41,7 @@ Run frontend tests: cd frontend && npm test
 - REFACTOR: if needed, tests stay green -> STOP.
 - One behaviour per test. Several inputs that break the same rule are one parametrized test.
 - No requirement IDs in test code. They are only in docs/test-plan.md.
-- After every step, commit only that step's files, with a message that describes that step and ends with the AI co-author trailer (required by the spec). Always use exactly: `Co-authored-by: Claude <AI@users.noreply.github.com>`. Show me the commit in the reply.
+- After every step, commit only that step's files, with a message that describes that step and ends with the AI co-author trailer (required by the spec). Always use exactly: `Co-authored-by: Claude <noreply@anthropic.com>`. Show me the commit in the reply.
 
 ## Code rules
 - Keep request handling, business rules and database access in separate layers.
