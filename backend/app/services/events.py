@@ -29,15 +29,8 @@ def create_event(db: Session, details: EventCreateRequest) -> Event:
 
 
 def list_upcoming_events(db: Session) -> EventPage:
-    """Events that have not started yet, one page at a time."""
-    now = datetime.now(UTC)
-    limit, offset = PAGE_LIMIT_DEFAULT, 0
-    return EventPage(
-        items=events.list_upcoming_events(db, now, limit, offset),
-        total=events.count_upcoming_events(db, now),
-        limit=limit,
-        offset=offset,
-    )
+    """Events that have not started yet, one page at a time: a search with no filters."""
+    return upcoming_page(db, events.SearchFilters())
 
 
 def get_event_to_change(db: Session, event_id: int) -> Event:
@@ -81,8 +74,6 @@ def add_seats(db: Session, event_id: int, request: AddSeatsRequest) -> Event:
 
 def search_upcoming_events(db: Session, filters: EventSearchQuery) -> EventPage:
     """Upcoming events that match every filter given, one page at a time."""
-    now = datetime.now(UTC)
-    limit, offset = PAGE_LIMIT_DEFAULT, 0
     search = events.SearchFilters(
         name=filters.name,
         venue=filters.venue,
@@ -92,6 +83,13 @@ def search_upcoming_events(db: Session, filters: EventSearchQuery) -> EventPage:
         price_min=filters.price_min,
         price_max=filters.price_max,
     )
+    return upcoming_page(db, search)
+
+
+def upcoming_page(db: Session, search: events.SearchFilters) -> EventPage:
+    """One page of upcoming events that match the filters, and how many match in all."""
+    now = datetime.now(UTC)
+    limit, offset = PAGE_LIMIT_DEFAULT, 0
     return EventPage(
         items=events.search_upcoming_events(db, now, limit, offset, search),
         total=events.count_search_upcoming_events(db, now, search),

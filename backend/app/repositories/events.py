@@ -44,21 +44,6 @@ def save_changes(db: Session) -> None:
         raise
 
 
-def list_upcoming_events(db: Session, now: datetime, limit: int, offset: int) -> list[Event]:
-    query = (
-        select(Event)
-        .where(Event.starts_at > now)
-        .order_by(Event.starts_at)
-        .limit(limit)
-        .offset(offset)
-    )
-    return list(db.scalars(query))
-
-
-def count_upcoming_events(db: Session, now: datetime) -> int:
-    return db.scalar(select(func.count()).select_from(Event).where(Event.starts_at > now))
-
-
 def get_event_for_update(db: Session, event_id: int) -> Event | None:
     """Read an event and lock its row until the transaction ends, so changes to it never mix."""
     return db.get(Event, event_id, with_for_update=True)
