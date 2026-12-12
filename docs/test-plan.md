@@ -10,7 +10,7 @@ For each test, one at a time:
 2. **Green:** write the minimum code to pass, then run all the tests.
 3. **Refactor:** clean up if needed, with the tests still passing.
 
-We stop for review after each step. Each test checks one behaviour. When several inputs break the same rule, they are cases of one parametrized test.
+Claude works through a whole section without stopping when each step follows this plan, and stops for a design question, a conflict between docs or an unexpected failure. Each section ends with a summary (think.md decision 104). Each test checks one behaviour. When several inputs break the same rule, they are cases of one parametrized test.
 
 **Status** says "Done" when the test is written and passing. It is updated with each test's commit.
 

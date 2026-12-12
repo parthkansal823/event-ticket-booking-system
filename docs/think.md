@@ -675,6 +675,7 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 - **Decided by:** Parth.
 - **Choice:** Tests that only check validation, limits or an error response go RED, commit, GREEN, commit, and on to the next, without waiting for Parth between steps. Claude still stops when a test needs a design choice, fails for an unexpected reason, something could be improved, or a section of the test plan ends. Parth added the stop for improvements after the first two cycles. A test that passes at once is still checked on a temporary copy of the code that breaks its rule. Both rules are in `CLAUDE.md`.
 - **Why:** These tests follow the plan and `api.md` closely, so stopping after each step added waiting without adding decisions. Each step is still its own commit, so every step can be reviewed in the history.
+- **Changed by decision 104:** every test now runs without stopping when it follows the plan.
 
 ### 87. Eight added frontend tests and two backend tests from the frontend review
 
@@ -832,6 +833,13 @@ Each test, with its commit and how it was shown to fail:
 
 Each test, with its commit and how it was shown to fail:
 <!-- end of decision 103 -->
+
+### 104. Whole sections run without stopping
+
+- **Decided by:** Parth, during the delete event section.
+- **Choice:** When a test's RED and GREEN follow the test plan and the docs, Claude does not stop between steps or tests, and works through the whole section. Claude stops only for a design question, a conflict between docs, or a test that fails or passes for an unexpected reason. An improvement Claude wants to suggest counts as a design question. Each section ends with a summary. `CLAUDE.md` says so in place of the old rule of stopping after each RED and GREEN.
+- **Why:** Most stops in Step 3 ended with "go" and no change. The decisions came from the design questions, the doc conflicts and the unexpected failures, so those are the stops that stay.
+- **Still the same:** one test per cycle, every failure shown, a commit after each step, and a check on a copy of the code for a test that passes at once.
 
 ## Mistakes and corrections
 
