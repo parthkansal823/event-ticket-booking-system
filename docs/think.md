@@ -920,6 +920,7 @@ Each test, with its commit and how it was shown to fail:
 - **Open:** Q15 also gives `name` and `venue` a 200 character limit. Parth asked only about prices, so Claude asks before adding it.
 
 Each test, with its commit and how it was shown to fail:
+- `test_reversed_range_message_names_the_query`: RED `'body: price_min must not be after price_max' == 'query: …'` in `6145d2f` (test: add failing test for the location in a whole-query error). GREEN: the validation handler labels an error with no field by its location, `loc[0]`, instead of the fixed word `body`. A whole-body error has `loc[0] == "body"`, so it reads as before.
 <!-- end of decision 109 -->
 
 ## Mistakes and corrections

@@ -33,8 +33,9 @@ def handle_validation_error(request: Request, error: RequestValidationError) -> 
     # Only the field and the reason. The input is left out because it can contain a password.
     # Pydantic puts "Value error, " before the messages of our own validators; users need only
     # the reason.
+    # An error that belongs to no single field is labelled with where it is: body or query.
     message = "; ".join(
-        f"{'.'.join(str(part) for part in problem['loc'][1:]) or 'body'}: "
+        f"{'.'.join(str(part) for part in problem['loc'][1:]) or problem['loc'][0]}: "
         f"{problem['msg'].removeprefix('Value error, ')}"
         for problem in error.errors()
     )
