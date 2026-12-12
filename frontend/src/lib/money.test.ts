@@ -2,18 +2,22 @@ import { expect, test } from 'vitest'
 import { formatMoney, multiplyMoney } from './money'
 
 test.each([
-  ['99.99', '₹99.99'],
-  ['4500.00', '₹4,500.00'],
-  ['123456.78', '₹1,23,456.78'],
-  ['4500000.00', '₹45,00,000.00'],
-  ['999999999.99', '₹99,99,99,999.99'],
-])('formatMoney shows %s as %s, with Indian grouping', (amount, shown) => {
+  { id: 'price with ₹ and two decimals', amount: '4500.00', shown: '₹4,500.00' },
+  { id: 'thousands grouped the Indian way', amount: '4500000.00', shown: '₹45,00,000.00' },
+  { id: 'largest price', amount: '99999999.99', shown: '₹9,99,99,999.99' },
+  { id: 'small price without a comma', amount: '99.99', shown: '₹99.99' },
+])('formatMoney shows the $id: $amount -> $shown', ({ amount, shown }) => {
   expect(formatMoney(amount)).toBe(shown)
 })
 
 test.each([
-  ['99.99', 3, '299.97'],
-  ['99999999.99', 100000, '9999999999000.00'],
-])('multiplyMoney gives %s × %i = %s exactly', (price, tickets, total) => {
+  { id: 'price by tickets', price: '99.99', tickets: 3, total: '299.97' },
+  {
+    id: 'largest price by 100000 tickets',
+    price: '99999999.99',
+    tickets: 100000,
+    total: '9999999999000.00',
+  },
+])('multiplyMoney gives the $id exactly: $price x $tickets -> $total', ({ price, tickets, total }) => {
   expect(multiplyMoney(price, tickets)).toBe(total)
 })

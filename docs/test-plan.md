@@ -398,13 +398,13 @@ One row is one test and one RED/GREEN cycle, in build order. "Now" sections use 
 
 | Test | Requirement | Status |
 |---|---|---|
-| Formats a price with ₹ and two decimals: "4500.00" -> "₹4,500.00" | NFR-DATA-04 | |
-| Groups thousands the Indian way: "4500000.00" -> "₹45,00,000.00" | NFR-DATA-04 | |
-| Formats the largest price: "99999999.99" -> "₹9,99,99,999.99" | NFR-DATA-04 | |
-| Formats a small price without a comma: "99.99" -> "₹99.99" | NFR-DATA-04 | |
+| Formats a price with ₹ and two decimals: "4500.00" -> "₹4,500.00" | NFR-DATA-04 | Done |
+| Groups thousands the Indian way: "4500000.00" -> "₹45,00,000.00" | NFR-DATA-04 | Done |
+| Formats the largest price: "99999999.99" -> "₹9,99,99,999.99" | NFR-DATA-04 | Done |
+| Formats a small price without a comma: "99.99" -> "₹99.99" | NFR-DATA-04 | Done |
 | Shows "Free" for an event price of "0.00" | NFR-DATA-04 | |
-| Multiplies a price by tickets exactly: "99.99" x 3 -> "299.97" | NFR-DATA-04, FR-BOOK-06 | |
-| Multiplies the largest price by 100000 tickets without losing a paisa | NFR-DATA-04 | |
+| Multiplies a price by tickets exactly: "99.99" x 3 -> "299.97" | NFR-DATA-04, FR-BOOK-06 | Done |
+| Multiplies the largest price by 100000 tickets without losing a paisa | NFR-DATA-04 | Done |
 | Says min price is after max price when it is ("500.00" vs "499.99") | FR-SRCH-05 | |
 | Treats equal min and max price as a valid range | FR-SRCH-04 | |
 | Accepts a price with up to two decimals and rejects three ("10.001") | FR-EVT-23 | |
