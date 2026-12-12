@@ -46,8 +46,12 @@ def save_changes(db: Session) -> None:
 
 
 def get_event_for_update(db: Session, event_id: int) -> Event | None:
-    """Read an event and lock its row until the transaction ends, so changes to it never mix."""
-    return db.get(Event, event_id, with_for_update=True)
+    """Read an event and lock its row until the transaction ends, so changes to it never mix.
+
+    populate_existing: if the event is already in the session, its values are replaced with
+    the row just locked, so the code never works from an old seat count.
+    """
+    return db.get(Event, event_id, with_for_update=True, populate_existing=True)
 
 
 def delete_event(db: Session, event: Event) -> None:

@@ -321,7 +321,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
-| `test_lock_reads_fresh_seats_when_event_already_loaded` | An event already loaded in the session, then changed by another connection: locking it gives the new seats, not the old ones | NFR-DATA-01 | |
+| `test_lock_reads_fresh_seats_when_event_already_loaded` | An event already loaded in the session, then changed by another connection: locking it gives the new seats, not the old ones | NFR-DATA-01 | Done |
 | `test_simultaneous_bookings_do_not_oversell` | 10 people book 1 ticket each with 5 seats left: 5 succeed, 5 get 409, and 0 seats are left | NFR-DATA-01 | |
 | `test_simultaneous_cancels_return_seats_once` | One succeeds, one gets 409, and seats are returned once | FR-CANC-04, NFR-DATA-01 | |
 
