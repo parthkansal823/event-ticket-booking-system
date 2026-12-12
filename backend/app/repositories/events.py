@@ -90,7 +90,16 @@ def count_search_upcoming_events(db: Session, now: datetime, filters: EventSearc
 def search_conditions(now: datetime, filters: EventSearchQuery) -> list:
     conditions = [Event.starts_at > now]
     if filters.name is not None:
-        conditions.append(Event.name.ilike(f"%{filters.name}%"))
+        conditions.append(Event.name.ilike(contains(filters.name), escape="\\"))
     if filters.venue is not None:
-        conditions.append(Event.venue.ilike(f"%{filters.venue}%"))
+        conditions.append(Event.venue.ilike(contains(filters.venue), escape="\\"))
     return conditions
+
+
+def contains(text: str) -> str:
+    """An ILIKE pattern for text anywhere in the value, with %, _ and \\ matched as themselves.
+
+    The backslash is escaped first, so the backslashes added for % and _ stay single.
+    """
+    escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"

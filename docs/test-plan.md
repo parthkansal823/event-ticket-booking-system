@@ -219,7 +219,7 @@ Deleting an event that has bookings is tested in step 4.
 |---|---|---|---|
 | `test_search_by_part_of_name` | Matches in any case | FR-SRCH-01, FR-SRCH-02 | Done |
 | `test_search_by_part_of_venue` | Matches in any case | FR-SRCH-01, FR-SRCH-02 | Done |
-| `test_search_treats_wildcards_as_text` | Each of `%`, `_` and `\` in a search matches only itself | FR-SRCH-02 | |
+| `test_search_treats_wildcards_as_text` | Each of `%`, `_` and `\` in a search matches only itself | FR-SRCH-02 | Done |
 | `test_search_treats_blank_text_as_no_filter` | A `name` or `venue` that is empty or only spaces returns every upcoming event | FR-SRCH-02 | |
 | `test_search_by_category` | Only that category | FR-SRCH-01 | |
 | `test_search_rejects_unknown_category` | 422 | FR-EVT-05 | |

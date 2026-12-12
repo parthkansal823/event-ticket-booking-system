@@ -877,6 +877,7 @@ Each test, with its commit and how it was shown to fail:
   - Name search: `Bitmap Index Scan on ix_events_name` with the `ILIKE` as the index condition. Without the index, the same query used `ix_events_starts_at` and filtered the names row by row.
   - Venue search with the start time condition: PostgreSQL chose `ix_events_starts_at` both with and without the venue index. The emptied test table has no statistics, so the choice rests on guesses. A query with only the venue condition used `Bitmap Index Scan on ix_events_venue`, so the index works and PostgreSQL can choose it when it is cheaper.
   - A search of one or two characters has no trigram to look up, so it gains nothing from these indexes (`DBdesign.md`).
+- `test_search_treats_wildcards_as_text` (`%`, `_`, `\`): RED in `688f449` (test: add failing test for search wildcards treated as text). `%` and `_` returned every event. `\` returned no event: the pattern `%\%` escaped its last `%`, so it looked for names ending in `%`. Claude had expected names containing `%`, but either way the cause is the unescaped `\`. GREEN: `contains()` in the repository escapes `\` first, then `%` and `_`, and `ILIKE` gets `escape="\"`. Escaping `\` first keeps the backslashes added for `%` and `_` single.
 <!-- end of decision 106 -->
 
 ### 107. The frontend is built in parallel, on its own branch
