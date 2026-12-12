@@ -5,6 +5,7 @@ import bcrypt
 import jwt
 
 from app.config import settings
+from app.limits import PASSWORD_MAX_BYTES
 
 ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)
 
@@ -14,6 +15,9 @@ DUMMY_PASSWORD_HASH = bcrypt.hashpw(secrets.token_hex(16).encode(), bcrypt.gensa
 
 
 def verify_password(password: str, password_hash: str) -> bool:
+    # bcrypt raises an error for a longer password, and none can be stored, so it never matches.
+    if len(password.encode()) > PASSWORD_MAX_BYTES:
+        return False
     return bcrypt.checkpw(password.encode(), password_hash.encode())
 
 
