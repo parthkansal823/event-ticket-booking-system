@@ -43,19 +43,22 @@ def root_token(client) -> str:
     return response.json()["access_token"]
 
 
-def token_for_role(client, role: str) -> str:
-    """Register account() with the given role and return its access token.
+def token_for_role(client, role: str, email: str | None = None) -> str:
+    """Register account() with the given role and return its access token. Pass an email
+    to make a second person, such as someone whose booking another user tries to cancel.
 
     The role is set in the database, because tests use this before or apart from the
     endpoint that changes roles.
     """
-    registered = register(client)
+    changes = {"email": email} if email else {}
+    registered = register(client, **changes)
     assert registered.status_code == 201, registered.json()
     if role != "user":
         with SessionLocal() as db:
-            db.execute(update(User).where(User.email == account()["email"]).values(role=role))
+            person = User.email == account(**changes)["email"]
+            db.execute(update(User).where(person).values(role=role))
             db.commit()
-    response = login(client)
+    response = login(client, **changes)
     assert response.status_code == 200, response.json()
     assert response.json()["user"]["role"] == role
     return response.json()["access_token"]

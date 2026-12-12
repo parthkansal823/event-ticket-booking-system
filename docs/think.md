@@ -989,6 +989,13 @@ Each test, with its commit and how it was shown to fail:
 - `test_cors_allows_preflight_with_authorization` (`GET`, `POST`, `PUT`, `DELETE`, `PATCH`): RED in `d55aa7e` (test: add failing test for a CORS preflight with Authorization), GREEN in `28d59d2` (feat: allow CORS preflights for the API methods and headers): the middleware answered 400 `Disallowed CORS headers` for `GET` and `Disallowed CORS method, headers` for the rest, because only its defaults were allowed. It never reached our 405 handler: the middleware answers a preflight before routing. GREEN: `allow_methods` lists the five methods the API uses and `allow_headers` lists `Authorization` and `Content-Type`.
 - `test_settings_reject_missing_frontend_origin` (missing, empty): RED in `c57231c` (test: add failing test for settings without the frontend address), GREEN in `ef83c03` (feat: stop the app when the frontend address is not set): `DID NOT RAISE RuntimeError` for both. GREEN: `load_settings` raises when `FRONTEND_ORIGIN` is missing or empty, naming the variable, as it does for `JWT_SECRET`. The GREEN commit holds only `config.py`: the script that marks the plan did not find this row, whose name is followed by its file, so this docs commit came after.
 
+### 114. Step 4: booking
+
+- **`token_for_role` takes an email (Parth, asked during List events):** booking tests need two people, such as someone cancelling another person's booking. The helper registers and logs in with the given email and sets that person's role. Done as a refactor before the first booking test, all tests green.
+
+Each test, with its commit and how it was shown to fail:
+<!-- end of decision 114 -->
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
