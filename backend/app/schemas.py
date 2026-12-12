@@ -22,6 +22,9 @@ UtcDatetime = Annotated[
 # Spaces at both ends are removed first, so a value of only spaces counts as empty.
 EventText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
+# Lowercase only, the same five as the ck_events_category_valid check.
+EventCategory = Literal["concert", "conference", "sports", "theatre", "other"]
+
 
 class RegisterRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -75,7 +78,7 @@ class EventCreateRequest(BaseModel):
     code: EventText
     name: EventText
     venue: EventText
-    category: str
+    category: EventCategory
     starts_at: datetime
     price: Decimal
     seats_available: int
