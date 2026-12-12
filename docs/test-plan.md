@@ -426,7 +426,7 @@ One row is one test and one RED/GREEN cycle, in build order. "Now" sections use 
 | Test | Requirement | Status |
 |---|---|---|
 | Name is required after trimming spaces | FR-AUTH-03 | Done |
-| Name is at most 100 characters after trimming | FR-AUTH-03 | |
+| Name is at most 100 characters after trimming | FR-AUTH-03 | Done |
 | Email is at most 254 characters | FR-AUTH-03 | |
 | Password needs at least 8 characters | FR-AUTH-03 | |
 | Password over 72 bytes is too long, counted in bytes ("क" x 24 ok, "क" x 25 too long) | FR-AUTH-03 | |

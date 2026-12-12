@@ -1,0 +1,3 @@
+// Copied from the Limits table in docs/api.md, like the backend's app/limits.py.
+// The two must change together.
+export const NAME_MAX = 100
