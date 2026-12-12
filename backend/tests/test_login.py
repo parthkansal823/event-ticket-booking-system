@@ -24,3 +24,17 @@ def test_login_rejects_wrong_password(client):
 
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "INVALID_CREDENTIALS"
+
+
+def test_login_unknown_email_gives_same_error_as_wrong_password(client):
+    assert register(client).status_code == 201
+
+    wrong_password = client.post(
+        "/api/auth/login", json={"email": "ananya@example.com", "password": "wrong-password"}
+    )
+    unknown_email = client.post(
+        "/api/auth/login", json={"email": "nobody@example.com", "password": "secret123"}
+    )
+
+    assert unknown_email.status_code == wrong_password.status_code == 401
+    assert unknown_email.json() == wrong_password.json()
