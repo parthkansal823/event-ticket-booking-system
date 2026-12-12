@@ -1,3 +1,5 @@
+from datetime import datetime
+from decimal import Decimal
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, StringConstraints, field_validator
@@ -49,3 +51,28 @@ class UserResponse(BaseModel):
 class LoginResponse(BaseModel):
     access_token: str
     user: UserResponse
+
+
+class EventCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    code: str
+    name: str
+    venue: str
+    category: str
+    starts_at: datetime
+    price: Decimal
+    seats_available: int
+
+
+class EventResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    code: str
+    name: str
+    venue: str
+    category: str
+    starts_at: datetime
+    price: Decimal
+    seats_available: int

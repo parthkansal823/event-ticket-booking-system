@@ -3,11 +3,12 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.errors import AppError
-from app.routers import auth, root
+from app.routers import auth, events, root
 
 app = FastAPI(title="Event Ticket Booking System")
 app.include_router(auth.router, prefix="/api")
 app.include_router(root.router, prefix="/api")
+app.include_router(events.router, prefix="/api")
 
 
 def error_response(
