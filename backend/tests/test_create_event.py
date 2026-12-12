@@ -125,3 +125,17 @@ def test_add_event_passes_on_other_database_errors(client):
             price=Decimal("4500.00"),
             seats_available=120,
         )
+
+
+def test_create_event_rejects_duplicate_code_in_different_case(client):
+    token = token_for_role(client, "admin")
+    first = client.post(EVENTS_URL, json=event_details(), headers=auth_header(token))
+    assert first.status_code == 201
+
+    response = client.post(
+        EVENTS_URL, json=event_details(code="rock-01"), headers=auth_header(token)
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EVENT_CODE_TAKEN"
+    assert event_count() == 1
