@@ -17,6 +17,14 @@ test.each([
 })
 
 test.each([
+  { id: 'no decimals', amount: '500', shown: '₹500.00' },
+  { id: 'one decimal', amount: '10.5', shown: '₹10.50' },
+  { id: 'no decimals, grouped', amount: '4500', shown: '₹4,500.00' },
+])('formatMoney shows a typed price with $id: $amount -> $shown', ({ amount, shown }) => {
+  expect(formatMoney(amount)).toBe(shown)
+})
+
+test.each([
   { id: 'price by tickets', price: '99.99', tickets: 3, total: '299.97' },
   {
     id: 'largest price by 100000 tickets',
