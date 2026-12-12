@@ -9,3 +9,8 @@ export function formatDateTime(iso: string, locale?: string): string {
     minute: '2-digit',
   }).format(new Date(iso))
 }
+
+// A datetime-local value has no zone, and JavaScript reads such a value as local time.
+export function localInputToIso(value: string): string {
+  return new Date(value).toISOString()
+}
