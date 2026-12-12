@@ -1,7 +1,7 @@
 import bcrypt
 from sqlalchemy.orm import Session
 
-from app.errors import InvalidCredentials
+from app.errors import InvalidCredentials, InvalidToken
 from app.models import User
 from app.repositories import users
 from app.security import (
@@ -30,4 +30,7 @@ def login(db: Session, email: str, password: str) -> tuple[str, User]:
 
 
 def get_current_user(db: Session, token: str) -> User:
-    return users.get_user_by_id(db, read_access_token(token))
+    user = users.get_user_by_id(db, read_access_token(token))
+    if user is None:
+        raise InvalidToken
+    return user
