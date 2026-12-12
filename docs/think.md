@@ -578,6 +578,12 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Other option:** The naming convention's index name, `ix_users_role`, which hides that it is a uniqueness rule.
 - **Why it is good:** The name says what the rule does. Error messages and tests can match it.
 
+### 72. Root's user list is in id order
+
+- **Decided by:** Parth, from Claude's suggestion.
+- **Choice:** `GET /root/users` returns users ordered by `id`, oldest first. Root, made by the seed, is first.
+- **Why:** `api.md` named no order, so a test could pass or fail depending on the database. A fixed order also keeps the frontend list stable.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.

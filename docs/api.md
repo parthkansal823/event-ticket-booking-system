@@ -67,6 +67,7 @@ Root's endpoints have their own path, `/root`, separate from the rest of the API
 - Every request is checked for the root role: no valid token gets 401, and any other role gets 403.
 - The frontend shows the user management page only when root is logged in.
 - Root logs in through the same `/auth/login` as everyone else.
+- `GET /root/users` returns users in `id` order, oldest first, so root is always first.
 
 ## Events
 

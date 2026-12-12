@@ -981,7 +981,7 @@ Parth answered every question on 2026-12-12, so none is open. The owner question
 | Q9 | From Step 6, how does the refresh cookie reach the API? The frontend (`:5173`) and the API (`:8000`) are different origins, though the same site. `fetch` needs `credentials: "include"`, and the API needs `Access-Control-Allow-Credentials: true` with the exact origin. The other way is a Vite dev proxy for `/api`, so both share one origin (think.md decision 15 already says a deployed host forwards `/api`). | Decide in Step 6. Until then, the base URL is a full address from `VITE_API_BASE_URL` |
 | Q10 (owner) | Which currency symbol? The docs give none. | **Decided:** ₹ (INR) in one constant, formatted from the decimal string, never through `Number` (decision 62) |
 | Q11 | Dark mode? Not asked for. | No |
-| Q12 | In what order does `GET /root/users` return users? api.md does not say. | Show them in the order received |
+| Q12 | In what order does `GET /root/users` return users? api.md does not say. | **Decided:** `id` order, oldest first, so root is first (decision 72). Show them in the order received |
 | Q13 | Page size fixed at 20, or a choice for the user? | Fixed at 20 |
 | Q14 | Does the API accept milliseconds in `date_to` (`23:59:59.999Z`)? api.md says ISO 8601 with a time zone, but not the precision. | Yes. If not, send `23:59:59` local time |
 | Q15 | api.md has limits for stored fields, but none for the search values `name`, `venue`, `price_min` and `price_max`. | The same limits as the event fields (200 characters; price rules) |

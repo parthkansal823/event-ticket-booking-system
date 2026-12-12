@@ -103,7 +103,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 
 | Test | Expected | Requirement |
 |---|---|---|
-| `test_root_lists_users` | 200 with all users | FR-ROLE-03 |
+| `test_root_lists_users` | 200 with all users, in `id` order (root first) | FR-ROLE-03 |
 | `test_user_list_does_not_contain_password_hashes` | No hash in the response | NFR-SEC-01 |
 | `test_list_users_rejects_other_roles` | 403, for user and admin | FR-ROLE-03, FR-ROLE-07 |
 | `test_list_users_rejects_missing_token` | 401 | FR-AUTH-06 |
