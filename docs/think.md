@@ -950,7 +950,8 @@ Each test, with its commit and how it was shown to fail:
 - `test_limit_of_1_returns_one_event`: passed at once, after the GREEN above. On a copy where the query always used 20, it failed with both events on the page.
 - `test_limit_of_100_is_accepted`: passed at once, since there was no maximum yet. It guards the edge of the maximum the next test adds. On a copy with `lt=100` it failed with a 422 (`limit: Input should be less than 100`).
 - `test_page_rejects_invalid_limit` (`0`, `-1`, `101`, `2.5`, `abc`, empty): RED in `8f9c501` (test: add failing test for an invalid page limit), GREEN in `c2973bb` (feat: allow a page limit from 1 to 100): `0` and `101` gave `200 == 422`, and `-1` reached the database, which raised `LIMIT must not be negative` (a 500 in the app). `2.5`, `abc` and empty were already 422, because they are not whole numbers. GREEN: `limit` is `Field(ge=1, le=PAGE_LIMIT_MAX)`, with `PAGE_LIMIT_MAX = 100` in `limits.py`.
-- `test_page_rejects_invalid_offset` (`-1`, `2.5`, `abc`, empty): RED in `ce25235` (test: add failing test for an invalid page offset): `-1` reached the database, which raised `OFFSET must not be negative`. The other three were already 422. GREEN: `offset` is `Field(ge=0)`.
+- `test_page_rejects_invalid_offset` (`-1`, `2.5`, `abc`, empty): RED in `ce25235` (test: add failing test for an invalid page offset), GREEN in `6d33f50` (feat: refuse a negative page offset): `-1` reached the database, which raised `OFFSET must not be negative`. The other three were already 422. GREEN: `offset` is `Field(ge=0)`.
+- `test_offset_equal_to_total_is_empty`: passed at once, because the database returns no rows past the end. On a copy that raised `NotFound` for a page past the end, it failed with the 404 body.
 <!-- end of decision 111 -->
 
 ## Mistakes and corrections

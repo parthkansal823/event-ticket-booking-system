@@ -99,3 +99,11 @@ def test_page_rejects_invalid_offset(client, url, offset):
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_offset_equal_to_total_is_empty(client, url):
+    save_events(3)
+
+    page = get_page(client, url, offset=3)
+
+    assert (page["items"], page["total"], page["offset"]) == ([], 3, 3)
