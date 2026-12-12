@@ -409,7 +409,7 @@ Add seats is disabled on a started event (FR-EVT-21) and when the event already 
 | Error | Message |
 |---|---|
 | 409 `EVENT_STARTED` | "This event has started, so seats can no longer be added." |
-| 409 `SEATS_LIMIT_EXCEEDED` | "That would make more than 1,00,000 seats." |
+| 409 `SEATS_LIMIT_EXCEEDED` | The default from `errorMessages`: "The total cannot be more than 1,00,000 seats.", the same text as the client check above (F-64) |
 
 ### 4.7 Root user management (`/users`)
 
@@ -476,7 +476,7 @@ Only `INVALID_TOKEN` starts this. `INVALID_CREDENTIALS` from login and `INVALID_
 
 ### 403 `FORBIDDEN`
 
-A 403 on a page the person could open usually means their role changed while they were logged in (FR-ROLE-05), such as an admin that root made a user. **Agreed (Q8, decision 57; decision 68):** the app shows "You no longer have permission for this action." and calls `GET /auth/me` to get the current role. The page then shows the right controls, or sends the person to their home page if the page is no longer allowed.
+A 403 on a page the person could open usually means their role changed while they were logged in (FR-ROLE-05), such as an admin that root made a user. **Agreed (Q8, decision 57; decision 68):** the app shows "You no longer have permission for this action.", the one `FORBIDDEN` text in `errorMessages` (F-64), and calls `GET /auth/me` to get the current role. The page then shows the right controls, or sends the person to their home page if the page is no longer allowed.
 
 ### Safe handling of data
 
@@ -492,13 +492,13 @@ The message shown depends on `error.code`, not on the status (think.md decision 
 | `INVALID_CREDENTIALS` | The email or password is wrong. |
 | `INVALID_TOKEN` | Your session has ended. Please log in again. |
 | `INVALID_REFRESH_TOKEN` | Your session has ended. Please log in again. |
-| `FORBIDDEN` | You do not have permission to do this. |
+| `FORBIDDEN` | You no longer have permission for this action. |
 | `NOT_FOUND` | We could not find this. It may have been deleted. |
 | `EMAIL_ALREADY_REGISTERED` | An account with this email already exists. |
 | `EVENT_CODE_TAKEN` | Another event already uses this code. |
 | `NOT_ENOUGH_SEATS` | There are not enough seats left for that many tickets. |
 | `EVENT_STARTED` | This event has already started, so this is no longer possible. |
-| `SEATS_LIMIT_EXCEEDED` | An event cannot have more than 100,000 seats. |
+| `SEATS_LIMIT_EXCEEDED` | The total cannot be more than 1,00,000 seats. (built with `formatCount(SEATS_MAX)`, like the client check) |
 | `ALREADY_CANCELLED` | This booking was already cancelled. |
 | `EVENT_HAS_BOOKINGS` | This event has bookings, so it cannot be deleted. |
 | `ROOT_ROLE_LOCKED` | The root account's role cannot be changed. |
