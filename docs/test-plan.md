@@ -470,7 +470,7 @@ Kept from the suggestions in `frontend-design.md` section 10 (decisions 87 and 8
 
 | Test | Requirement | Status |
 |---|---|---|
-| Money is shown with ₹ and Indian grouping, from the string, without floats (`"4500000.00"` → "₹45,00,000.00") | NFR-DATA-04 | |
+| Money is shown with ₹ and Indian grouping, from the string, without floats (`"4500000.00"` → "₹45,00,000.00") | NFR-DATA-04 | Done |
 | Price × tickets is exact, without floats (`"99.99"` × 3 = `"299.97"`) | NFR-DATA-04 | |
 | Two prices are compared as whole cents, without floats | NFR-DATA-04, FR-SRCH-05 | |
 | A local date-time is sent with a time zone, and date filters cover the whole local day | NFR-DATA-05, FR-SRCH-04 | |
