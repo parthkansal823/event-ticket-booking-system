@@ -140,3 +140,13 @@ def test_booking_rejects_more_tickets_than_seats(client):
     assert response.json() == {
         "error": {"code": "NOT_ENOUGH_SEATS", "message": "Only 5 seats are available."}
     }
+
+
+def test_booking_too_many_tickets_does_not_change_seats(client):
+    event_id = save_event(seats_available=5)
+    token = token_for_role(client, "user")
+
+    response = client.post(book_url(event_id), json={"tickets": 6}, headers=auth_header(token))
+
+    assert response.status_code == 409
+    assert saved_event(event_id).seats_available == 5
