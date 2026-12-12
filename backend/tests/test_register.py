@@ -108,6 +108,15 @@ def test_register_rejects_password_of_7_characters(client):
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
 
 
+def test_register_accepts_password_of_8_characters(client):
+    response = client.post(
+        "/api/auth/register",
+        json={"name": "Ananya", "email": "ananya@example.com", "password": "secret12"},
+    )
+
+    assert response.status_code == 201
+
+
 def test_validation_error_uses_standard_error_format(client):
     response = client.post("/api/auth/register", json={})
 
