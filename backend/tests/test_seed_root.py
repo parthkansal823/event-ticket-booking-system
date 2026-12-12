@@ -78,3 +78,13 @@ def test_seed_rejects_invalid_settings(client, root_settings, monkeypatch, name,
     assert value not in str(error.value)
     with SessionLocal() as db:
         assert not users.root_exists(db)
+
+
+def test_seed_saves_email_in_lowercase(client, root_settings, monkeypatch):
+    monkeypatch.setenv("ROOT_EMAIL", "Root@Example.com")
+
+    main()
+
+    response = login(client, email="root@example.com", password="root-secret-123")
+    assert response.status_code == 200
+    assert response.json()["user"]["email"] == "root@example.com"
