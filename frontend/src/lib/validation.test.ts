@@ -1,5 +1,12 @@
 import { expect, test } from 'vitest'
-import { validateEmail, validateName, validatePassword } from './validation'
+import {
+  validateEmail,
+  validateEventCode,
+  validateEventName,
+  validateName,
+  validatePassword,
+  validateVenue,
+} from './validation'
 
 test.each([
   { id: 'empty', name: '', error: 'Enter your name.' },
@@ -40,4 +47,18 @@ test.each([
   { id: '75 bytes', password: 'क'.repeat(25), error: 'This password is too long.' },
 ])('validatePassword for $id gives $error', ({ password, error }) => {
   expect(validatePassword(password)).toBe(error)
+})
+
+test.each([
+  { id: 'code of only spaces', check: validateEventCode, value: '   ', error: 'Enter a code.' },
+  { id: 'code of 50 characters', check: validateEventCode, value: 'A'.repeat(50), error: undefined },
+  { id: 'code of 51 characters', check: validateEventCode, value: 'A'.repeat(51), error: 'Use at most 50 characters.' },
+  { id: 'event name of only spaces', check: validateEventName, value: '   ', error: 'Enter the event name.' },
+  { id: 'event name of 200 characters', check: validateEventName, value: `  ${'a'.repeat(200)}  `, error: undefined },
+  { id: 'event name of 201 characters', check: validateEventName, value: 'a'.repeat(201), error: 'Use at most 200 characters.' },
+  { id: 'venue of only spaces', check: validateVenue, value: '   ', error: 'Enter the venue.' },
+  { id: 'venue of 200 characters', check: validateVenue, value: 'a'.repeat(200), error: undefined },
+  { id: 'venue of 201 characters', check: validateVenue, value: 'a'.repeat(201), error: 'Use at most 200 characters.' },
+])('event text: $id gives $error', ({ check, value, error }) => {
+  expect(check(value)).toBe(error)
 })
