@@ -15,6 +15,7 @@ from pydantic import (
 from app.limits import (
     EVENT_CODE_MAX_LENGTH,
     EVENT_NAME_MAX_LENGTH,
+    EVENT_PRICE_MAX,
     EVENT_VENUE_MAX_LENGTH,
     PASSWORD_MAX_BYTES,
     PASSWORD_MIN_LENGTH,
@@ -98,7 +99,7 @@ class EventCreateRequest(BaseModel):
     venue: EventVenue
     category: EventCategory
     starts_at: datetime
-    price: Annotated[Decimal, Field(ge=0, decimal_places=2)]
+    price: Annotated[Decimal, Field(ge=0, le=EVENT_PRICE_MAX, decimal_places=2)]
     seats_available: int
 
 
