@@ -1,4 +1,5 @@
 import pytest
+from sqlalchemy.exc import IntegrityError
 
 from app.database import SessionLocal
 from app.repositories import users
@@ -100,3 +101,15 @@ def test_seed_fails_when_email_belongs_to_a_user(client, root_settings):
     assert response.json()["user"]["role"] == "user"
     with SessionLocal() as db:
         assert not users.root_exists(db)
+
+
+def test_database_rejects_second_root(client):
+    with SessionLocal() as db:
+        users.add_user(db, name="Root", email="root@example.com", password_hash="x", role="root")
+        db.commit()
+        assert users.root_exists(db)
+
+        with pytest.raises(IntegrityError, match="uq_users_one_root"):
+            users.add_user(
+                db, name="Other", email="other@example.com", password_hash="x", role="root"
+            )
