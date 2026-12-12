@@ -113,7 +113,7 @@ test.each([
   expect(validateTickets(tickets, seatsLeft)).toBe(error)
 })
 
-const TOTAL_MESSAGE = 'The total cannot be more than 1,00,000 seats.'
+const TOTAL_MESSAGE = 'An event can have at most 1,00,000 seats, including booked ones.'
 const ADD_MESSAGE = 'Enter a whole number of seats, at least 1.'
 
 test.each([
