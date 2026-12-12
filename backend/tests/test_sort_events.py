@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from tests.helpers import codes, get_page, save_event
+from tests.helpers import codes, get_page, save_event, store_even_ids_last
 
 
 def save_three_events() -> None:
@@ -28,3 +28,16 @@ def test_sort_orders_events(client, url, sort, expected):
     page = get_page(client, url, sort=sort)
 
     assert codes(page) == expected
+
+
+@pytest.mark.parametrize("sort", ["starts_at", "-starts_at", "price", "-price"])
+def test_sort_orders_ties_by_id(client, url, sort):
+    starts_at = datetime.now(UTC) + timedelta(days=1)
+    saved = [f"EV-{number:02}" for number in range(1, 11)]
+    for code in saved:
+        save_event(code=code, starts_at=starts_at, price="100.00")
+    store_even_ids_last()
+
+    page = get_page(client, url, sort=sort)
+
+    assert codes(page) == saved
