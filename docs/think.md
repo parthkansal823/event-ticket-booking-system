@@ -757,7 +757,7 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 - **Choice:** `PUT /events/{id}` with `seats_available` in the body gets 422, and the seats stay the same. The test is now `test_update_event_rejects_seats`. `api.md` says extra fields in any request body get 422.
 - **Why:** The same rule on every endpoint. An admin who sends seats learns they were not changed and that Add seats is the way to change them. Ignoring them would look like the change worked.
 - **Other option:** Ignore the field, with `extra="ignore"` on this one schema. Quiet, and different from every other request.
-- **Also:** `test_create_event_rejects_unknown_field` is added. The create schema already forbade extra fields, but no test checked it. Behaviour in the code needs a test.
+- **Also:** `test_create_event_rejects_unknown_field` is added. The create schema already forbade extra fields, but no test checked it. Behaviour in the code needs a test. `bb97762` (test: check creating an event rejects an unknown field): it passed at once, and on a copy with `extra="ignore"` it failed with `201 == 422`.
 
 ### 97. The update lock is checked by review, and tested with booking
 
