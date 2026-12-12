@@ -1,7 +1,6 @@
 from fastapi import FastAPI, Request
-from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.routing import Match
 
@@ -60,7 +59,7 @@ def allowed_methods(request: Request) -> str:
 
 
 @app.exception_handler(StarletteHTTPException)
-async def handle_http_error(request: Request, error: StarletteHTTPException) -> Response:
+def handle_http_error(request: Request, error: StarletteHTTPException) -> JSONResponse:
     """Errors from the web framework itself, such as a path the API does not have."""
     if error.status_code == NotFound.status_code:
         return error_response(NotFound.status_code, NotFound.code, NotFound.message)
@@ -71,4 +70,7 @@ async def handle_http_error(request: Request, error: StarletteHTTPException) -> 
             MethodNotAllowed.message,
             {"Allow": allowed_methods(request)},
         )
-    return await http_exception_handler(request, error)
+    # Any other status keeps its number. The app's own errors never come here.
+    return error_response(
+        error.status_code, "HTTP_ERROR", "The request could not be handled.", error.headers
+    )
