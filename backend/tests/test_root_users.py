@@ -61,3 +61,22 @@ def test_root_changes_role(client, old_role, new_role):
     logged_in = login(client)
     assert logged_in.status_code == 200
     assert logged_in.json()["user"]["role"] == new_role
+
+
+@pytest.mark.parametrize("role", ["user", "admin"])
+def test_change_role_rejects_other_roles(client, role):
+    token = token_for_role(client, role)
+    target = register(client, email="ravi@example.com")
+    assert target.status_code == 201
+
+    response = client.patch(
+        f"/api/root/users/{target.json()['id']}/role",
+        json={"role": "admin"},
+        headers=auth_header(token),
+    )
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "FORBIDDEN"
+    still = login(client, email="ravi@example.com")
+    assert still.status_code == 200
+    assert still.json()["user"]["role"] == "user"
