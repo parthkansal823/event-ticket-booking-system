@@ -2,8 +2,9 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { apiRequest } from './client'
 import { setToken } from '../session/sessionStore'
 
-function stubFetch(body: unknown = {}) {
-  const fetchMock = vi.fn<typeof fetch>(async () => Response.json(body))
+// A real Response, cloned on each call, because a body can be read only once.
+function stubFetch(response: Response = Response.json({})) {
+  const fetchMock = vi.fn<typeof fetch>(async () => response.clone())
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }
@@ -70,7 +71,14 @@ test('apiRequest leaves out empty query values but keeps 0', async () => {
 
 test('apiRequest returns the parsed body', async () => {
   vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
-  stubFetch({ id: 7, name: 'Rock Night', price: '4500.00' })
+  stubFetch(Response.json({ id: 7, name: 'Rock Night', price: '4500.00' }))
 
   await expect(apiRequest('/events/7')).resolves.toEqual({ id: 7, name: 'Rock Night', price: '4500.00' })
+})
+
+test('apiRequest returns nothing for 204', async () => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  stubFetch(new Response(null, { status: 204 }))
+
+  await expect(apiRequest('/auth/logout')).resolves.toBeUndefined()
 })
