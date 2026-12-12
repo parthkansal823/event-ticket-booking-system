@@ -53,7 +53,13 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
   // 204 has no body, so there is nothing to parse (logout, delete).
   if (response.status === 204) return undefined as T
   if (!response.ok) throw await errorFrom(response)
-  return response.json() as Promise<T>
+  // A Wi-Fi login page, or a base URL that points at the frontend, answers 200 with HTML.
+  // Failing to parse is the signal, not Content-Type. Only parsing is inside the try.
+  try {
+    return (await response.json()) as T
+  } catch {
+    throw new ApiError(response.status, 'UNKNOWN_ERROR', 'The server sent a body that is not JSON.')
+  }
 }
 
 interface ErrorBody {
