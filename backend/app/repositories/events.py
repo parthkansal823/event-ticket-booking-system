@@ -39,7 +39,13 @@ def add_event(
 
 
 def list_upcoming_events(db: Session, now: datetime, limit: int, offset: int) -> list[Event]:
-    query = select(Event).where(Event.starts_at > now).limit(limit).offset(offset)
+    query = (
+        select(Event)
+        .where(Event.starts_at > now)
+        .order_by(Event.starts_at)
+        .limit(limit)
+        .offset(offset)
+    )
     return list(db.scalars(query))
 
 
