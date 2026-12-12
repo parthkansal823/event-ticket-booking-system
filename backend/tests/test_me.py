@@ -1,3 +1,7 @@
+from datetime import UTC, datetime, timedelta
+
+import jwt
+
 from tests.helpers import login, register
 
 
@@ -19,3 +23,19 @@ def test_me_rejects_missing_token(client):
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "INVALID_TOKEN"
     assert response.headers["WWW-Authenticate"] == "Bearer"
+
+
+def test_me_rejects_token_with_wrong_signature(client):
+    assert register(client).status_code == 201
+    user_id = login(client).json()["user"]["id"]
+    now = datetime.now(UTC)
+    forged = jwt.encode(
+        {"sub": str(user_id), "iat": now, "exp": now + timedelta(minutes=15)},
+        "another-secret-that-is-at-least-32-characters",
+        algorithm="HS256",
+    )
+
+    response = client.get("/api/auth/me", headers={"Authorization": f"Bearer {forged}"})
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "INVALID_TOKEN"
