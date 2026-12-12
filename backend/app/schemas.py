@@ -121,7 +121,8 @@ class EventCreateRequest(EventUpdateRequest):
 class AddSeatsRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    seats: int
+    # Strict, so the text "5" is refused instead of being turned into the number 5.
+    seats: Annotated[int, Field(strict=True, ge=1, le=SEATS_MAX)]
 
 
 class EventResponse(BaseModel):
