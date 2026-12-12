@@ -1,5 +1,7 @@
 import pytest
 
+from app.database import SessionLocal
+from app.repositories import users
 from app.seed import main
 from tests.helpers import login
 
@@ -40,3 +42,18 @@ def test_seed_twice_with_another_email_changes_nothing(client, root_settings, mo
 
     assert login(client, email="root@example.com", password="root-secret-123").status_code == 200
     assert login(client, email="other-root@example.com", password="root-secret-123").status_code == 401
+
+
+@pytest.mark.parametrize("value", [None, ""], ids=["missing", "empty"])
+@pytest.mark.parametrize("name", ["ROOT_NAME", "ROOT_EMAIL", "ROOT_PASSWORD"])
+def test_seed_fails_when_a_setting_is_missing(client, root_settings, monkeypatch, name, value):
+    if value is None:
+        monkeypatch.delenv(name)
+    else:
+        monkeypatch.setenv(name, value)
+
+    with pytest.raises(SystemExit, match=name):
+        main()
+
+    with SessionLocal() as db:
+        assert not users.root_exists(db)
