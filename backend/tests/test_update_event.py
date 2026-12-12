@@ -176,3 +176,12 @@ def test_update_event_rejects_values_over_limits(client, field, value):
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
     assert saved_event(event_id).name == "Rock Night"
+
+
+def test_update_unknown_event(client):
+    token = token_for_role(client, "admin")
+
+    response = client.put(f"{EVENTS_URL}/999", json=update_details(), headers=auth_header(token))
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "NOT_FOUND"
