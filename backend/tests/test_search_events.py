@@ -100,3 +100,14 @@ def test_search_by_date_range_includes_both_ends(client):
     page = search(client, date_from=utc_text(start), date_to=utc_text(end))
 
     assert codes(page) == ["FROM-01", "TO-01"]
+
+
+@pytest.mark.parametrize("field", ["date_from", "date_to"])
+def test_search_rejects_date_without_time_zone(client, field):
+    token = token_for_role(client, "user")
+    no_time_zone = (datetime.now(UTC) + timedelta(days=10)).replace(tzinfo=None).isoformat()
+
+    response = client.get(SEARCH_URL, params={field: no_time_zone}, headers=auth_header(token))
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
