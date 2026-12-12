@@ -203,6 +203,8 @@ Tests and the frontend should use `code`. `message` is for people and may change
 | 409 | `EVENT_HAS_BOOKINGS` | Deleting an event that has any booking, even a cancelled one |
 | 409 | `ROOT_ROLE_LOCKED` | Trying to change root's role |
 | 422 | `VALIDATION_ERROR` | Invalid input: missing fields, extra fields in any request body (such as `seats_available` when updating an event), a new role other than `admin` or `user`, unknown category, a value over its [limit](#limits), a `starts_at` that is not in the future, or `tickets` of `0`, `-1`, `2.5` or `"2"` |
+| Any other 4xx | `HTTP_ERROR` | Any other error the web framework gives, with its own status. Not expected from the app's own endpoints |
+| 500 | `INTERNAL_ERROR` | An error the API did not expect. The response never contains a traceback or other details |
 
 If several errors apply, the API returns the first one in this order:
 

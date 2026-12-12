@@ -799,6 +799,18 @@ Each test, with its commit and how it was shown to fail:
 - `test_update_event_rejects_values_over_limits` (code 51, name 201, venue 201, price over the maximum, three decimals): passed at once, because the update schema has the limits. On a copy with every limit one step higher, all five failed: four with the database's own errors (`StringDataRightTruncation`, `NumericValueOutOfRange`), which would be a 500, and three decimals with `200 == 422`, because `NUMERIC(10,2)` rounds it without an error.
 - `test_update_unknown_event`: RED `AttributeError: 'NoneType' object has no attribute 'starts_at'`, a 500, in `5c83a2e` (test: add failing test for updating an event that does not exist). GREEN in `61fc091` (feat: give 404 when updating an event that does not exist): the service raises `NotFound` when there is no such event. The test checks the `NOT_FOUND` code, so a route that does not exist (FastAPI's own 404) cannot pass it (decision 99).
 
+### 101. Every error the API sends uses the standard format
+
+- **Decided by:** Parth, from Claude's options. Parth chose the code names and added the 500 handler.
+- **Choice:** A handler for Starlette's `HTTPException` gives 404 `NOT_FOUND`, 405 `METHOD_NOT_ALLOWED`, and for any other status keeps the status with the code `HTTP_ERROR`. A handler for any other exception gives 500 `INTERNAL_ERROR` with a fixed message and no traceback or exception text.
+- **Why `HTTP_ERROR`:** `UNKNOWN_ERROR` is already the frontend's client-only code for a code it does not know. A different name keeps the two apart.
+- **Other option:** Change only 404 and 405 and leave other statuses in FastAPI's format. Then the frontend could still get a body without `error.code`.
+- **How the tests cause the errors:** The other-status and 500 tests replace a service function with one that raises (`monkeypatch`). The 500 test uses a `TestClient` with `raise_server_exceptions=False`, because by default the test client raises the server's exception instead of returning the 500 response.
+- **Each test drives one branch:** the first GREEN handles only 404 and passes other statuses to FastAPI's own handler, so the 405 and `HTTP_ERROR` tests each fail first.
+
+Each test, with its commit and how it was shown to fail:
+<!-- end of decision 101 -->
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.

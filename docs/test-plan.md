@@ -175,14 +175,16 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_update_event_rejects_values_over_limits` | 422 and nothing changed, for a code of 51 characters, a name or venue of 201, a price over 99999999.99 and a price with three decimals | FR-EVT-23 | Done |
 | `test_update_unknown_event` | 404 `NOT_FOUND` | FR-EVT-09 | Done |
 
-### Unknown paths and methods: `tests/test_error_format.py`
+### Error format: `tests/test_error_format.py`
 
-Done after the update event tests (decision 99).
+Done after the update event tests (decisions 99 and 101).
 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
 | `test_unknown_path_uses_standard_error_format` | 404 `NOT_FOUND` in the standard error format | NFR-UX-03 | |
 | `test_wrong_method_uses_standard_error_format` | 405 `METHOD_NOT_ALLOWED` in the standard error format | NFR-UX-03 | |
+| `test_other_http_error_uses_standard_error_format` | A framework error with another status, such as 400, keeps its status and gets `HTTP_ERROR` | NFR-UX-03 | |
+| `test_unexpected_error_gives_internal_error_without_details` | A `RuntimeError` in a service gives 500 `INTERNAL_ERROR`, and the body has no traceback or exception text | NFR-UX-03 | |
 
 ### Delete event: `tests/test_delete_event.py`
 
