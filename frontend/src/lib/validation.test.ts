@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { validateEmail, validateName } from './validation'
+import { validateEmail, validateName, validatePassword } from './validation'
 
 test.each([
   { id: 'empty', name: '', error: 'Enter your name.' },
@@ -23,4 +23,11 @@ test.each([
   { id: '255 characters', email: `${'a'.repeat(243)}@example.com`, error: 'Use at most 254 characters.' },
 ])('validateEmail for $id gives $error', ({ email, error }) => {
   expect(validateEmail(email)).toBe(error)
+})
+
+test.each([
+  { id: '7 characters', password: 'a'.repeat(7), error: 'At least 8 characters.' },
+  { id: '8 characters', password: 'a'.repeat(8), error: undefined },
+])('validatePassword for $id gives $error', ({ password, error }) => {
+  expect(validatePassword(password)).toBe(error)
 })
