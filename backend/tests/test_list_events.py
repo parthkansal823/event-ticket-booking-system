@@ -29,3 +29,13 @@ def test_list_is_ordered_by_start_time(client):
     assert response.status_code == 200
     codes = [event["code"] for event in response.json()["items"]]
     assert codes == ["SOON-01", "NEXT-01", "LATE-01"]
+
+
+def test_admin_can_list_events(client):
+    save_event(code="SOON-01", starts_at=datetime.now(UTC) + timedelta(days=1))
+    token = token_for_role(client, "admin")
+
+    response = client.get(EVENTS_URL, headers=auth_header(token))
+
+    assert response.status_code == 200
+    assert [event["code"] for event in response.json()["items"]] == ["SOON-01"]
