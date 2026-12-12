@@ -1,13 +1,13 @@
 import pytest
 
-from tests.helpers import login, register, root_token, token_for_role
+from tests.helpers import auth_header, login, register, root_token, token_for_role
 
 
 def test_root_lists_users(client):
     token = root_token(client)  # Root first, as the seed runs before anyone registers.
     assert register(client).status_code == 201
 
-    response = client.get("/api/root/users", headers={"Authorization": f"Bearer {token}"})
+    response = client.get("/api/root/users", headers=auth_header(token))
 
     assert response.status_code == 200
     body = response.json()
@@ -23,7 +23,7 @@ def test_root_lists_users(client):
 def test_list_users_rejects_other_roles(client, role):
     token = token_for_role(client, role)
 
-    response = client.get("/api/root/users", headers={"Authorization": f"Bearer {token}"})
+    response = client.get("/api/root/users", headers=auth_header(token))
 
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "FORBIDDEN"
@@ -45,7 +45,7 @@ def test_root_makes_user_an_admin(client):
     response = client.patch(
         f"/api/root/users/{user_id}/role",
         json={"role": "admin"},
-        headers={"Authorization": f"Bearer {token}"},
+        headers=auth_header(token),
     )
 
     assert response.status_code == 200

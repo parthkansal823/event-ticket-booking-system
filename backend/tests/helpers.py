@@ -24,6 +24,11 @@ def login(client, **changes: str):
     return client.post(LOGIN_URL, json=body)
 
 
+def auth_header(token: str) -> dict[str, str]:
+    """The header that sends an access token."""
+    return {"Authorization": f"Bearer {token}"}
+
+
 def root_token(client) -> str:
     """Create root and return its access token from a real login."""
     with SessionLocal() as db:

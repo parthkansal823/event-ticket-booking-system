@@ -5,7 +5,7 @@ import pytest
 
 from app.config import settings
 from app.security import create_access_token
-from tests.helpers import login, register
+from tests.helpers import auth_header, login, register
 
 OTHER_SECRET = "another-secret-that-is-at-least-32-characters"
 
@@ -22,9 +22,7 @@ def test_me_returns_logged_in_user(client):
     assert register(client).status_code == 201
     logged_in = login(client).json()
 
-    response = client.get(
-        "/api/auth/me", headers={"Authorization": f"Bearer {logged_in['access_token']}"}
-    )
+    response = client.get("/api/auth/me", headers=auth_header(logged_in["access_token"]))
 
     assert response.status_code == 200
     assert response.json() == logged_in["user"]
@@ -43,7 +41,7 @@ def test_me_rejects_expired_token(client):
     user_id = login(client).json()["user"]["id"]
     token = create_access_token(user_id, now=datetime.now(UTC) - timedelta(minutes=16))
 
-    response = client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
+    response = client.get("/api/auth/me", headers=auth_header(token))
 
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "INVALID_TOKEN"
@@ -52,7 +50,7 @@ def test_me_rejects_expired_token(client):
 def test_me_rejects_token_of_unknown_user(client):
     token = create_access_token(999)
 
-    response = client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
+    response = client.get("/api/auth/me", headers=auth_header(token))
 
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "INVALID_TOKEN"
@@ -78,10 +76,10 @@ def test_me_rejects_invalid_token(client, make_token):
     now = datetime.now(UTC)
     claims = {"sub": str(user_id), "iat": now, "exp": now + timedelta(minutes=15)}
     # The untouched claims work, so each case fails only because of its one change.
-    valid = client.get("/api/auth/me", headers={"Authorization": f"Bearer {sign(claims)}"})
+    valid = client.get("/api/auth/me", headers=auth_header(sign(claims)))
     assert valid.status_code == 200
 
-    response = client.get("/api/auth/me", headers={"Authorization": f"Bearer {make_token(claims)}"})
+    response = client.get("/api/auth/me", headers=auth_header(make_token(claims)))
 
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "INVALID_TOKEN"
