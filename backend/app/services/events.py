@@ -34,6 +34,12 @@ def list_upcoming_events(db: Session, page: EventPageQuery) -> EventPage:
     return upcoming_page(db, events.SearchFilters(), page)
 
 
+def ensure_not_started(event: Event) -> None:
+    """Refuse a change to an event that has started. Call it with the event's row locked."""
+    if event.starts_at <= datetime.now(UTC):
+        raise EventStarted
+
+
 def get_event_to_change(db: Session, event_id: int) -> Event:
     """Lock the event's row and check that it can still be changed.
 
@@ -43,8 +49,7 @@ def get_event_to_change(db: Session, event_id: int) -> Event:
     if event is None:
         raise NotFound
     # Checked after the lock, so the start time cannot change while this runs.
-    if event.starts_at <= datetime.now(UTC):
-        raise EventStarted
+    ensure_not_started(event)
     return event
 
 

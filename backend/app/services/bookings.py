@@ -1,12 +1,10 @@
-from datetime import UTC, datetime
-
 from sqlalchemy.orm import Session
 
-from app.errors import EventStarted, NotEnoughSeats, NotFound
+from app.errors import NotEnoughSeats, NotFound
 from app.models import Booking, User
 from app.repositories import bookings, events
 from app.schemas import BookingPage, BookingRequest, PageQuery
-from app.services.events import get_event_to_change
+from app.services.events import ensure_not_started, get_event_to_change
 
 
 def book_event(db: Session, user: User, event_id: int, request: BookingRequest) -> Booking:
@@ -47,8 +45,7 @@ def cancel_booking(db: Session, user: User, booking_id: int) -> Booking:
     # foreign key is RESTRICT, so the event of an existing booking is always there.
     event = events.get_event_for_update(db, booking.event_id)
     booking = bookings.reread_booking(db, booking.id)
-    if event.starts_at <= datetime.now(UTC):
-        raise EventStarted
+    ensure_not_started(event)
     booking.status = "cancelled"
     event.seats_available += booking.tickets
     db.commit()
