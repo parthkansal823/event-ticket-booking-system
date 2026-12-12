@@ -859,6 +859,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_add_seats_rejects_started_event`: passed at once, because add seats starts with `get_event_to_change`. On a copy that only locked the row, it failed with `200 == 409`.
 - `test_add_seats_rejects_total_over_100000`: RED `200 == 409` in `63dccbf` (test: add failing test for adding seats past 100000 in total), GREEN in `b1fcdf2` (feat: reject adding seats past 100000 in total): 120 + 99881 = 100001 seats were saved. GREEN: `SeatsLimitExceeded` (409 `SEATS_LIMIT_EXCEEDED`), checked after `get_event_to_change`, so after the lock and the start check.
 - `test_add_seats_to_started_event_checks_start_before_limit`: passed at once. On a copy that checked the seats limit before the start, it failed with `'SEATS_LIMIT_EXCEEDED' == 'EVENT_STARTED'`.
+- `test_add_seats_accepts_total_of_100000`: passed at once. On a copy whose check was `>=` instead of `>`, it failed with `409 == 200`.
 <!-- end of decision 105 -->
 
 ## Mistakes and corrections

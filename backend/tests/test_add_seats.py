@@ -92,3 +92,16 @@ def test_add_seats_to_started_event_checks_start_before_limit(client):
 
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "EVENT_STARTED"
+
+
+def test_add_seats_accepts_total_of_100000(client):
+    event_id = save_event()
+    token = token_for_role(client, "admin")
+
+    response = client.post(
+        add_seats_url(event_id), json={"seats": 99880}, headers=auth_header(token)
+    )
+
+    assert response.status_code == 200
+    assert response.json()["seats_available"] == 100000
+    assert saved_event(event_id).seats_available == 100000

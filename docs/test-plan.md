@@ -210,7 +210,7 @@ Deleting an event that has bookings is tested in step 4.
 | `test_add_seats_rejects_started_event` | 409 `EVENT_STARTED` | FR-EVT-21 | Done |
 | `test_add_seats_rejects_total_over_100000` | 409 `SEATS_LIMIT_EXCEEDED`, and the seats do not change | FR-EVT-22 | Done |
 | `test_add_seats_to_started_event_checks_start_before_limit` | 409 `EVENT_STARTED` for a started event when the total would be over 100000 (error order in api.md) | FR-EVT-21 | Done |
-| `test_add_seats_accepts_total_of_100000` | 200 with 100000 seats | FR-EVT-22 | |
+| `test_add_seats_accepts_total_of_100000` | 200 with 100000 seats | FR-EVT-22 | Done |
 | `test_add_seats_to_unknown_event` | 404 | FR-EVT-13 | |
 
 ### Search: `tests/test_search_events.py`
