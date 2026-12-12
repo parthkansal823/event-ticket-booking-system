@@ -163,7 +163,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
-| `test_admin_updates_event` | 200 with the new details | FR-EVT-09 | |
+| `test_admin_updates_event` | 200 with the new details, which the list also shows | FR-EVT-09 | Done |
 | `test_update_event_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 | |
 | `test_update_event_rejects_missing_token` | 401 | FR-AUTH-06 | |
 | `test_update_event_rejects_code_of_another_event` | 409 `EVENT_CODE_TAKEN` | FR-EVT-02 | |
@@ -173,7 +173,16 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_update_event_rejects_started_event` | 409 `EVENT_STARTED` | FR-EVT-20 | |
 | `test_update_started_event_checks_start_before_code` | 409 `EVENT_STARTED` for a started event whose new code is taken (error order in api.md) | FR-EVT-20 | |
 | `test_update_event_rejects_values_over_limits` | 422, for the same values as when adding | FR-EVT-23 | |
-| `test_update_unknown_event` | 404 | FR-EVT-09 | |
+| `test_update_unknown_event` | 404 `NOT_FOUND` | FR-EVT-09 | |
+
+### Unknown paths and methods: `tests/test_error_format.py`
+
+Done after the update event tests (decision 99).
+
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_unknown_path_uses_standard_error_format` | 404 `NOT_FOUND` in the standard error format | NFR-UX-03 | |
+| `test_wrong_method_uses_standard_error_format` | 405 `METHOD_NOT_ALLOWED` in the standard error format | NFR-UX-03 | |
 
 ### Delete event: `tests/test_delete_event.py`
 

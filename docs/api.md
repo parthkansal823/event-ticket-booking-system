@@ -192,7 +192,8 @@ Tests and the frontend should use `code`. `message` is for people and may change
 | 401 | `INVALID_TOKEN` | Access token missing, invalid or expired. The response also has the header `WWW-Authenticate: Bearer` |
 | 401 | `INVALID_REFRESH_TOKEN` | Refresh cookie missing, unknown or expired |
 | 403 | `FORBIDDEN` | Role not allowed, such as root opening events or an admin listing users. Also cancelling someone else's booking, even as admin |
-| 404 | `NOT_FOUND` | Event, booking or user does not exist |
+| 404 | `NOT_FOUND` | Event, booking or user does not exist. Also a path the API does not have |
+| 405 | `METHOD_NOT_ALLOWED` | The path exists but not with this method, such as `DELETE /api/events` |
 | 409 | `EMAIL_ALREADY_REGISTERED` | Email already registered |
 | 409 | `EVENT_CODE_TAKEN` | Another event uses this code |
 | 409 | `NOT_ENOUGH_SEATS` | More tickets requested than seats available |

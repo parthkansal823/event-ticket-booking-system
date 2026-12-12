@@ -496,6 +496,7 @@ The message shown depends on `error.code`, not on the status (think.md decision 
 | `ALREADY_CANCELLED` | This booking was already cancelled. |
 | `EVENT_HAS_BOOKINGS` | This event has bookings, so it cannot be deleted. |
 | `ROOT_ROLE_LOCKED` | The root account's role cannot be changed. |
+| `METHOD_NOT_ALLOWED` | Something went wrong. Please try again. The app never sends a wrong method, so this means a bug. |
 | `VALIDATION_ERROR` | Some details are not valid: *(the server's message)* |
 | `NETWORK_ERROR` (client only) | We could not reach the server. Check your connection and try again. |
 | `UNKNOWN_ERROR` (client only, and any code not listed) | Something went wrong. Please try again. |

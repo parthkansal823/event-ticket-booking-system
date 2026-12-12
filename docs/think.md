@@ -766,6 +766,21 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 - **Why:** The real race is in booking, where two requests can take the last seats. The simultaneous booking tests in Step 4 use the same repository function, so they will cover the lock.
 - **Cost:** Until Step 4, removing the lock would not fail any test.
 
+### 98. The update schema is the create schema without seats
+
+- **Decided by:** Claude, in the GREEN of `test_admin_updates_event`. Parth agreed to the plan.
+- **RED:** `7c1c749` (test: add failing test for an admin updating an event) failed with `404 == 200`. Claude had expected 405, but no route had a path like `/events/{id}` yet, so FastAPI gave its own 404 (`{"detail": "Not Found"}`).
+- **GREEN:** `9190e9a` (feat: let an admin update an event's details). `EventUpdateRequest` holds the details and the start time check. `EventCreateRequest` inherits it and adds only `seats_available`, so the limits and checks are written once. The repository's `get_event_for_update` reads the event with `FOR UPDATE` (decision 97). The service sets each field and stores the code in uppercase.
+- **Comes with later tests:** a missing event (404), a started event (409 `EVENT_STARTED`) and a code another event uses (409). Until then they give 500.
+- **Pass at once later:** because of the shared schema, the update tests for a past start, values over limits and `seats_available` will pass when written. As decision 94 says, they are checked on a copy of the code that breaks the rule, not made to fail with weaker code.
+
+### 99. A missing path or wrong method gets the standard error format
+
+- **Decided by:** Parth, from Claude's finding.
+- **Found:** The update RED showed that a path the API does not have gets FastAPI's `{"detail": "Not Found"}`, not `{"error": {"code", "message"}}`. A wrong method gets `{"detail": "Method Not Allowed"}` in the same way.
+- **Choice:** A handler for Starlette's `HTTPException` returns 404 `NOT_FOUND` and 405 `METHOD_NOT_ALLOWED` in the standard format. Two tests, in a new section after the update event tests. `api.md` lists `METHOD_NOT_ALLOWED`, and the frontend shows the general message for it.
+- **Why:** Every error from the API has one format, so the frontend can always read `error.code`. It also means a 404 test must check `NOT_FOUND`, not only the status, or a mistyped route would pass it.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
