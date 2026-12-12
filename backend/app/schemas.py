@@ -24,6 +24,7 @@ from app.limits import (
     PASSWORD_MAX_BYTES,
     PASSWORD_MIN_LENGTH,
     SEATS_MAX,
+    TICKETS_MAX,
     USER_NAME_MAX_LENGTH,
 )
 
@@ -206,7 +207,8 @@ class EventPage(BaseModel):
 class BookingRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    tickets: int
+    # Strict, so the text "2" is refused instead of turned into a number.
+    tickets: Annotated[int, Field(strict=True, ge=1, le=TICKETS_MAX)]
 
 
 class BookedEvent(BaseModel):
