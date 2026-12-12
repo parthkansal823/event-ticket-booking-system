@@ -14,3 +14,18 @@ export function formatMoney(amount: string): string {
   const [whole, fraction] = amount.split('.')
   return `${CURRENCY_SYMBOL}${groupIndian(whole)}.${fraction}`
 }
+
+// Prices from the API always have two decimals, such as "4500.00".
+function toCents(amount: string): bigint {
+  const [whole, fraction] = amount.split('.')
+  return BigInt(whole + fraction)
+}
+
+function fromCents(cents: bigint): string {
+  const digits = cents.toString().padStart(3, '0')
+  return `${digits.slice(0, -2)}.${digits.slice(-2)}`
+}
+
+export function multiplyMoney(price: string, tickets: number): string {
+  return fromCents(toCents(price) * BigInt(tickets))
+}
