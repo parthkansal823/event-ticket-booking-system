@@ -789,6 +789,7 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 
 Each test, with its commit and how it was shown to fail:
 - `test_update_event_rejects_other_roles` (user, root): passed at once. On a copy of the route without `require_admin`, both cases failed with `200 == 403`.
+- `test_update_event_rejects_missing_token`: passed at once. On a copy of the route without `require_admin`, it failed with `200 == 401`.
 <!-- end of decision 100 -->
 
 ## Mistakes and corrections

@@ -54,3 +54,13 @@ def test_update_event_rejects_other_roles(client, role):
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "FORBIDDEN"
     assert saved_event(event_id).name == "Rock Night"
+
+
+def test_update_event_rejects_missing_token(client):
+    event_id = save_event()
+
+    response = client.put(f"{EVENTS_URL}/{event_id}", json=update_details())
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "INVALID_TOKEN"
+    assert saved_event(event_id).name == "Rock Night"
