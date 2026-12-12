@@ -47,6 +47,8 @@ EventVenue = Annotated[
 
 
 # Lowercase only, the same five as the ck_events_category_valid check.
+# An event's price, and a price to search by.
+EventPrice = Annotated[Decimal, Field(ge=0, le=EVENT_PRICE_MAX, decimal_places=2)]
 EventCategory = Literal["concert", "conference", "sports", "theatre", "other"]
 
 
@@ -105,7 +107,7 @@ class EventUpdateRequest(BaseModel):
     venue: EventVenue
     category: EventCategory
     starts_at: AwareDatetime
-    price: Annotated[Decimal, Field(ge=0, le=EVENT_PRICE_MAX, decimal_places=2)]
+    price: EventPrice
 
     @field_validator("starts_at")
     @classmethod
@@ -134,8 +136,8 @@ class EventSearchQuery(BaseModel):
     category: EventCategory | None = None
     date_from: AwareDatetime | None = None
     date_to: AwareDatetime | None = None
-    price_min: Decimal | None = None
-    price_max: Decimal | None = None
+    price_min: EventPrice | None = None
+    price_max: EventPrice | None = None
 
     @field_validator("name", "venue")
     @classmethod
