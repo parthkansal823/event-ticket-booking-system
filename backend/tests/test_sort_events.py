@@ -2,7 +2,15 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from tests.helpers import codes, get_page, get_pages, save_event, store_even_ids_last
+from tests.helpers import (
+    auth_header,
+    codes,
+    get_page,
+    get_pages,
+    save_event,
+    store_even_ids_last,
+    token_for_role,
+)
 
 
 def save_three_events() -> None:
@@ -58,3 +66,13 @@ def test_sort_continues_on_next_page(client, url):
         ["EV-06", "EV-05", "EV-04"],
         ["EV-03", "EV-02", "EV-01"],
     ]
+
+
+@pytest.mark.parametrize("sort", ["seats", ""], ids=["seats", "empty"])
+def test_sort_rejects_unknown_value(client, url, sort):
+    token = token_for_role(client, "user")
+
+    response = client.get(url, params={"sort": sort}, headers=auth_header(token))
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"

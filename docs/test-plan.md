@@ -277,7 +277,7 @@ These run for both the list and search, except the last one.
 | `test_sort_orders_events` | The right order, for `starts_at`, `-starts_at`, `price` and `-price` | FR-EVT-19 | Done |
 | `test_sort_orders_ties_by_id` | Events with the same price are in ID order. Its GREEN adds `id` after every sort column, `starts_at` too (decision 111) | FR-EVT-19 | Done |
 | `test_sort_continues_on_next_page` | Sorted by price, page 2 continues where page 1 ended | FR-EVT-17, FR-EVT-19 | Done |
-| `test_sort_rejects_unknown_value` | 422, for `seats` and empty | FR-EVT-19 | |
+| `test_sort_rejects_unknown_value` | 422, for `seats` and empty | FR-EVT-19 | Done |
 | `test_search_sorts_only_matching_events` | Filters and sort work together | FR-SRCH-08, FR-EVT-19 | |
 
 ## Step 4: Booking and cancellation
