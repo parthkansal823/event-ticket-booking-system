@@ -719,6 +719,7 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 - **Choice:** `test_list_is_ordered_by_start_time` is done before the index. The index then gets its own commit of type `perf:`, with `EXPLAIN` run once with `enable_seqscan = off`, because PostgreSQL reads a small table without the index.
 - **Why:** Before the query has `ORDER BY`, `EXPLAIN` could only show the index used for `starts_at > now`. After it, one `EXPLAIN` shows the index both filtering and giving the order, with no separate sort step.
 - **RED:** `['LATE-01', 'SOON-01', 'NEXT-01'] == ['SOON-01', 'NEXT-01', 'LATE-01']`, in `4c297b3` (test: add failing test for listing events by start time). The events are saved in an order that differs from start order, so the order they were saved in cannot pass the test.
+- **GREEN:** `.order_by(Event.starts_at)` in `list_upcoming_events`, in `3ea6605` (feat: list events soonest first).
 - **Not yet:** Ties ordered by `id` (`api.md`) wait for `test_sort_orders_ties_by_id`. The GREEN orders by `starts_at` only.
 - **Index name:** `ix_events_starts_at`, from the naming convention `ix_<table>_<first column>` in `DBdesign.md`.
 
