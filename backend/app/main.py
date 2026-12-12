@@ -10,7 +10,13 @@ from app.errors import AppError, MethodNotAllowed, NotFound
 from app.routers import auth, events, root
 
 app = FastAPI(title="Event Ticket Booking System")
-app.add_middleware(CORSMiddleware, allow_origins=[settings.frontend_origin])
+# The middleware answers a preflight OPTIONS itself, before routing, so our 405 never sees it.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[settings.frontend_origin],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 app.include_router(auth.router, prefix="/api")
 app.include_router(root.router, prefix="/api")
 app.include_router(events.router, prefix="/api")
