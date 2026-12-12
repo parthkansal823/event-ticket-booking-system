@@ -78,3 +78,17 @@ def test_update_event_rejects_code_of_another_event(client):
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "EVENT_CODE_TAKEN"
     assert saved_event(event_id).code == "JAZZ-01"
+
+
+@pytest.mark.parametrize("code", ["ROCK-01", "rock-01"], ids=["same_case", "lower_case"])
+def test_update_event_can_keep_its_own_code(client, code):
+    event_id = save_event(code="ROCK-01")
+    token = token_for_role(client, "admin")
+
+    response = client.put(
+        f"{EVENTS_URL}/{event_id}", json=update_details(code=code), headers=auth_header(token)
+    )
+
+    assert response.status_code == 200
+    assert response.json()["code"] == "ROCK-01"
+    assert saved_event(event_id).name == "Rock Night Live"

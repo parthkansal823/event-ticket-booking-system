@@ -790,7 +790,8 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 Each test, with its commit and how it was shown to fail:
 - `test_update_event_rejects_other_roles` (user, root): passed at once. On a copy of the route without `require_admin`, both cases failed with `200 == 403`.
 - `test_update_event_rejects_missing_token`: passed at once. On a copy of the route without `require_admin`, it failed with `200 == 401`.
-- RED: `UniqueViolation` on `uq_events_code`, a 500, in `5edccfb` (test: add failing test for updating an event to another event's code). GREEN: the flush and its `IntegrityError` check moved from `add_event` into `save_changes`, which create and update both use.
+- `test_update_event_rejects_code_of_another_event`: RED `UniqueViolation` on `uq_events_code`, a 500, in `5edccfb` (test: add failing test for updating an event to another event's code). GREEN in `d2e0b6e` (feat: reject updating an event to another event's code): the flush and its `IntegrityError` check moved from `add_event` into `save_changes`, which create and update both use.
+- `test_update_event_can_keep_its_own_code` (`ROCK-01`, `rock-01`): passed at once, because the unique constraint never compares a row with itself. On a copy that refused any event with the new code, itself included, both cases failed with `409 == 200`. The lower case case also checks that the code is saved in uppercase.
 <!-- end of decision 100 -->
 
 ## Mistakes and corrections

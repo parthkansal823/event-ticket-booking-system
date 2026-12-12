@@ -167,7 +167,7 @@ We stop for review after each step. Each test checks one behaviour. When several
 | `test_update_event_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 | Done |
 | `test_update_event_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
 | `test_update_event_rejects_code_of_another_event` | 409 `EVENT_CODE_TAKEN` | FR-EVT-02 | Done |
-| `test_update_event_can_keep_its_own_code` | 200 | FR-EVT-02 | |
+| `test_update_event_can_keep_its_own_code` | 200 | FR-EVT-02 | Done |
 | `test_update_event_rejects_seats` | 422 when the body has `seats_available`, and the seats stay the same | FR-EVT-10 | |
 | `test_update_event_rejects_past_start` | 422 | FR-EVT-06 | |
 | `test_update_event_rejects_started_event` | 409 `EVENT_STARTED` | FR-EVT-20 | |
