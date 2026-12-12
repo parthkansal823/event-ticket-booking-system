@@ -16,3 +16,10 @@ def test_database_rejects_duplicate_event_code(clean_database):
         save_event(code="ROCK-01")
 
     assert broken_constraint(error) == "uq_events_code"
+
+
+def test_database_rejects_negative_seats(clean_database):
+    with pytest.raises(IntegrityError) as error:
+        save_event(seats_available=-1)
+
+    assert broken_constraint(error) == "ck_events_seats_available_not_negative"
