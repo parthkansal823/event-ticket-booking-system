@@ -584,6 +584,12 @@ New decisions are added at the end with the next number. If a decision changes, 
 - **Choice:** `GET /root/users` returns users ordered by `id`, oldest first. Root, made by the seed, is first.
 - **Why:** `api.md` named no order, so a test could pass or fail depending on the database. A fixed order also keeps the frontend list stable.
 
+### 73. No separate test for hashes in the user list
+
+- **Decided by:** Parth, from Claude's suggestion.
+- **Choice:** `test_user_list_does_not_contain_password_hashes` is removed from the plan. `test_root_lists_users` checks the whole body with `==`, so any extra field, a hash included, fails it. NFR-SEC-01 is now linked to that test, as it is for `test_register_returns_created_user`.
+- **Why:** The separate test could never fail when the first one passes.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.

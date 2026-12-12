@@ -27,3 +27,10 @@ def test_list_users_rejects_other_roles(client, role):
 
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "FORBIDDEN"
+
+
+def test_list_users_rejects_missing_token(client):
+    response = client.get("/api/root/users")
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "INVALID_TOKEN"
