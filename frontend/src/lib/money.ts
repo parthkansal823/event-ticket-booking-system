@@ -29,3 +29,7 @@ function fromCents(cents: bigint): string {
 export function multiplyMoney(price: string, tickets: number): string {
   return fromCents(toCents(price) * BigInt(tickets))
 }
+
+export function formatEventPrice(price: string): string {
+  return toCents(price) === 0n ? 'Free' : formatMoney(price)
+}
