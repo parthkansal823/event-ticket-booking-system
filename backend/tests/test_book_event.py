@@ -4,7 +4,14 @@ from sqlalchemy import select
 
 from app.database import SessionLocal
 from app.models import Booking, User
-from tests.helpers import EVENTS_URL, auth_header, event_details, save_event, token_for_role
+from tests.helpers import (
+    EVENTS_URL,
+    auth_header,
+    event_details,
+    save_event,
+    saved_event,
+    token_for_role,
+)
 
 
 def book_url(event_id: int) -> str:
@@ -52,3 +59,13 @@ def test_booking_is_stored_for_logged_in_user(client):
         booking = db.get(Booking, response.json()["id"])
         booker = db.scalar(select(User).where(User.id == booking.user_id))
         assert (booker.email, booking.event_id) == ("ananya@example.com", event_id)
+
+
+def test_booking_reduces_seats(client):
+    event_id = save_event(seats_available=10)
+    token = token_for_role(client, "user")
+
+    response = client.post(book_url(event_id), json={"tickets": 3}, headers=auth_header(token))
+
+    assert response.status_code == 201, response.json()
+    assert saved_event(event_id).seats_available == 7
