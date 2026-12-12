@@ -54,6 +54,19 @@ class Event(Base):
         CheckConstraint("seats_available >= 0", name="seats_available_not_negative"),
         # id after starts_at gives events with the same start a fixed order across pages.
         Index("ix_events_starts_at", "starts_at", "id"),
+        # Trigram indexes let ILIKE '%text%' use an index (pg_trgm, migration 0005).
+        Index(
+            "ix_events_name",
+            "name",
+            postgresql_using="gin",
+            postgresql_ops={"name": "gin_trgm_ops"},
+        ),
+        Index(
+            "ix_events_venue",
+            "venue",
+            postgresql_using="gin",
+            postgresql_ops={"venue": "gin_trgm_ops"},
+        ),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
