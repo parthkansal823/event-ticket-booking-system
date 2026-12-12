@@ -35,3 +35,10 @@ def require_admin(user: CurrentUser) -> User:
     if user.role != "admin":
         raise Forbidden
     return user
+
+
+def require_member(user: CurrentUser) -> User:
+    """Users and admins. The roles let in are named, so a new role gets no access by default."""
+    if user.role not in ("user", "admin"):
+        raise Forbidden
+    return user
