@@ -1,9 +1,9 @@
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import update
+from sqlalchemy import func, select, update
 
 from app.database import SessionLocal
-from app.models import User
+from app.models import Event, User
 from app.services import auth
 
 REGISTER_URL = "/api/auth/register"
@@ -70,3 +70,9 @@ def event_details(**changes) -> dict:
         "price": "4500.00",
         "seats_available": 120,
     } | changes
+
+
+def event_count() -> int:
+    """How many events are saved, read from the database."""
+    with SessionLocal() as db:
+        return db.scalar(select(func.count()).select_from(Event))
