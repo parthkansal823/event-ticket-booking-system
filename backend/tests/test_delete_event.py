@@ -1,3 +1,5 @@
+from datetime import UTC, datetime, timedelta
+
 from tests.helpers import EVENTS_URL, auth_header, save_event, saved_event, token_for_role
 
 
@@ -10,3 +12,14 @@ def test_admin_deletes_event_without_bookings(client):
     assert response.status_code == 204
     assert response.content == b""
     assert saved_event(event_id) is None
+
+
+def test_delete_event_rejects_started_event(client):
+    event_id = save_event(starts_at=datetime.now(UTC) - timedelta(hours=1))
+    token = token_for_role(client, "admin")
+
+    response = client.delete(f"{EVENTS_URL}/{event_id}", headers=auth_header(token))
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EVENT_STARTED"
+    assert saved_event(event_id) is not None
