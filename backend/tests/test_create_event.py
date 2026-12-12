@@ -87,3 +87,17 @@ def test_demoted_admin_cannot_create_event_with_same_token(client):
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "FORBIDDEN"
     assert event_count() == 1
+
+
+def test_create_event_rejects_duplicate_code(client):
+    token = token_for_role(client, "admin")
+    first = client.post(EVENTS_URL, json=event_details(), headers=auth_header(token))
+    assert first.status_code == 201
+
+    response = client.post(
+        EVENTS_URL, json=event_details(name="Jazz Evening"), headers=auth_header(token)
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EVENT_CODE_TAKEN"
+    assert event_count() == 1
