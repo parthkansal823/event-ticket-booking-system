@@ -1,10 +1,22 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, StringConstraints, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    PlainSerializer,
+    StringConstraints,
+    field_validator,
+)
 
 from app.limits import PASSWORD_MAX_BYTES, PASSWORD_MIN_LENGTH, USER_NAME_MAX_LENGTH
+
+# PostgreSQL returns times in the connection's time zone, so every response converts them to UTC.
+UtcDatetime = Annotated[
+    datetime, PlainSerializer(lambda value: value.astimezone(UTC), return_type=datetime)
+]
 
 
 class RegisterRequest(BaseModel):
@@ -73,6 +85,6 @@ class EventResponse(BaseModel):
     name: str
     venue: str
     category: str
-    starts_at: datetime
+    starts_at: UtcDatetime
     price: Decimal
     seats_available: int
