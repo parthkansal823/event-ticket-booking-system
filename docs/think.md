@@ -566,6 +566,7 @@ New decisions are added at the end with the next number. If a decision changes, 
   - The email is saved in lowercase, the same way register saves it.
   - If root already exists, the script changes nothing.
   - If `ROOT_EMAIL` already belongs to a user or admin, the script stops with an error and changes nothing.
+  - **Order of checks (Parth):** first, does any root exist? Then print "Nothing changed" and stop, even if `ROOT_EMAIL` is different. Next, is the email taken? Then stop with an error. Otherwise create root. "A root exists" is checked by role, not by catching `EmailAlreadyRegistered`, because a different `ROOT_EMAIL` would not raise that error.
 - **Why it never promotes:** Anyone can register. If the script turned an existing account into root, someone could register the root email first, wait for the seed, and become root.
 - **Reuse:** Parth asked to reuse `normalize_email` and `hash_password`. They do not exist yet: register lowercases and hashes inline. So a refactor moves them into functions first, and then the seed uses them.
 - **`.env.example`:** has the three names with empty values. The real values are only in `backend/.env`.

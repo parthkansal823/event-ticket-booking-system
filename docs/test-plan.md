@@ -91,11 +91,12 @@ We stop for review after each step. Each test checks one behaviour. When several
 | Test | Expected | Requirement |
 |---|---|---|
 | `test_seed_creates_root_from_environment` | One root with the given name and email, who can log in | FR-ROLE-02 |
-| `test_seed_twice_changes_nothing` | Still one root, with the same password | FR-ROLE-02 |
+| `test_seed_twice_changes_nothing` | Still one root, with the same password, even when the second run has another password | FR-ROLE-02 |
+| `test_seed_twice_with_another_email_changes_nothing` | Still one root, with the first email. The second email is not created | FR-ROLE-02 |
 | `test_seed_fails_when_a_setting_is_missing` | Clear error, and no root is created | FR-ROLE-02 |
 | `test_seed_rejects_invalid_settings` | Clear error, and no root is created, for each register rule: blank name, name over 100 characters, invalid email, password under 8 characters, password over 72 bytes | FR-ROLE-02 |
 | `test_seed_saves_email_in_lowercase` | `Root@Example.com` is stored as `root@example.com`, and root can log in | FR-ROLE-02 |
-| `test_seed_fails_when_email_belongs_to_a_user` | Clear error. The user stays a user and no root is created | FR-ROLE-02 |
+| `test_seed_fails_when_email_belongs_to_a_user` | Clear error. That account's role stays `user`, and no root is created | FR-ROLE-02 |
 | `test_database_rejects_second_root` | Unique index error | FR-ROLE-02 |
 
 ### User management: `tests/test_root_users.py`
