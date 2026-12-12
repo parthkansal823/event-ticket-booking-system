@@ -1,0 +1,42 @@
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from tests.helpers import EVENTS_URL, auth_header, save_event, token_for_role
+
+SEARCH_URL = f"{EVENTS_URL}/search"
+
+
+@pytest.fixture(params=[EVENTS_URL, SEARCH_URL], ids=["list", "search"])
+def url(request) -> str:
+    """Every page rule holds for the list and for search."""
+    return request.param
+
+
+def get_page(client, url, **params) -> dict:
+    """Get a page as a user. Checks the request worked."""
+    token = token_for_role(client, "user")
+    response = client.get(url, params=params, headers=auth_header(token))
+    assert response.status_code == 200, response.json()
+    return response.json()
+
+
+def save_events(count: int) -> list[str]:
+    """Save upcoming events one hour apart, and return their codes, soonest first."""
+    start = datetime.now(UTC) + timedelta(days=1)
+    codes = [f"EV-{number:02}" for number in range(1, count + 1)]
+    for hours, code in enumerate(codes):
+        save_event(code=code, starts_at=start + timedelta(hours=hours))
+    return codes
+
+
+def codes(page: dict) -> list[str]:
+    return [event["code"] for event in page["items"]]
+
+
+def test_page_has_exactly_the_agreed_keys(client, url):
+    save_events(1)
+
+    page = get_page(client, url)
+
+    assert set(page) == {"items", "total", "limit", "offset"}

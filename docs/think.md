@@ -938,6 +938,14 @@ Each test, with its commit and how it was shown to fail:
 - **Where the list lives:** `test-plan.md` Step 5 is the only list. The checklist is not committed, and Parth deletes it. `frontend-design.md` section 10 keeps its component mapping with a note that points to the plan.
 - **Who changes it:** from now on only the frontend session changes the Step 5 rows. The backend session does not touch them, so the `main` and `frontend` branches do not conflict in `test-plan.md`.
 
+### 111. Pages section
+
+- **Tests run for the list and search:** a `url` fixture with two params, so each test in `tests/test_event_pages.py` runs once for `GET /events` and once for `GET /events/search`, as the plan says.
+
+Each test, with its commit and how it was shown to fail:
+- `test_page_has_exactly_the_agreed_keys`: passed at once, because `EventPage` was built with the four keys in the list section. On a copy with an extra `page` key it failed for both URLs with `{…, 'page'} == {…}`.
+<!-- end of decision 111 -->
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
