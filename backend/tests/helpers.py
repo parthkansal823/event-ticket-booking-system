@@ -1,3 +1,6 @@
+from app.database import SessionLocal
+from app.services import auth
+
 REGISTER_URL = "/api/auth/register"
 LOGIN_URL = "/api/auth/login"
 
@@ -16,3 +19,12 @@ def login(client, **changes: str):
     details = account()
     body = {"email": details["email"], "password": details["password"]} | changes
     return client.post(LOGIN_URL, json=body)
+
+
+def root_token(client) -> str:
+    """Create root and return its access token from a real login."""
+    with SessionLocal() as db:
+        auth.create_root(db, name="Root", email="root@example.com", password="root-secret-123")
+    response = login(client, email="root@example.com", password="root-secret-123")
+    assert response.status_code == 200
+    return response.json()["access_token"]
