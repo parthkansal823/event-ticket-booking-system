@@ -927,9 +927,9 @@ Frontend tests use Vitest and React Testing Library, with the API modules mocked
 | Reloading the page keeps the user logged in | `SessionProvider` start-up (`refresh`, then `me`) |
 | The user is sent to the login page when refresh fails | `api/client`, `SessionProvider`, `ProtectedRoute` |
 
-### Behaviour in this design with no planned test (added tests)
+### Added tests
 
-Parth kept these eight of the suggested tests (decision 87). Each is one behaviour, so each is one test.
+Parth kept these nine of the suggested tests (decisions 87 and 88). Each is one behaviour, so each is one test. They are also in the test plan's Step 5, under "Added from the frontend design".
 
 | Test | Module | Why |
 |---|---|---|
@@ -941,6 +941,7 @@ Parth kept these eight of the suggested tests (decision 87). Each is one behavio
 | Money is formatted and multiplied from strings without floats (`"99.99"` × 3 = `"299.97"`) | `lib/money` | NFR-DATA-04 |
 | A local date-time is sent with a time zone, and date filters cover the whole local day | `lib/dates` | NFR-DATA-05, FR-SRCH-04 |
 | A reversed date or price range shows an error and is not sent | `EventFilters` | FR-SRCH-05 |
+| A 403 reloads the current user and hides controls the role lost | `SessionProvider`, `api/client` | FR-ROLE-05, decision 68 |
 
 ## 11. Open questions and conflicts
 

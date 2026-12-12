@@ -437,6 +437,22 @@ These write to the database directly, to prove it protects the data even if the 
 | Root can change a user to admin and back | FR-UI-09 |
 | Root's own row has no role control | FR-UI-09, FR-ROLE-04 |
 
+### Added from the frontend design
+
+Kept from the suggestions in `frontend-design.md` section 10 (decisions 87 and 88).
+
+| Test | Requirement |
+|---|---|
+| Money is formatted and multiplied from strings without floats (`"99.99"` × 3 = `"299.97"`) | NFR-DATA-04 |
+| A local date-time is sent with a time zone, and date filters cover the whole local day | NFR-DATA-05, FR-SRCH-04 |
+| Before Step 6, a 401 `INVALID_TOKEN` clears the session and opens login with "Your session has ended" | FR-AUTH-06, NFR-UX-03 |
+| After login, the user returns to the page they were sent from | FR-UI-01 |
+| Root who opens `/` is sent to `/users` | FR-ROLE-06 |
+| Every error code gets its message, and an unknown code gets the general one | NFR-UX-03 |
+| A network failure shows "We could not reach the server" | NFR-UX-03 |
+| A reversed date or price range shows an error and is not sent | FR-SRCH-05 |
+| A 403 reloads the current user and hides controls the role lost | FR-ROLE-05 |
+
 ## Step 6: Refresh token and logout (extra)
 
 ### Backend: `tests/test_refresh.py` and `tests/test_logout.py`

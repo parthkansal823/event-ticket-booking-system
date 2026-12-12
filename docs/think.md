@@ -679,7 +679,14 @@ _Replaced by decision 85: the address is now `noreply@anthropic.com`._
 - **Decided by:** Parth, from the suggestions in `frontend-design.md` section 10 and section 11.
 - **Choice:** Of the suggested frontend tests, these eight stay: money multiplied from strings, a local date-time sent with a time zone, a 401 logging out before Step 6, returning to the page after login, root sent from `/` to `/users`, a message for every error code, a network failure message, and a reversed range not sent. The others are dropped. The backend plan gets `test_validation_error_message_has_no_value_error_prefix` (gap C2) and `test_search_accepts_date_to_with_milliseconds` (Q14).
 - **Why:** The eight cover money, time, sessions and error handling, where a mistake is easy and hard to see. Each of the two backend tests checks something the frontend depends on: plain messages it can show, and the `23:59:59.999` end of a day it sends.
-- **Cost:** Some designed behaviour now has no planned test, such as focus returning after a dialog closes, and the role reload after a 403 (decision 68).
+- **Cost:** Some designed behaviour now has no planned test, such as focus returning after a dialog closes. The role reload after a 403 was dropped here too.
+- **Changed by decision 88:** the 403 reload test is back, so nine added tests stay, and all nine are in the test plan.
+
+### 88. The 403 reload test comes back, and the added frontend tests join the test plan
+
+- **Decided by:** Parth, after Claude pointed out that decision 68 depends on a test that decision 87 dropped.
+- **Choice:** "A 403 reloads the current user and hides controls the role lost" is kept, so nine added frontend tests stay. All nine are now in `test-plan.md` Step 5 under "Added from the frontend design", so the plan lists every test we will write.
+- **Why:** Decision 68 accepts that a new role shows only after the next login, because a demoted admin's first 403 reloads the role. Without a test, nothing checks that this reload happens. A test only in `frontend-design.md` is easy to miss when working from the plan.
 
 ## Mistakes and corrections
 
