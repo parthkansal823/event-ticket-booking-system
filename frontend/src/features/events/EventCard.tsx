@@ -32,6 +32,7 @@ export function EventCard({ event, now, onBook, admin }: Props) {
   // At the cap no seat can be added, and the seats badge says why (frontend-design.md 4.6).
   const full = event.seats_available >= SEATS_MAX
   const soldOut = event.seats_available === 0
+  const seats = seatsBadge(event.seats_available)
   const started = hasStarted(event.starts_at, now)
   // On a started card, a disabled button's reason is the Started badge, read out with it
   // (frontend-design.md 7, Event card look). slate-100 on slate-50 needs the border (F-204).
@@ -89,9 +90,9 @@ export function EventCard({ event, now, onBook, admin }: Props) {
         {/* Seats left, beside the price (frontend-design.md 7, Event card look). */}
         <span
           id={seatsId}
-          className="inline-flex shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-sm font-medium text-emerald-700"
+          className={`inline-flex shrink-0 rounded-full px-2.5 py-0.5 text-sm font-medium ${seats.colours}`}
         >
-          {soldOut ? 'Sold out' : `${formatCount(event.seats_available)} seats left`}
+          {seats.text}
         </span>
       </div>
       {/* The card's main action, at full width (frontend-design.md 7, Event card look). Its word says
@@ -140,4 +141,14 @@ function CardIcon({ path }: { path: string }) {
       <path d={path} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
+}
+
+// The seats badge: a warning at 10 or fewer, and Sold out at 0 (frontend-design.md 4.3). The words
+// carry the meaning; the colour only adds to it.
+function seatsBadge(left: number): { text: string; colours: string } {
+  if (left === 0) return { text: 'Sold out', colours: 'bg-slate-100 text-slate-700' }
+  if (left <= 10) {
+    return { text: `Only ${left} ${left === 1 ? 'seat' : 'seats'} left`, colours: 'bg-amber-50 text-amber-800' }
+  }
+  return { text: `${formatCount(left)} seats left`, colours: 'bg-emerald-50 text-emerald-700' }
 }

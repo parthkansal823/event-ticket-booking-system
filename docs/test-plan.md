@@ -685,7 +685,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | The seats shown go down after booking | FR-UI-05 | Done |
 | Shows the server's error, such as not enough seats | NFR-UX-03 | Done |
 | Book is disabled and says "Sold out" when no seats are left | FR-UI-06 | Done |
-| The seats badge says "Only 5 seats left" at 10 or fewer, and "Only 1 seat left" for one (design 4.3, F-264) | FR-UI-06 | |
+| The seats badge says "Only 5 seats left" at 10 or fewer, and "Only 1 seat left" for one (design 4.3, F-264) | FR-UI-06 | Done |
 | Book is disabled and says "Started" when the event has started | FR-UI-06 | |
 | Book becomes disabled when the event starts while the page is open (30-second clock) | FR-UI-06 | |
 | Confirm is disabled and says "Booking…" while the request runs | NFR-UX-05 | |

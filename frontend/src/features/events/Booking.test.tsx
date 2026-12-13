@@ -105,7 +105,7 @@ test("shows the server's error in the dialog, such as not enough seats, and relo
   expect(alert).toHaveTextContent('There are not enough seats left for that many tickets.')
   expect(alert).toHaveTextContent('Only 3 seats are available.')
   expect(screen.getByRole('dialog', { name: 'Book tickets' })).toBeInTheDocument()
-  expect(await screen.findByText('3 seats left')).toBeInTheDocument()
+  expect(await screen.findByText('Only 3 seats left')).toBeInTheDocument()
   expect(listEvents).toHaveBeenCalledTimes(1)
 })
 
