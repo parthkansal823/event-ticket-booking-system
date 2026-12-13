@@ -32,6 +32,8 @@ export function LoginPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    // The last answer's alert is about the last send, not this one (F-151).
+    setServerError(null)
     // Disabled while the request runs, so a double click cannot send it twice (NFR-UX-05).
     setSubmitting(true)
     try {
