@@ -3,6 +3,7 @@ import type { TicketEvent } from '../../api/types'
 import { Button } from '../../components/Button'
 import { formatDateTime, hasStarted } from '../../lib/dates'
 import { formatEventPrice } from '../../lib/money'
+import { formatCount } from '../../lib/numbers'
 import { CATEGORY_COLOURS, CATEGORY_LABELS } from './categories'
 
 // One event on the dashboard (frontend-design.md 4.3 and 7, Event card look). The card is not a
@@ -11,6 +12,7 @@ import { CATEGORY_COLOURS, CATEGORY_LABELS } from './categories'
 export interface AdminActions {
   onEdit: (event: TicketEvent) => void
   onDelete: (event: TicketEvent) => void
+  onAddSeats: (event: TicketEvent) => void
 }
 
 interface Props {
@@ -72,9 +74,15 @@ export function EventCard({ event, now, admin }: Props) {
           <span className="line-clamp-2">{event.venue}</span>
         </p>
       </div>
-      <div className="border-t border-slate-200 pt-3">
-        <p className="text-xl font-semibold">{formatEventPrice(event.price)}</p>
-        <p className="text-sm text-slate-600">per ticket</p>
+      <div className="flex items-start justify-between gap-2 border-t border-slate-200 pt-3">
+        <div>
+          <p className="text-xl font-semibold">{formatEventPrice(event.price)}</p>
+          <p className="text-sm text-slate-600">per ticket</p>
+        </div>
+        {/* Seats left, beside the price (frontend-design.md 7, Event card look). */}
+        <span className="inline-flex shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-sm font-medium text-emerald-700">
+          {formatCount(event.seats_available)} seats left
+        </span>
       </div>
       {admin && (
         // Admins only (FR-UI-08). Each name says which event, as every card has the same three.
@@ -82,7 +90,7 @@ export function EventCard({ event, now, admin }: Props) {
           <Button {...adminButton} aria-label={`Edit ${event.name}`} onClick={() => admin.onEdit(event)}>
             Edit
           </Button>
-          <Button {...adminButton} aria-label={`Add seats to ${event.name}`}>
+          <Button {...adminButton} aria-label={`Add seats to ${event.name}`} onClick={() => admin.onAddSeats(event)}>
             Add seats
           </Button>
           <Button {...adminButton} aria-label={`Delete ${event.name}`} onClick={() => admin.onDelete(event)}>

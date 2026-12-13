@@ -14,6 +14,7 @@ import { useNow } from '../../lib/useNow'
 import { useSession } from '../../session/useSession'
 import { EventCard } from './EventCard'
 import { FilterPanel } from './FilterPanel'
+import { AddSeatsDialog } from '../admin/AddSeatsDialog'
 import { DeleteEventDialog } from '../admin/DeleteEventDialog'
 import { EventFormDialog } from '../admin/EventFormDialog'
 
@@ -57,6 +58,8 @@ export function DashboardPage() {
   const [form, setForm] = useState<{ event?: TicketEvent } | null>(null)
   // The event the admin is about to delete, while the confirm dialog is open.
   const [deleting, setDeleting] = useState<TicketEvent | null>(null)
+  // The event getting more seats, while its dialog is open.
+  const [addingSeats, setAddingSeats] = useState<TicketEvent | null>(null)
   // A new id for each toast, so the same text twice still restarts its timer.
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null)
   const toastCount = useRef(0)
@@ -69,6 +72,7 @@ export function DashboardPage() {
     error: loadError,
     loading,
     tryAgain,
+    update,
   } = usePageLoad(
     async () => {
       // No filter: the list endpoint; any filter: search (decision 57).
@@ -93,6 +97,16 @@ export function DashboardPage() {
     toastCount.current += 1
     setToast({ id: toastCount.current, message })
     tryAgain()
+  }
+
+  // The answer is the event as the server now has it: it replaces the card, with no reload
+  // (frontend-design.md 4.6, Add seats).
+  function seatsAdded(changed: TicketEvent) {
+    setAddingSeats(null)
+    update((current) => ({
+      ...current,
+      page: { ...current.page, items: current.page.items.map((each) => (each.id === changed.id ? changed : each)) },
+    }))
   }
 
   // New filters start from the first page (frontend-design.md 6).
@@ -194,7 +208,11 @@ export function DashboardPage() {
                 now={now}
                 admin={
                   user?.role === 'admin'
-                    ? { onEdit: (chosen) => setForm({ event: chosen }), onDelete: setDeleting }
+                    ? {
+                        onEdit: (chosen) => setForm({ event: chosen }),
+                        onDelete: setDeleting,
+                        onAddSeats: setAddingSeats,
+                      }
                     : undefined
                 }
               />
@@ -214,6 +232,7 @@ export function DashboardPage() {
       )}
       {form && <EventFormDialog event={form.event} onClose={() => setForm(null)} onSaved={saved} />}
       {deleting && <DeleteEventDialog event={deleting} onClose={() => setDeleting(null)} onDeleted={saved} />}
+      {addingSeats && <AddSeatsDialog event={addingSeats} onClose={() => setAddingSeats(null)} onAdded={seatsAdded} />}
       <Toast id={toast?.id ?? 0} message={toast?.message ?? null} onClose={() => setToast(null)} />
     </div>
   )
