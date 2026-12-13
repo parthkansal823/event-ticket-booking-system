@@ -202,3 +202,16 @@ test("the server's alert goes away when the form is sent again", async () => {
 
   await act(async () => fail())
 })
+
+test.each([
+  { id: 'Name, when Name and Password are wrong', values: { name: '   ', password: 'short12' }, first: 'Name' },
+  { id: 'Email, when Email and Password are wrong', values: { email: `${'a'.repeat(243)}@example.com`, password: 'short12' }, first: 'Email' },
+  { id: 'Password, when only Password is wrong', values: { password: 'short12' }, first: 'Password' },
+])('after a submit with errors, focus moves to $id', async ({ values, first }) => {
+  renderWithProviders(<App />, { path: '/register' })
+
+  await fillRegisterForm(values)
+  await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+
+  expect(screen.getByLabelText(first)).toHaveFocus()
+})
