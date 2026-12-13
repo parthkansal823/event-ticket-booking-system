@@ -165,3 +165,13 @@ test.each([
 
   expect(form.getByLabelText('Code')).toHaveValue(code)
 })
+
+test('once the admin has changed the suggested code, a new name does not overwrite it', async () => {
+  const form = await openAddForm()
+  await userEvent.type(form.getByLabelText('Name'), 'Rock Night')
+  await userEvent.type(form.getByLabelText('Code'), '-2')
+
+  await userEvent.type(form.getByLabelText('Name'), ' Live')
+
+  expect(form.getByLabelText('Code')).toHaveValue('ROCK-NIGHT-2')
+})
