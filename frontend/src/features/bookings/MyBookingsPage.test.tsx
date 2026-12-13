@@ -3,12 +3,14 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { cancelBooking, myBookings } from '../../api/bookings'
 import { ApiError } from '../../api/errors'
+import { listEvents } from '../../api/events'
 import type { Booking, Page } from '../../api/types'
 import { fixDate } from '../../test/clock'
 import { ASHA, manyBookings, pageOf, ROCK_CANCELLED, TALK_BOOKING } from '../../test/fixtures'
 import { renderAppAt } from '../../test/renderWithProviders'
 
 vi.mock('../../api/bookings')
+vi.mock('../../api/events')
 
 beforeEach(() => fixDate())
 
@@ -263,4 +265,19 @@ test('when the bookings cannot be loaded, an alert says why and Try again loads 
   expect(await screen.findByRole('heading', { name: 'Tech Talk' })).toBeInTheDocument()
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   expect(myBookings).toHaveBeenCalledTimes(2)
+})
+
+test('with no bookings the page says so, links to the events, and shows no table, result line or pagination', async () => {
+  vi.mocked(myBookings).mockResolvedValue(pageOf<Booking>([]))
+  vi.mocked(listEvents).mockResolvedValue(pageOf([]))
+  renderAppAt('/bookings', { user: ASHA })
+
+  expect(await screen.findByText('You have no bookings yet.')).toBeInTheDocument()
+  expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  expect(screen.queryByText(/^Showing/)).not.toBeInTheDocument()
+  expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument()
+
+  await userEvent.click(screen.getByRole('link', { name: 'Browse events' }))
+
+  expect(await screen.findByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument()
 })
