@@ -9,6 +9,7 @@ import { Pagination } from '../../components/Pagination'
 import { Spinner } from '../../components/Spinner'
 import { formatCount } from '../../lib/numbers'
 import { usePageLoad } from '../../lib/usePageLoad'
+import { useSession } from '../../session/useSession'
 import { EventCard } from './EventCard'
 import { FilterPanel } from './FilterPanel'
 
@@ -38,6 +39,7 @@ function resultLine({ items, total, offset }: Page<TicketEvent>): string {
 
 // frontend-design.md 4.3: the upcoming events, for users and admins.
 export function DashboardPage() {
+  const { user } = useSession()
   // The filters of the last Search; none means the plain list.
   const [filters, setFilters] = useState<EventFilters>({})
   // Where the page starts; Previous and Next move it by 20 (frontend-design.md 6).
@@ -85,7 +87,11 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold md:text-3xl">Upcoming events</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold md:text-3xl">Upcoming events</h1>
+        {/* Admins only (FR-UI-08); the API refuses everyone else with 403 anyway. */}
+        {user?.role === 'admin' && <Button type="button">Add event</Button>}
+      </div>
       <FilterPanel key={panelKey} onSearch={search} />
       {loadError && (
         <ErrorAlert error={loadError}>
@@ -157,7 +163,7 @@ export function DashboardPage() {
         >
           {result.page.items.map((event) => (
             <li key={event.id} className="flex">
-              <EventCard event={event} />
+              <EventCard event={event} admin={user?.role === 'admin'} />
             </li>
           ))}
         </ul>

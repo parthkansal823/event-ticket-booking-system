@@ -15,6 +15,9 @@ const VARIANTS = {
   // Only in confirm dialogs, beside a secondary Cancel, and always naming its action: red-600 and
   // the brand orange are close in hue (F-140). White on red-600 is 4.77:1.
   danger: 'bg-red-600 px-4 py-2 text-base text-white hover:bg-red-700',
+  // A quiet action in a row of them, such as an admin's Edit on a card (frontend-design.md 7, Event
+  // card look): brand text, no border, tinted on hover.
+  ghost: 'px-3 text-sm text-brand hover:bg-brand-soft',
 }
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {

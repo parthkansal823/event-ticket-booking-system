@@ -1,12 +1,13 @@
 import { useId } from 'react'
 import type { TicketEvent } from '../../api/types'
+import { Button } from '../../components/Button'
 import { formatDateTime } from '../../lib/dates'
 import { formatEventPrice } from '../../lib/money'
 import { CATEGORY_COLOURS, CATEGORY_LABELS } from './categories'
 
 // One event on the dashboard (frontend-design.md 4.3 and 7, Event card look). The card is not a
 // link; it is an article named by its heading, so each card can be found by the event's name.
-export function EventCard({ event }: { event: TicketEvent }) {
+export function EventCard({ event, admin = false }: { event: TicketEvent; admin?: boolean }) {
   const headingId = useId()
   return (
     <article
@@ -43,6 +44,20 @@ export function EventCard({ event }: { event: TicketEvent }) {
         <p className="text-xl font-semibold">{formatEventPrice(event.price)}</p>
         <p className="text-sm text-slate-600">per ticket</p>
       </div>
+      {admin && (
+        // Admins only (FR-UI-08). Each name says which event, as every card has the same three.
+        <div className="-mx-3 flex flex-wrap gap-1">
+          <Button variant="ghost" type="button" aria-label={`Edit ${event.name}`}>
+            Edit
+          </Button>
+          <Button variant="ghost" type="button" aria-label={`Add seats to ${event.name}`}>
+            Add seats
+          </Button>
+          <Button variant="ghost" type="button" aria-label={`Delete ${event.name}`}>
+            Delete
+          </Button>
+        </div>
+      )}
     </article>
   )
 }
