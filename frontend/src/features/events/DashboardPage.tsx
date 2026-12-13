@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { listEvents, searchEvents } from '../../api/events'
 import type { EventFilters, EventSort, Page, TicketEvent } from '../../api/types'
 import { Button } from '../../components/Button'
@@ -43,6 +43,8 @@ export function DashboardPage() {
   // Where the page starts; Previous and Next move it by 20 (frontend-design.md 6).
   const [offset, setOffset] = useState(0)
   const [sort, setSort] = useState<EventSort>('starts_at')
+  const resultLineRef = useRef<HTMLParagraphElement>(null)
+  const focusResultLine = useCallback(() => resultLineRef.current?.focus(), [])
 
   // Each answer keeps whether it came from a search: an empty answer says which it was, even
   // while a newer request is still on its way.
@@ -109,7 +111,7 @@ export function DashboardPage() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
             {/* Read out when it changes, such as after Next (frontend-design.md 6). */}
-            <p aria-live="polite" className="text-sm text-slate-600">
+            <p ref={resultLineRef} tabIndex={-1} aria-live="polite" className="text-sm text-slate-600">
               {resultLine(result.page)}
             </p>
             {loading && <Spinner />}
@@ -149,6 +151,7 @@ export function DashboardPage() {
         <Pagination
           offset={result.page.offset}
           count={result.page.items.length}
+          onEdge={focusResultLine}
           limit={result.page.limit}
           total={result.page.total}
           onPage={setOffset}
