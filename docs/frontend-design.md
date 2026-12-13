@@ -163,7 +163,7 @@ The password hint says "At least 8 characters." The 72 byte rule is shown only w
 
 Login does not use the register rules (think.md decision 52). The form only checks that both fields are filled in, so it never hints at the password rules.
 
-**API call:** `POST /auth/login` with `{ email, password }`. The response is `{ access_token, user }`. The token and user go into the in-memory session store, then the app opens the right page for the role.
+**API call:** `POST /auth/login` with `{ email, password }`. The response is `{ access_token, user }`. The page passes it to `useSession().login`, which puts the token and user into the in-memory session store, then opens the return address if it is allowed, or the role's home page (F-91).
 
 | State | What the user sees |
 |---|---|
@@ -476,9 +476,9 @@ Only `INVALID_TOKEN` starts this. `INVALID_CREDENTIALS` from login and `INVALID_
 
 **How, before Step 6 (F-90):**
 
-- `session/sessionStore.ts` holds the token and one listener, set with `setOnExpired(listener)`. `expireSession(sentWith)` does nothing when `sentWith` is `null` or is not the token the store holds now. Otherwise it clears the token at once and then calls the listener.
+- `session/sessionStore.ts` holds the token, the user and one listener, set with `setOnExpired(listener)`. `expireSession(sentWith)` does nothing when `sentWith` is `null` or is not the token the store holds now. Otherwise it clears the token and the user at once and then calls the listener.
 - `api/client.ts` remembers the token each request was sent with. On 401 `INVALID_TOKEN` it calls `expireSession` with that token, then throws the `ApiError` as usual, so the page stops loading and needs no 401 code of its own. A request sent without a token, such as login, never calls it, so a wrong password stays "The email or password is wrong."
-- `session/SessionProvider.tsx` sets the listener in a `useEffect` and removes it in the cleanup. The listener clears the user and opens `/login` with `replace` and `location.state` `{ from, reason: 'INVALID_TOKEN' }`. `from` is the path and query of the latest location, which the Provider keeps in a ref from `useLocation`. The login page shows `errorLines({ code: reason })`, so the text lives only in `errorMessages`.
+- `session/SessionProvider.tsx` sets the listener in a `useEffect` and removes it in the cleanup. The listener re-renders the Provider from the store, which is now empty, and opens `/login` with `replace` and `location.state` `{ from, reason: 'INVALID_TOKEN' }`. `from` is the path and query of the latest location, which the Provider keeps in a ref from `useLocation`. The login page shows `errorLines({ code: reason })`, so the text lives only in `errorMessages`.
 - **Only one logout:** the first 401 clears the token before anything else runs, so every other 401 compares its own token with `null` and does nothing. For the same reason, a 401 from a request sent before a new login is ignored, and the new session stays.
 
 ### 403 `FORBIDDEN`
@@ -874,7 +874,7 @@ Frontend tests use Vitest and React Testing Library, with the API modules mocked
 | Login form shows an error for wrong details | `LoginPage` |
 | A visitor who is not logged in is sent to the login page | `routes/ProtectedRoute` |
 | Logging out returns to the login page | `features/layout/Header`, `SessionProvider` |
-| The access token is not saved in `localStorage` | `session/sessionStore`, through `LoginPage`. The same test also checks that `sessionStorage` stays empty |
+| The access token is not saved in `localStorage` | `session/SessionProvider` and `session/sessionStore`, through `useSession().login` (F-91). The same test also checks that `sessionStorage` stays empty |
 
 **Dashboard and search**
 
