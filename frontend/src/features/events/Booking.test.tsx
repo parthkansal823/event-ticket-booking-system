@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import { ApiError } from '../../api/errors'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { bookEvent } from '../../api/bookings'
+import { bookEvent, myBookings } from '../../api/bookings'
 import { listEvents } from '../../api/events'
 import type { Booking } from '../../api/types'
 import { fixDate } from '../../test/clock'
@@ -244,4 +244,17 @@ test('the dialog shows the seats left, and after a reload uses the fresh number 
 
   expect(field).toHaveAccessibleDescription('Only 3 seats are left.')
   expect(bookEvent).toHaveBeenCalledTimes(1)
+})
+
+test('the booking toast has a link to My Bookings', async () => {
+  vi.mocked(bookEvent).mockResolvedValue(ROCK_BOOKING)
+  vi.mocked(myBookings).mockResolvedValue(pageOf([ROCK_BOOKING]))
+  const dialog = await openBooking()
+  await userEvent.click(dialog.getByRole('button', { name: 'Confirm booking' }))
+  const toast = await screen.findByRole('status')
+  await waitFor(() => expect(toast).toHaveTextContent('Booked 2 tickets for Rock Night.'))
+
+  await userEvent.click(within(toast).getByRole('link', { name: 'View my bookings' }))
+
+  expect(await screen.findByRole('table', { name: 'My bookings' })).toBeInTheDocument()
 })
