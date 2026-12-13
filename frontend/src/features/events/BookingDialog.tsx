@@ -1,0 +1,90 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { bookEvent } from '../../api/bookings'
+import type { Booking, TicketEvent } from '../../api/types'
+import { Button } from '../../components/Button'
+import { Dialog } from '../../components/Dialog'
+import { formatDateTime } from '../../lib/dates'
+
+interface Props {
+  event: TicketEvent
+  onClose: () => void
+  // Called with the booking once the server has made it.
+  onBooked: (booking: Booking) => void
+}
+
+// The step buttons beside the Tickets field: 44 px squares (frontend-design.md 7, Booking dialog look).
+const STEP = 'min-w-11 px-0 text-lg'
+
+// frontend-design.md 4.4: book tickets for one event, in a dialog on the dashboard.
+export function BookingDialog({ event, onClose, onBooked }: Props) {
+  // Text, so a half-typed number stays as typed; it starts at 1.
+  const [tickets, setTickets] = useState('1')
+  const count = /^\d+$/.test(tickets) ? Number(tickets) : 0
+  const ticketsRef = useRef<HTMLInputElement>(null)
+
+  // Focus starts in Tickets (frontend-design.md 7). Not autoFocus: React runs it before Dialog's
+  // showModal(), when the field cannot take focus yet; a parent's effect runs after Dialog's.
+  useEffect(() => {
+    ticketsRef.current?.focus()
+  }, [])
+
+  async function submit(submitted: FormEvent<HTMLFormElement>) {
+    submitted.preventDefault()
+    // A JSON number, never a string (api.md).
+    onBooked(await bookEvent(event.id, count))
+  }
+
+  return (
+    <Dialog title="Book tickets" onClose={onClose}>
+      <div className="mt-2 space-y-1 text-sm text-slate-600">
+        <p className="text-base font-medium text-slate-900">{event.name}</p>
+        <p>
+          <time dateTime={event.starts_at}>{formatDateTime(event.starts_at, navigator.language)}</time>
+        </p>
+        <p>{event.venue}</p>
+      </div>
+      <form onSubmit={submit} className="mt-4 space-y-4 border-t border-slate-200 pt-4">
+        <div className="space-y-1">
+          <label htmlFor="booking-tickets" className="block text-sm font-medium text-slate-900">
+            Tickets
+          </label>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              type="button"
+              aria-label="Fewer tickets"
+              className={STEP}
+              onClick={() => setTickets(String(Math.max(1, count - 1)))}
+            >
+              −
+            </Button>
+            {/* Enter books. */}
+            <input
+              id="booking-tickets"
+              ref={ticketsRef}
+              inputMode="numeric"
+              value={tickets}
+              onChange={(change) => setTickets(change.target.value)}
+              className="block min-h-11 w-24 rounded-lg border border-slate-500 bg-white px-3 py-2 text-center text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring"
+            />
+            <Button
+              variant="secondary"
+              type="button"
+              aria-label="More tickets"
+              className={STEP}
+              onClick={() => setTickets(String(count + 1))}
+            >
+              +
+            </Button>
+          </div>
+        </div>
+        <div className="flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row-reverse sm:justify-start">
+          <Button type="submit">Confirm booking</Button>
+          <Button variant="secondary" type="button" onClick={onClose}>
+            Cancel
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+  )
+}

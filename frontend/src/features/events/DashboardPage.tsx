@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { listEvents, searchEvents } from '../../api/events'
-import type { EventFilters, EventSort, Page, TicketEvent } from '../../api/types'
+import type { Booking, EventFilters, EventSort, Page, TicketEvent } from '../../api/types'
 import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
 import { Select } from '../../components/Select'
@@ -13,6 +13,7 @@ import { formatCount } from '../../lib/numbers'
 import { usePageLoad } from '../../lib/usePageLoad'
 import { useNow } from '../../lib/useNow'
 import { useSession } from '../../session/useSession'
+import { BookingDialog } from './BookingDialog'
 import { EventCard } from './EventCard'
 import { FilterPanel } from './FilterPanel'
 import { AddSeatsDialog } from '../admin/AddSeatsDialog'
@@ -59,6 +60,8 @@ export function DashboardPage() {
   const [form, setForm] = useState<{ event?: TicketEvent } | null>(null)
   // The event the admin is about to delete, while the confirm dialog is open.
   const [deleting, setDeleting] = useState<TicketEvent | null>(null)
+  // The event being booked, while its dialog is open (frontend-design.md 4.4).
+  const [booking, setBooking] = useState<TicketEvent | null>(null)
   // Why an admin's change could not be made, shown on the page once its dialog has closed (F-178).
   const [notice, setNotice] = useState<string | null>(null)
   // The event getting more seats, while its dialog is open.
@@ -120,6 +123,16 @@ export function DashboardPage() {
     setDeleting(null)
     setNotice(message)
     tryAgain()
+  }
+
+  // Booked: close the dialog (focus goes back to Book) and say what was booked (frontend-design.md 4.4).
+  function booked({ tickets, event }: Booking) {
+    setBooking(null)
+    toastCount.current += 1
+    setToast({
+      id: toastCount.current,
+      message: `Booked ${tickets} ${tickets === 1 ? 'ticket' : 'tickets'} for ${event.name}.`,
+    })
   }
 
   // New filters start from the first page (frontend-design.md 6).
@@ -220,6 +233,7 @@ export function DashboardPage() {
               <EventCard
                 event={event}
                 now={now}
+                onBook={setBooking}
                 admin={
                   user?.role === 'admin'
                     ? {
@@ -249,6 +263,7 @@ export function DashboardPage() {
         <DeleteEventDialog event={deleting} onGone={gone} onClose={() => setDeleting(null)} onDeleted={saved} />
       )}
       {addingSeats && <AddSeatsDialog event={addingSeats} onClose={() => setAddingSeats(null)} onAdded={seatsAdded} />}
+      {booking && <BookingDialog event={booking} onClose={() => setBooking(null)} onBooked={booked} />}
       <Toast id={toast?.id ?? 0} message={toast?.message ?? null} onClose={() => setToast(null)} />
     </div>
   )

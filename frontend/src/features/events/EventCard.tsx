@@ -18,12 +18,14 @@ export interface AdminActions {
 
 interface Props {
   event: TicketEvent
+  // Opens the booking dialog, for any member (FR-UI-05).
+  onBook: (event: TicketEvent) => void
   // The page's clock, so every card agrees on what has started (decision 65).
   now: Date
   admin?: AdminActions
 }
 
-export function EventCard({ event, now, admin }: Props) {
+export function EventCard({ event, now, onBook, admin }: Props) {
   const headingId = useId()
   const startedId = useId()
   const seatsId = useId()
@@ -91,6 +93,10 @@ export function EventCard({ event, now, admin }: Props) {
           {formatCount(event.seats_available)} seats left
         </span>
       </div>
+      {/* The card's main action, at full width (frontend-design.md 7, Event card look). */}
+      <Button type="button" aria-label={`Book ${event.name}`} className="w-full" onClick={() => onBook(event)}>
+        Book
+      </Button>
       {admin && (
         // Admins only (FR-UI-08). Each name says which event, as every card has the same three.
         <div className="-mx-3 flex flex-wrap gap-1">
