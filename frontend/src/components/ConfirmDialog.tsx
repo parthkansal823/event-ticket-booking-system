@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
+import { useEffect, useRef } from 'react'
 import { Alert } from './Alert'
 import { Button } from './Button'
+import { Dialog } from './Dialog'
 
 interface Props {
   title: string
@@ -17,8 +18,8 @@ interface Props {
   onCancel: () => void
 }
 
-// A native <dialog> opened with showModal(), so the browser keeps the rest of the page inert
-// (frontend-design.md 7, Dialog and ConfirmDialog). It is on the page only while it is open.
+// A question with a safe answer and a red one, on the shared Dialog (frontend-design.md 7,
+// ConfirmDialog). Escape and the safe button both cancel.
 export function ConfirmDialog({
   title,
   message,
@@ -30,45 +31,17 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: Props) {
-  const ref = useRef<HTMLDialogElement>(null)
   const cancelRef = useRef<HTMLButtonElement>(null)
-  const titleId = useId()
 
+  // The safe button first, so a stray Enter changes nothing (frontend-design.md 7). Done in an
+  // effect, not with autoFocus, which React runs before Dialog's effect reads the opener; this
+  // effect runs after Dialog's, as a parent's effects follow their children's.
   useEffect(() => {
-    // The button that opened the dialog gets focus back when it closes (frontend-design.md 8).
-    const opener = document.activeElement
-    ref.current?.showModal()
-    // The safe button first, so a stray Enter changes nothing (frontend-design.md 7). Done here, not
-    // with autoFocus, which React runs before this effect and so before the opener is read.
     cancelRef.current?.focus()
-    const dialog = ref.current
-    return () => {
-      // StrictMode runs this effect twice in development; closing first lets showModal() run again.
-      dialog?.close()
-      if (opener instanceof HTMLElement) opener.focus()
-    }
   }, [])
 
-  // Escape is handled here, not left to the browser's own close, so the page decides when the
-  // dialog goes and focus always returns the same way.
-  function onKeyDown(event: KeyboardEvent) {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      onCancel()
-    }
-  }
-
   return (
-    <dialog
-      ref={ref}
-      aria-labelledby={titleId}
-      onKeyDown={onKeyDown}
-      onCancel={(event) => event.preventDefault()}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl backdrop:bg-slate-900/50"
-    >
-      <h2 id={titleId} className="text-lg font-semibold">
-        {title}
-      </h2>
+    <Dialog title={title} onClose={onCancel} narrow>
       <p className="mt-3">{message}</p>
       {error && (
         <div className="mt-4">
@@ -83,6 +56,6 @@ export function ConfirmDialog({
           {busy ? busyLabel : confirmLabel}
         </Button>
       </div>
-    </dialog>
+    </Dialog>
   )
 }
