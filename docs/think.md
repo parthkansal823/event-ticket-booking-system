@@ -1307,6 +1307,16 @@ Each test, with its commit and how it was shown to fail:
   - The Postman collection passed 87 of 87 checks.
   - After restarting the backend, the log said root and both demo accounts were left unchanged and "0 demo events added, 35 already there". The database still had 35 demo events and one root, at migration 0008.
 
+### 133. The CI smoke test runs on Docker Compose
+
+- **Parth decided:** instead of a separate `docker build` step, the smoke job starts the app with `docker compose up -d --build`, waits for `/api/health`, then runs Newman. CI then tests the path a reviewer takes, and the hand-written steps go: Postgres service, uv, migrate, seed, uvicorn in the background, `uvicorn.log`.
+- **Values:** the job's `env` holds test-only values (`POSTGRES_PASSWORD`, `ROOT_*`, `DEMO_*`). Compose reads them before its local defaults, and Newman gets the same `ROOT_*`. The workflow's `JWT_SECRET` and `FRONTEND_ORIGIN` reach compose too. The demo seed now runs on every push as well.
+- **Wait:** a curl loop on `/api/health`, up to 60 s. `--wait` with a healthcheck was not used: the slim image has no curl, so it would need a Python check and a change to the compose file. On failure, `docker compose logs` shows both containers.
+- **Checked in the sandbox** (project `ci-smoke-check`, removed with its volume and image afterwards). The start and wait steps were taken word for word from the YAML, with the workflow's env:
+  - **Pass:** the steps ended with exit 0 after 25 s. The collection passed 87 of 87 checks; the HTTP runner stood in for Newman. Root in the database was `root@ci.example.com`, so the CI values replaced the compose defaults.
+  - **Fail:** with `DEMO_ADMIN_PASSWORD=short`, the backend container exited with 1 and the steps failed after 66 s. The logs showed `DEMO_ADMIN_PASSWORD: String should have at least 8 characters`, without the value.
+- **Seen:** on that failure the loop still waits the full 60 s, though the backend exited within seconds. The loop could stop as soon as the container has exited; left as it is for now.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.

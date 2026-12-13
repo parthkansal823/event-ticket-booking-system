@@ -28,7 +28,7 @@ A web app for browsing, searching and booking event tickets, built test-first as
 | Backend | Python 3.12, FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL 15, PyJWT, bcrypt, uv |
 | Backend tests | pytest, pytest-cov, a real PostgreSQL test database |
 | Frontend | _To be filled in with the frontend._ |
-| CI | GitHub Actions: backend tests and lint, frontend checks, and a Postman smoke test against a running server |
+| CI | GitHub Actions: backend tests and lint, frontend checks, and a Postman smoke test against the app started with `docker compose up` |
 
 ### Documents
 
@@ -166,7 +166,7 @@ Or from the command line, with [Newman](https://github.com/postmanlabs/newman), 
 npx newman run postman/event-ticket-booking.postman_collection.json -e postman/local.postman_environment.json --env-var "root_email=<root email>" --env-var "root_password=<root password>"
 ```
 
-Each run makes new accounts and events with unique names, so the collection can run again on the same database. CI runs it on every push.
+Each run makes new accounts and events with unique names, so the collection can run again on the same database. CI runs it on every push, against the app started with `docker compose up --build`, the same way as the Quick start.
 
 ## Deploy
 

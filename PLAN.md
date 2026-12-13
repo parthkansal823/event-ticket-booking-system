@@ -143,7 +143,7 @@ Counts are test-plan rows; one row can be a parametrized test with several cases
 - **Test plan audit** (decision 130): every FR and NFR ID and every error code checked against the Done rows.
 - **Demo seed** (decision 131): `python -m app.seed_demo` adds 35 upcoming events, a demo user with bookings and a demo admin, safe to run again. Built test-first like every other section.
 - **Docker Compose** (decision 132): `docker compose up --build` starts the database and the API, migrated and seeded.
-- **GitHub Actions CI** (decision 124): backend tests and lint, frontend checks when the frontend is on the branch, and the Postman collection against a freshly migrated and seeded server.
+- **GitHub Actions CI** (decision 124): backend tests and lint, frontend checks when the frontend is on the branch, and the Postman collection against a freshly migrated and seeded server. Since decision 133 that server is the Docker Compose stack, started the way a reviewer starts it.
 - **Health endpoint** (decision 126): `GET /api/health` for keep-alive pings, without touching the database.
 - **60-minute access token** (decision 127): Step 6 moved to future work, so the token lasts 60 minutes instead of 15.
 - **Deploy plan** (decision 128): Vercel, Render and Neon, with one origin through a Vercel rewrite, and `pool_pre_ping` so a connection Neon closed is replaced before use.
