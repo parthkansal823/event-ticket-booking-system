@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="etb-fav-tile" x1="2" y1="30" x2="30" y2="2" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#CA3500"/>
+      <stop offset="1" stop-color="#FF8A00"/>
+    </linearGradient>
+    <clipPath id="etb-fav-clip"><rect width="32" height="32" rx="8"/></clipPath>
+    <mask id="etb-fav-ticket" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
+      <g transform="rotate(-24 16 16)">
+        <rect x="4" y="9.5" width="24" height="13" rx="2.5" fill="#fff"/>
+        <circle cx="4" cy="16" r="3" fill="#000"/>
+        <circle cx="28" cy="16" r="3" fill="#000"/>
+        <rect x="11" y="12" width="2" height="8" rx="1" fill="#000"/>
+      </g>
+    </mask>
+  </defs>
+  <g clip-path="url(#etb-fav-clip)">
+    <rect width="32" height="32" fill="url(#etb-fav-tile)"/>
+    <rect width="32" height="32" fill="#fff" mask="url(#etb-fav-ticket)"/>
+  </g>
+</svg>

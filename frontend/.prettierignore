@@ -1,0 +1,5 @@
+dist
+coverage
+package-lock.json
+# Docs keep the wrapping they were written with.
+*.md

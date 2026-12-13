@@ -76,7 +76,7 @@ Claude works through a whole section without stopping when each step follows thi
 | `test_login_rejects_wrong_password` | 401 `INVALID_CREDENTIALS` | FR-AUTH-05 | Done |
 | `test_login_unknown_email_gives_same_error_as_wrong_password` | Same status and body | FR-AUTH-05 | Done |
 | `test_login_rejects_password_over_72_bytes` | 401 `INVALID_CREDENTIALS`, not 422 or 500 | FR-AUTH-05 | Done |
-| `test_access_token_expires_after_15_minutes` | In the token from login, `exp - iat` is 900 seconds (decisions 127, 140). No waiting | NFR-SEC-02 || Done |
+| `test_access_token_expires_after_15_minutes` | In the token from login, `exp - iat` is 900 seconds (decisions 127, 140). No waiting | NFR-SEC-02 | Done |
 
 ### Current user: `tests/test_me.py`
 
@@ -428,197 +428,295 @@ The frontend is built in parallel with Steps 3 and 4, on the `frontend` branch (
 
 ### Frontend tests
 
-One row is one test and one RED/GREEN cycle, in build order. "Now" sections use endpoints that are built. "Later" sections wait for their backend sections. From decision 110 on, only the frontend session changes these rows.
+One row is one test and one RED/GREEN cycle, in build order. "Done" sections have every row Done. "Now" sections use endpoints that are built. "Later" sections wait for their backend sections. From decision 110 on, only the frontend session changes these rows.
 
-### 0. Scaffold (Now)
+### 0. Scaffold (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
 | Renders the app name "Event Ticket Booking" in the header | Setup | Done |
 
-### 1. lib/money (Now)
+### 1. lib/money (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
-| Formats a price with ₹ and two decimals: "4500.00" -> "₹4,500.00" | NFR-DATA-04 | |
-| Groups thousands the Indian way: "4500000.00" -> "₹45,00,000.00" | NFR-DATA-04 | |
-| Formats the largest price: "99999999.99" -> "₹9,99,99,999.99" | NFR-DATA-04 | |
-| Formats a small price without a comma: "99.99" -> "₹99.99" | NFR-DATA-04 | |
-| Shows "Free" for an event price of "0.00" | NFR-DATA-04 | |
-| Multiplies a price by tickets exactly: "99.99" x 3 -> "299.97" | NFR-DATA-04, FR-BOOK-06 | |
-| Multiplies the largest price by 100000 tickets without losing a paisa | NFR-DATA-04 | |
-| Says min price is after max price when it is ("500.00" vs "499.99") | FR-SRCH-05 | |
-| Treats equal min and max price as a valid range | FR-SRCH-04 | |
-| Accepts a price with up to two decimals and rejects three ("10.001") | FR-EVT-23 | |
+| Formats a price with ₹ and two decimals: "4500.00" -> "₹4,500.00" | NFR-DATA-04 | Done |
+| Groups thousands the Indian way: "4500000.00" -> "₹45,00,000.00" | NFR-DATA-04 | Done |
+| Formats the largest price: "99999999.99" -> "₹9,99,99,999.99" | NFR-DATA-04 | Done |
+| Formats a small price without a comma: "99.99" -> "₹99.99" | NFR-DATA-04 | Done |
+| Shows "Free" for an event price of "0.00" | NFR-DATA-04 | Done |
+| Multiplies a price by tickets exactly: "99.99" x 3 -> "299.97" | NFR-DATA-04, FR-BOOK-06 | Done |
+| Multiplies the largest price by 100000 tickets without losing a paisa | NFR-DATA-04 | Done |
+| Says min price is after max price when it is ("500.00" vs "499.99") | FR-SRCH-05 | Done |
+| Treats equal min and max price as a valid range | FR-SRCH-04 | Done |
+| Compares typed prices with no or one decimal as cents ("500" vs "499.99", "10.5" vs "10.49": min is after max) | FR-SRCH-05, NFR-DATA-04 | Done |
+| Shows typed prices with no or one decimal with two decimals ("500" -> "₹500.00", "10.5" -> "₹10.50", "4500" -> "₹4,500.00") | NFR-DATA-04 | Done |
+| Accepts a price with up to two decimals and rejects three ("10.001") | FR-EVT-23 | Done |
 
-### 2. lib/dates (Now)
-
-| Test | Requirement | Status |
-|---|---|---|
-| Shows an API time in local time: "2027-01-15T13:30:00Z" -> "Fri, 15 Jan 2027, 7:00 pm" (TZ Asia/Kolkata) | NFR-DATA-05 | |
-| Turns a datetime-local value into ISO with Z: "2027-01-15T19:00" -> "2027-01-15T13:30:00.000Z" | NFR-DATA-05 | |
-| Start of a local day for date_from: "2027-01-15" -> "2027-01-14T18:30:00.000Z" | FR-SRCH-04, NFR-DATA-05 | |
-| End of a local day for date_to: "2027-01-15" -> "2027-01-15T18:29:59.999Z" | FR-SRCH-04, NFR-DATA-05 | |
-| An event has started when starts_at equals now, and not one second before | FR-UI-06 | |
-
-### 3. lib/validation, built on lib/limits (Now)
+### 2. lib/dates (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
-| Name is required after trimming spaces | FR-AUTH-03 | |
-| Name is at most 100 characters after trimming | FR-AUTH-03 | |
-| Email is at most 254 characters | FR-AUTH-03 | |
-| Password needs at least 8 characters | FR-AUTH-03 | |
-| Password over 72 bytes is too long, counted in bytes ("क" x 24 ok, "क" x 25 too long) | FR-AUTH-03 | |
-| Event code is 1 to 50, name and venue 1 to 200 characters after trimming | FR-EVT-04, FR-EVT-23 | |
-| Event seats are a whole number from 0 to 100000 | FR-EVT-04, FR-EVT-23 | |
-| Tickets are a whole number from 1 to the smaller of seats left and 100000 | FR-BOOK-02, FR-BOOK-03 | |
-| Seats to add keep the new total at most 100000 | FR-EVT-14, FR-EVT-22 | |
+| Shows an API time in local time: "2027-01-15T13:30:00Z" -> "Fri, 15 Jan, 2027, 7:00 pm" (TZ Asia/Kolkata, locale "en-IN"; checked by a regex for the parts in order, not the exact text) | NFR-DATA-05 | Done |
+| Turns a datetime-local value into ISO with Z: "2027-01-15T19:00" -> "2027-01-15T13:30:00.000Z" | NFR-DATA-05 | Done |
+| Start of a local day for date_from: "2027-01-15" -> "2027-01-14T18:30:00.000Z" | FR-SRCH-04, NFR-DATA-05 | Done |
+| End of a local day for date_to: "2027-01-15" -> "2027-01-15T18:29:59.999Z" | FR-SRCH-04, NFR-DATA-05 | Done |
+| An event has started when starts_at equals now, and not one second before | FR-UI-06 | Done |
 
-### 4. API client (Now)
+### 3. lib/validation, built on lib/limits (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
-| Builds the URL from VITE_API_BASE_URL | Setup | |
-| Sends Authorization: Bearer when the session has a token, and none when it does not | FR-AUTH-06 | |
-| Leaves out empty query values | FR-UI-04 | |
-| Returns the parsed body | Setup | |
-| Returns nothing for 204 | Setup | |
-| Throws ApiError with status, code and message from the error body | NFR-UX-03 | |
-| A network failure throws NETWORK_ERROR | NFR-UX-03 | |
-| A body not in the error format throws UNKNOWN_ERROR | NFR-UX-03 | |
-| Never writes the token or request body to the console | NFR-SEC-07 | |
+| Name is required after trimming spaces | FR-AUTH-03 | Done |
+| Name is at most 100 characters after trimming | FR-AUTH-03 | Done |
+| Email is at most 254 characters | FR-AUTH-03 | Done |
+| Email length counts UTF-8 bytes like the API, with "This email is too long." (254 characters with 10 "é" are 264 bytes, too long) | FR-AUTH-03 | Done |
+| Password needs at least 8 characters | FR-AUTH-03 | Done |
+| Password length counts characters like the API, not UTF-16 units ("😀" x 4 is too short) | FR-AUTH-03 | Done |
+| Name length counts characters like the API, not UTF-16 units ("😀" x 100 is ok) | FR-AUTH-03 | Done |
+| Password over 72 bytes is too long, counted in bytes ("क" x 24 ok, "क" x 25 too long) | FR-AUTH-03 | Done |
+| Event code is 1 to 50, name and venue 1 to 200 characters after trimming | FR-EVT-04, FR-EVT-23 | Done |
+| Event price is 0 to 99999999.99 with at most two decimals ("0" ok, "99999999.99" ok, "100000000.00" too big) | FR-EVT-04, FR-EVT-23 | Done |
+| Event seats are a whole number from 0 to 100000 | FR-EVT-04, FR-EVT-23 | Done |
+| Tickets are a whole number from 1 to the smaller of seats left and 100000 (today seats left never pass 100000, but the cap is kept and tested with 150000 seats left: "Book at most 1,00,000 tickets.") | FR-BOOK-02, FR-BOOK-03 | Done |
+| Seats to add keep the new total at most 100000 | FR-EVT-14, FR-EVT-22 | Done |
 
-### 5. errorMessages (Now)
+### 3b. lib/numbers (Done)
 
-| Test | Requirement | Status |
-|---|---|---|
-| Every error code in api.md maps to a message | NFR-UX-03 | |
-| An unknown code gets the general message | NFR-UX-03 | |
-| METHOD_NOT_ALLOWED and HTTP_ERROR get the general message | NFR-UX-03 | |
-| INTERNAL_ERROR gets "Something went wrong on our side. Please try again." | NFR-UX-03 | |
-| VALIDATION_ERROR shows the default text, then each server problem on its own line | NFR-UX-03 | |
-| NOT_ENOUGH_SEATS adds the server's message as a second line | NFR-UX-03 | |
-
-### 6. Session and routes (Now)
+Added by think.md F-49, for large numbers in messages.
 
 | Test | Requirement | Status |
 |---|---|---|
-| After login, localStorage and sessionStorage stay empty | NFR-SEC-07 | |
-| A visitor on a protected page is sent to /login | FR-UI-01 | |
-| After login the visitor returns to the page they were sent from, with its query | FR-UI-01 | |
-| A return address that is not a plain relative path ("//evil.com") is ignored | FR-UI-01 | |
-| A logged-in person who opens /login goes to their home page | FR-UI-01 | |
-| Root who opens / or /bookings is sent to /users | FR-ROLE-06, FR-UI-09 | |
-| A user or admin who opens /users is sent to / | FR-UI-09 | |
-| An unknown address shows the Not found page with a link home | NFR-UX-03 | |
-| A 401 INVALID_TOKEN clears the session and opens login with "Your session has ended. Please log in again." | FR-AUTH-06 | |
-| Several 401s at once log out only once | FR-AUTH-06 | |
-| A 403 shows "You no longer have permission for this action." | FR-ROLE-05, NFR-UX-03 | |
-| A 403 reloads the user with /auth/me and hides the controls the role lost | FR-ROLE-05 | |
+| Shows a count with Indian grouping: 254 -> "254", 1000 -> "1,000", 100000 -> "1,00,000" | NFR-UX-03 | Done |
 
-### 7. Register page (Now)
+### 4. API client (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
-| Sends exactly name (trimmed), email and password | FR-UI-01, FR-AUTH-01 | |
-| Shows field errors and sends nothing when the form is not valid | FR-AUTH-03 | |
-| Shows "An account with this email already exists." on 409 | FR-AUTH-02, NFR-UX-03 | |
-| On success opens /login with the email filled in and "Your account is ready. Please log in." | FR-UI-01 | |
-| The button is disabled and says "Creating account…" while the request runs | NFR-UX-05 | |
+| Builds the URL from VITE_API_BASE_URL | Setup | Done |
+| A missing or empty VITE_API_BASE_URL gives a clear error and calls nothing | Setup | Done |
+| A base URL ending in "/" gives no double slash | Setup | Done |
+| Sends Authorization: Bearer when the session has a token, and none when it does not | FR-AUTH-06 | Done |
+| Leaves out empty query values | FR-UI-04 | Done |
+| Returns the parsed body | Setup | Done |
+| Returns nothing for 204 | Setup | Done |
+| Throws ApiError with status, code and message from the error body | NFR-UX-03 | Done |
+| Sends the method and a JSON body with Content-Type: application/json, and keeps Authorization (the test books with a token: POST /events/7/book with { tickets: 2 }, sent as a number) | Setup, FR-AUTH-06, FR-BOOK-01 | Done |
+| A network failure throws NETWORK_ERROR | NFR-UX-03 | Done |
+| An error body not in the error format throws UNKNOWN_ERROR and keeps the status (502 with JSON of another shape, and 502 with text that is not JSON) | NFR-UX-03 | Done |
+| A success body that is not JSON throws UNKNOWN_ERROR and keeps the status (200 with an HTML page) | NFR-UX-03 | Done |
+| Never writes the token or request body to the console | NFR-SEC-07 | Done |
 
-### 8. Login page (Now)
-
-| Test | Requirement | Status |
-|---|---|---|
-| A user logs in and lands on the dashboard | FR-UI-01 | |
-| Root logs in and lands on /users | FR-UI-09 | |
-| Wrong details show "The email or password is wrong.", clear and focus the password | FR-AUTH-05, NFR-UX-03 | |
-| Shows the "session ended" message when sent here after a 401 | FR-AUTH-06 | |
-| The button is disabled and says "Logging in…" while the request runs | NFR-UX-05 | |
-
-### 9. Header and log out (Now)
+### 5. errorMessages (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
-| A user sees Events, My Bookings and Log out | FR-UI-02, FR-UI-07 | |
-| Root sees only Users and Log out | FR-UI-09 | |
-| An admin sees an Admin badge | FR-UI-08 | |
-| Log out clears the session and loaded data and opens /login | FR-UI-02 | |
+| Every error code in api.md maps to a message | NFR-UX-03 | Done |
+| An unknown code gets the general message | NFR-UX-03 | Done |
+| NETWORK_ERROR gets "We could not reach the server. Check your connection and try again." | NFR-UX-03 | Done |
+| METHOD_NOT_ALLOWED and HTTP_ERROR get the general message | NFR-UX-03 | Done |
+| INTERNAL_ERROR gets "Something went wrong on our side. Please try again." | NFR-UX-03 | Done |
+| VALIDATION_ERROR shows the default text, then each server problem on its own line | NFR-UX-03 | Done |
+| NOT_ENOUGH_SEATS adds the server's message as a second line | NFR-UX-03 | Done |
 
-### 10. Root users page (Now)
-
-| Test | Requirement | Status |
-|---|---|---|
-| Lists the users with role badges, root first | FR-UI-09 | |
-| Shows a loading state | NFR-UX-03 | |
-| Shows "No other users yet. People appear here after they register." when only root exists | NFR-UX-03 | |
-| Shows an error when the users cannot be loaded | NFR-UX-03 | |
-| "Make admin" changes a user to admin and shows a toast | FR-UI-09, FR-ROLE-03 | |
-| "Make user" asks for confirmation first, then changes the role | FR-UI-09 | |
-| Root's own row has no role button | FR-ROLE-04 | |
-| The row's button is disabled and says "Saving…" while the request runs | NFR-UX-05 | |
-
-### 11. Dashboard (Later: after the backend Step 3 sections)
+### 6. Session and routes (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
-| Shows the upcoming events, with ₹ price | FR-UI-03 | |
-| Shows the start time in the user's local time | NFR-DATA-05 | |
-| Shows a loading state | NFR-UX-03 | |
-| "No upcoming events yet." and "No events match your search." are different messages | NFR-UX-03 | |
-| Shows an error with Try again when events cannot load | NFR-UX-03 | |
-| Searching sends the chosen filters | FR-UI-04 | |
-| A reversed date or price range shows an error and is not sent | FR-SRCH-05 | |
-| Clearing the filters shows all upcoming events | FR-UI-04 | |
-| Next and Previous load the right page | FR-UI-11 | |
-| Previous is disabled on the first page and Next on the last | FR-UI-11 | |
-| Changing the filters goes back to the first page | FR-UI-11 | |
-| Moving to the next page keeps the filters and sort order | FR-UI-11, FR-SRCH-08 | |
-| Choosing a sort order sends it and goes back to the first page | FR-UI-11, FR-UI-13 | |
-| A page past the end loads the last page with events | FR-EVT-18 | |
+| After login, localStorage, sessionStorage and cookies stay empty | NFR-SEC-07 | Done |
+| A visitor on a protected page is sent to /login | FR-UI-01 | Done |
+| After login the visitor returns to the page they were sent from, with its query | FR-UI-01 | Done |
+| A return address that is not a plain relative path is ignored, and login opens the home page ("//evil.com", "https://evil.com", "evil.com", "/\evil.com") | FR-UI-01 | Done |
+| After login, Back does not return to the login page (F-97) | FR-UI-01 | Done |
+| A logged-in person who opens /login goes to their home page (user and admin "/", root "/users") | FR-UI-01 | Done |
+| Root who opens / or /bookings, or logs in after being sent from /bookings, is sent to /users | FR-ROLE-06, FR-UI-09 | Done |
+| A user or admin who opens /users is sent to / | FR-UI-09 | Done |
+| An unknown address shows the Not found page with a link home | NFR-UX-03 | Done |
+| A 401 INVALID_TOKEN reports the session as expired with the token it was sent with; INVALID_CREDENTIALS and requests without a token do not (F-90) | FR-AUTH-06 | Done |
+| A 401 INVALID_TOKEN clears the session and opens login with "Your session has ended. Please log in again." | FR-AUTH-06 | Done |
+| After a session ends, logging in again returns to the same page (F-109) | FR-AUTH-06 | Done |
+| Several 401s at once log out only once | FR-AUTH-06 | Done |
+| A 401 from a request sent before a new login is ignored, and the new session stays (F-90) | FR-AUTH-06 | Done |
+| A 403 FORBIDDEN sent with the current token reloads the user with /auth/me, so the role changes; one sent with an older token does not (F-117) | FR-ROLE-05 | Done |
+| If /auth/me fails after a 403, the role stays and nothing crashes (F-119) | FR-ROLE-05 | Done |
+| An /auth/me answer that arrives after the session changed is ignored: after a 401 ended it, or after a new login (F-121) | FR-ROLE-05, FR-AUTH-06 | Done |
 
-### 12. Admin controls (Later: after the backend Step 3 sections)
-
-| Test | Requirement | Status |
-|---|---|---|
-| An admin sees Add event, Edit, Add seats and Delete | FR-UI-08 | |
-| A user does not see them | FR-UI-08 | |
-| The add form checks the limits, then creates an event | FR-UI-08, FR-EVT-23 | |
-| A code that is taken shows next to the Code field | FR-EVT-02 | |
-| The edit form opens with the current details and has no seats field | FR-UI-08, FR-EVT-10 | |
-| Edit, Add seats and Delete are disabled on a started event | FR-EVT-11, FR-EVT-20, FR-EVT-21 | |
-| Deleting asks for confirmation first | FR-UI-08 | |
-| Shows why an event with bookings cannot be deleted | FR-EVT-12, NFR-UX-03 | |
-| Add seats updates the seats shown on the card | FR-EVT-13 | |
-| Add seats does not allow a total over 100000 | FR-EVT-22 | |
-
-### 13. Booking (Later: after backend Step 4)
+### 7. Register page (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
-| The user chooses the number of tickets and books | FR-UI-05 | |
-| The estimated total updates exactly as tickets change | NFR-DATA-04, FR-BOOK-06 | |
-| The dialog does not allow more tickets than seats left | FR-BOOK-03 | |
-| The seats shown go down after booking | FR-UI-05 | |
-| Shows the server's error, such as not enough seats | NFR-UX-03 | |
-| Book is disabled and says "Sold out" when no seats are left | FR-UI-06 | |
-| Book is disabled and says "Started" when the event has started | FR-UI-06 | |
-| Book becomes disabled when the event starts while the page is open (30-second clock) | FR-UI-06 | |
-| Confirm is disabled and says "Booking…" while the request runs | NFR-UX-05 | |
+| Sends exactly name (trimmed), email and password | FR-UI-01, FR-AUTH-01 | Done |
+| `api/auth`: register sends POST /auth/register with exactly name, email and password; login sends POST /auth/login with exactly email and password; getMe sends GET /auth/me (F-126) | FR-AUTH-01, FR-AUTH-10 | Done |
+| Shows field errors and sends nothing when the form is not valid | FR-AUTH-03 | Done |
+| Row above, one more case: an empty email is stopped by the browser and nothing is sent; if jsdom does not stop it, the email field is checked with `toBeRequired()` and the form for no `noValidate` instead (F-60, F-129) | FR-AUTH-03 | Done |
+| Shows "An account with this email already exists." on 409 | FR-AUTH-02, NFR-UX-03 | Done |
+| On success opens /login with the email filled in and "Your account is ready. Please log in." | FR-UI-01 | Done |
+| The 409 alert's "Log in" link opens /login with the email filled in (F-131) | FR-UI-01 | Done |
+| The button is disabled and says "Creating account…" only while the request runs | NFR-UX-05 | Done |
+| The password hint "At least 8 characters." is always shown and becomes the error when the password is too short; one line, never two (F-129) | FR-AUTH-03, NFR-UX-04 | Done |
+| A field's error goes away when that field changes; new errors show on the next submit (F-129) | NFR-UX-03 | Done |
+| The server's alert goes away when the form is sent again (F-131) | NFR-UX-03 | Done |
+| After a submit with errors, focus moves to the first field with an error (F-129) | NFR-UX-04 | Done |
 
-### 14. My Bookings (Later: after backend Step 4)
+### 8. Login page (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
-| Lists the user's bookings, newest first | FR-UI-07, FR-BOOK-09 | |
-| Shows Cancel on a confirmed booking for an upcoming event | FR-UI-07 | |
-| Hides Cancel on a cancelled booking | FR-UI-07 | |
-| Hides Cancel when the event has started | FR-UI-07 | |
-| Cancelling asks for confirmation first | FR-UI-07 | |
-| Cancelling shows the booking as cancelled | FR-UI-07, FR-CANC-01 | |
-| Next and Previous load the right page of bookings | FR-UI-12 | |
-| Previous is disabled on the first page of bookings and Next on the last | FR-UI-12 | |
+| A user logs in and lands on the dashboard | FR-UI-01 | Done |
+| Root logs in and lands on /users | FR-UI-09 | Done |
+| Wrong details show "The email or password is wrong.", clear and focus the password | FR-AUTH-05, NFR-UX-03 | Done |
+| Shows the "session ended" message when sent here after a 401 | FR-AUTH-06 | Done |
+| The button is disabled and says "Logging in…" only while the request runs | NFR-UX-05 | Done |
+
+Added after section 7 (F-141), for both auth pages:
+
+| Test | Requirement | Status |
+|---|---|---|
+| The password field's Show button shows and hides the password, on register and login | NFR-UX-04 | Done |
+| Register links to login ("Already have an account? Log in") and login links to register ("New here? Create an account") | FR-UI-01 | Done |
+| Register shows the 422 server message and the network message in its alert | NFR-UX-03 | Done |
+| Register and login show "All fields are required." above their fields | NFR-UX-04 | Done |
+| Login: the last answer's alert goes when the form is sent again (F-151) | NFR-UX-03 | Done |
+| Login: the "session ended" and "account is ready" notes go once the form is sent (F-151) | NFR-UX-03 | Done |
+
+### 9. Header and log out (Done)
+
+| Test | Requirement | Status |
+|---|---|---|
+| A user sees Events, My Bookings, their name (the full name in `title`) and Log out | FR-UI-02, FR-UI-07 | Done |
+| Root sees only Users and Log out | FR-UI-09 | Done |
+| An admin sees an Admin badge and root a Root badge; a user has none | FR-UI-08 | Done |
+| Log out clears the session and loaded data and opens /login; after a 401 and a new login, log out shows no session-ended text (F-110). No page loads data yet; each data page's section checks that log out leaves none behind (F-167) | FR-UI-02 | Done |
+| The app name links to the person's home page; for a visitor, to /login, and the header shows nothing else (F-162) | FR-UI-01 | Done |
+| The current page's link has `aria-current="page"` (F-162) | NFR-UX-04 | Done |
+| The Menu button: `aria-expanded` follows it, Escape closes it and focus returns to the button. What each screen width shows is CSS, checked by hand at 768 px (F-162) | NFR-UX-04 | Done |
+| "Skip to content" is the first focusable item and leads to `<main>` (F-162) | NFR-UX-04 | Done |
+| Log out opens /login itself: from the 404 page too, and a login after it lands on the home page, not on the page logged out from (F-172) | FR-UI-02 | Done |
+| Choosing a link in the Menu closes it (F-172) | NFR-UX-04 | Done |
+
+### 10. Root users page (Done)
+
+| Test | Requirement | Status |
+|---|---|---|
+| `api/users`: listUsers sends GET /root/users; changeRole sends PATCH /root/users/{id}/role with exactly `{ role }` (F-126) | FR-ROLE-03 | Done |
+| Lists the users with role badges, root first | FR-UI-09 | Done |
+| While loading, the list has `aria-busy` and the hidden text "Loading users" (design 7 Skeleton, F-178) | NFR-UX-03 | Done |
+| Shows "No other users yet. People appear here after they register." when only root exists | NFR-UX-03 | Done |
+| Shows an error with **Try again** when the users cannot be loaded; Try again loads them again (F-178) | NFR-UX-03 | Done |
+| "Make admin" changes a user to admin and shows a toast | FR-UI-09, FR-ROLE-03 | Done |
+| "Make user" asks for confirmation first, then changes the role and shows "Asha is now a user." (F-178) | FR-UI-09 | Done |
+| The confirm dialog: Cancel has focus first; Cancel or Escape closes it with no request, and focus returns to Make user (F-178) | NFR-UX-04 | Done |
+| Root's own row has no role button | FR-ROLE-04 | Done |
+| The row's button is disabled and says "Saving…" while the request runs; other rows stay usable. Changed by F-192: `aria-disabled`, not `disabled`, so it keeps focus | NFR-UX-05 | Done |
+| While a row saves, a second click on its button sends no second request (F-192) | NFR-UX-05 | Done |
+| The same toast text shown again starts the 5 seconds again (F-192) | NFR-UX-03 | Done |
+| A failed role change shows its message above the table: 404 "This user no longer exists." and the list loads again; 409 and a network error show their own text (F-178) | NFR-UX-03 | Done |
+| The toast closes by itself after 5 seconds (F-178) | NFR-UX-03 | Done |
+| The toast's Close button closes it at once (F-178) | NFR-UX-04 | Done |
+| The toast stays while hovered or focused (F-178) | NFR-UX-04 | Done |
+| A toast closed while hovered does not stop the next toast from closing by itself (F-201) | NFR-UX-03 | Done |
+
+Done in this section (F-184). Section 9 added no alert, so this moved here (F-172): when this section adds the first alert, the section 6 test "a user or admin who opens /users is sent to the dashboard" also checks that no alert is shown (`queryByRole('alert')` is `null`), so the Users page stays hidden (decision 19, F-105).
+
+### 11. Dashboard (Done)
+
+| Test | Requirement | Status |
+|---|---|---|
+| `api/events`: listEvents sends GET /events with sort, limit 20 and offset; searchEvents sends GET /events/search with the filters set, then sort, limit 20 and offset (F-126, F-205) | FR-EVT-07, FR-SRCH-01 | Done |
+| Shows the upcoming events, with ₹ price | FR-UI-03 | Done |
+| Shows the start time in the user's local time | NFR-DATA-05 | Done |
+| Shows a loading state: the list has `aria-busy` and the hidden text "Loading events" (design 7 Skeleton) | NFR-UX-03 | Done |
+| Shows an error with Try again when events cannot load | NFR-UX-03 | Done |
+| Searching sends the chosen filters | FR-UI-04 | Done |
+| "No upcoming events yet." and "No events match your search." are different messages (moved after the search row, F-212) | NFR-UX-03 | Done |
+| A reversed date or price range shows an error and is not sent; a price that is not a price, such as "abc", gets the price message first and does not crash the page (F-60, F-212) | FR-SRCH-05 | Done |
+| Pressing Enter in a filter field searches, like the Search button (F-214) | FR-UI-04 | Done |
+| Choosing a category searches at once, with no Search press (F-220) | FR-UI-04 | Done |
+| Clearing the filters shows all upcoming events | FR-UI-04 | Done |
+| Each card shows its category badge and event code (F-212) | FR-UI-03 | Done |
+| While a new page or new filters load, the old cards stay, faded and busy, with a small spinner by the result line (F-212) | NFR-UX-03 | Done |
+| On phones a **Filters (n)** button shows and hides the fields other than Name, with `aria-expanded`; n counts the filters in use among them (F-212) | FR-UI-04, NFR-UX-01 | Done |
+| Next and Previous load the right page; the result line says which events are shown, such as "Showing 21–40 of 45 events", and is `aria-live` (F-212) | FR-UI-11 | Done |
+| Previous is disabled on the first page and Next on the last | FR-UI-11 | Done |
+| Changing the filters goes back to the first page | FR-UI-11 | Done |
+| Choosing a sort order sends it and goes back to the first page (moved before the next row, which needs the sort) | FR-UI-11, FR-UI-13 | Done |
+| Moving to the next page keeps the filters and sort order | FR-UI-11, FR-SRCH-08 | Done |
+| A page past the end loads the last page with events | FR-EVT-18 | Done |
+| An older page that answers after a newer one is ignored: the newer page stays on screen (F-72) | FR-UI-04, FR-UI-11 | Done |
+| A load error goes away when a later load succeeds, such as a new search after a failure (F-234) | NFR-UX-03 | Done |
+| On phones, a message on a field inside the closed Filters panel opens the panel (F-234) | NFR-UX-01, FR-SRCH-05 | Done |
+| When the pressed Previous or Next becomes disabled, focus moves to the result line (design 6, F-234) | NFR-UX-04 | Done |
+| "No events match your search." has a Clear filters button that empties the fields and shows all upcoming events (design 4.3, F-234) | FR-UI-04 | Done |
+
+### 12. Admin controls (Done)
+
+| Test | Requirement | Status |
+|---|---|---|
+| `api/events`: createEvent sends POST /events with the seven fields; updateEvent sends PUT /events/{id} with the six fields and no seats; deleteEvent sends DELETE /events/{id}; addSeats sends POST /events/{id}/add-seats with `{ seats }` (F-126, F-240) | FR-EVT-01, FR-EVT-10, FR-EVT-12, FR-EVT-13 | Done |
+| An admin sees Add event, Edit, Add seats and Delete | FR-UI-08 | Done |
+| A user does not see them | FR-UI-08 | Done |
+| The add form checks the limits, then creates an event | FR-UI-08, FR-EVT-23 | Done |
+| A code that is taken shows next to the Code field | FR-EVT-02 | Done |
+| The add form fills Code from Name, such as "ROCK-NIGHT" from "Rock Night" (only A-Z, 0-9 and "-", at most 50); the admin can change it, and once they have, a new Name does not overwrite it (F-249) | FR-EVT-01 | Done |
+| The edit form opens with the current details and has no seats field | FR-UI-08, FR-EVT-10 | Done |
+| Saving an edit sends the details without seats, shows "Event updated." and reloads the page (F-240) | FR-EVT-10 | Done |
+| Edit, Add seats and Delete are disabled on a started event | FR-EVT-11, FR-EVT-20, FR-EVT-21 | Done |
+| Deleting asks for confirmation first | FR-UI-08 | Done |
+| Delete event removes it, shows "Event deleted." and reloads the page (F-240) | FR-EVT-12 | Done |
+| Shows why an event with bookings cannot be deleted | FR-EVT-12, NFR-UX-03 | Done |
+| Add seats updates the seats shown on the card | FR-EVT-13 | Done |
+| Add seats does not allow a total over 100000 | FR-EVT-22 | Done |
+| While an admin dialog's request runs, its submit button stays focused, is `aria-disabled` with text such as "Adding…", and a second click sends nothing (F-247) | NFR-UX-05 | Done |
+| A 403 in an admin dialog shows "You no longer have permission for this action." in the dialog (moved from section 6, F-117) | FR-ROLE-05, NFR-UX-03 | Done |
+| Edit, Delete and Add seats each give their own message for 409 `EVENT_STARTED`, such as "This event has started, so it can no longer be deleted." (design 4.6, F-264) | FR-EVT-11, FR-EVT-20, FR-EVT-21 | Done |
+| Edit and Delete on an event that is gone (404) say so, such as "This event was already deleted.", close and reload the page (design 4.6, F-264) | NFR-UX-03 | Done |
+| The Add seats dialog shows the new total as the number changes: "New total: 170 seats." (design 4.6, F-264) | FR-EVT-13 | Done |
+| Add seats is disabled on an event that already has 1,00,000 seats (design 4.6, F-264) | FR-EVT-22 | Done |
+| A page that fails while drawing shows "Something went wrong. Reload the page." with a Reload page button, and the header stays (F-269) | NFR-UX-03 | Done |
+
+### 13. Booking (Done)
+
+| Test | Requirement | Status |
+|---|---|---|
+| `api/bookings`: bookEvent sends POST /events/{id}/book with exactly `{ tickets }` as a number (F-126) | FR-BOOK-01 | Done |
+| The user chooses the number of tickets and books | FR-UI-05 | Done |
+| The estimated total updates exactly as tickets change | NFR-DATA-04, FR-BOOK-06 | Done |
+| The dialog does not allow more tickets than seats left | FR-BOOK-03 | Done |
+| The seats shown go down after booking | FR-UI-05 | Done |
+| Shows the server's error, such as not enough seats | NFR-UX-03 | Done |
+| Book is disabled and says "Sold out" when no seats are left | FR-UI-06 | Done |
+| The seats badge says "Only 5 seats left" at 10 or fewer, and "Only 1 seat left" for one (design 4.3, F-264) | FR-UI-06 | Done |
+| Book is disabled and says "Started" when the event has started | FR-UI-06 | Done |
+| Book becomes disabled when the event starts while the page is open (30-second clock) | FR-UI-06 | Done |
+| Confirm is disabled and says "Booking…" while the request runs | NFR-UX-05 | Done |
+| The booking dialog gives its own message for 409 `EVENT_STARTED` ("This event has already started, so it can no longer be booked.", Confirm stays disabled) and for 404 ("This event no longer exists.", the page reloads) (design 4.4, F-283) | FR-BOOK-04, NFR-UX-03 | Done |
+| Confirm turns "Started" and is disabled when the event starts while the booking dialog is open (design 4.3, F-283) | FR-UI-06 | Done |
+| Fewer tickets is disabled at 1 (design 7, F-283) | FR-BOOK-02 | Done |
+| The booking dialog shows the seats left, and after a reload uses the page's fresh event for them and for the most tickets (design 7, F-283) | FR-BOOK-03 | Done |
+| When the step button just pressed becomes disabled (Fewer tickets at 1, More tickets at the most), focus moves to Tickets (F-305) | NFR-UX-05 | Done |
+
+### 14. My Bookings (Done)
+
+| Test | Requirement | Status |
+|---|---|---|
+| `api/bookings`: myBookings sends GET /bookings/me with limit 20 and the offset (F-126, F-290) | FR-BOOK-08, FR-UI-12 | Done |
+| `api/bookings`: cancelBooking sends POST /bookings/{id}/cancel with no body (F-126, F-290) | FR-CANC-01 | Done |
+| Lists the user's bookings, newest first | FR-UI-07, FR-BOOK-09 | Done |
+| While the first page loads, the list has `aria-busy`, grey rows in the bookings' shape and the hidden text "Loading bookings" (F-255) | NFR-UX-03 | Done |
+| Shows Cancel on a confirmed booking for an upcoming event | FR-UI-07 | Done |
+| Hides Cancel on a cancelled booking | FR-UI-07 | Done |
+| Hides Cancel when the event has started | FR-UI-07 | Done |
+| Cancelling asks for confirmation first | FR-UI-07 | Done |
+| Cancelling shows the booking as cancelled | FR-UI-07, FR-CANC-01 | Done |
+| Next and Previous load the right page of bookings | FR-UI-12 | Done |
+| Previous is disabled on the first page of bookings and Next on the last | FR-UI-12 | Done |
+| An older page of bookings that answers after a newer one is ignored: the newer page stays on screen (F-72) | FR-UI-12 | Done |
+| The booking toast has a link to My Bookings (design 4.4, F-283) | FR-UI-05 | Done |
+| While a cancel runs, Cancel booking says "Cancelling…", both dialog buttons wait, and Escape does nothing (design 4.5, F-305) | NFR-UX-05 | Done |
+| A cancel that fails closes the dialog, shows the alert above the table with focus on it, and reloads the list: `ALREADY_CANCELLED` "This booking was already cancelled.", `EVENT_STARTED` "This event has started, so the booking can no longer be cancelled.", 404 "This booking could not be found." (design 4.5, F-305) | FR-CANC-02, FR-CANC-03, FR-CANC-04, NFR-UX-03 | Done |
+| A list that fails to load shows an alert with Try again, which loads it again (design 4.5, F-305) | NFR-UX-03 | Done |
+| With no bookings the page says "You have no bookings yet." with a Browse events link, and shows no table, result line or pagination (design 4.5, F-305) | FR-UI-07 | Done |
+| Cancel goes and "Event started" shows when the event starts while the page is open (30-second clock) (design 4.5, F-305) | FR-UI-07, FR-CANC-03 | Done |
 
 ### 15. Extras (only if time is left)
 
@@ -628,14 +726,32 @@ One row is one test and one RED/GREEN cycle, in build order. "Now" sections use 
 | Filters, sort and page are read from the URL when the page opens | FR-UI-11 | |
 | A dialog returns focus to the button that opened it, and Escape closes it | NFR-UX-04 | |
 
-### 16. Refresh token (Later: after backend Step 6)
+### 16. Refresh token (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
-| A request that gets 401 `INVALID_TOKEN` refreshes once and is retried | FR-UI-10 | |
-| Several failed requests at once cause only one refresh | FR-UI-10 | |
-| Reloading the page keeps the user logged in | FR-UI-10 | |
-| The user is sent to the login page when refresh fails | FR-UI-10, FR-AUTH-08 | |
+| `api/auth`: refresh sends POST /auth/refresh with no body and no token (F-126, F-315) | FR-AUTH-07 | Done |
+| `api/auth`: logout sends POST /auth/logout with no body (F-126, F-315) | FR-AUTH-09 | Done |
+| A request that gets 401 `INVALID_TOKEN` refreshes once and is retried | FR-UI-10 | Done |
+| A retried request that gets 401 again logs out, with no second refresh (design 5, F-315) | FR-UI-10, FR-AUTH-08 | Done |
+| Several failed requests at once cause only one refresh | FR-UI-10 | Done |
+| A 401 for the old token that comes after the refresh has finished is sent again with the new token, with no second refresh (F-322) | FR-UI-10 | Done |
+| A refresh that finishes after Log out or a new login keeps no token, and the requests waiting on it fail (F-322) | FR-AUTH-09, NFR-SEC-07 | Done |
+| The user is sent to the login page when refresh fails | FR-UI-10, FR-AUTH-08 | Done |
+| Login's 401 `INVALID_CREDENTIALS` and refresh's own 401 never start a refresh (design 5, F-315) | FR-UI-10 | Done |
+| Reloading the page keeps the user logged in | FR-UI-10 | Done |
+| On start a full-page spinner shows until refresh and `/auth/me` are done; if refresh fails, login opens with no message (design 5, F-315) | FR-UI-10, NFR-UX-03 | Done |
+| Log out first sends POST /auth/logout, and still logs out here if that fails (design 3, F-315) | FR-AUTH-09 | Done |
+
+### 17. Section-end fixes (Done)
+
+| Test | Requirement | Status |
+|---|---|---|
+| While the logout call runs, Log out says "Logging out…" and more clicks send nothing (F-192, F-330) | FR-UI-02 | Done |
+| `api/auth`: logout gives up after 5 s with no answer, so Log out still logs out here (`AbortSignal.timeout`, F-330) | FR-AUTH-09 | Done |
+| While an event is being deleted, Keep event and Escape do nothing (`waitWhileBusy` by default, F-330) | NFR-UX-05 | Done |
+| While a role is being changed, the safe button and Escape do nothing (`waitWhileBusy` by default, F-330) | NFR-UX-05 | Not needed (F-334): the Make user dialog closes on confirm, and the row's "Saving…" waits instead, already tested |
+| Fewer and More clear "Only N seats are left." as typing does (F-330) | FR-UI-05 | Done |
 
 ## Step 6: Refresh token and logout (extra)
 
