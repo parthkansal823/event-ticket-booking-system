@@ -19,14 +19,25 @@ export function MyBookingsPage() {
   const [confirming, setConfirming] = useState<Booking | null>(null)
   // The booking just cancelled: its heading takes focus, as its Cancel button is gone (design 4.5).
   const [cancelledId, setCancelledId] = useState<number | null>(null)
+  // The cancel request is running (design 4.5: Cancel running).
+  const [cancelling, setCancelling] = useState(false)
 
   async function cancel(booking: Booking) {
-    const changed = await cancelBooking(booking.id)
-    // The answer replaces the row, so the page shows what the server saved.
-    update((current) => ({ ...current, items: current.items.map((each) => (each.id === changed.id ? changed : each)) }))
-    setConfirming(null)
-    setCancelledId(changed.id)
+    setCancelling(true)
+    try {
+      const changed = await cancelBooking(booking.id)
+      // The answer replaces the row, so the page shows what the server saved.
+      update((current) => ({
+        ...current,
+        items: current.items.map((each) => (each.id === changed.id ? changed : each)),
+      }))
+      setConfirming(null)
+      setCancelledId(changed.id)
+    } finally {
+      setCancelling(false)
+    }
   }
+
   // Where the shown page starts; Next and Previous change it (FR-UI-12).
   const [offset, setOffset] = useState(0)
   const { data: page, error: loadError, update } = usePageLoad(() => myBookings(offset), `bookings ${offset}`)
@@ -108,6 +119,9 @@ export function MyBookingsPage() {
           message={`Cancel ${confirming.tickets} ${confirming.tickets === 1 ? 'ticket' : 'tickets'} for ${confirming.event.name}? The seats go back on sale.`}
           confirmLabel="Cancel booking"
           cancelLabel="Keep booking"
+          busy={cancelling}
+          busyLabel="Cancelling…"
+          waitWhileBusy
           onConfirm={() => void cancel(confirming)}
           onCancel={() => setConfirming(null)}
         />

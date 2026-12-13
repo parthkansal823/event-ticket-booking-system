@@ -14,6 +14,9 @@ interface Props {
   // While the confirmed request runs: the button keeps focus but says so and ignores clicks (NFR-UX-05).
   busy?: boolean
   busyLabel?: string
+  // While busy, the safe button and Escape wait too, as the request may still succeed (My Bookings,
+  // design 4.5). Opt-in, so the dialogs that do not ask for it keep their behaviour (F-306).
+  waitWhileBusy?: boolean
   onConfirm: () => void
   onCancel: () => void
 }
@@ -28,9 +31,12 @@ export function ConfirmDialog({
   error,
   busy = false,
   busyLabel,
+  waitWhileBusy = false,
   onConfirm,
   onCancel,
 }: Props) {
+  const waiting = busy && waitWhileBusy
+  const cancel = waiting ? () => undefined : onCancel
   const cancelRef = useRef<HTMLButtonElement>(null)
 
   // The safe button first, so a stray Enter changes nothing (frontend-design.md 7). Done in an
@@ -41,7 +47,7 @@ export function ConfirmDialog({
   }, [])
 
   return (
-    <Dialog title={title} onClose={onCancel} narrow>
+    <Dialog title={title} onClose={cancel} narrow>
       <p className="mt-3">{message}</p>
       {error && (
         <div className="mt-4">
@@ -49,7 +55,7 @@ export function ConfirmDialog({
         </div>
       )}
       <div className="mt-6 flex flex-col-reverse gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
-        <Button ref={cancelRef} variant="secondary" type="button" onClick={onCancel}>
+        <Button ref={cancelRef} variant="secondary" type="button" aria-disabled={waiting || undefined} onClick={cancel}>
           {cancelLabel}
         </Button>
         <Button variant="danger" type="button" aria-disabled={busy || undefined} onClick={busy ? undefined : onConfirm}>
