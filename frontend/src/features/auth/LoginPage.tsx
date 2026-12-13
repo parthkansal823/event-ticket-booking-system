@@ -69,6 +69,8 @@ export function LoginPage() {
             </Alert>
           )}
           <form onSubmit={submit} className="space-y-4">
+            {/* One line for the form, not a mark on each label: every field here is required (F-141). */}
+            <p className="text-sm text-slate-600">All fields are required.</p>
             <TextField
               id="login-email"
               label="Email"
