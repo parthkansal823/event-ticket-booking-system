@@ -6,6 +6,7 @@ import { errorLines } from '../../api/errorMessages'
 import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
+import { ErrorAlert } from '../../components/ErrorAlert'
 import { PasswordField } from '../../components/PasswordField'
 import { TextField } from '../../components/TextField'
 import { useSession } from '../../session/useSession'
@@ -65,14 +66,7 @@ export function LoginPage() {
             <Alert kind="info">{errorLines({ code: state.reason, message: '' })[0]}</Alert>
           )}
           {!sent && state?.registered === true && <Alert kind="success">Your account is ready. Please log in.</Alert>}
-          {/* The text comes from error.code, never from the server's message (frontend-design.md 5). */}
-          {serverError && (
-            <Alert kind="error">
-              {errorLines(serverError).map((line) => (
-                <p key={line}>{line}</p>
-              ))}
-            </Alert>
-          )}
+          {serverError && <ErrorAlert error={serverError} />}
           <form onSubmit={submit} className="space-y-4">
             {/* One line for the form, not a mark on each label: every field here is required (F-141). */}
             <p className="text-sm text-slate-600">All fields are required.</p>

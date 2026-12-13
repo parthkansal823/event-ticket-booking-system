@@ -2,10 +2,9 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { register } from '../../api/auth'
 import { ApiError } from '../../api/errors'
-import { errorLines } from '../../api/errorMessages'
-import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
+import { ErrorAlert } from '../../components/ErrorAlert'
 import { PasswordField } from '../../components/PasswordField'
 import { TextField } from '../../components/TextField'
 import { PASSWORD_HINT, validateEmail, validateName, validatePassword } from '../../lib/validation'
@@ -76,19 +75,15 @@ export function RegisterPage() {
       <Card>
         <h1 className="text-2xl font-semibold md:text-3xl">Create an account</h1>
         <div className="mt-4 space-y-4">
-          {/* The text comes from error.code, never from the server's message (frontend-design.md 5). */}
           {serverError && (
-            <Alert kind="error">
-              {errorLines(serverError).map((line) => (
-                <p key={line}>{line}</p>
-              ))}
+            <ErrorAlert error={serverError}>
               {/* The account exists, so login gets the email as after a new account, without the note. */}
               {serverError.code === 'EMAIL_ALREADY_REGISTERED' && (
                 <Link to="/login" state={{ email }} className="font-medium underline">
                   Log in
                 </Link>
               )}
-            </Alert>
+            </ErrorAlert>
           )}
           <form onSubmit={submit} className="space-y-4">
             {/* One line for the form, not a mark on each label: every field here is required (F-141). */}
