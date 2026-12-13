@@ -190,3 +190,15 @@ test.each([
   expect(screen.getByRole('alert')).toHaveTextContent(text)
   expect(screen.queryByText(/is now an admin/)).not.toBeInTheDocument()
 })
+
+test('while a row saves, a second click on its button sends no second request', async () => {
+  vi.mocked(listUsers).mockResolvedValue([ROOT, ASHA])
+  vi.mocked(changeRole).mockReturnValue(new Promise(() => {}))
+  renderAppAt('/users', { user: ROOT })
+  await screen.findByRole('cell', { name: 'asha@example.com' })
+
+  await userEvent.click(rowOf('asha@example.com').getByRole('button', { name: 'Make admin' }))
+  await userEvent.click(rowOf('asha@example.com').getByRole('button', { name: 'Saving…' }))
+
+  expect(changeRole).toHaveBeenCalledTimes(1)
+})
