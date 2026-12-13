@@ -82,6 +82,24 @@ test('the dialog does not allow more tickets than seats left', async () => {
   expect(bookEvent).not.toHaveBeenCalled()
 })
 
+test.each([
+  { button: 'Fewer tickets', typed: '6', message: 'Only 5 seats are left.' },
+  { button: 'More tickets', typed: '0', message: 'Enter a whole number of tickets, at least 1.' },
+])('$button clears the Tickets message, as typing does', async ({ button, typed, message }) => {
+  const dialog = await openBooking({ ...ROCK_NIGHT, seats_available: 5 })
+  const field = dialog.getByLabelText('Tickets')
+  await userEvent.clear(field)
+  await typeText(field, typed)
+  await userEvent.click(dialog.getByRole('button', { name: 'Confirm booking' }))
+  expect(field).toHaveAccessibleDescription(message)
+
+  await userEvent.click(dialog.getByRole('button', { name: button }))
+
+  expect(field).not.toHaveAccessibleDescription()
+  expect(field).not.toHaveAttribute('aria-invalid')
+  expect(dialog.queryByText(message)).not.toBeInTheDocument()
+})
+
 test('the seats shown go down after booking: the page loads again', async () => {
   vi.mocked(bookEvent).mockResolvedValue(ROCK_BOOKING)
   const dialog = await openBooking()
