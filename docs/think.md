@@ -1428,6 +1428,7 @@ What each step did:
 - Refactor in its own commit; the suite stays green.
 - `test_logout_clears_cookie`: RED in `8aa4b5d` (test: add failing test for logout clearing the refresh cookie), 404. GREEN: `POST /auth/logout` gives 204 and deletes the cookie with the login path and flags (empty value, `Max-Age=0`). The row stays for now.
 - `test_refresh_after_logout_is_rejected`: RED in `5116ada` (test: add failing test for refresh after logout), the old cookie sent again got 200. GREEN: logout reads the cookie and `auth.logout` deletes the row with its hash (`delete_token`). The cookie is still a required parameter.
+- `test_logout_without_cookie_succeeds`: RED in `2262342` (test: add failing test for logout without a cookie), 422 `VALIDATION_ERROR`. GREEN: the logout cookie is optional, and `auth.logout` does nothing without one. Marks the last five Step 6 rows Done.
 <!-- end of decision 139 -->
 
 ## Mistakes and corrections

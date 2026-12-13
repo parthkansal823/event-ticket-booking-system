@@ -74,7 +74,8 @@ def refresh(
 def logout(
     response: Response,
     db: Annotated[Session, Depends(get_db)],
-    refresh_token: Annotated[str, Cookie()],
+    # Optional: logging out without a cookie, or twice, still succeeds.
+    refresh_token: Annotated[str | None, Cookie()] = None,
 ) -> None:
     auth.logout(db, refresh_token)
     # The same path and flags as at login, so the browser drops that very cookie.

@@ -653,11 +653,11 @@ One row is one test and one RED/GREEN cycle, in build order. "Now" sections use 
 | `test_refresh_rejects_unknown_token` | 401 `INVALID_REFRESH_TOKEN` | FR-AUTH-08 || Done |
 | `test_refresh_rejects_expired_token` | 401 `INVALID_REFRESH_TOKEN` | FR-AUTH-08 || Done |
 | `test_refresh_does_not_extend_expiry` | `expires_at` stays the same, and the answer sets no new cookie | NFR-SEC-02 || Done |
-| `test_login_replaces_earlier_refresh_token` | The earlier token gets 401 | FR-AUTH-11 | |
-| `test_login_keeps_refresh_tokens_of_other_users` | Another user can still refresh | FR-AUTH-11 | |
-| `test_logout_clears_cookie` | 204, and the cookie is cleared | FR-AUTH-09 | |
-| `test_refresh_after_logout_is_rejected` | 401, even when the old cookie is sent again | FR-AUTH-09 | |
-| `test_logout_without_cookie_succeeds` | 204 | FR-AUTH-09 | |
+| `test_login_replaces_earlier_refresh_token` | The earlier token gets 401 | FR-AUTH-11 || Done |
+| `test_login_keeps_refresh_tokens_of_other_users` | Another user can still refresh | FR-AUTH-11 || Done |
+| `test_logout_clears_cookie` | 204, and the cookie is cleared | FR-AUTH-09 || Done |
+| `test_refresh_after_logout_is_rejected` | 401, even when the old cookie is sent again | FR-AUTH-09 || Done |
+| `test_logout_without_cookie_succeeds` | 204 | FR-AUTH-09 || Done |
 
 ### Frontend
 
