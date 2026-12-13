@@ -64,3 +64,7 @@ test('NETWORK_ERROR tells people the server could not be reached', () => {
     'We could not reach the server. Check your connection and try again.',
   ])
 })
+
+test.each(['METHOD_NOT_ALLOWED', 'HTTP_ERROR'])('%s gets only the general message, without the server text', (code) => {
+  expect(errorLines({ code, message: 'Method Not Allowed' })).toEqual(['Something went wrong. Please try again.'])
+})
