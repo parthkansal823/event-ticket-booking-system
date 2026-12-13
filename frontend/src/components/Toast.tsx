@@ -12,6 +12,16 @@ interface Props {
 // The live region is always on the page, so screen readers announce a message put into it
 // (frontend-design.md 7, Toast). Bottom of the screen on phones, bottom right from 768 px.
 export function Toast({ id, message, onClose }: Props) {
+  return (
+    <div role="status" className="fixed inset-x-4 bottom-4 z-20 md:inset-x-auto md:right-6 md:bottom-6 md:w-96">
+      {/* Keyed by id, so each toast starts with its own timer and no hover or focus left over
+          from one that was closed under the pointer (F-201). */}
+      {message && <ToastCard key={id} message={message} onClose={onClose} />}
+    </div>
+  )
+}
+
+function ToastCard({ message, onClose }: { message: string; onClose: () => void }) {
   // The latest onClose, so a page that re-renders with a new function does not restart the timer.
   const onCloseRef = useRef(onClose)
   useEffect(() => {
@@ -25,10 +35,10 @@ export function Toast({ id, message, onClose }: Props) {
   const paused = hovered || focused
 
   useEffect(() => {
-    if (!message || paused) return
+    if (paused) return
     const timer = setTimeout(() => onCloseRef.current(), SHOWN_FOR_MS)
     return () => clearTimeout(timer)
-  }, [id, message, paused])
+  }, [message, paused])
 
   function onBlur(event: FocusEvent) {
     // Focus moving between elements inside the toast is not leaving it.
@@ -36,50 +46,37 @@ export function Toast({ id, message, onClose }: Props) {
   }
 
   return (
-    <div role="status" className="fixed inset-x-4 bottom-4 z-20 md:inset-x-auto md:right-6 md:bottom-6 md:w-96">
-      {message && (
-        <div
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
-          onFocus={() => setFocused(true)}
-          onBlur={onBlur}
-          className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-900 shadow-xl"
+    <div
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={onBlur}
+      className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-900 shadow-xl"
+    >
+      {/* A green check in a soft green circle (design reference); the text carries the meaning. */}
+      <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-50">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" className="size-4 text-emerald-700">
+          <path d="M5 10.5l3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+      <p className="flex-1 self-center">{message}</p>
+      <button
+        type="button"
+        onClick={onClose}
+        className="-m-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          className="size-4"
         >
-          {/* A green check in a soft green circle (design reference); the text carries the meaning. */}
-          <span
-            aria-hidden="true"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-50"
-          >
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="size-4 text-emerald-700"
-            >
-              <path d="M5 10.5l3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
-          <p className="flex-1 self-center">{message}</p>
-          <button
-            type="button"
-            onClick={onClose}
-            className="-m-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="size-4"
-            >
-              <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
-            </svg>
-            <span className="sr-only">Close</span>
-          </button>
-        </div>
-      )}
+          <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
+        </svg>
+        <span className="sr-only">Close</span>
+      </button>
     </div>
   )
 }
