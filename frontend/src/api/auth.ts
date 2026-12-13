@@ -1,5 +1,5 @@
 import { apiRequest } from './client'
-import type { LoginRequest, LoginResponse, RegisterRequest, User } from './types'
+import type { LoginRequest, LoginResponse, RefreshResponse, RegisterRequest, User } from './types'
 
 // GET /auth/me: the logged-in person, with the role the server holds now (api.md).
 export function getMe(): Promise<User> {
@@ -15,4 +15,10 @@ export function register({ name, email, password }: RegisterRequest): Promise<Us
 // goes without a token, and its 401 is a wrong password, never an ended session (F-90).
 export function login({ email, password }: LoginRequest): Promise<LoginResponse> {
   return apiRequest<LoginResponse>('/auth/login', { method: 'POST', body: { email, password } })
+}
+
+// POST /auth/refresh: a new access token from the refresh cookie, which the browser sends itself,
+// as the app and /api share one origin (F-314). No access token: it may be old or gone.
+export function refresh(): Promise<RefreshResponse> {
+  return apiRequest<RefreshResponse>('/auth/refresh', { method: 'POST', sendToken: false })
 }

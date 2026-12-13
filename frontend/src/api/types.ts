@@ -8,6 +8,11 @@ export interface User {
   role: Role
 }
 
+// POST /auth/refresh: a new access token only; the user comes from /auth/me (api.md).
+export interface RefreshResponse {
+  access_token: string
+}
+
 export interface LoginResponse {
   access_token: string
   user: User

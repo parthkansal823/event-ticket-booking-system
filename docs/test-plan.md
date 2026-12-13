@@ -730,7 +730,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 
 | Test | Requirement | Status |
 |---|---|---|
-| `api/auth`: refresh sends POST /auth/refresh with no body and no token (F-126, F-315) | FR-AUTH-07 | |
+| `api/auth`: refresh sends POST /auth/refresh with no body and no token (F-126, F-315) | FR-AUTH-07 | Done |
 | `api/auth`: logout sends POST /auth/logout with no body (F-126, F-315) | FR-AUTH-09 | |
 | A request that gets 401 `INVALID_TOKEN` refreshes once and is retried | FR-UI-10 | |
 | A retried request that gets 401 again logs out, with no second refresh (design 5, F-315) | FR-UI-10, FR-AUTH-08 | |

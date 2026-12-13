@@ -11,6 +11,8 @@ export interface RequestOptions {
   query?: Record<string, QueryValue>
   // Sent as JSON, so numbers stay numbers, such as { tickets: 2 }.
   body?: unknown
+  // false leaves the access token out, as for refresh, which goes by its cookie alone.
+  sendToken?: boolean
 }
 
 // The API rejects an empty limit or offset, and an empty filter means "no filter", so empty values
@@ -31,7 +33,7 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
   const baseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '')
   // Without it, requests would go to "undefined/..." or to the frontend's own address.
   if (!baseUrl) throw new Error('VITE_API_BASE_URL is not set. Copy .env.example to .env.')
-  const token = getToken()
+  const token = options.sendToken === false ? null : getToken()
   const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {}
   // Content-Type describes the body, so it is sent only with one: a GET or DELETE has nothing
   // to describe. It is added next to Authorization, never in place of it.
