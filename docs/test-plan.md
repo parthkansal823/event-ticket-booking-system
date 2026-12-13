@@ -674,7 +674,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Add seats is disabled on an event that already has 1,00,000 seats (design 4.6, F-264) | FR-EVT-22 | Done |
 | A page that fails while drawing shows "Something went wrong. Reload the page." with a Reload page button, and the header stays (F-269) | NFR-UX-03 | Done |
 
-### 13. Booking (Now: one follow-up row, F-305)
+### 13. Booking (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
@@ -695,7 +695,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | The booking dialog shows the seats left, and after a reload uses the page's fresh event for them and for the most tickets (design 7, F-283) | FR-BOOK-03 | Done |
 | When the step button just pressed becomes disabled (Fewer tickets at 1, More tickets at the most), focus moves to Tickets (F-305) | NFR-UX-05 | Done |
 
-### 14. My Bookings (Now: five follow-up rows, F-305)
+### 14. My Bookings (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
