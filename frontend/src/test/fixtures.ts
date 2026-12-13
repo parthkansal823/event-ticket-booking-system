@@ -67,3 +67,17 @@ export const ROCK_CANCELLED: Booking = {
   status: 'cancelled',
   booked_at: '2026-12-11T06:30:00Z',
 }
+
+// count confirmed bookings for events named "Event <id>", from firstId on, for paging tests.
+export function manyBookings(firstId: number, count: number): Booking[] {
+  return Array.from({ length: count }, (_, index) => ({
+    ...TALK_BOOKING,
+    id: firstId + index,
+    event: {
+      ...TALK_BOOKING.event,
+      id: firstId + index,
+      code: `EV-${firstId + index}`,
+      name: `Event ${firstId + index}`,
+    },
+  }))
+}

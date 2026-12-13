@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { cancelBooking, myBookings } from '../../api/bookings'
 import type { Booking, Page } from '../../api/types'
 import { fixDate } from '../../test/clock'
-import { ASHA, pageOf, ROCK_CANCELLED, TALK_BOOKING } from '../../test/fixtures'
+import { ASHA, manyBookings, pageOf, ROCK_CANCELLED, TALK_BOOKING } from '../../test/fixtures'
 import { renderAppAt } from '../../test/renderWithProviders'
 
 vi.mock('../../api/bookings')
@@ -132,4 +132,25 @@ test('Cancel booking cancels it: the row shows the answer, Cancelled with no Can
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Tech Talk' })).toHaveFocus()
   expect(myBookings).toHaveBeenCalledTimes(1)
+})
+
+test('Next and Previous load the right page of bookings, and the result line says which are shown', async () => {
+  vi.mocked(myBookings).mockImplementation(async (offset) => pageOf(manyBookings(offset + 1, 20), 45, offset))
+  renderAppAt('/bookings', { user: ASHA })
+  const resultLine = await screen.findByText('Showing 1–20 of 45 bookings')
+  expect(resultLine).toHaveAttribute('aria-live', 'polite')
+  const pagination = within(screen.getByRole('navigation', { name: 'Pagination' }))
+  expect(pagination.getByText('Page 1 of 3')).toBeInTheDocument()
+
+  await userEvent.click(pagination.getByRole('button', { name: 'Next' }))
+
+  expect(await screen.findByText('Showing 21–40 of 45 bookings')).toBeInTheDocument()
+  expect(myBookings).toHaveBeenLastCalledWith(20)
+  expect(screen.getByRole('heading', { name: 'Event 21' })).toBeInTheDocument()
+  expect(pagination.getByText('Page 2 of 3')).toBeInTheDocument()
+
+  await userEvent.click(pagination.getByRole('button', { name: 'Previous' }))
+
+  expect(await screen.findByText('Showing 1–20 of 45 bookings')).toBeInTheDocument()
+  expect(myBookings).toHaveBeenLastCalledWith(0)
 })
