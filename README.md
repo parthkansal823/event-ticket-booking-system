@@ -172,7 +172,63 @@ Each run makes new accounts and events with unique names, so the collection can 
 
 ## Deploy
 
-_To be filled in when the app is deployed: frontend on Vercel, backend on Render, database on Neon. The plan is in [docs/think.md](docs/think.md), decision 128._
+| Part | Where | Address |
+|---|---|---|
+| API | Render | https://event-ticket-booking-system-n72x.onrender.com/api (health: `/api/health`) |
+| Database | Neon | Not public |
+| Frontend | Vercel | _To be added with the frontend._ |
+
+The reasons behind this setup are in [docs/think.md](docs/think.md), decisions 128 and 134.
+
+### Backend on Render
+
+- **Service:** a Web Service with the **Docker** runtime and **Root Directory** `backend`, so Render builds `backend/Dockerfile`.
+- **Region:** Singapore, the nearest to India. The Neon project should be in the same region, so each query stays close.
+- **Start:** the image's `start.sh` migrates the database, seeds root, seeds the demo data when `SEED_DEMO` is `true`, then starts uvicorn on the `PORT` Render gives. Docker Compose runs the same script.
+- **Health Check Path:** `/api/health`.
+- **Auto-Deploy:** **After CI Checks Pass**, so a push is deployed only once the GitHub Actions checks are green.
+
+### Database on Neon
+
+- PostgreSQL 15, the version the tests and CI use.
+- Use the **direct** connection string, not the pooled one (whose host has `-pooler`). One `DATABASE_URL` serves both the migrations and the app, and one small instance does not need the pooler.
+- Neon gives `postgresql://...`. Change the start to **`postgresql+psycopg://`**; otherwise SQLAlchemy looks for the psycopg2 driver, which is not installed. Keep `?sslmode=require` (and `&channel_binding=require` if Neon adds it).
+
+### Environment variables
+
+Set these in Render's dashboard, never in the repository. Render sets `PORT` itself.
+
+| Variable | Notes |
+|---|---|
+| `DATABASE_URL` | Neon's direct URL, starting with `postgresql+psycopg://` |
+| `JWT_SECRET` | At least 32 characters, random |
+| `FRONTEND_ORIGIN` | The frontend's Vercel address |
+| `ROOT_NAME`, `ROOT_EMAIL`, `ROOT_PASSWORD` | The root account, created on the first start |
+| `SEED_DEMO` | `true` or `false`, see below |
+| `DEMO_USER_PASSWORD`, `DEMO_ADMIN_PASSWORD` | Needed only while `SEED_DEMO` is `true` |
+
+### When `SEED_DEMO` is true or false
+
+- **`true`** on the first deploy, or whenever the demo data should be added. Each start then adds whatever demo data is missing (see [Demo data](#demo-data)). `DEMO_USER_PASSWORD` and `DEMO_ADMIN_PASSWORD` must be set, or the start stops.
+- **`false`** once the demo data exists, or for a deploy without demo accounts. The data already added stays. Not setting it at all also means `false`.
+- Demo user: `demo.user@example.com`, password _to be added_. The demo admin's login is shared with reviewers separately.
+
+### Keep-alive with UptimeRobot
+
+- Render's free service spins down after 15 minutes without traffic, and the next request waits up to a minute while it starts again.
+- An UptimeRobot HTTP monitor calls `https://event-ticket-booking-system-n72x.onrender.com/api/health` every 5 minutes, so the service stays awake.
+- **Why health does not touch the database:** the pings come all day. If each one ran a query, Neon would never reach its 5 idle minutes and would never suspend, spending compute hours for nothing. So health only says the server runs. Neon suspends when nobody uses the app; the first real request after that waits a moment while Neon wakes, and `pool_pre_ping` replaces the connection Neon closed.
+- An always-awake service uses about 744 instance hours in a 31-day month, just under Render's 750 free hours, so it must be the only free service in the Render workspace.
+
+### Free plan limits
+
+Checked in December 2026; the plans change, so see the providers' pricing pages.
+
+| Provider | Limits | What it means here |
+|---|---|---|
+| Render (free web service) | Spins down after 15 idle minutes, up to a minute to start again. 750 instance hours a month per workspace; when they run out, free services are suspended until the next month. 512 MB RAM and 0.1 CPU. The filesystem is not kept. | UptimeRobot keeps it awake. Login is slower than on a laptop, because bcrypt cost 12 needs CPU. The app keeps nothing on disk, so the filesystem does not matter |
+| Neon (free) | 1 GB of storage and 100 compute-unit hours a month per project. Suspends after 5 idle minutes, which cannot be turned off | Plenty for this app. The first request after a quiet spell waits a moment for Neon to wake |
+| Vercel | _To be added with the frontend._ | |
 
 ## My AI Usage
 

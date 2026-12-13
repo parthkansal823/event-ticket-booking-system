@@ -1339,6 +1339,16 @@ Each test, with its commit and how it was shown to fail:
   - Each deploy or restart runs the seeds again. They are safe to repeat; the demo seed spends two bcrypt hashes each time, about a second on a small CPU.
   - After the demo data exists, `SEED_DEMO` can go back to `false`.
 
+### 135. README Deploy section
+
+- **Parth asked for** the Deploy section: Render (Docker, root `backend`, Singapore, the health path, After CI Checks Pass), Neon's direct URL and the `postgresql+psycopg://` change, the environment variables without values, when `SEED_DEMO` is true or false, UptimeRobot and why health does not touch the database, the free plan limits, and the live URL.
+- **Live API:** https://event-ticket-booking-system-n72x.onrender.com/api. The sandbox could not reach it yet: its firewall asked Parth to approve the host.
+- **Free plan limits** were taken from the providers' own pages in December 2026, not from memory:
+  - Render: spins down after 15 idle minutes, up to a minute to start, 750 instance hours a month per workspace, 512 MB and 0.1 CPU, ephemeral filesystem.
+  - Neon: 1 GB storage, 100 CU-hours a month per project, suspends after 5 idle minutes, which cannot be turned off. Older Neon pages still say 0.5 GB and 50 CU-hours.
+- **Added by Claude:** an always-awake service needs about 744 hours in a 31-day month, just under Render's 750, so it must be the only free service in the workspace.
+- **Gaps left:** the frontend's Vercel address, Vercel's limits, and the demo user's deployed password.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
