@@ -3,9 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { Toast } from './Toast'
 
-// Fake timers only where a test needs the clock. user-event goes through Testing Library's
-// asyncWrapper, which waits on a real setTimeout(0) and advances only Jest's fake timers, so a
-// click under Vitest's fake timers never finishes.
+// Fake timers only where a test needs the clock. With user-event they need shouldAdvanceTime:
+// Testing Library's asyncWrapper waits on a setTimeout(0) and advances only Jest's fake timers,
+// so under plain Vitest fake timers a click never finishes (F-191, F-192).
 afterEach(() => {
   vi.useRealTimers()
 })
@@ -43,5 +43,34 @@ test('the Close button closes the toast at once', async () => {
 
   await userEvent.click(screen.getByRole('button', { name: 'Close' }))
 
+  expect(onClose).toHaveBeenCalledTimes(1)
+})
+
+test.each([
+  {
+    how: 'hovered',
+    enter: (user: ReturnType<typeof userEvent.setup>) => user.hover(screen.getByText('Asha is now an admin.')),
+    leave: (user: ReturnType<typeof userEvent.setup>) => user.unhover(screen.getByText('Asha is now an admin.')),
+  },
+  {
+    how: 'focused',
+    enter: (user: ReturnType<typeof userEvent.setup>) => user.tab(),
+    leave: (user: ReturnType<typeof userEvent.setup>) => user.tab(),
+  },
+])('the toast stays while $how, and closes 5 seconds after that ends', async ({ enter, leave }) => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+  const onClose = vi.fn()
+  render(<Toast id={1} message="Asha is now an admin." onClose={onClose} />)
+
+  await enter(user)
+  act(() => vi.advanceTimersByTime(10_000))
+  expect(onClose).not.toHaveBeenCalled()
+
+  await leave(user)
+  // The real time a test takes also moves this clock, so the check stays clear of the edge.
+  act(() => vi.advanceTimersByTime(4000))
+  expect(onClose).not.toHaveBeenCalled()
+  act(() => vi.advanceTimersByTime(1500))
   expect(onClose).toHaveBeenCalledTimes(1)
 })
