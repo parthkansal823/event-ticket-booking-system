@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { listEvents } from '../../api/events'
-import { ADMIN, pageOf, ROCK_NIGHT, TECH_TALK } from '../../test/fixtures'
+import { ADMIN, ASHA, pageOf, ROCK_NIGHT, TECH_TALK } from '../../test/fixtures'
 import { fixDate } from '../../test/clock'
 import { renderAppAt } from '../../test/renderWithProviders'
 
@@ -30,5 +30,15 @@ test('an admin sees Add event, and Edit, Add seats and Delete on each card', asy
     expect(cardOf(name).getByRole('button', { name: `Edit ${name}` })).toBeInTheDocument()
     expect(cardOf(name).getByRole('button', { name: `Add seats to ${name}` })).toBeInTheDocument()
     expect(cardOf(name).getByRole('button', { name: `Delete ${name}` })).toBeInTheDocument()
+  }
+})
+
+test('a user sees none of them', async () => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT]))
+  renderAppAt('/', { user: ASHA })
+  await screen.findByRole('article', { name: 'Rock Night' })
+
+  for (const name of ['Add event', 'Edit Rock Night', 'Add seats to Rock Night', 'Delete Rock Night']) {
+    expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
   }
 })
