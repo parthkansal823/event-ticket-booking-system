@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import { ApiError } from '../../api/errors'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -140,4 +140,18 @@ test('Book is disabled and says "Started" when the event has started', async () 
 
   expect(card.getByRole('button', { name: 'Started Rock Night' })).toBeDisabled()
   expect(card.queryByRole('button', { name: 'Book Rock Night' })).not.toBeInTheDocument()
+})
+
+test('Book becomes disabled when the event starts while the page is open, within 30 seconds', async () => {
+  // Timers as well as Date: the page's clock ticks with setInterval (decision 65).
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  vi.setSystemTime('2026-12-01T08:59:45Z')
+  vi.mocked(listEvents).mockResolvedValue(pageOf([{ ...ROCK_NIGHT, starts_at: '2026-12-01T09:00:00Z' }]))
+  renderAppAt('/', { user: ASHA })
+  const card = within(await screen.findByRole('article', { name: 'Rock Night' }))
+  expect(card.getByRole('button', { name: 'Book Rock Night' })).toBeEnabled()
+
+  await act(async () => vi.advanceTimersByTime(30_000))
+
+  expect(card.getByRole('button', { name: 'Started Rock Night' })).toBeDisabled()
 })
