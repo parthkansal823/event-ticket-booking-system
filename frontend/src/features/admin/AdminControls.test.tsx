@@ -260,3 +260,18 @@ test('Delete event deletes it, says "Event deleted." and reloads the page', asyn
   await waitFor(() => expect(screen.queryByRole('article', { name: 'Rock Night' })).not.toBeInTheDocument())
   expect(listEvents).toHaveBeenCalledTimes(1)
 })
+
+test('an event with bookings cannot be deleted: the dialog says why and stays open', async () => {
+  vi.mocked(deleteEvent).mockRejectedValue(
+    new ApiError(409, 'EVENT_HAS_BOOKINGS', 'This event has bookings and cannot be deleted.'),
+  )
+  const dialog = await openDeleteDialog()
+
+  await userEvent.click(dialog.getByRole('button', { name: 'Delete event' }))
+
+  expect(await dialog.findByRole('alert')).toHaveTextContent(
+    'This event has bookings, so it cannot be deleted. Bookings are kept, even cancelled ones.',
+  )
+  expect(screen.getByRole('dialog', { name: 'Delete event' })).toBeInTheDocument()
+  expect(screen.getByRole('article', { name: 'Rock Night' })).toBeInTheDocument()
+})
