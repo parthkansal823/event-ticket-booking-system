@@ -636,7 +636,7 @@ All colours are from Tailwind v4's default palette. WCAG AA needs 4.5:1 for norm
 | Neutral badge | `slate-700` on `slate-100` | #314158 / #F1F5F9 | Started, Cancelled, Sold out | 9.44:1 |
 | Role badge | `orange-700` on `orange-50` (`text-brand` on `bg-brand-soft`) | #CA3500 / #FFF7ED | "Admin" and "Root" next to the name in the header and in the Users table, at 14 px like every badge (`components/RoleBadge.tsx`, F-192). "User" in the table is the neutral badge | 4.93:1 |
 | Disabled button | `slate-600` on `slate-100` | #45556C / #F1F5F9 | Disabled buttons, such as "Sold out" and "Started" | 6.90:1. WCAG does not require it, but the reason text must stay readable |
-| Started card surface | `slate-100` | #F1F5F9 | Card background for a started event, with the "Started" badge | Main text 16.28:1; secondary text 6.90:1 |
+| Started card surface | `slate-50` | #F8FAFC | Card background for a started event, with the "Started" badge | Main text 17.04:1; secondary text 7.25:1. Was `slate-100`, changed by F-192: there the `slate-100` badge and disabled button vanished into the card |
 
 **Header:** white, with the 3 px accent strip along its top edge. The logo is a small gradient mark with no letters; the app name next to it is `slate-900` text, so no text ever sits on the gradient.
 
@@ -726,7 +726,7 @@ Inputs are always at least 16 px, so phones do not zoom in when a field gets foc
 - The card itself is not a link. Only its buttons act, so the keyboard order is clear.
 - Long names and venues wrap and stop after two lines (`line-clamp-2`), with the full text in a `title`.
 - Sold out: the seats badge and the Book button both say "Sold out"; Book is disabled.
-- Started: a "Started" badge and a `bg-slate-100` surface instead of white, with no opacity change. Only Book changes its text, to "Started", and is disabled. For admins, Edit, Add seats and Delete keep their labels and are disabled too (decision 64).
+- Started: a "Started" badge and a `bg-slate-50` surface instead of white (F-192), with no opacity change. Only Book changes its text, to "Started", and is disabled. For admins, Edit, Add seats and Delete keep their labels and are disabled too (decision 64).
 - Admin buttons have full names for screen readers, such as `aria-label="Edit Rock Night"`. When an admin button is disabled, `aria-describedby` points to the card's "Started" badge, so the reason is read out.
 
 ### Booking dialog look
