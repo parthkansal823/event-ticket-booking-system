@@ -22,6 +22,21 @@ test('the toast closes by itself after 5 seconds', () => {
   expect(onClose).toHaveBeenCalledTimes(1)
 })
 
+test('the same text shown again as a new toast starts the 5 seconds again', () => {
+  vi.useFakeTimers()
+  const onClose = vi.fn()
+  // Two people called Asha made admins one after the other: same text, new toast.
+  const { rerender } = render(<Toast id={1} message="Asha is now an admin." onClose={onClose} />)
+  act(() => vi.advanceTimersByTime(4000))
+
+  rerender(<Toast id={2} message="Asha is now an admin." onClose={onClose} />)
+  act(() => vi.advanceTimersByTime(4000))
+  expect(onClose).not.toHaveBeenCalled()
+
+  act(() => vi.advanceTimersByTime(1000))
+  expect(onClose).toHaveBeenCalledTimes(1)
+})
+
 test('the Close button closes the toast at once', async () => {
   const onClose = vi.fn()
   render(<Toast message="Asha is now an admin." onClose={onClose} />)

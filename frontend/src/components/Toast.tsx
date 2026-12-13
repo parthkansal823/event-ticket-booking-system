@@ -3,6 +3,8 @@ import { useEffect, useRef } from 'react'
 const SHOWN_FOR_MS = 5000
 
 interface Props {
+  // Not used yet: the next GREEN restarts the timer when it changes.
+  id?: number
   message: string | null
   onClose: () => void
 }
