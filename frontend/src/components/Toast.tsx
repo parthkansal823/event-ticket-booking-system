@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FocusEvent } from 'react'
+import { Link } from 'react-router-dom'
 
 const SHOWN_FOR_MS = 5000
 
@@ -6,22 +7,29 @@ interface Props {
   // A new id is a new toast, so the same text twice still gets its own 5 seconds (F-192).
   id: number
   message: string | null
+  // A page to go on to after the message, such as My Bookings after booking (frontend-design.md 4.4).
+  link?: ToastLink
   onClose: () => void
+}
+
+export interface ToastLink {
+  to: string
+  label: string
 }
 
 // The live region is always on the page, so screen readers announce a message put into it
 // (frontend-design.md 7, Toast). Bottom of the screen on phones, bottom right from 768 px.
-export function Toast({ id, message, onClose }: Props) {
+export function Toast({ id, message, link, onClose }: Props) {
   return (
     <div role="status" className="fixed inset-x-4 bottom-4 z-20 md:inset-x-auto md:right-6 md:bottom-6 md:w-96">
       {/* Keyed by id, so each toast starts with its own timer and no hover or focus left over
           from one that was closed under the pointer (F-201). */}
-      {message && <ToastCard key={id} message={message} onClose={onClose} />}
+      {message && <ToastCard key={id} message={message} link={link} onClose={onClose} />}
     </div>
   )
 }
 
-function ToastCard({ message, onClose }: { message: string; onClose: () => void }) {
+function ToastCard({ message, link, onClose }: { message: string; link?: ToastLink; onClose: () => void }) {
   // The latest onClose, so a page that re-renders with a new function does not restart the timer.
   const onCloseRef = useRef(onClose)
   useEffect(() => {
@@ -59,7 +67,20 @@ function ToastCard({ message, onClose }: { message: string; onClose: () => void 
           <path d="M5 10.5l3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
-      <p className="flex-1 self-center">{message}</p>
+      <p className="flex-1 self-center">
+        {message}
+        {link && (
+          <>
+            {' '}
+            <Link
+              to={link.to}
+              className="rounded font-medium text-brand underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring"
+            >
+              {link.label}
+            </Link>
+          </>
+        )}
+      </p>
       <button
         type="button"
         onClick={onClose}

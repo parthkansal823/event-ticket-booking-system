@@ -8,7 +8,7 @@ import { EmptyState } from '../../components/EmptyState'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { Pagination } from '../../components/Pagination'
 import { Spinner } from '../../components/Spinner'
-import { Toast } from '../../components/Toast'
+import { Toast, type ToastLink } from '../../components/Toast'
 import { formatCount } from '../../lib/numbers'
 import { usePageLoad } from '../../lib/usePageLoad'
 import { useNow } from '../../lib/useNow'
@@ -67,7 +67,7 @@ export function DashboardPage() {
   // The event getting more seats, while its dialog is open.
   const [addingSeats, setAddingSeats] = useState<TicketEvent | null>(null)
   // A new id for each toast, so the same text twice still restarts its timer.
-  const [toast, setToast] = useState<{ id: number; message: string } | null>(null)
+  const [toast, setToast] = useState<{ id: number; message: string; link?: ToastLink } | null>(null)
   const toastCount = useRef(0)
   const focusResultLine = useCallback(() => resultLineRef.current?.focus(), [])
 
@@ -140,6 +140,7 @@ export function DashboardPage() {
     setToast({
       id: toastCount.current,
       message: `Booked ${tickets} ${tickets === 1 ? 'ticket' : 'tickets'} for ${event.name}.`,
+      link: { to: '/bookings', label: 'View my bookings' },
     })
   }
 
@@ -280,7 +281,7 @@ export function DashboardPage() {
           onBooked={booked}
         />
       )}
-      <Toast id={toast?.id ?? 0} message={toast?.message ?? null} onClose={() => setToast(null)} />
+      <Toast id={toast?.id ?? 0} message={toast?.message ?? null} link={toast?.link} onClose={() => setToast(null)} />
     </div>
   )
 }

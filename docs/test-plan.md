@@ -710,7 +710,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Next and Previous load the right page of bookings | FR-UI-12 | Done |
 | Previous is disabled on the first page of bookings and Next on the last | FR-UI-12 | Done |
 | An older page of bookings that answers after a newer one is ignored: the newer page stays on screen (F-72) | FR-UI-12 | Done |
-| The booking toast has a link to My Bookings (design 4.4, F-283) | FR-UI-05 | |
+| The booking toast has a link to My Bookings (design 4.4, F-283) | FR-UI-05 | Done |
 
 ### 15. Extras (only if time is left)
 
