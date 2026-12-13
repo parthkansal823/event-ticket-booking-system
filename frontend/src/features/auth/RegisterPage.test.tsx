@@ -72,3 +72,12 @@ test('a 409 shows "An account with this email already exists." with a link to lo
   expect(alert).toHaveTextContent(/^An account with this email already exists\.\s*Log in$/)
   expect(within(alert).getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login')
 })
+
+test('an empty email is stopped by the browser and nothing is sent', async () => {
+  renderWithProviders(<App />, { path: '/register' })
+
+  await fillRegisterForm({ email: '' })
+  await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+
+  expect(register).not.toHaveBeenCalled()
+})
