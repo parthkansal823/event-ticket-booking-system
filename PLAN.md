@@ -174,7 +174,7 @@ Sections of the frontend test plan (test-plan Step 5); counts are test-plan rows
 | 13 | Booking | 16 | Done |
 | 14 | My Bookings | 18 | Done |
 | 15 | Extras | 3 | Only if time is left |
-| 16 | Refresh token | 12 | Now (F-315, F-322) |
+| 16 | Refresh token | 12 | Done |
 
 ### Step 6: Refresh token and logout
 

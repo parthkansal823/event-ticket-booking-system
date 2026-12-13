@@ -726,7 +726,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Filters, sort and page are read from the URL when the page opens | FR-UI-11 | |
 | A dialog returns focus to the button that opened it, and Escape closes it | NFR-UX-04 | |
 
-### 16. Refresh token (Now, F-315)
+### 16. Refresh token (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
