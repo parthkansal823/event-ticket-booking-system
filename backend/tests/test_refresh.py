@@ -110,3 +110,17 @@ def test_refresh_rejects_expired_token(client):
 
     assert response.status_code == 401, response.json()
     assert response.json()["error"]["code"] == "INVALID_REFRESH_TOKEN"
+
+
+def test_refresh_does_not_extend_expiry(client):
+    assert register(client).status_code == 201
+    assert login(client).status_code == 200
+    [before] = stored_refresh_tokens()
+
+    response = client.post(REFRESH_URL)
+
+    assert response.status_code == 200, response.json()
+    [after] = stored_refresh_tokens()
+    assert after["expires_at"] == before["expires_at"]
+    # A new cookie would extend the day in the browser.
+    assert "set-cookie" not in response.headers
