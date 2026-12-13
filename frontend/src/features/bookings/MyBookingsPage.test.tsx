@@ -12,6 +12,7 @@ beforeEach(() => fixDate())
 afterEach(() => {
   vi.useRealTimers()
   vi.resetAllMocks()
+  vi.restoreAllMocks()
 })
 
 // The row of the booking for this event, found by its heading.
@@ -23,6 +24,7 @@ function rowOf(eventName: string) {
 
 test('lists my bookings newest first, as the API gives them, with each one’s details', async () => {
   vi.mocked(myBookings).mockResolvedValue(pageOf([TALK_BOOKING, ROCK_CANCELLED]))
+  vi.spyOn(navigator, 'language', 'get').mockReturnValue('en-IN')
   renderAppAt('/bookings', { user: ASHA })
 
   const table = await screen.findByRole('table', { name: 'My bookings' })
@@ -32,7 +34,7 @@ test('lists my bookings newest first, as the API gives them, with each one’s d
       .getAllByRole('heading', { level: 2 })
       .map((heading) => heading.textContent),
   ).toStrictEqual(['Tech Talk', 'Rock Night'])
-  // The test setup's zone is Asia/Kolkata.
+  // The test setup's zone is Asia/Kolkata, and the language here is Indian English.
   const talk = rowOf('Tech Talk')
   expect(talk.getByText('TALK-01')).toBeInTheDocument()
   expect(talk.getByText('Town Hall')).toBeInTheDocument()

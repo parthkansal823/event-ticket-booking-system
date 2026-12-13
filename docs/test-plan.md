@@ -700,7 +700,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 |---|---|---|
 | `api/bookings`: myBookings sends GET /bookings/me with limit 20 and the offset (F-126, F-290) | FR-BOOK-08, FR-UI-12 | Done |
 | `api/bookings`: cancelBooking sends POST /bookings/{id}/cancel with no body (F-126, F-290) | FR-CANC-01 | Done |
-| Lists the user's bookings, newest first | FR-UI-07, FR-BOOK-09 | |
+| Lists the user's bookings, newest first | FR-UI-07, FR-BOOK-09 | Done |
 | While the first page loads, the list has `aria-busy`, grey rows in the bookings' shape and the hidden text "Loading bookings" (F-255) | NFR-UX-03 | |
 | Shows Cancel on a confirmed booking for an upcoming event | FR-UI-07 | |
 | Hides Cancel on a cancelled booking | FR-UI-07 | |

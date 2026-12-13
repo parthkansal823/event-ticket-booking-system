@@ -321,7 +321,7 @@ The total updates as the number changes: price × tickets, worked out in whole c
 | Status badge | "Confirmed" (green) or "Cancelled" (grey). A confirmed booking whose event has started also gets an "Event started" badge. |
 | Cancel button | Only when the rules below allow it |
 
-From 1280 px the list is a table. Below that, each booking is a card. Both use the same data.
+From 1280 px the list is a table. Below that, each booking is a card. Both use the same data. **Built (F-293):** one `<table>` at every width, as on the Users page (F-178): below 1280 px CSS shows each row as a card, and explicit `role="table"`, `"row"`, `"columnheader"` and `"cell"` keep it a table for screen readers. The table is named by the page title. Columns: Event (the name as an `h2`, then code, venue and start time), Tickets, Total, Booked on, Status. On cards each cell shows its column's name above the value; that label is `aria-hidden`, as screen readers hear the column header.
 
 **Cancel button rules (FR-UI-07, FR-CANC-01 to FR-CANC-04)**
 

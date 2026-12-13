@@ -1,4 +1,104 @@
-// Only the heading for now: the list comes in the My Bookings section (test plan 14).
+import { useId, type ReactNode } from 'react'
+import { myBookings } from '../../api/bookings'
+import type { Booking } from '../../api/types'
+import { formatDateTime } from '../../lib/dates'
+import { formatMoney } from '../../lib/money'
+import { usePageLoad } from '../../lib/usePageLoad'
+
+// frontend-design.md 4.5: the person's own bookings, newest first, as the API orders them.
 export function MyBookingsPage() {
-  return <h1>My bookings</h1>
+  const titleId = useId()
+  const { data: page } = usePageLoad(() => myBookings(0), 'bookings')
+
+  return (
+    <div className="space-y-6">
+      <h1 id={titleId} className="text-2xl font-semibold md:text-3xl">
+        My bookings
+      </h1>
+      {page && (
+        // One table at every width: below 1280 px CSS shows each row as a card. The explicit roles
+        // keep it a table for screen readers when the display changes (F-178, F-293).
+        <table
+          role="table"
+          aria-labelledby={titleId}
+          className="block w-full overflow-hidden rounded-xl border border-slate-200 bg-white text-left xl:table xl:table-fixed"
+        >
+          <thead className="hidden bg-brand-soft xl:table-header-group">
+            <tr role="row">
+              <ColumnHeader className="w-[40%]">Event</ColumnHeader>
+              <ColumnHeader>Tickets</ColumnHeader>
+              <ColumnHeader>Total</ColumnHeader>
+              <ColumnHeader className="w-[20%]">Booked on</ColumnHeader>
+              <ColumnHeader>Status</ColumnHeader>
+            </tr>
+          </thead>
+          <tbody className="block divide-y divide-slate-200 xl:table-row-group">
+            {page.items.map((booking) => (
+              <BookingRow key={booking.id} booking={booking} />
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  )
+}
+
+function ColumnHeader({ className = '', children }: { className?: string; children: ReactNode }) {
+  return (
+    <th role="columnheader" scope="col" className={`px-4 py-3 text-sm font-medium ${className}`}>
+      {children}
+    </th>
+  )
+}
+
+function BookingRow({ booking }: { booking: Booking }) {
+  const { event } = booking
+  const language = navigator.language
+  return (
+    <tr role="row" className="grid grid-cols-2 gap-x-4 gap-y-3 p-4 xl:table-row xl:p-0">
+      <td role="cell" className="col-span-2 space-y-1 xl:table-cell xl:px-4 xl:py-4 xl:align-top">
+        <h2 className="text-lg font-semibold">{event.name}</h2>
+        <p className="text-sm break-all text-slate-600">{event.code}</p>
+        <p className="text-sm text-slate-600">{event.venue}</p>
+        <p className="text-sm text-slate-600">
+          <time dateTime={event.starts_at}>{formatDateTime(event.starts_at, language)}</time>
+        </p>
+      </td>
+      <Cell label="Tickets">{booking.tickets}</Cell>
+      <Cell label="Total">
+        <span className="tabular-nums">{formatMoney(booking.total_price)}</span>
+      </Cell>
+      <Cell label="Booked on">
+        <time dateTime={booking.booked_at}>{formatDateTime(booking.booked_at, language)}</time>
+      </Cell>
+      <Cell label="Status">
+        <StatusBadge status={booking.status} />
+      </Cell>
+    </tr>
+  )
+}
+
+// A cell with its column's name above it on phone cards. Hidden from screen readers, which hear
+// the column header instead.
+function Cell({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <td role="cell" className="text-sm xl:table-cell xl:px-4 xl:py-4 xl:align-top">
+      <span aria-hidden="true" className="block text-xs font-medium text-slate-500 xl:hidden">
+        {label}
+      </span>
+      {children}
+    </td>
+  )
+}
+
+// Words first; the colour only adds to them (frontend-design.md 4.5).
+function StatusBadge({ status }: { status: Booking['status'] }) {
+  const confirmed = status === 'confirmed'
+  return (
+    <span
+      className={`inline-flex rounded-full px-2.5 py-0.5 text-sm font-medium ${confirmed ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}
+    >
+      {confirmed ? 'Confirmed' : 'Cancelled'}
+    </span>
+  )
 }
