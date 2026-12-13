@@ -159,6 +159,10 @@ The status codes, error codes and response format are in [api.md](api.md#errors)
 - **NFR-MAINT-02:** Request handling, business rules and database access are kept in separate layers.
 - **NFR-MAINT-03:** Every schema change is an Alembic migration.
 
+### Operations
+
+- **NFR-OPS-01:** `GET /api/health` answers 200 with `{"status": "ok"}` to anyone, without a token, and without touching the database, so a keep-alive ping after deploy and the CI smoke test can call it often and cheaply. It says the server is running, not that the database is reachable.
+
 ## Deliverables
 
 All from the spec:

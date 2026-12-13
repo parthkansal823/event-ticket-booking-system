@@ -1166,7 +1166,6 @@ Each test, with its commit and how it was shown to fail:
 - `test_database_rejects_deleting_event_with_booking`: committed in `8eb76b9` (test: check the database refuses deleting an event with a booking) after passing at once. Copy without `fk_bookings_event_id_events`: `DID NOT RAISE IntegrityError`, the event was deleted under its booking. `alembic check` after: no differences.
 - `test_database_rejects_unknown_booking_status` (new, decision 122): committed in `5c51fbc` (test: check the database refuses an unknown booking status) after passing at once. Copy without `ck_bookings_status_valid`: `DID NOT RAISE IntegrityError`, a `canceled` booking was saved. `alembic check` after: no differences.
 - **api.md after Step 4:** the cancel and delete-with-bookings examples lost their "planned" labels, now that both are built. Their messages were compared with `app/errors.py` and match (`This booking is already cancelled.`, `This event has bookings and cannot be deleted.`). Only refresh and logout stay planned.
-<!-- end of decision 122 -->
 
 ### 123. Postman smoke test
 
@@ -1202,6 +1201,16 @@ Each test, with its commit and how it was shown to fail:
   - `Frontend tests: Vitest + RTL.`
   - `Run frontend tests: cd frontend && npm test`
   - The last three are in `frontend/CLAUDE.md`, which loads when working in `frontend/`.
+
+### 126. Health endpoint
+
+- **Parth asked for** `GET /api/health`, for a keep-alive ping after deploy, after checking it did not exist already. It did not: no route, test or doc mentioned it.
+- **Rules (Parth):** no token, 200 with `{"status": "ok"}`, and no SQL during the request. Two tests. The SQL count listens to `before_cursor_execute` on the `Engine` class, so any engine counts, as the N+1 count in decision 119 did. Its copy check is a copy whose route runs `SELECT 1`. Then the CI readiness check calls `/api/health` instead of expecting 401 from `/api/auth/me`.
+- **Why no database check:** a keep-alive ping arrives often. Touching the database each time would cost a connection for nothing and could keep a sleeping free-tier database awake. The endpoint says the server runs; a failing database still shows in every real request.
+- **Docs:** NFR-OPS-01 in requirements.md (new "Operations" heading), a Health section in api.md, a Health section in the test plan.
+
+Each test, with its commit and how it was shown to fail:
+<!-- end of decision 126 -->
 
 ## Mistakes and corrections
 

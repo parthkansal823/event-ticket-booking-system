@@ -55,6 +55,23 @@ Cookie settings: `HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age=86400`, plu
 - The frontend never reads `message` to decide anything. It shows its own text for each code, and adds the server's `message` only for `VALIDATION_ERROR` (which field failed) and `NOT_ENOUGH_SEATS` (how many seats are left), as frontend-design.md says.
 - Examples for parts not built yet show the planned answer: refresh and logout (Step 6).
 
+## Health
+
+| Method | Path | Access | Body | Success |
+|---|---|---|---|---|
+| GET | `/health` | public | - | 200 `{ "status": "ok" }` |
+
+- For keep-alive pings after deploy and the CI readiness check (NFR-OPS-01).
+- It never touches the database, so it is cheap to call often. It shows the server is running, not that the database is reachable.
+
+```http
+GET /api/health
+```
+`200 OK`
+```json
+{ "status": "ok" }
+```
+
 ## Auth
 
 | Method | Path | Access | Body | Success |
