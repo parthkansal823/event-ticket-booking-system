@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import { errorLines } from '../../api/errorMessages'
+import { ApiError } from '../../api/errors'
 import { deleteEvent } from '../../api/events'
 import type { TicketEvent } from '../../api/types'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
@@ -9,10 +12,23 @@ interface Props {
   onDeleted: (message: string) => void
 }
 
+// Delete's own words for its errors (frontend-design.md 4.6); any other code gets the usual text.
+const DELETE_MESSAGES: Partial<Record<string, string>> = {
+  EVENT_HAS_BOOKINGS: 'This event has bookings, so it cannot be deleted. Bookings are kept, even cancelled ones.',
+}
+
 // frontend-design.md 4.6, Delete event: asks first, with the safe choice focused.
 export function DeleteEventDialog({ event, onClose, onDeleted }: Props) {
+  const [error, setError] = useState<string>()
+
   async function remove() {
-    await deleteEvent(event.id)
+    try {
+      await deleteEvent(event.id)
+    } catch (failure) {
+      if (!(failure instanceof ApiError)) throw failure
+      setError(DELETE_MESSAGES[failure.code] ?? errorLines(failure).join(' '))
+      return
+    }
     onDeleted('Event deleted.')
   }
 
@@ -22,6 +38,7 @@ export function DeleteEventDialog({ event, onClose, onDeleted }: Props) {
       message={`Delete ${event.name} (${event.code})? This cannot be undone.`}
       confirmLabel="Delete event"
       cancelLabel="Keep event"
+      error={error}
       onConfirm={remove}
       onCancel={onClose}
     />

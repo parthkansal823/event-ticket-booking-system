@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
+import { Alert } from './Alert'
 import { Button } from './Button'
 
 interface Props {
@@ -7,13 +8,23 @@ interface Props {
   confirmLabel: string
   // The safe choice, named for what it keeps, such as "Keep event" (frontend-design.md 4.6).
   cancelLabel?: string
+  // Why the last confirm failed, shown in the dialog so the person can choose again.
+  error?: string
   onConfirm: () => void
   onCancel: () => void
 }
 
 // A native <dialog> opened with showModal(), so the browser keeps the rest of the page inert
 // (frontend-design.md 7, Dialog and ConfirmDialog). It is on the page only while it is open.
-export function ConfirmDialog({ title, message, confirmLabel, cancelLabel = 'Cancel', onConfirm, onCancel }: Props) {
+export function ConfirmDialog({
+  title,
+  message,
+  confirmLabel,
+  cancelLabel = 'Cancel',
+  error,
+  onConfirm,
+  onCancel,
+}: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const cancelRef = useRef<HTMLButtonElement>(null)
   const titleId = useId()
@@ -54,6 +65,11 @@ export function ConfirmDialog({ title, message, confirmLabel, cancelLabel = 'Can
         {title}
       </h2>
       <p className="mt-3">{message}</p>
+      {error && (
+        <div className="mt-4">
+          <Alert kind="error">{error}</Alert>
+        </div>
+      )}
       <div className="mt-6 flex flex-col-reverse gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
         <Button ref={cancelRef} variant="secondary" type="button" onClick={onCancel}>
           {cancelLabel}
