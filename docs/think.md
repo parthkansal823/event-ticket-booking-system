@@ -823,6 +823,7 @@ Each test, with its commit and how it was shown to fail:
 - **Choice:** `allowed_methods(request)` tries `GET`, `POST`, `PUT`, `PATCH` and `DELETE` on the request's path with each route's `matches()`, and lists those that fully match. The function is 14 lines with its docstring, so the header is kept and the RFC is followed.
 - **First try:** Claude's first version looped over the routes and joined the `methods` of each partial match. It failed with `AttributeError: '_IncludedRouter' object has no attribute 'methods'`: in FastAPI 0.167, `include_router` wraps a router's routes in a private `_IncludedRouter`. Reading its private attributes would break on a FastAPI update, so the second version uses only the public `matches()`.
 - **Limit:** Only these five methods are tried. No API route offers `HEAD` or `OPTIONS`, so they are never listed.
+- **Changed in decision 137:** the health route takes `HEAD`, so `HEAD` is tried too and listed on `/api/health`. `OPTIONS` is still never listed.
 
 ### 103. The delete event tests, and one function for the checks before any change
 
@@ -1371,6 +1372,24 @@ What each step did:
 - 14. The requirement IDs `FR-ROLE-06` and `NFR-OPS-01` were taken out of two app comments; the sentences stay. The decision number in `security.py` stays, as Parth chose.
 <!-- end of decision 136 -->
 
+### 137. Health answers HEAD too
+
+- **Found by Parth:** UptimeRobot sends `HEAD /api/health` and got 405, because FastAPI routes, unlike plain Starlette routes, do not add `HEAD` to a `GET` route.
+- **Parth asked for:** a short TDD cycle. `HEAD /api/health` gets 200 with an empty body, the no-SQL test also runs on `HEAD`, and the 405 `Allow` test is checked again.
+- **Only health:** the other `GET` routes still refuse `HEAD`. Nothing else is pinged.
+- **The `Allow` header (Parth, from Claude's options):** once health takes `HEAD`, a 405 on `/api/health` must list it, because RFC 9110 says `Allow` lists every method the resource supports (decision 102). `allowed_methods` tried only the five methods of `API_METHODS`, so `HEAD` is added there. The other paths keep their `Allow`, as no other route matches `HEAD`. CORS also allows `HEAD` now, which changes nothing: `HEAD` is a CORS-safelisted method and never needs a preflight. The other option was to leave `Allow` without `HEAD` and write here that the RFC's MUST is broken on health.
+- **Found by Claude after the GREEN:** one `api_route` with two methods gave both the same `operationId`, `health_api_health_get`, and FastAPI warned "Duplicate Operation ID". OpenAPI requires each to be unique, and `/docs` and client generators rely on it. A test on every operation's ID, not only health's, so a later route cannot repeat it.
+- **Decision 102 changes:** its limit, "No API route offers `HEAD`", no longer holds. `OPTIONS` is still never listed.
+
+What each step did:
+- `test_health_answers_head_without_body`: committed in `68723c9` (test: add failing test for HEAD on the health route), but that run failed on the database connection (both host Postgres ports closed every connection at once), not on 405. Once Parth started them again, the rerun showed the real RED: `assert 405 == 200`. See Mistakes.
+- GREEN: the health route is `api_route` with `GET` and `HEAD`. The test client and uvicorn both drop the body of a HEAD answer.
+- `test_health_sends_no_database_query` is parametrized over `GET` and `HEAD`. The HEAD case passed at once, because the GREEN routes both methods to the same function; the copy check is below. Also marks the HEAD test Done in the plan.
+- `test_wrong_method_on_health_lists_head`: RED `assert {'GET'} == {'GET', 'HEAD'}` in `e87d1ee` (test: add failing test for HEAD in the Allow header of health). GREEN: `HEAD` added to `API_METHODS`. `test_wrong_method_lists_allowed_methods` still passes: `DELETE /api/events` gets exactly `GET` and `POST`.
+- `test_every_operation_has_its_own_id`: RED `assert ['health_api_health_head'] == []` in `6d327e9` (test: add failing test for a unique operation ID on every route). GREEN: the health route uses `@router.get` and `@router.head` instead of one `api_route`, so the IDs are `health_api_health_get` and `health_api_health_head`.
+- Docs: NFR-OPS-01, the api.md Health table and note, the README UptimeRobot line and decision 102 name `HEAD`; the last two plan rows are Done. Checked by hand: `POST /api/health` gets `Allow: GET, HEAD`, other paths keep theirs (`DELETE /api/events` `GET, POST`, `GET /api/events/1` `PUT, DELETE`, `HEAD /api/events` 405 `GET, POST`), and uvicorn sends 0 body bytes for HEAD and 15 for GET.
+<!-- end of decision 137 -->
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
@@ -1417,6 +1436,7 @@ What each of us got wrong, how it was found and what we changed.
 | Claude | Restored a copy check with `git checkout` on `repositories/bookings.py` while the file held the uncommitted GREEN, so the new `confirmed_tickets` function was lost too | `git status` after the copy showed the file unchanged, though the GREEN had not been committed | Wrote the function again and reran all tests (342 passed). A copy of a file with uncommitted changes is now made from a backup in the scratchpad, and restored from it |
 | Claude | Stopped the sandbox uvicorn with `pkill -f` and a pattern that was also in the running shell's own command line, so the shell killed itself (exit 144) before the cleanup lines ran | The exit code, and the cleanup messages missing from the output | Cleaned up in a separate call: the container and copy removed, no uvicorn left. Next time stop a background server by its PID (`$!`) |
 | Claude | Wrote in the README (`093a13b`, docs: add the README and explain each step in PLAN.md) that the one uncovered line was the "root already exists" message in `app/seed.py`. It is the `main()` call under `if __name__ == "__main__":` | A coverage report with `term-missing` while building the demo seed | The test report now names both uncovered lines, in `app/seed.py` and `app/seed_demo.py`. A claim about coverage is checked with `term-missing` before it is written |
+| Claude | Committed the RED of `test_health_answers_head_without_body` in `68723c9` (test: add failing test for HEAD on the health route) although the run failed on the database connection, not on the expected 405: the command committed whenever its last `grep` matched, and the host's Postgres containers had stopped. | Claude read the output after the commit. | The commit stays; its test code is right. The RED is shown again once the databases are back, and only then the GREEN. Commands that commit a RED now check the expected failure text first. |
 
 ## Still open
 

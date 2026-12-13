@@ -61,9 +61,11 @@ Cookie settings: `HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age=86400`, plu
 | Method | Path | Access | Body | Success |
 |---|---|---|---|---|
 | GET | `/health` | public | - | 200 `{ "status": "ok" }` |
+| HEAD | `/health` | public | - | 200, no body |
 
 - For keep-alive pings after deploy and the CI readiness check (NFR-OPS-01).
 - It never touches the database, so it is cheap to call often. It shows the server is running, not that the database is reachable.
+- `HEAD` is for uptime monitors such as UptimeRobot, which send `HEAD`. It is the only path that takes `HEAD`, so a 405 there has `Allow: GET, HEAD`.
 
 ```http
 GET /api/health
