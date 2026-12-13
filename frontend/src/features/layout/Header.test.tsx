@@ -88,3 +88,20 @@ test.each([
     .map((link) => link.textContent)
   expect(marked).toStrictEqual([current])
 })
+
+// Which parts show at each width is CSS, checked by hand at 768 px: jsdom runs no media queries (F-162).
+test('the Menu button opens the menu, and Escape closes it and returns focus to the button', async () => {
+  renderAppAt('/', { user: ASHA })
+  const menu = screen.getByRole('button', { name: 'Menu' })
+  expect(menu).toHaveAttribute('aria-expanded', 'false')
+
+  await userEvent.click(menu)
+  expect(menu).toHaveAttribute('aria-expanded', 'true')
+
+  // Focus moves into the menu, as a keyboard user's would, and Escape brings it back.
+  await userEvent.tab()
+  expect(screen.getByRole('link', { name: 'Events' })).toHaveFocus()
+  await userEvent.keyboard('{Escape}')
+  expect(menu).toHaveAttribute('aria-expanded', 'false')
+  expect(menu).toHaveFocus()
+})
