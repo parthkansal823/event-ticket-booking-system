@@ -105,3 +105,19 @@ test('the Menu button opens the menu, and Escape closes it and returns focus to 
   expect(menu).toHaveAttribute('aria-expanded', 'false')
   expect(menu).toHaveFocus()
 })
+
+test.each([
+  { who: 'a visitor', user: undefined, path: '/login' },
+  { who: 'a user', user: ASHA, path: '/' },
+])('for $who, "Skip to content" is the first focusable item and leads to <main>', async ({ user, path }) => {
+  renderAppAt(path, { user })
+
+  await userEvent.tab()
+
+  const skip = screen.getByRole('link', { name: 'Skip to content' })
+  expect(skip).toHaveFocus()
+  const main = screen.getByRole('main')
+  expect(skip).toHaveAttribute('href', `#${main.id}`)
+  // tabIndex -1, so the jump moves focus into <main> too, not only the scroll position.
+  expect(main).toHaveAttribute('tabindex', '-1')
+})
