@@ -31,6 +31,7 @@ export function EventCard({ event, now, onBook, admin }: Props) {
   const seatsId = useId()
   // At the cap no seat can be added, and the seats badge says why (frontend-design.md 4.6).
   const full = event.seats_available >= SEATS_MAX
+  const soldOut = event.seats_available === 0
   const started = hasStarted(event.starts_at, now)
   // On a started card, a disabled button's reason is the Started badge, read out with it
   // (frontend-design.md 7, Event card look). slate-100 on slate-50 needs the border (F-204).
@@ -90,12 +91,15 @@ export function EventCard({ event, now, onBook, admin }: Props) {
           id={seatsId}
           className="inline-flex shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-sm font-medium text-emerald-700"
         >
-          {formatCount(event.seats_available)} seats left
+          {soldOut ? 'Sold out' : `${formatCount(event.seats_available)} seats left`}
         </span>
       </div>
-      {/* The card's main action, at full width (frontend-design.md 7, Event card look). */}
-      <Button type="button" aria-label={`Book ${event.name}`} className="w-full" onClick={() => onBook(event)}>
-        Book
+      {/* The card's main action, at full width (frontend-design.md 7, Event card look). Its word says
+          why when it cannot be used, and the event's name follows it, hidden, so the name starts
+          with the visible word (WCAG 2.5.3). */}
+      <Button type="button" disabled={soldOut} className="w-full" onClick={() => onBook(event)}>
+        {/* The space stays outside the span: a name is built from trimmed parts. */}
+        {soldOut ? 'Sold out' : 'Book'} <span className="sr-only">{event.name}</span>
       </Button>
       {admin && (
         // Admins only (FR-UI-08). Each name says which event, as every card has the same three.
