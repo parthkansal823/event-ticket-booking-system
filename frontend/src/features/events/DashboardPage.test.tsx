@@ -178,3 +178,14 @@ test('Clear filters empties the fields and shows all upcoming events again', asy
   expect(screen.getByLabelText('Name')).toHaveValue('')
   expect(screen.getByLabelText('Category')).toHaveValue('')
 })
+
+test('each card shows its category and its event code', async () => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT, TECH_TALK]))
+  renderAppAt('/', { user: ASHA })
+  await screen.findByRole('article', { name: 'Rock Night' })
+
+  expect(cardOf('Rock Night').getByText('Concert')).toBeInTheDocument()
+  expect(cardOf('Rock Night').getByText('ROCK-01')).toBeInTheDocument()
+  expect(cardOf('Tech Talk 2027').getByText('Conference')).toBeInTheDocument()
+  expect(cardOf('Tech Talk 2027').getByText('TECH-02')).toBeInTheDocument()
+})
