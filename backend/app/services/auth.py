@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
-from app.errors import InvalidCredentials, InvalidToken, RootEmailTaken
+from app.errors import InvalidCredentials, InvalidRefreshToken, InvalidToken, RootEmailTaken
 from app.models import User
 from app.repositories import refresh_tokens, users
 from app.security import (
@@ -76,7 +76,9 @@ def get_current_user(db: Session, token: str) -> User:
     return user
 
 
-def refresh(db: Session, token: str) -> str:
+def refresh(db: Session, token: str | None) -> str:
     """A new access token for the refresh token's user."""
+    if token is None:
+        raise InvalidRefreshToken
     stored = refresh_tokens.find_token(db, hash_refresh_token(token))
     return create_access_token(stored.user_id)

@@ -54,7 +54,8 @@ def login(
 @router.post("/refresh", response_model=RefreshResponse)
 def refresh(
     db: Annotated[Session, Depends(get_db)],
-    refresh_token: Annotated[str, Cookie()],
+    # Optional, so a missing cookie gets INVALID_REFRESH_TOKEN, not a 422.
+    refresh_token: Annotated[str | None, Cookie()] = None,
 ) -> RefreshResponse:
     return RefreshResponse(access_token=auth.refresh(db, refresh_token))
 
