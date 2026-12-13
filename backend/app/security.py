@@ -8,7 +8,7 @@ from app.config import settings
 from app.errors import InvalidToken
 from app.limits import BCRYPT_ROUNDS, PASSWORD_MAX_BYTES
 
-ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)
+ACCESS_TOKEN_LIFETIME = timedelta(minutes=60)  # 15 once a refresh token exists (decision 127).
 
 
 def hash_password(password: str) -> str:
