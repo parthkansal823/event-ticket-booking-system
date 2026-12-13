@@ -42,6 +42,12 @@ export function MyBookingsPage() {
     if (cancelError) cancelErrorRef.current?.focus()
   }, [cancelError])
 
+  // A fresh try also clears an old cancel error, so only the new answer shows (F-305).
+  function loadAgain() {
+    setCancelError(null)
+    tryAgain()
+  }
+
   async function cancel(booking: Booking) {
     setCancelling(true)
     setCancelError(null)
@@ -91,6 +97,13 @@ export function MyBookingsPage() {
             />
           ))}
         </div>
+      )}
+      {loadError && (
+        <ErrorAlert error={loadError}>
+          <Button variant="secondary" type="button" onClick={loadAgain} className="mt-2">
+            Try again
+          </Button>
+        </ErrorAlert>
       )}
       {cancelError && (
         <div ref={cancelErrorRef} tabIndex={-1}>
