@@ -7,7 +7,7 @@ from sqlalchemy import func, select
 from app.database import SessionLocal
 from app.models import Booking, Event, User
 from app.seed_demo import EVENTS, main
-from tests.helpers import login
+from tests.helpers import login, register
 
 USER_PASSWORD = "demo-user-secret-1"
 ADMIN_PASSWORD = "demo-admin-secret-1"
@@ -106,3 +106,15 @@ def test_seed_demo_twice_changes_nothing(client, demo_settings, monkeypatch):
     main()
 
     assert everything() == before
+
+
+def test_seed_demo_leaves_an_existing_account_alone(client, demo_settings):
+    email = "demo.admin@example.com"
+    assert register(client, email=email, password="own-password-123").status_code == 201
+
+    main()
+
+    response = login(client, email=email, password="own-password-123")
+    assert response.status_code == 200, response.json()
+    assert response.json()["user"]["role"] == "user"
+    assert login(client, email=email, password=ADMIN_PASSWORD).status_code == 401
