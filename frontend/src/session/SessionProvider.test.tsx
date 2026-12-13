@@ -102,3 +102,34 @@ test.each([
   await waitFor(() => expect(meRequests()).toBe(meCalls))
   await waitFor(() => expect(screen.getByRole('status', { name: 'Current role' })).toHaveTextContent(role))
 })
+
+test.each([
+  { id: 'cannot be reached', me: () => Promise.reject(new TypeError('Failed to fetch')) },
+  {
+    id: 'answers 500',
+    me: async () => Response.json({ error: { code: 'INTERNAL_ERROR', message: 'Boom.' } }, { status: 500 }),
+  },
+])('when /auth/me $id after a 403, the role stays and no rejection is left uncaught', async ({ me }) => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  const fetchMock = vi.fn<typeof fetch>(async (input) => {
+    if (String(input).endsWith('/auth/me')) return me()
+    return Response.json({ error: { code: 'FORBIDDEN', message: 'Not allowed.' } }, { status: 403 })
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  // In the browser this would be an unhandledrejection error; under Vitest it is Node's event.
+  const uncaught = vi.fn()
+  process.on('unhandledRejection', uncaught)
+  try {
+    renderWithProviders(<CurrentRole />, { user: ADMIN })
+
+    await act(() => apiRequest('/events', { method: 'POST', body: {} }).catch(() => undefined))
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    // One task later, so a rejection nothing caught has been reported.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+
+    expect(uncaught).not.toHaveBeenCalled()
+    expect(screen.getByRole('status', { name: 'Current role' })).toHaveTextContent('admin')
+  } finally {
+    process.off('unhandledRejection', uncaught)
+  }
+})
