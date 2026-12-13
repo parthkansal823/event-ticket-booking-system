@@ -420,3 +420,15 @@ test('"No events match your search." has a Clear filters that empties the fields
   expect(screen.getByLabelText('Name')).toHaveValue('')
   expect(listEvents).toHaveBeenLastCalledWith({ sort: 'starts_at', offset: 0 })
 })
+
+test('a page that fails while drawing shows a reload message, and the header stays', async () => {
+  // React reports the caught error on the console; it is expected here.
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  // A start that is not a date: Intl refuses to format it, so the card throws.
+  vi.mocked(listEvents).mockResolvedValue(pageOf([{ ...ROCK_NIGHT, starts_at: 'not a date' }]))
+  renderAppAt('/', { user: ASHA })
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong. Reload the page.')
+  expect(screen.getByRole('button', { name: 'Reload page' })).toBeInTheDocument()
+  expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument()
+})
