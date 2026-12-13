@@ -12,9 +12,15 @@ afterEach(() => {
   vi.resetAllMocks()
 })
 
+// Types without a pause between keys: these tests type long strings and came near Vitest's
+// 5-second limit under load (F-283). The limit stays; the typing got faster.
+function typeInto(label: string, text: string) {
+  return userEvent.setup({ delay: null }).type(screen.getByLabelText(label), text)
+}
+
 async function fillLoginForm(email: string, password: string) {
-  await userEvent.type(screen.getByLabelText('Email'), email)
-  await userEvent.type(screen.getByLabelText('Password'), password)
+  await typeInto('Email', email)
+  await typeInto('Password', password)
 }
 
 test('a user logs in with exactly the email and password and lands on the dashboard', async () => {
@@ -94,7 +100,7 @@ test("the last answer's alert goes as soon as the form is sent again", async () 
   expect(await screen.findByRole('alert')).toBeInTheDocument()
 
   // The password was cleared, so it is typed again; the second request never answers.
-  await userEvent.type(screen.getByLabelText('Password'), 'secret123')
+  await typeInto('Password', 'secret123')
   await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
 
   expect(screen.getByRole('button', { name: 'Logging in…' })).toBeDisabled()
@@ -109,8 +115,8 @@ test.each([
   renderAppAt('/login', { state })
   expect(screen.getByRole('status')).toBeInTheDocument()
 
-  if (!('email' in state)) await userEvent.type(screen.getByLabelText('Email'), 'asha@example.com')
-  await userEvent.type(screen.getByLabelText('Password'), 'wrong-password')
+  if (!('email' in state)) await typeInto('Email', 'asha@example.com')
+  await typeInto('Password', 'wrong-password')
   await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
 
   expect(await screen.findByRole('alert')).toHaveTextContent(/^The email or password is wrong\.$/)
