@@ -1,17 +1,17 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 import { Toast } from './Toast'
 
-beforeEach(() => {
-  vi.useFakeTimers()
-})
-
+// Fake timers only where a test needs the clock. user-event goes through Testing Library's
+// asyncWrapper, which waits on a real setTimeout(0) and advances only Jest's fake timers, so a
+// click under Vitest's fake timers never finishes.
 afterEach(() => {
   vi.useRealTimers()
 })
 
 test('the toast closes by itself after 5 seconds', () => {
+  vi.useFakeTimers()
   const onClose = vi.fn()
   render(<Toast message="Asha is now an admin." onClose={onClose} />)
 
@@ -23,11 +23,10 @@ test('the toast closes by itself after 5 seconds', () => {
 })
 
 test('the Close button closes the toast at once', async () => {
-  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
   const onClose = vi.fn()
   render(<Toast message="Asha is now an admin." onClose={onClose} />)
 
-  await user.click(screen.getByRole('button', { name: 'Close' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Close' }))
 
   expect(onClose).toHaveBeenCalledTimes(1)
 })

@@ -607,7 +607,7 @@ Added after section 7 (F-141), for both auth pages:
 | The row's button is disabled and says "Saving…" while the request runs; other rows stay usable | NFR-UX-05 | Done |
 | A failed role change shows its message above the table: 404 "This user no longer exists." and the list loads again; 409 and a network error show their own text (F-178) | NFR-UX-03 | Done |
 | The toast closes by itself after 5 seconds (F-178) | NFR-UX-03 | Done |
-| The toast's Close button closes it at once (F-178) | NFR-UX-04 | |
+| The toast's Close button closes it at once (F-178) | NFR-UX-04 | Done |
 | The toast stays while hovered or focused (F-178) | NFR-UX-04 | |
 
 Done in this section (F-184). Section 9 added no alert, so this moved here (F-172): when this section adds the first alert, the section 6 test "a user or admin who opens /users is sent to the dashboard" also checks that no alert is shown (`queryByRole('alert')` is `null`), so the Users page stays hidden (decision 19, F-105).
