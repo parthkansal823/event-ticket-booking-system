@@ -674,7 +674,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Add seats is disabled on an event that already has 1,00,000 seats (design 4.6, F-264) | FR-EVT-22 | Done |
 | A page that fails while drawing shows "Something went wrong. Reload the page." with a Reload page button, and the header stays (F-269) | NFR-UX-03 | Done |
 
-### 13. Booking (Done)
+### 13. Booking (Now: four follow-up rows, F-283)
 
 | Test | Requirement | Status |
 |---|---|---|
@@ -689,8 +689,12 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Book is disabled and says "Started" when the event has started | FR-UI-06 | Done |
 | Book becomes disabled when the event starts while the page is open (30-second clock) | FR-UI-06 | Done |
 | Confirm is disabled and says "Booking…" while the request runs | NFR-UX-05 | Done |
+| The booking dialog gives its own message for 409 `EVENT_STARTED` ("This event has already started, so it can no longer be booked.", Confirm stays disabled) and for 404 ("This event no longer exists.", the page reloads) (design 4.4, F-283) | FR-BOOK-04, NFR-UX-03 | |
+| Confirm turns "Started" and is disabled when the event starts while the booking dialog is open (design 4.3, F-283) | FR-UI-06 | |
+| Fewer tickets is disabled at 1 (design 7, F-283) | FR-BOOK-02 | |
+| The booking dialog shows the seats left, and after a reload uses the page's fresh event for them and for the most tickets (design 7, F-283) | FR-BOOK-03 | |
 
-### 14. My Bookings (Later: after backend Step 4)
+### 14. My Bookings (Next)
 
 | Test | Requirement | Status |
 |---|---|---|
@@ -704,6 +708,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Next and Previous load the right page of bookings | FR-UI-12 | |
 | Previous is disabled on the first page of bookings and Next on the last | FR-UI-12 | |
 | An older page of bookings that answers after a newer one is ignored: the newer page stays on screen (F-72) | FR-UI-12 | |
+| The booking toast has a link to My Bookings (design 4.4, F-283) | FR-UI-05 | |
 
 ### 15. Extras (only if time is left)
 
