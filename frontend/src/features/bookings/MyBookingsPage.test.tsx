@@ -171,3 +171,26 @@ test('Previous is disabled on the first page of bookings and Next on the last, w
   expect(pagination.getByRole('button', { name: 'Previous' })).toBeEnabled()
   expect(pagination.getByRole('button', { name: 'Next' })).toBeDisabled()
 })
+
+test('an older page of bookings that answers after a newer one is ignored: the newer page stays', async () => {
+  let answerLast!: (page: Page<Booking>) => void
+  vi.mocked(myBookings).mockImplementation((offset) =>
+    offset === 40
+      ? new Promise((resolve) => (answerLast = resolve))
+      : Promise.resolve(pageOf(manyBookings(offset + 1, 20), 45, offset)),
+  )
+  renderAppAt('/bookings', { user: ASHA })
+  await screen.findByText('Showing 1–20 of 45 bookings')
+  const pagination = within(screen.getByRole('navigation', { name: 'Pagination' }))
+  await userEvent.click(pagination.getByRole('button', { name: 'Next' }))
+  await screen.findByText('Showing 21–40 of 45 bookings')
+
+  // Next to the last page, which is slow, then Previous, whose page answers at once.
+  await userEvent.click(pagination.getByRole('button', { name: 'Next' }))
+  await userEvent.click(pagination.getByRole('button', { name: 'Previous' }))
+  await screen.findByText('Showing 1–20 of 45 bookings')
+  await act(async () => answerLast(pageOf(manyBookings(41, 5), 45, 40)))
+
+  expect(screen.getByText('Showing 1–20 of 45 bookings')).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Event 41' })).not.toBeInTheDocument()
+})
