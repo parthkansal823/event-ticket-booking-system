@@ -690,7 +690,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Book becomes disabled when the event starts while the page is open (30-second clock) | FR-UI-06 | Done |
 | Confirm is disabled and says "Booking…" while the request runs | NFR-UX-05 | Done |
 | The booking dialog gives its own message for 409 `EVENT_STARTED` ("This event has already started, so it can no longer be booked.", Confirm stays disabled) and for 404 ("This event no longer exists.", the page reloads) (design 4.4, F-283) | FR-BOOK-04, NFR-UX-03 | Done |
-| Confirm turns "Started" and is disabled when the event starts while the booking dialog is open (design 4.3, F-283) | FR-UI-06 | |
+| Confirm turns "Started" and is disabled when the event starts while the booking dialog is open (design 4.3, F-283) | FR-UI-06 | Done |
 | Fewer tickets is disabled at 1 (design 7, F-283) | FR-BOOK-02 | |
 | The booking dialog shows the seats left, and after a reload uses the page's fresh event for them and for the most tickets (design 7, F-283) | FR-BOOK-03 | |
 

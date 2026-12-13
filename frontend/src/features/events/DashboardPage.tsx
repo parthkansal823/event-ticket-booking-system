@@ -268,7 +268,13 @@ export function DashboardPage() {
       )}
       {addingSeats && <AddSeatsDialog event={addingSeats} onClose={() => setAddingSeats(null)} onAdded={seatsAdded} />}
       {booking && (
-        <BookingDialog event={booking} onStale={tryAgain} onClose={() => setBooking(null)} onBooked={booked} />
+        <BookingDialog
+          event={booking}
+          now={now}
+          onStale={tryAgain}
+          onClose={() => setBooking(null)}
+          onBooked={booked}
+        />
       )}
       <Toast id={toast?.id ?? 0} message={toast?.message ?? null} onClose={() => setToast(null)} />
     </div>

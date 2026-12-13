@@ -6,13 +6,15 @@ import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { ErrorIcon } from '../../components/ErrorIcon'
-import { formatDateTime } from '../../lib/dates'
+import { formatDateTime, hasStarted } from '../../lib/dates'
 import { TICKETS_MAX } from '../../lib/limits'
 import { formatMoney, multiplyMoney } from '../../lib/money'
 import { validateTickets } from '../../lib/validation'
 
 interface Props {
   event: TicketEvent
+  // The page's clock (decision 65), so Confirm turns Started while the dialog is open.
+  now: Date
   onClose: () => void
   // Called with the booking once the server has made it.
   onBooked: (booking: Booking) => void
@@ -30,7 +32,7 @@ const BOOK_MESSAGES = {
 const STEP = 'min-w-11 px-0 text-lg'
 
 // frontend-design.md 4.4: book tickets for one event, in a dialog on the dashboard.
-export function BookingDialog({ event, onClose, onBooked, onStale }: Props) {
+export function BookingDialog({ event, now, onClose, onBooked, onStale }: Props) {
   // Text, so a half-typed number stays as typed; it starts at 1.
   const [tickets, setTickets] = useState('1')
   const count = /^\d+$/.test(tickets) ? Number(tickets) : 0
@@ -42,8 +44,9 @@ export function BookingDialog({ event, onClose, onBooked, onStale }: Props) {
   const [busy, setBusy] = useState(false)
   // While busy, closing is not allowed: the booking may still be made.
   const close = busy ? () => undefined : onClose
-  // The server said the event has started: booking it can never work now, so Confirm waits for good.
-  const started = serverError?.code === 'EVENT_STARTED'
+  // The event has started, by the page's clock or by the server's answer: booking it can never work
+  // now, so Confirm says Started and waits for good (frontend-design.md 4.3, 4.4).
+  const started = hasStarted(event.starts_at, now) || serverError?.code === 'EVENT_STARTED'
   const waiting = busy || started
   // No more than the seats left, and never past the API's own cap (FR-BOOK-02, FR-BOOK-03).
   const most = Math.min(event.seats_available, TICKETS_MAX)
@@ -152,7 +155,7 @@ export function BookingDialog({ event, onClose, onBooked, onStale }: Props) {
         {serverError && <ErrorAlert error={serverError} messages={BOOK_MESSAGES} />}
         <div className="flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row-reverse sm:justify-start">
           <Button type="submit" aria-disabled={waiting || undefined}>
-            {busy ? 'Booking…' : 'Confirm booking'}
+            {busy ? 'Booking…' : started ? 'Started' : 'Confirm booking'}
           </Button>
           <Button variant="secondary" type="button" aria-disabled={busy || undefined} onClick={close}>
             Cancel
