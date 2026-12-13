@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react'
+import { ApiError } from '../../api/errors'
 import { addSeats } from '../../api/events'
 import type { TicketEvent } from '../../api/types'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
+import { ErrorAlert } from '../../components/ErrorAlert'
 import { TextField } from '../../components/TextField'
 import { formatCount } from '../../lib/numbers'
 import { validateSeatsToAdd } from '../../lib/validation'
@@ -20,6 +22,8 @@ export function AddSeatsDialog({ event, onClose, onAdded }: Props) {
   const [error, setError] = useState<string>()
   // The request is running (NFR-UX-05).
   const [busy, setBusy] = useState(false)
+  // A failure from the server, in an alert at the top of the form, such as 403.
+  const [serverError, setServerError] = useState<ApiError | null>(null)
 
   async function submit(submitted: FormEvent<HTMLFormElement>) {
     submitted.preventDefault()
@@ -34,17 +38,20 @@ export function AddSeatsDialog({ event, onClose, onAdded }: Props) {
       return
     }
     setBusy(true)
+    setServerError(null)
     try {
       onAdded(await addSeats(event.id, Number(seats)))
     } catch (failure) {
       setBusy(false)
-      throw failure
+      if (!(failure instanceof ApiError)) throw failure
+      setServerError(failure)
     }
   }
 
   return (
     <Dialog title="Add seats" onClose={onClose}>
       <form onSubmit={submit} className="mt-4 space-y-4">
+        {serverError && <ErrorAlert error={serverError} />}
         <p>Currently {formatCount(event.seats_available)} seats left.</p>
         <TextField
           id="add-seats"

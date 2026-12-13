@@ -5,6 +5,7 @@ import { createEvent, updateEvent } from '../../api/events'
 import type { Category, EventChanges, TicketEvent } from '../../api/types'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
+import { ErrorAlert } from '../../components/ErrorAlert'
 import { ErrorIcon } from '../../components/ErrorIcon'
 import { Select } from '../../components/Select'
 import { TextField } from '../../components/TextField'
@@ -94,6 +95,8 @@ export function EventFormDialog({ event, onClose, onSaved }: Props) {
   const [codeTyped, setCodeTyped] = useState(false)
   // The request is running (NFR-UX-05).
   const [busy, setBusy] = useState(false)
+  // Any other failure, in an alert at the top of the form, such as 403 or 422 (frontend-design.md 4.6).
+  const [serverError, setServerError] = useState<ApiError | null>(null)
   // Read once, when the dialog opens.
   const [zoneName] = useState(() => timeZoneName(new Date()))
 
@@ -131,6 +134,8 @@ export function EventFormDialog({ event, onClose, onSaved }: Props) {
       price: fields.price,
     }
     setBusy(true)
+    // The last answer's alert is about the last send, not this one.
+    setServerError(null)
     try {
       // An edit never sends seats (FR-EVT-10); a new event adds them.
       if (event) await updateEvent(event.id, changes)
@@ -142,6 +147,8 @@ export function EventFormDialog({ event, onClose, onSaved }: Props) {
       if (error.code === 'EVENT_CODE_TAKEN') {
         setErrors({ code: errorLines(error)[0] })
         document.getElementById('event-code')?.focus()
+      } else {
+        setServerError(error)
       }
       return
     }
@@ -151,6 +158,7 @@ export function EventFormDialog({ event, onClose, onSaved }: Props) {
   return (
     <Dialog title={event ? 'Edit event' : 'Add event'} onClose={onClose}>
       <form onSubmit={submit} className="mt-4 space-y-4">
+        {serverError && <ErrorAlert error={serverError} />}
         <p className="text-sm text-slate-600">All fields are required.</p>
         <TextField
           id="event-code"
