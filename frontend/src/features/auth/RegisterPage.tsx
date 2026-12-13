@@ -51,7 +51,12 @@ export function RegisterPage() {
           {errorLines(serverError).map((line) => (
             <p key={line}>{line}</p>
           ))}
-          {serverError.code === 'EMAIL_ALREADY_REGISTERED' && <Link to="/login">Log in</Link>}
+          {/* The account exists, so login gets the email as after a new account, without the note. */}
+          {serverError.code === 'EMAIL_ALREADY_REGISTERED' && (
+            <Link to="/login" state={{ email }}>
+              Log in
+            </Link>
+          )}
         </div>
       )}
       <form onSubmit={submit}>
