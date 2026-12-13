@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import { LoginPage } from './features/auth/LoginPage'
 import { MyBookingsPage } from './features/bookings/MyBookingsPage'
 import { DashboardPage } from './features/events/DashboardPage'
+import { UsersPage } from './features/users/UsersPage'
 import { GuestRoute } from './routes/GuestRoute'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 
@@ -9,6 +10,8 @@ import { ProtectedRoute } from './routes/ProtectedRoute'
 
 // Events and bookings are for users and admins only, like the backend's require_member.
 const MEMBERS = ['user', 'admin'] as const
+// User management is for root only (FR-UI-09).
+const ROOT_ONLY = ['root'] as const
 
 export default function App() {
   return (
@@ -38,6 +41,14 @@ export default function App() {
           element={
             <ProtectedRoute roles={MEMBERS}>
               <MyBookingsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/users"
+          element={
+            <ProtectedRoute roles={ROOT_ONLY}>
+              <UsersPage />
             </ProtectedRoute>
           }
         />
