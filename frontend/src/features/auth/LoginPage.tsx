@@ -28,12 +28,15 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [serverError, setServerError] = useState<ApiError | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  // The notes say how the visitor got here; once the form is sent, only its answer shows (F-151).
+  const [sent, setSent] = useState(false)
   const passwordField = useRef<HTMLInputElement>(null)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     // The last answer's alert is about the last send, not this one (F-151).
     setServerError(null)
+    setSent(true)
     // Disabled while the request runs, so a double click cannot send it twice (NFR-UX-05).
     setSubmitting(true)
     try {
@@ -58,10 +61,10 @@ export function LoginPage() {
         <h1 className="text-2xl font-semibold md:text-3xl">Log in</h1>
         <div className="mt-4 space-y-4">
           {/* Info and success, not errors, so role="status" (frontend-design.md 4.2 and 7). */}
-          {state?.reason === 'INVALID_TOKEN' && (
+          {!sent && state?.reason === 'INVALID_TOKEN' && (
             <Alert kind="info">{errorLines({ code: state.reason, message: '' })[0]}</Alert>
           )}
-          {state?.registered === true && <Alert kind="success">Your account is ready. Please log in.</Alert>}
+          {!sent && state?.registered === true && <Alert kind="success">Your account is ready. Please log in.</Alert>}
           {/* The text comes from error.code, never from the server's message (frontend-design.md 5). */}
           {serverError && (
             <Alert kind="error">

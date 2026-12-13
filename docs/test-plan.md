@@ -561,7 +561,7 @@ Added after section 7 (F-141), for both auth pages:
 | Register shows the 422 server message and the network message in its alert | NFR-UX-03 | Done |
 | Register and login show "All fields are required." above their fields | NFR-UX-04 | Done |
 | Login: the last answer's alert goes when the form is sent again (F-151) | NFR-UX-03 | Done |
-| Login: the "session ended" and "account is ready" notes go once the form is sent (F-151) | NFR-UX-03 | |
+| Login: the "session ended" and "account is ready" notes go once the form is sent (F-151) | NFR-UX-03 | Done |
 
 ### 9. Header and log out (Now)
 
