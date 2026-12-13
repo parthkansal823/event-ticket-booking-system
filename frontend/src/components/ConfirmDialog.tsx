@@ -5,13 +5,15 @@ interface Props {
   title: string
   message: string
   confirmLabel: string
+  // The safe choice, named for what it keeps, such as "Keep event" (frontend-design.md 4.6).
+  cancelLabel?: string
   onConfirm: () => void
   onCancel: () => void
 }
 
 // A native <dialog> opened with showModal(), so the browser keeps the rest of the page inert
 // (frontend-design.md 7, Dialog and ConfirmDialog). It is on the page only while it is open.
-export function ConfirmDialog({ title, message, confirmLabel, onConfirm, onCancel }: Props) {
+export function ConfirmDialog({ title, message, confirmLabel, cancelLabel = 'Cancel', onConfirm, onCancel }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const cancelRef = useRef<HTMLButtonElement>(null)
   const titleId = useId()
@@ -54,7 +56,7 @@ export function ConfirmDialog({ title, message, confirmLabel, onConfirm, onCance
       <p className="mt-3">{message}</p>
       <div className="mt-6 flex flex-col-reverse gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
         <Button ref={cancelRef} variant="secondary" type="button" onClick={onCancel}>
-          Cancel
+          {cancelLabel}
         </Button>
         <Button variant="danger" type="button" onClick={onConfirm}>
           {confirmLabel}

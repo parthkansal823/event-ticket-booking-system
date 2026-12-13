@@ -14,6 +14,7 @@ import { useNow } from '../../lib/useNow'
 import { useSession } from '../../session/useSession'
 import { EventCard } from './EventCard'
 import { FilterPanel } from './FilterPanel'
+import { DeleteEventDialog } from '../admin/DeleteEventDialog'
 import { EventFormDialog } from '../admin/EventFormDialog'
 
 // One text per request the page can make, to tell whether the answer on screen is the current one.
@@ -54,6 +55,8 @@ export function DashboardPage() {
   const [panelKey, setPanelKey] = useState(0)
   // The admin's event form, for a new event or for the one being edited (frontend-design.md 4.6).
   const [form, setForm] = useState<{ event?: TicketEvent } | null>(null)
+  // The event the admin is about to delete, while the confirm dialog is open.
+  const [deleting, setDeleting] = useState<TicketEvent | null>(null)
   // A new id for each toast, so the same text twice still restarts its timer.
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null)
   const toastCount = useRef(0)
@@ -188,7 +191,11 @@ export function DashboardPage() {
               <EventCard
                 event={event}
                 now={now}
-                admin={user?.role === 'admin' ? { onEdit: (chosen) => setForm({ event: chosen }) } : undefined}
+                admin={
+                  user?.role === 'admin'
+                    ? { onEdit: (chosen) => setForm({ event: chosen }), onDelete: setDeleting }
+                    : undefined
+                }
               />
             </li>
           ))}
@@ -205,6 +212,7 @@ export function DashboardPage() {
         />
       )}
       {form && <EventFormDialog event={form.event} onClose={() => setForm(null)} onSaved={saved} />}
+      {deleting && <DeleteEventDialog event={deleting} onClose={() => setDeleting(null)} />}
       <Toast id={toast?.id ?? 0} message={toast?.message ?? null} onClose={() => setToast(null)} />
     </div>
   )

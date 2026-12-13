@@ -10,6 +10,7 @@ import { CATEGORY_COLOURS, CATEGORY_LABELS } from './categories'
 // What an admin can do from a card; left out for everyone else.
 export interface AdminActions {
   onEdit: (event: TicketEvent) => void
+  onDelete: (event: TicketEvent) => void
 }
 
 interface Props {
@@ -84,7 +85,7 @@ export function EventCard({ event, now, admin }: Props) {
           <Button {...adminButton} aria-label={`Add seats to ${event.name}`}>
             Add seats
           </Button>
-          <Button {...adminButton} aria-label={`Delete ${event.name}`}>
+          <Button {...adminButton} aria-label={`Delete ${event.name}`} onClick={() => admin.onDelete(event)}>
             Delete
           </Button>
         </div>
