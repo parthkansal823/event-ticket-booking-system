@@ -4,17 +4,18 @@ Separate from the root seed (app/seed.py). Run from backend/ with:
 uv run --env-file .env python -m app.seed_demo
 """
 
-import os
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from typing import NamedTuple
 
+from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
 from app.errors import EmailAlreadyRegistered, EventCodeTaken
 from app.models import Event, User
-from app.schemas import BookingRequest, EventCreateRequest
+from app.schemas import BookingRequest, EventCreateRequest, RegisterRequest
+from app.seed import read_setting
 from app.services import auth, bookings, events, users
 
 # India has no daylight saving, so a fixed offset is exact and needs no time-zone database.
@@ -77,6 +78,18 @@ EVENTS = [
 DEMO_BOOKINGS = [("DEMO-CONCERT-01", 2), ("DEMO-CONFERENCE-01", 1), ("DEMO-SPORTS-04", 4)]
 
 
+def read_password(setting: str, name: str, email: str) -> str:
+    """The password from the setting, checked with the register rules. Stops the script if it
+    is missing or broken. The message names the setting but never shows the value."""
+    password = read_setting(setting)
+    try:
+        RegisterRequest(name=name, email=email, password=password)
+    except ValidationError as error:
+        reasons = "; ".join(problem["msg"] for problem in error.errors())
+        raise SystemExit(f"{setting}: {reasons}") from None
+    return password
+
+
 def starts_at(today: date, days_ahead: int) -> datetime:
     return datetime.combine(today + timedelta(days=days_ahead), STARTS_AT, tzinfo=INDIA)
 
@@ -128,13 +141,12 @@ def add_bookings(db: Session, user: User, created: dict[str, Event]) -> None:
 
 
 def main() -> None:
+    # Both passwords are checked before anything is written.
+    user_password = read_password("DEMO_USER_PASSWORD", "Demo User", "demo.user@example.com")
+    admin_password = read_password("DEMO_ADMIN_PASSWORD", "Demo Admin", "demo.admin@example.com")
     with SessionLocal() as db:
-        user = add_account(
-            db, "Demo User", "demo.user@example.com", os.environ["DEMO_USER_PASSWORD"], "user"
-        )
-        add_account(
-            db, "Demo Admin", "demo.admin@example.com", os.environ["DEMO_ADMIN_PASSWORD"], "admin"
-        )
+        user = add_account(db, "Demo User", "demo.user@example.com", user_password, "user")
+        add_account(db, "Demo Admin", "demo.admin@example.com", admin_password, "admin")
         created = add_events(db)
         # Only in the run that made the demo user, so its bookings are never doubled and an
         # account someone else registered with that email gets none.
