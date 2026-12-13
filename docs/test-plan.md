@@ -641,7 +641,7 @@ When this section adds the first alert, the section 6 test "a user or admin who 
 | Filters, sort and page are read from the URL when the page opens | FR-UI-11 | |
 | A dialog returns focus to the button that opened it, and Escape closes it | NFR-UX-04 | |
 
-### 16. Refresh token (Later: after backend Step 6)
+### 16. Refresh token (Future work, decision 127)
 
 | Test | Requirement | Status |
 |---|---|---|
