@@ -34,19 +34,26 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
   try {
     return await send<T>(path, options, token)
   } catch (error) {
-    // Only INVALID_TOKEN for this session's own token starts a refresh: INVALID_CREDENTIALS is a
-    // wrong password at login, and a request sent without a token, or with one a new login has
+    // Only INVALID_TOKEN for this session's token starts a refresh: INVALID_CREDENTIALS is a wrong
+    // password at login, and a request sent without a token, or with one a new login has
     // replaced, has no session to renew (F-90, design 5).
-    if (!(error instanceof ApiError) || error.code !== 'INVALID_TOKEN' || token === null || token !== getToken()) {
-      throw error
-    }
+    if (!(error instanceof ApiError) || error.code !== 'INVALID_TOKEN' || token === null) throw error
     let fresh: string
-    try {
-      fresh = await refreshOnce()
-    } catch {
-      // The refresh cookie is gone or expired: the session is over, as before Step 6 (FR-AUTH-08).
-      // The page still gets the first error, so it stops loading with no 401 code of its own.
-      expireSession(token)
+    if (renewed?.from === token && renewed.to === getToken()) {
+      // A refresh already replaced this token while the request was out: send it again with the
+      // new one, with no second refresh (F-322).
+      fresh = renewed.to
+    } else if (token === getToken()) {
+      try {
+        fresh = await refreshOnce(token)
+      } catch {
+        // The refresh cookie is gone or expired: the session is over, as before Step 6
+        // (FR-AUTH-08). The page still gets the first error, so it stops loading with no 401
+        // code of its own.
+        expireSession(token)
+        throw error
+      }
+    } else {
       throw error
     }
     try {
@@ -64,11 +71,16 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
 // is one refresh, not one each (design 5).
 let refreshing: Promise<string> | null = null
 
+// The last token a refresh replaced, and its replacement, so a 401 for it that comes late is sent
+// again rather than refreshed twice (F-322).
+let renewed: { from: string; to: string } | null = null
+
 // A new access token from the refresh cookie, stored once for every request waiting on it.
-function refreshOnce(): Promise<string> {
+function refreshOnce(from: string): Promise<string> {
   refreshing ??= send<RefreshResponse>('/auth/refresh', { method: 'POST' }, null)
     .then(({ access_token }) => {
       setToken(access_token)
+      renewed = { from, to: access_token }
       return access_token
     })
     .finally(() => {
