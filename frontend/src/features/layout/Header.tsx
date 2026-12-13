@@ -82,6 +82,8 @@ export function Header() {
                   <NavLink
                     key={to}
                     to={to}
+                    // On a phone the chosen page is what matters now, so the menu gets out of its way.
+                    onClick={() => setMenuOpen(false)}
                     className={({ isActive }) =>
                       `text-sm font-medium hover:text-brand ${isActive ? 'text-brand underline decoration-2 underline-offset-8' : 'text-slate-900'}`
                     }
