@@ -16,6 +16,7 @@ import {
   validateEventSeats,
   validateVenue,
 } from '../../lib/validation'
+import { EVENT_CODE_MAX } from '../../lib/limits'
 import { CATEGORY_LABELS } from '../events/categories'
 
 interface Fields {
@@ -36,6 +37,18 @@ const EMPTY: Fields = { code: '', name: '', venue: '', category: '', startsAt: '
 function fieldsOf(event: TicketEvent): Fields {
   const { code, name, venue, category, starts_at, price } = event
   return { code, name, venue, category, startsAt: isoToLocalInput(starts_at), price, seats: '' }
+}
+
+// A code suggested from the name, such as "ROCK-NIGHT" from "Rock Night" (F-249): capitals, each
+// run of anything but A-Z and 0-9 as one "-", none at either end, at most 50. Only a suggestion: the
+// server still refuses a code that is taken.
+function codeFromName(name: string): string {
+  return name
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, EVENT_CODE_MAX)
+    .replace(/-+$/, '')
 }
 
 // In form order, so focus goes to the first field with a message (NFR-UX-04).
@@ -76,13 +89,21 @@ interface Props {
 export function EventFormDialog({ event, onClose, onSaved }: Props) {
   const [fields, setFields] = useState<Fields>(() => (event ? fieldsOf(event) : EMPTY))
   const [errors, setErrors] = useState<Errors>({})
+  // Once the admin types in Code, it is theirs: a new name no longer changes it (F-249).
+  const [codeTyped, setCodeTyped] = useState(false)
   // Read once, when the dialog opens.
   const [zoneName] = useState(() => timeZoneName(new Date()))
 
   // A field's message goes once it changes; nothing is checked while typing, only on submit.
   function change(field: keyof Fields, value: string) {
-    setFields((current) => ({ ...current, [field]: value }))
+    setFields((current) => ({
+      ...current,
+      [field]: value,
+      // A new event's code follows its name (F-249).
+      ...(field === 'name' && !event && !codeTyped ? { code: codeFromName(value) } : {}),
+    }))
     setErrors((current) => ({ ...current, [field]: undefined }))
+    if (field === 'code') setCodeTyped(true)
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
