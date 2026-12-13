@@ -726,14 +726,20 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Filters, sort and page are read from the URL when the page opens | FR-UI-11 | |
 | A dialog returns focus to the button that opened it, and Escape closes it | NFR-UX-04 | |
 
-### 16. Refresh token (Future work, decision 127)
+### 16. Refresh token (Now, F-315)
 
 | Test | Requirement | Status |
 |---|---|---|
+| `api/auth`: refresh sends POST /auth/refresh with no body and no token (F-126, F-315) | FR-AUTH-07 | |
+| `api/auth`: logout sends POST /auth/logout with no body (F-126, F-315) | FR-AUTH-09 | |
 | A request that gets 401 `INVALID_TOKEN` refreshes once and is retried | FR-UI-10 | |
+| A retried request that gets 401 again logs out, with no second refresh (design 5, F-315) | FR-UI-10, FR-AUTH-08 | |
 | Several failed requests at once cause only one refresh | FR-UI-10 | |
-| Reloading the page keeps the user logged in | FR-UI-10 | |
 | The user is sent to the login page when refresh fails | FR-UI-10, FR-AUTH-08 | |
+| Login's 401 `INVALID_CREDENTIALS` and refresh's own 401 never start a refresh (design 5, F-315) | FR-UI-10 | |
+| Reloading the page keeps the user logged in | FR-UI-10 | |
+| On start a full-page spinner shows until refresh and `/auth/me` are done; if refresh fails, login opens with no message (design 5, F-315) | FR-UI-10, NFR-UX-03 | |
+| Log out first sends POST /auth/logout, and still logs out here if that fails (design 3, F-315) | FR-AUTH-09 | |
 
 ## Step 6: Refresh token and logout (extra)
 
