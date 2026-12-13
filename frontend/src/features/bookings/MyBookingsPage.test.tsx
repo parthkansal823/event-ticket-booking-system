@@ -281,3 +281,19 @@ test('with no bookings the page says so, links to the events, and shows no table
 
   expect(await screen.findByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument()
 })
+
+test('Cancel goes and "Event started" shows when the event starts while the page is open, within 30 seconds', async () => {
+  // Timers as well as Date: the page's clock ticks with setInterval (decision 65).
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  vi.setSystemTime('2026-12-01T08:59:45Z')
+  const soon = { ...TALK_BOOKING, event: { ...TALK_BOOKING.event, starts_at: '2026-12-01T09:00:00Z' } }
+  vi.mocked(myBookings).mockResolvedValue(pageOf([soon]))
+  renderAppAt('/bookings', { user: ASHA })
+  await screen.findByRole('table', { name: 'My bookings' })
+  expect(rowOf('Tech Talk').getByRole('button', { name: 'Cancel booking for Tech Talk' })).toBeEnabled()
+
+  await act(async () => vi.advanceTimersByTime(30_000))
+
+  expect(rowOf('Tech Talk').getByText('Event started')).toBeInTheDocument()
+  expect(rowOf('Tech Talk').queryByRole('button', { name: /^Cancel/ })).not.toBeInTheDocument()
+})
