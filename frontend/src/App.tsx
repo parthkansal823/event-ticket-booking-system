@@ -1,4 +1,5 @@
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { LoginPage } from './features/auth/LoginPage'
 import { RegisterPage } from './features/auth/RegisterPage'
 import { MyBookingsPage } from './features/bookings/MyBookingsPage'
@@ -17,6 +18,7 @@ const MEMBERS = ['user', 'admin'] as const
 const ROOT_ONLY = ['root'] as const
 
 export default function App() {
+  const location = useLocation()
   return (
     // A light orange tint at the top fading to white (frontend-design.md 7, F-140).
     <div className="min-h-screen bg-linear-to-b from-brand-soft to-white text-slate-900">
@@ -31,49 +33,52 @@ export default function App() {
       <Header />
       {/* tabIndex -1, so the skip link moves focus here as well as the scroll position. */}
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 md:px-6">
-        <Routes>
-          <Route
-            path="/login"
-            element={
-              <GuestRoute>
-                <LoginPage />
-              </GuestRoute>
-            }
-          />
-          <Route
-            path="/register"
-            element={
-              <GuestRoute>
-                <RegisterPage />
-              </GuestRoute>
-            }
-          />
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute roles={MEMBERS}>
-                <DashboardPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/bookings"
-            element={
-              <ProtectedRoute roles={MEMBERS}>
-                <MyBookingsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/users"
-            element={
-              <ProtectedRoute roles={ROOT_ONLY}>
-                <UsersPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        {/* A new key on each path, so a link in the header clears a failed page (F-269). */}
+        <ErrorBoundary key={location.pathname}>
+          <Routes>
+            <Route
+              path="/login"
+              element={
+                <GuestRoute>
+                  <LoginPage />
+                </GuestRoute>
+              }
+            />
+            <Route
+              path="/register"
+              element={
+                <GuestRoute>
+                  <RegisterPage />
+                </GuestRoute>
+              }
+            />
+            <Route
+              path="/"
+              element={
+                <ProtectedRoute roles={MEMBERS}>
+                  <DashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/bookings"
+              element={
+                <ProtectedRoute roles={MEMBERS}>
+                  <MyBookingsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/users"
+              element={
+                <ProtectedRoute roles={ROOT_ONLY}>
+                  <UsersPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </ErrorBoundary>
       </main>
     </div>
   )

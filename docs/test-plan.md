@@ -648,7 +648,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | When the pressed Previous or Next becomes disabled, focus moves to the result line (design 6, F-234) | NFR-UX-04 | Done |
 | "No events match your search." has a Clear filters button that empties the fields and shows all upcoming events (design 4.3, F-234) | FR-UI-04 | Done |
 
-### 12. Admin controls (Now: one follow-up row, F-269)
+### 12. Admin controls (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
@@ -672,9 +672,9 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Edit and Delete on an event that is gone (404) say so, such as "This event was already deleted.", close and reload the page (design 4.6, F-264) | NFR-UX-03 | Done |
 | The Add seats dialog shows the new total as the number changes: "New total: 170 seats." (design 4.6, F-264) | FR-EVT-13 | Done |
 | Add seats is disabled on an event that already has 1,00,000 seats (design 4.6, F-264) | FR-EVT-22 | Done |
-| A page that fails while drawing shows "Something went wrong. Reload the page." with a Reload page button, and the header stays (F-269) | NFR-UX-03 | |
+| A page that fails while drawing shows "Something went wrong. Reload the page." with a Reload page button, and the header stays (F-269) | NFR-UX-03 | Done |
 
-### 13. Booking (Later: after backend Step 4)
+### 13. Booking (Now)
 
 | Test | Requirement | Status |
 |---|---|---|
