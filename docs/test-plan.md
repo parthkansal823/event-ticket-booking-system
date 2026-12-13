@@ -539,6 +539,8 @@ Added by think.md F-49, for large numbers in messages.
 | An admin sees an Admin badge | FR-UI-08 | |
 | Log out clears the session and loaded data and opens /login | FR-UI-02 | |
 
+When this section adds the first alert, the section 6 test "a user or admin who opens /users is sent to the dashboard" also checks that no alert is shown (`queryByRole('alert')` is `null`), so the Users page stays hidden (decision 19, F-105).
+
 ### 10. Root users page (Now)
 
 | Test | Requirement | Status |

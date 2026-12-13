@@ -53,6 +53,8 @@ The app uses client-side routing. **Decided (decision 58):** the router is `reac
 
 "to home" means a logged-in person is sent to the home page for their role.
 
+The Not found page (`features/layout/NotFoundPage.tsx`) shows the heading "Page not found", the line "This page does not exist." and a link "Go to the home page" to `/`. One link serves everyone: the routes above send a visitor on to `/login` and root on to `/users` (F-106).
+
 ### Home page after login
 
 | Role | Lands on | Why |
