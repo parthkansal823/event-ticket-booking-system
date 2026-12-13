@@ -1449,6 +1449,7 @@ What each step did:
 - Copy check of `test_me_rejects_expired_token`, on a clean tree after `9321ae1` (docs: describe the 15-minute access token): with a 60-minute lifetime it failed `assert 200 == 401`. Restored with `git checkout`.
 - Docs in `9321ae1`: the api.md token table and the logout note, NFR-SEC-02, DBdesign, and the README (the security line, and two Future work items removed: the frontend refresh and staying logged in after a reload). frontend-design still says 60 minutes in its before-Step-6 notes; it belongs to the frontend session.
 - The full suite took 15 min 42 s for this step instead of about 2 min: the host's PostgreSQL was slow. All 400 passed.
+- PLAN.md brought up to date (Parth asked): the Step 6 paragraph ("Designed but not built") now says what was built and how; the build table has Step 6 Done with 15 tests, Step 3 at 112 rows, After 4 at 12, and 400 pytest cases; After Step 4 lists the 41 Postman requests, `HEAD` on health and decisions 135, 136 and 138; the 60-minute line says Step 6 brought it back to 15. The README's test report says 400 passed. frontend-design and PLAN.md's Step 5 paragraph are left to the frontend session.
 <!-- end of decision 140 -->
 
 ## Mistakes and corrections

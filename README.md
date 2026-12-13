@@ -150,7 +150,7 @@ _To be filled in with the frontend._
 
 ### Test report
 
-Backend, latest run: **379 passed, 99% coverage**. The two lines not covered are the `main()` calls under `if __name__ == "__main__":` in `app/seed.py` and `app/seed_demo.py`, which run only when a script is started from the command line. The tests call `main()` directly.
+Backend, latest run: **400 passed, 99% coverage**. The two lines not covered are the `main()` calls under `if __name__ == "__main__":` in `app/seed.py` and `app/seed_demo.py`, which run only when a script is started from the command line. The tests call `main()` directly.
 
 _Frontend results to be added with the frontend._
 
