@@ -1409,6 +1409,7 @@ What each step did:
 
 What each step did:
 - `test_login_sets_refresh_cookie`: RED in `747e677` (test: add failing test for the refresh cookie at login), the login answer had no `set-cookie` header. GREEN: `new_refresh_token` (256 bits) and `REFRESH_TOKEN_LIFETIME` in `security.py`; the login service returns the refresh token too; the router sets the cookie (`HttpOnly`, `SameSite=Strict`, `Path=/api/auth`, `Max-Age=86400`). Nothing is stored yet.
+- `test_refresh_cookie_is_secure_in_production`: RED in `9612247` (test: add failing test for a Secure refresh cookie in production), `assert '' is True`. GREEN: `cookie_secure` in `Settings`, from `COOKIE_SECURE` (Secure unless exactly `false`); the router reads `config.settings` at each request, so the test can swap the settings. conftest, `.env.example` and Docker Compose set `false`; CI uses conftest and Compose, so it needs no change.
 <!-- end of decision 139 -->
 
 ## Mistakes and corrections

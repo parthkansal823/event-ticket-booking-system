@@ -8,6 +8,7 @@ from app.limits import JWT_SECRET_MIN_LENGTH
 class Settings:
     jwt_secret: str
     frontend_origin: str
+    cookie_secure: bool
 
 
 def load_settings() -> Settings:
@@ -22,7 +23,10 @@ def load_settings() -> Settings:
     frontend_origin = os.environ.get("FRONTEND_ORIGIN", "")
     if not frontend_origin:
         raise RuntimeError("FRONTEND_ORIGIN must be set to the frontend's address.")
-    return Settings(jwt_secret=secret, frontend_origin=frontend_origin)
+    # The refresh cookie is Secure unless this is exactly "false", so a missing or mistyped
+    # value fails safe. Local runs and the tests use HTTP and set "false".
+    cookie_secure = os.environ.get("COOKIE_SECURE", "true") != "false"
+    return Settings(jwt_secret=secret, frontend_origin=frontend_origin, cookie_secure=cookie_secure)
 
 
 def read_setting(name: str) -> str:

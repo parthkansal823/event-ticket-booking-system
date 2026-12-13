@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
+from app import config
 from app.database import get_db
 from app.dependencies import CurrentUser
 from app.models import User
@@ -25,6 +26,8 @@ def set_refresh_cookie(response: Response, token: str) -> None:
         path=REFRESH_COOKIE_PATH,
         httponly=True,
         samesite="strict",
+        # Read at each request, from the module, so a test can turn it on.
+        secure=config.settings.cookie_secure,
     )
 
 

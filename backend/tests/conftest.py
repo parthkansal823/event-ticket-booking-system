@@ -23,6 +23,8 @@ os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ["JWT_SECRET"] = "test-only-secret-that-is-at-least-32-characters-long"
 # A fixed frontend address, so the CORS tests never depend on .env.
 os.environ["FRONTEND_ORIGIN"] = "http://localhost:5173"
+# The test client talks HTTP, and httpx never sends a Secure cookie back over HTTP.
+os.environ["COOKIE_SECURE"] = "false"
 
 # Cost 4 instead of 12 makes each hash about 2 ms instead of 250 ms. Set before any test
 # imports the app, so the dummy hash for unknown emails gets the same cost. The app's own
