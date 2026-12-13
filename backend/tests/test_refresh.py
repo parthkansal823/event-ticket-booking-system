@@ -1,10 +1,12 @@
 import hashlib
+from datetime import UTC, datetime, timedelta
 from http.cookies import Morsel, SimpleCookie
 
-from sqlalchemy import text
+from sqlalchemy import text, update
 
 from app import config
 from app.database import SessionLocal
+from app.models import RefreshToken
 from tests.helpers import auth_header, login, register
 
 REFRESH_URL = "/api/auth/refresh"
@@ -89,6 +91,20 @@ def test_refresh_rejects_unknown_token(client):
     assert login(client).status_code == 200
     client.cookies.clear()
     client.cookies.set("refresh_token", "a-token-the-server-never-gave")
+
+    response = client.post(REFRESH_URL)
+
+    assert response.status_code == 401, response.json()
+    assert response.json()["error"]["code"] == "INVALID_REFRESH_TOKEN"
+
+
+def test_refresh_rejects_expired_token(client):
+    assert register(client).status_code == 201
+    assert login(client).status_code == 200
+    with SessionLocal() as db:
+        a_minute_ago = datetime.now(UTC) - timedelta(minutes=1)
+        db.execute(update(RefreshToken).values(expires_at=a_minute_ago))
+        db.commit()
 
     response = client.post(REFRESH_URL)
 
