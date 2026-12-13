@@ -79,7 +79,7 @@ def add_seats(db: Session, event_id: int, request: AddSeatsRequest) -> Event:
     # Added up after the lock, so no booking or cancel can change them meanwhile.
     booked = bookings.confirmed_tickets(db, event.id)
     if event.seats_available + booked + request.seats > SEATS_MAX:
-        raise SeatsLimitExceeded
+        raise SeatsLimitExceeded(SEATS_MAX)
     event.seats_available += request.seats
     db.commit()
     return event

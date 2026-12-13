@@ -1357,6 +1357,7 @@ Each test, with its commit and how it was shown to fail:
 - **Rule for 3:** no API response or error message may change. Where an enum would change Pydantic's message, the schema keeps a `Literal` that takes its values from `vocab.py`.
 
 What each step did:
+- 1. `test_add_seats_limit_message_names_the_limit`: RED in `69e02a0` (test: add failing test for a seat limit message that names the limit), the message said 100000 while the limit was 150. GREEN: `SeatsLimitExceeded` takes the limit, as `NotEnoughSeats` takes the seats left; the service passes `SEATS_MAX`. The real message is unchanged.
 <!-- end of decision 136 -->
 
 ## Mistakes and corrections

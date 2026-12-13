@@ -51,7 +51,11 @@ class EventStarted(AppError):
 class SeatsLimitExceeded(AppError):
     status_code = 409
     code = "SEATS_LIMIT_EXCEEDED"
-    message = "An event cannot have more than 100000 seats."
+
+    def __init__(self, limit: int) -> None:
+        # The limit comes from the caller, so the message always names the one that was checked.
+        super().__init__()
+        self.message = f"An event cannot have more than {limit} seats."
 
 
 class NotEnoughSeats(AppError):
