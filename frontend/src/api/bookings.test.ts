@@ -1,0 +1,21 @@
+import { afterEach, expect, test, vi } from 'vitest'
+import { bookEvent } from './bookings'
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
+})
+
+test('bookEvent sends POST to /events/{id}/book with exactly { tickets } as a number', async () => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  const fetchMock = vi.fn<typeof fetch>(async () => Response.json({ id: 42 }, { status: 201 }))
+  vi.stubGlobal('fetch', fetchMock)
+
+  await bookEvent(7, 2)
+
+  expect(fetchMock).toHaveBeenCalledTimes(1)
+  const [sentUrl, init] = fetchMock.mock.calls[0]
+  expect(sentUrl).toBe('http://api.test/api/events/7/book')
+  expect(init?.method).toBe('POST')
+  expect(JSON.parse(String(init?.body))).toStrictEqual({ tickets: 2 })
+})
