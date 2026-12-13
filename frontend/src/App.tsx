@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import { LoginPage } from './features/auth/LoginPage'
+import { RegisterPage } from './features/auth/RegisterPage'
 import { MyBookingsPage } from './features/bookings/MyBookingsPage'
 import { DashboardPage } from './features/events/DashboardPage'
 import { NotFoundPage } from './features/layout/NotFoundPage'
@@ -26,6 +27,14 @@ export default function App() {
           element={
             <GuestRoute>
               <LoginPage />
+            </GuestRoute>
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <GuestRoute>
+              <RegisterPage />
             </GuestRoute>
           }
         />
