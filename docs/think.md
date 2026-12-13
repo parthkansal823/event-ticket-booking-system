@@ -1211,6 +1211,7 @@ Each test, with its commit and how it was shown to fail:
 
 Each test, with its commit and how it was shown to fail:
 - `test_health_returns_ok_without_token`: RED in `da4fb69` (test: add failing test for the health endpoint without a token), GREEN in `9f930d1` (feat: add a public health endpoint): 404, no route. GREEN: `app/routers/health.py`, a `GET /health` with no dependencies, included under `/api`. Parth renamed both tests before the RED commit.
+- `test_health_sends_no_database_query`: committed in `e3d89c0` (test: check the health endpoint sends no database query) after passing at once. On a clean tree, a copy whose route took a session and ran `SELECT 1` failed with `['SELECT 1'] == []`, which also shows the listener on the `Engine` class sees the app's statements.
 <!-- end of decision 126 -->
 
 ## Mistakes and corrections
