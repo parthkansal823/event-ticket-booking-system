@@ -171,8 +171,8 @@ Sections of the frontend test plan (test-plan Step 5); counts are test-plan rows
 | 10 | Root users page | 17 | Done |
 | 11 | Dashboard | 25 | Done |
 | 12 | Admin controls | 21 | Done |
-| 13 | Booking | 15 | Done |
-| 14 | My Bookings | 13 | Done |
+| 13 | Booking | 16 | One follow-up row (F-305) |
+| 14 | My Bookings | 18 | Five follow-up rows (F-305) |
 | 15 | Extras | 3 | Only if time is left |
 | 16 | Refresh token | 4 | Future work (decision 127) |
 

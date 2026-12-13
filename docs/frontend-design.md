@@ -350,6 +350,8 @@ The same clock as the dashboard hides Cancel when an event starts while the page
 | 409 `EVENT_STARTED` | Alert: "This event has started, so the booking can no longer be cancelled." The list reloads. |
 | 404 `NOT_FOUND` | Alert: "This booking could not be found." The list reloads. Someone else's booking also gives 404 (decision 115), and should not happen from this page. |
 
+**Where a cancel error shows (F-305, Parth):** the confirm dialog closes and the alert shows above the table, as on the Users page (F-178), and takes focus (`tabIndex -1`), because the row's Cancel, where focus would return, goes away when the list reloads. The three codes above also reload the list; any other failure, such as a lost connection, shows its general text and keeps the list. The next cancel or Try again clears the alert.
+
 ### 4.6 Admin event forms
 
 Only admins see these controls (FR-UI-08, FR-ROLE-01). They are dialogs on the dashboard. A user never sees them, and the API also refuses them with 403.

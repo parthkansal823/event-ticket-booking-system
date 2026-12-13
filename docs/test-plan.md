@@ -674,7 +674,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Add seats is disabled on an event that already has 1,00,000 seats (design 4.6, F-264) | FR-EVT-22 | Done |
 | A page that fails while drawing shows "Something went wrong. Reload the page." with a Reload page button, and the header stays (F-269) | NFR-UX-03 | Done |
 
-### 13. Booking (Done)
+### 13. Booking (Now: one follow-up row, F-305)
 
 | Test | Requirement | Status |
 |---|---|---|
@@ -693,8 +693,9 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Confirm turns "Started" and is disabled when the event starts while the booking dialog is open (design 4.3, F-283) | FR-UI-06 | Done |
 | Fewer tickets is disabled at 1 (design 7, F-283) | FR-BOOK-02 | Done |
 | The booking dialog shows the seats left, and after a reload uses the page's fresh event for them and for the most tickets (design 7, F-283) | FR-BOOK-03 | Done |
+| When the step button just pressed becomes disabled (Fewer tickets at 1, More tickets at the most), focus moves to Tickets (F-305) | NFR-UX-05 | |
 
-### 14. My Bookings (Done)
+### 14. My Bookings (Now: five follow-up rows, F-305)
 
 | Test | Requirement | Status |
 |---|---|---|
@@ -711,6 +712,11 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Previous is disabled on the first page of bookings and Next on the last | FR-UI-12 | Done |
 | An older page of bookings that answers after a newer one is ignored: the newer page stays on screen (F-72) | FR-UI-12 | Done |
 | The booking toast has a link to My Bookings (design 4.4, F-283) | FR-UI-05 | Done |
+| While a cancel runs, Cancel booking says "Cancelling…", both dialog buttons wait, and Escape does nothing (design 4.5, F-305) | NFR-UX-05 | |
+| A cancel that fails closes the dialog, shows the alert above the table with focus on it, and reloads the list: `ALREADY_CANCELLED` "This booking was already cancelled.", `EVENT_STARTED` "This event has started, so the booking can no longer be cancelled.", 404 "This booking could not be found." (design 4.5, F-305) | FR-CANC-02, FR-CANC-03, FR-CANC-04, NFR-UX-03 | |
+| A list that fails to load shows an alert with Try again, which loads it again (design 4.5, F-305) | NFR-UX-03 | |
+| With no bookings the page says "You have no bookings yet." with a Browse events link, and shows no table, result line or pagination (design 4.5, F-305) | FR-UI-07 | |
+| Cancel goes and "Event started" shows when the event starts while the page is open (30-second clock) (design 4.5, F-305) | FR-UI-07, FR-CANC-03 | |
 
 ### 15. Extras (only if time is left)
 
