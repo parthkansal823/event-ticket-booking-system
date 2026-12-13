@@ -7,7 +7,7 @@ from starlette.routing import Match
 
 from app.config import settings
 from app.errors import AppError, MethodNotAllowed, NotFound
-from app.routers import auth, bookings, events, root
+from app.routers import auth, bookings, events, health, root
 
 app = FastAPI(title="Event Ticket Booking System")
 # The middleware answers a preflight OPTIONS itself, before routing, so our 405 never sees it.
@@ -21,6 +21,7 @@ app.include_router(auth.router, prefix="/api")
 app.include_router(root.router, prefix="/api")
 app.include_router(events.router, prefix="/api")
 app.include_router(bookings.router, prefix="/api")
+app.include_router(health.router, prefix="/api")
 
 
 def error_response(

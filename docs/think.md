@@ -1210,6 +1210,7 @@ Each test, with its commit and how it was shown to fail:
 - **Docs:** NFR-OPS-01 in requirements.md (new "Operations" heading), a Health section in api.md, a Health section in the test plan.
 
 Each test, with its commit and how it was shown to fail:
+- `test_health_returns_ok_without_token`: RED in `da4fb69` (test: add failing test for the health endpoint without a token): 404, no route. GREEN: `app/routers/health.py`, a `GET /health` with no dependencies, included under `/api`. Parth renamed both tests before the RED commit.
 <!-- end of decision 126 -->
 
 ## Mistakes and corrections
