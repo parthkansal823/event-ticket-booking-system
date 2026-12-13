@@ -229,3 +229,14 @@ test('the Filters button opens and closes the other fields, and counts the filte
   await userEvent.click(filters)
   expect(filters).toHaveAttribute('aria-expanded', 'false')
 })
+
+test('choosing a category searches at once, with no Search press', async () => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT, TECH_TALK]))
+  vi.mocked(searchEvents).mockResolvedValue(pageOf([TECH_TALK]))
+  renderAppAt('/', { user: ASHA })
+  await screen.findByRole('article', { name: 'Rock Night' })
+
+  await userEvent.selectOptions(screen.getByLabelText('Category'), 'Conference')
+
+  expect(searchEvents).toHaveBeenCalledWith({ category: 'conference' }, { sort: 'starts_at', offset: 0 })
+})
