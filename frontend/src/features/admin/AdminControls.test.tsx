@@ -438,3 +438,14 @@ test('the Add seats dialog shows the new total as the number changes', async () 
   await userEvent.type(dialog.getByLabelText('Seats to add'), '0')
   expect(dialog.getByText('New total: 620 seats.')).toBeInTheDocument()
 })
+
+test('Add seats is disabled on an event that already has 1,00,000 seats, and says why', async () => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([{ ...ROCK_NIGHT, seats_available: 100000 }]))
+  renderAppAt('/', { user: ADMIN })
+  await screen.findByRole('article', { name: 'Rock Night' })
+
+  const button = cardOf('Rock Night').getByRole('button', { name: 'Add seats to Rock Night' })
+  expect(button).toBeDisabled()
+  expect(button).toHaveAccessibleDescription('1,00,000 seats left')
+  expect(cardOf('Rock Night').getByRole('button', { name: 'Edit Rock Night' })).toBeEnabled()
+})
