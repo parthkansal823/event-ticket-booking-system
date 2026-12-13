@@ -74,3 +74,17 @@ test.each([
     expect(header.queryByRole('button')).not.toBeInTheDocument()
   }
 })
+
+test.each([
+  { path: '/', current: 'Events' },
+  { path: '/bookings', current: 'My Bookings' },
+])("on $path only the $current link has aria-current='page'", ({ path, current }) => {
+  renderAppAt(path, { user: ASHA })
+
+  const nav = within(screen.getByRole('banner')).getByRole('navigation', { name: 'Main' })
+  const marked = within(nav)
+    .getAllByRole('link')
+    .filter((link) => link.getAttribute('aria-current') === 'page')
+    .map((link) => link.textContent)
+  expect(marked).toStrictEqual([current])
+})
