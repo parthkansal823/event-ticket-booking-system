@@ -301,9 +301,12 @@ Checked in December 2026; the plans change, so see the providers' pricing pages.
 
 ## My AI Usage
 
-### Tool
+### Tools I used
 
-[Claude Code](https://claude.com/claude-code), Anthropic's coding agent, in the terminal. _Models used in each session: to be filled in._ Every commit Claude made ends with `Co-authored-by: Claude <noreply@anthropic.com>`.
+- **Claude Code (Claude Opus 5.5), two sessions.** The backend session worked on `main` in its own Docker sandbox. The frontend session worked on a `frontend` branch in a separate clone and sandbox, and joined `main` once at the end with a merge commit. Claude wrote the code and tests under the TDD rules in `CLAUDE.md`. I reviewed every report, made the design decisions, and pushed.
+- **A claude.ai chat (Claude Opus 5.5) as a reviewer.** I pasted the agents' reports there, checked decisions with it, and used it to draft short prompts back to the agents. It also made the first version of the Postman smoke collection and the logo (`docs/design-reference/logo/`). It was wrong a few times too. For example, it suggested a merge in the middle of a section, which we cancelled (F-114).
+- **Google Stitch for the UI mockups.** The reviewer chat wrote a detailed prompt for Stitch (minimal, orange and white), and Stitch made the screens: log in, create account, upcoming events (user, admin and phone), the booking and admin dialogs, my bookings, and the users page. I did not copy Stitch's code. The reviewer chat rendered the screens and fixed the problems it found: missing form labels, low contrast on started events, "Free (₹0.00)", badge colours, and the mobile menu button name. The fixed screens are images in `docs/design-reference/`. The frontend session built the UI from these images and `docs/frontend-design.md`.
+- **Commits.** Most commits Claude made end with `Co-authored-by: Claude <noreply@anthropic.com>`. 15 early commits are missing it. The first frontend session's export was lost. The other exports are in `prompts/`.
 
 ### How Claude Code was run
 
