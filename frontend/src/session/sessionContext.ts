@@ -1,8 +1,12 @@
 import { createContext } from 'react'
 import type { LoginResponse, User } from '../api/types'
 
+// Why the last session ended, if a 401 ended it (frontend-design.md 5).
+export type EndReason = 'INVALID_TOKEN'
+
 export interface Session {
   user: User | null
+  endReason: EndReason | null
   login: (response: LoginResponse) => void
 }
 

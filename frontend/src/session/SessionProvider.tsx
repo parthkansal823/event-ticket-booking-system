@@ -1,15 +1,27 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { User } from '../api/types'
-import { SessionContext, type Session } from './sessionContext'
-import { getUser, setToken, setUser } from './sessionStore'
+import { SessionContext, type EndReason, type Session } from './sessionContext'
+import { getUser, setOnExpired, setToken, setUser } from './sessionStore'
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   // The store holds the user; this state copies it so pages re-render when it changes.
   const [user, setUserState] = useState<User | null>(getUser)
+  const [endReason, setEndReason] = useState<EndReason | null>(null)
+
+  // A 401 INVALID_TOKEN has already emptied the store; show that and keep why. No navigation
+  // here: ProtectedRoute sends the visitor to /login with the reason, so there is one (F-110).
+  useEffect(() => {
+    setOnExpired(() => {
+      setUserState(getUser())
+      setEndReason('INVALID_TOKEN')
+    })
+    return () => setOnExpired(null)
+  }, [])
 
   const session = useMemo<Session>(
     () => ({
       user,
+      endReason,
       // Only the session changes here. Where to go next is GuestRoute's job on /login (F-101).
       login: (response) => {
         // The token and user go only into the in-memory store (NFR-SEC-07).
@@ -18,7 +30,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setUserState(response.user)
       },
     }),
-    [user],
+    [user, endReason],
   )
 
   return <SessionContext value={session}>{children}</SessionContext>

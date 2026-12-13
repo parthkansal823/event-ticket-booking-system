@@ -31,5 +31,6 @@ export function setOnExpired(listener: (() => void) | null): void {
 export function expireSession(sentWith: string | null): void {
   if (sentWith === null) return
   token = null
+  user = null
   onExpired?.()
 }
