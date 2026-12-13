@@ -201,3 +201,20 @@ test('saving an edit sends the details without seats, says "Event updated." and 
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(listEvents).toHaveBeenCalledTimes(1)
 })
+
+test('Edit, Add seats and Delete are disabled on a started event, and say why', async () => {
+  // An hour before TEST_NOW: the list had it as upcoming, but it has started since.
+  const started = { ...ROCK_NIGHT, starts_at: '2026-12-01T09:00:00Z' }
+  vi.mocked(listEvents).mockResolvedValue(pageOf([started, TECH_TALK]))
+  renderAppAt('/', { user: ADMIN })
+  await screen.findByRole('article', { name: 'Rock Night' })
+
+  expect(cardOf('Rock Night').getByText('Started')).toBeInTheDocument()
+  for (const name of ['Edit Rock Night', 'Add seats to Rock Night', 'Delete Rock Night']) {
+    const button = cardOf('Rock Night').getByRole('button', { name })
+    expect(button).toBeDisabled()
+    expect(button).toHaveAccessibleDescription('Started')
+  }
+  expect(cardOf('Tech Talk 2027').getByRole('button', { name: 'Edit Tech Talk 2027' })).toBeEnabled()
+  expect(cardOf('Tech Talk 2027').queryByText('Started')).not.toBeInTheDocument()
+})
