@@ -300,6 +300,8 @@ The total updates as the number changes: price × tickets, worked out in whole c
 | 409 `NOT_ENOUGH_SEATS` | Alert in the dialog: "There are not enough seats left for that many tickets." plus the server's message, such as "Only 3 seats are available." The page reloads in the background so the card shows the real number. |
 | 409 `EVENT_STARTED` | Alert: "This event has already started, so it can no longer be booked." Confirm stays disabled. |
 | 404 `NOT_FOUND` | Alert: "This event no longer exists." The page reloads. |
+
+**While the dialog is open (F-283, F-289):** it shows the page's latest copy of the event, so when the page reloads behind it, its seats left, the most tickets and its check use the new number. The typed count and the alert stay. If the event left the page, the dialog keeps the copy it opened with.
 | 403 `FORBIDDEN` | See [403 handling](#403-forbidden) |
 
 ### 4.5 My Bookings (`/bookings`)
