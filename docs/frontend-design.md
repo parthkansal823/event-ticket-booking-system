@@ -176,6 +176,8 @@ Login does not use the register rules (think.md decision 52). The form only chec
 
 A 401 from login is never treated as an expired session.
 
+Sending the form again removes the last answer's alert, as on register. The "session ended" and "account is ready" notes go once the form is sent: they are about how the visitor got here, and an error under a green note would read as two answers (F-151).
+
 ### 4.3 Dashboard (`/`)
 
 **For:** user and admin (FR-UI-03, FR-EVT-07).
@@ -682,7 +684,7 @@ Inputs are always at least 16 px, so phones do not zoom in when a field gets foc
 | Component | Description |
 |---|---|
 | **Button** | Variants: **primary** (`bg-brand`, `hover:bg-brand-hover`, white text), **secondary** (white, slate border), **danger** (`red-600`, white text; only in confirm dialogs, next to a secondary Cancel and never next to a primary button, and always naming its action, such as "Delete event", because `red-600` and the brand `orange-700` are close in hue, F-140), **ghost** (no border, for small card actions). Sizes `md` (44 px high, default) and `sm` (36 px, with a 44 px touch area). A `loading` prop shows a spinner, keeps the width, and sets `disabled` and `aria-busy`. Disabled: `slate-600` text on `slate-100`, `cursor-not-allowed`, no opacity change. |
-| **TextField** | A visible `<label>` above the input, never a placeholder alone. Hint below in `slate-600`. Error below in `red-700` with an icon, linked by `aria-describedby`, and the input gets `aria-invalid="true"`. No mark on each label: a form whose fields are all required says "All fields are required." once, above its fields; our forms have either every field required or none (F-141). **PasswordField** is a TextField with a Show button that switches the input between hidden and shown text; its name is "Show password" or "Hide password", with the visible word Show or Hide. |
+| **TextField** | A visible `<label>` above the input, never a placeholder alone. Hint below in `slate-600`. Error below in `red-700` with an icon (`aria-hidden`, the words carry the meaning), linked by `aria-describedby`, and the input gets `aria-invalid="true"`. No mark on each label: a form whose fields are all required says "All fields are required." once, above its fields; our forms have either every field required or none (F-141). **PasswordField** is a TextField with a Show button that switches the input between hidden and shown text; its name is "Show password" or "Hide password", with the visible word Show or Hide. |
 | **Select** | Same frame as TextField, using a native `<select>` for keyboard and phone support. |
 | **Card** | White, `rounded-xl`, `border border-slate-200`, `shadow-sm`. |
 | **Badge** | `rounded-full px-2.5 py-0.5 text-sm font-medium`. Kinds: category, status (Confirmed, Cancelled, Started, Sold out, few seats) and role (Admin, Root). |

@@ -560,6 +560,8 @@ Added after section 7 (F-141), for both auth pages:
 | Register links to login ("Already have an account? Log in") and login links to register ("New here? Create an account") | FR-UI-01 | |
 | Register shows the 422 server message and the network message in its alert | NFR-UX-03 | |
 | Register and login show "All fields are required." above their fields | NFR-UX-04 | |
+| Login: the last answer's alert goes when the form is sent again (F-151) | NFR-UX-03 | |
+| Login: the "session ended" and "account is ready" notes go once the form is sent (F-151) | NFR-UX-03 | |
 
 ### 9. Header and log out (Now)
 
