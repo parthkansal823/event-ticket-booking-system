@@ -31,12 +31,8 @@ services:
       ROOT_PASSWORD: ${ROOT_PASSWORD:-local-only-root-password}
       DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-local-only-demo-user}
       DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-local-only-demo-admin}
-    # Migrate, add root and the demo data (each safe to run again), then serve.
-    command: >-
-      sh -c "alembic upgrade head
-      && python -m app.seed
-      && python -m app.seed_demo
-      && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"
+      SEED_DEMO: ${SEED_DEMO:-true}
+    # The image's start.sh migrates, adds root and the demo data, then serves, as on Render.
     ports:
       - "8000:8000"
 

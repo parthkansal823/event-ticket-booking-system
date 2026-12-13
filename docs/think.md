@@ -1234,7 +1234,7 @@ Each test, with its commit and how it was shown to fail:
 - **Decided by:** Parth, after Claude's list of what the three services need.
 - **One origin through a rewrite:** Vercel rewrites `/api/*` to the Render URL, and the Vite dev server proxies `/api` locally, so the frontend calls `/api` in both places. The browser sees one origin: the planned `SameSite=Strict` refresh cookie of Step 6 keeps working, and Vercel preview URLs need no CORS entry. Cost: each API call passes through Vercel, a little slower. The rewrite and the proxy are frontend files (`vercel.json`, `vite.config.ts`), for the frontend session.
 - **`pool_pre_ping=True`:** Neon suspends after 5 idle minutes and closes the connections, so a pooled connection can be dead when the next request takes it. The pool now checks each connection before use and replaces a dead one (NFR-OPS-02). The app and the tests build their engines with the same helper, so the tests run with the same setting. Cost: one tiny round trip per checkout.
-- **Neon:** Postgres 15, the version tickets_test and CI run. The URL needs the `postgresql+psycopg://` scheme and keeps `sslmode=require`. Migrations use the direct URL; the app may use the pooled one.
+- **Neon:** Postgres 15, the version tickets_test and CI run. The URL needs the `postgresql+psycopg://` scheme and keeps `sslmode=require`. Migrations use the direct URL; the app may use the pooled one. **Changed by decision 134:** one start script runs migrations and the app with one `DATABASE_URL`, so both use Neon's direct URL.
 - **Render:** start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Free instances sleep after 15 idle minutes, so an outside monitor pings `/api/health` (decision 126) about every 10 minutes; health does not touch the database, so Neon can still sleep. Secrets go in Render's dashboard only. Auto-deploy only after CI passes. Root is seeded once, from Parth's machine, against the direct Neon URL.
 - **Future, with Step 6:** uvicorn `--proxy-headers` behind Render's proxy, so `Secure` cookies and HTTPS are seen correctly.
 - **Docs:** this entry now; the README's Deploy section when the deploy is done.
@@ -1316,6 +1316,28 @@ Each test, with its commit and how it was shown to fail:
   - **Pass:** the steps ended with exit 0 after 25 s. The collection passed 87 of 87 checks; the HTTP runner stood in for Newman. Root in the database was `root@ci.example.com`, so the CI values replaced the compose defaults.
   - **Fail:** with `DEMO_ADMIN_PASSWORD=short`, the backend container exited with 1 and the steps failed after 66 s. The logs showed `DEMO_ADMIN_PASSWORD: String should have at least 8 characters`, without the value.
 - **Seen:** on that failure the loop still waits the full 60 s, though the backend exited within seconds. The loop could stop as soon as the container has exited; left as it is for now.
+
+### 134. One start script for Docker Compose and Render, and the Neon URL
+
+- **Parth asked for** a start script in the image that migrates, seeds root, seeds the demo data and starts uvicorn on `${PORT:-8000}`, used by both Render and Compose so they stay alike. He also asked to prove that a Neon URL (`postgresql+psycopg://...?sslmode=require`) works in both the app and Alembic.
+- **`backend/start.sh`:** `set -e`, then `alembic upgrade head`, `python -m app.seed`, the demo seed if `SEED_DEMO` is `true`, and `exec uvicorn` on `${PORT:-8000}` (Render sets `PORT`). The Dockerfile runs it with `CMD ["sh", "start.sh"]`, so it needs no executable bit, which Windows and OneDrive drop. Compose lost its own `command` and uses the image's.
+- **`SEED_DEMO` (Parth's idea):**
+  - The script's default is `false`, so an image started without the setting makes no demo accounts and needs no `DEMO_*` passwords.
+  - Compose sets `${SEED_DEMO:-true}`, so a reviewer and CI still get the demo data.
+  - Only `true` or `false` is accepted; anything else stops the container, so a typo cannot skip the demo data silently.
+- **`.gitattributes`:** `*.sh text eol=lf`. Otherwise a Windows checkout could give `start.sh` CRLF endings, and `sh` would fail on `set -e\r`. Neither `origin/frontend` nor the local `frontend` branch has a `.gitattributes` in any commit, so the merge will not conflict. The fetch failed in the sandbox (no GitHub token), so only what was last fetched could be checked.
+- **Alembic and the app share one engine:** `migrations/env.py` uses `app.database.engine`, not a URL in `alembic.ini`. So a URL that works for the app works for Alembic, including `pool_pre_ping`, with no `ConfigParser` `%` problem.
+- **One URL, Neon's direct one:** decision 128 planned the direct URL for migrations and the pooled one for the app. One script now runs both with one `DATABASE_URL`, so it is the direct URL. One free instance does not need the pooler, and this avoids PgBouncer's transaction mode with prepared statements. Neon gives `postgresql://`; it must be changed to `postgresql+psycopg://` by hand, or SQLAlchemy looks for psycopg2. The code does not rewrite it, so a wrong URL fails at once and visibly.
+- **Checked in the sandbox** with the real image, on a Docker network, against `postgres:15` with SSL on (the image's snakeoil certificate) and one with SSL off. The URL was Neon-style: `?sslmode=require&channel_binding=require`.
+  - **A (SSL server, `PORT=9000`, `SEED_DEMO=true`):** health on 9000 after 17 s. Alembic reached 0008, root and 35 demo events were added, and the demo user logged in. `pg_stat_ssl` showed the app's connections with `ssl = true`, TLSv1.3.
+  - **B (server without SSL, same URL):** the container exited with 1 at `alembic upgrade head`: "server does not support SSL, but SSL was required". No table was made. So `sslmode` reaches Alembic's connection.
+  - **C (`SEED_DEMO=false`, no `DEMO_*`):** the app started, the log said "SEED_DEMO is not true. Demo data skipped.", and there were 0 demo events and 0 demo accounts. With `SEED_DEMO` not set at all, the same.
+  - **D (`SEED_DEMO=yes`):** the container exited with 1 after "SEED_DEMO must be true or false."
+  - **Compose through the script:** health after 11 s, root and 35 demo events added, and the Postman collection passed 87 of 87 checks. Everything was removed afterwards.
+- **On Render:**
+  - Set `DATABASE_URL`, `JWT_SECRET`, `ROOT_*` and `FRONTEND_ORIGIN`, plus `SEED_DEMO=true` and `DEMO_*` for the demo. The health check path is `/api/health`.
+  - Each deploy or restart runs the seeds again. They are safe to repeat; the demo seed spends two bcrypt hashes each time, about a second on a small CPU.
+  - After the demo data exists, `SEED_DEMO` can go back to `false`.
 
 ## Mistakes and corrections
 

@@ -55,7 +55,7 @@ With Docker installed, from the repository root:
 docker compose up --build
 ```
 
-- This starts PostgreSQL 15 and the API. The API migrates the database, creates root and adds the demo data (see [Demo data](#demo-data)), then serves at `http://localhost:8000/api`.
+- This starts PostgreSQL 15 and the API. The image's `backend/start.sh` migrates the database, creates root and adds the demo data (see [Demo data](#demo-data)), then serves at `http://localhost:8000/api`. Render runs the same script.
 - Root is `root@example.com`. The demo user is `demo.user@example.com` with the password `local-only-demo-user`.
 - Every value in `docker-compose.yml` is a local-only default for a laptop, not a secret. To change one, such as `ROOT_PASSWORD` or `DEMO_ADMIN_PASSWORD`, put it in a `.env` file next to `docker-compose.yml`, which git ignores.
 - The database keeps its data in a Docker volume between runs. `docker compose down -v` deletes it.
@@ -85,6 +85,7 @@ Copy `backend/.env.example` to `backend/.env` and fill it in. Never commit `.env
 | `ROOT_NAME`, `ROOT_EMAIL`, `ROOT_PASSWORD` | The root account the seed creates |
 | `FRONTEND_ORIGIN` | The frontend's address for CORS, `http://localhost:5173` |
 | `DEMO_USER_PASSWORD`, `DEMO_ADMIN_PASSWORD` | Only for the demo seed: the demo accounts' passwords. There are no defaults in the code |
+| `SEED_DEMO` | Only for the Docker image's `start.sh`: `true` adds the demo data at start, `false` skips it. The script's default is `false`; Docker Compose sets `true`. Any other value stops the container |
 
 ### 3. Install, migrate, seed and run
 
@@ -119,6 +120,7 @@ uv run --env-file .env python -m app.seed_demo
   - An account whose email already exists is left as it is: no new role, no new password.
   - Bookings are made only in the run that creates the demo user.
 - It is separate from the root seed (`app.seed`), and needs no root.
+- In the Docker image, `start.sh` runs it only when `SEED_DEMO` is `true`.
 - The API is at `http://localhost:8000/api`, with interactive docs at `http://localhost:8000/docs`. `GET /api/health` answers `{"status": "ok"}`.
 
 ## Setup (frontend)
