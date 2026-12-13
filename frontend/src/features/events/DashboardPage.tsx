@@ -117,6 +117,7 @@ export function DashboardPage() {
       {result && result.page.items.length > 0 && (
         <Pagination
           offset={result.page.offset}
+          count={result.page.items.length}
           limit={result.page.limit}
           total={result.page.total}
           onPage={setOffset}
