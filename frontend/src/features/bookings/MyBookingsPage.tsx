@@ -8,13 +8,28 @@ import { usePageLoad } from '../../lib/usePageLoad'
 // frontend-design.md 4.5: the person's own bookings, newest first, as the API orders them.
 export function MyBookingsPage() {
   const titleId = useId()
-  const { data: page } = usePageLoad(() => myBookings(0), 'bookings')
+  const { data: page, error: loadError } = usePageLoad(() => myBookings(0), 'bookings')
 
   return (
     <div className="space-y-6">
       <h1 id={titleId} className="text-2xl font-semibold md:text-3xl">
         My bookings
       </h1>
+      {/* Only before the first answer; usePageLoad's loading is for a newer request. */}
+      {!page && !loadError && (
+        // Four grey rows in the bookings' shape; screen readers hear the hidden text instead
+        // (frontend-design.md 4.5 and 7, Skeleton; F-255).
+        <div aria-busy="true" className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+          <span className="sr-only">Loading bookings</span>
+          {[1, 2, 3, 4].map((row) => (
+            <div
+              key={row}
+              aria-hidden="true"
+              className="h-24 animate-pulse rounded bg-slate-100 motion-reduce:animate-none xl:h-16"
+            />
+          ))}
+        </div>
+      )}
       {page && (
         // One table at every width: below 1280 px CSS shows each row as a card. The explicit roles
         // keep it a table for screen readers when the display changes (F-178, F-293).
