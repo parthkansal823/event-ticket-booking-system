@@ -648,7 +648,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | When the pressed Previous or Next becomes disabled, focus moves to the result line (design 6, F-234) | NFR-UX-04 | Done |
 | "No events match your search." has a Clear filters button that empties the fields and shows all upcoming events (design 4.3, F-234) | FR-UI-04 | Done |
 
-### 12. Admin controls (Done)
+### 12. Admin controls (Now: four follow-up rows, F-264)
 
 | Test | Requirement | Status |
 |---|---|---|
@@ -668,6 +668,10 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Add seats does not allow a total over 100000 | FR-EVT-22 | Done |
 | While an admin dialog's request runs, its submit button stays focused, is `aria-disabled` with text such as "Adding…", and a second click sends nothing (F-247) | NFR-UX-05 | Done |
 | A 403 in an admin dialog shows "You no longer have permission for this action." in the dialog (moved from section 6, F-117) | FR-ROLE-05, NFR-UX-03 | Done |
+| Edit, Delete and Add seats each give their own message for 409 `EVENT_STARTED`, such as "This event has started, so it can no longer be deleted." (design 4.6, F-264) | FR-EVT-11, FR-EVT-20, FR-EVT-21 | |
+| Edit and Delete on an event that is gone (404) say so, such as "This event was already deleted.", close and reload the page (design 4.6, F-264) | NFR-UX-03 | |
+| The Add seats dialog shows the new total as the number changes: "New total: 170 seats." (design 4.6, F-264) | FR-EVT-13 | |
+| Add seats is disabled on an event that already has 1,00,000 seats (design 4.6, F-264) | FR-EVT-22 | |
 
 ### 13. Booking (Later: after backend Step 4)
 
@@ -679,6 +683,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | The seats shown go down after booking | FR-UI-05 | |
 | Shows the server's error, such as not enough seats | NFR-UX-03 | |
 | Book is disabled and says "Sold out" when no seats are left | FR-UI-06 | |
+| The seats badge says "Only 5 seats left" at 10 or fewer, and "1 seat left" style wording is singular for one (design 4.3, F-264) | FR-UI-06 | |
 | Book is disabled and says "Started" when the event has started | FR-UI-06 | |
 | Book becomes disabled when the event starts while the page is open (30-second clock) | FR-UI-06 | |
 | Confirm is disabled and says "Booking…" while the request runs | NFR-UX-05 | |

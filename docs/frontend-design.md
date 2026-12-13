@@ -267,7 +267,7 @@ The server is still the judge. If the user's clock is wrong and they book a star
 |---|---|
 | First load | 6 skeleton cards |
 | Loading another page or new filters | The old cards stay, faded, with a small spinner by the result line |
-| No upcoming events at all | "No upcoming events yet." Admins also get an **Add event** button. |
+| No upcoming events at all | "No upcoming events yet." Admins use the **Add event** button beside the title, which is always there for them (F-264). |
 | No events match the filters | "No events match your search." with a **Clear filters** button |
 | Offset at or past the total, with total above 0 (for example after deleting the last event on the last page) | The app loads the last page that has events (FR-EVT-18) |
 | Load failed | Alert with the mapped message and **Try again** |
