@@ -1,0 +1,146 @@
+name: CI
+
+on:
+  push:
+    branches: [main, frontend]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Test-only values. They protect nothing and are never the real backend/.env.
+env:
+  JWT_SECRET: ci-only-secret-that-is-at-least-32-characters
+  FRONTEND_ORIGIN: http://localhost:5173
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: tickets_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:ci-only-password@localhost:5432/tickets_test
+      DATABASE_URL: postgresql+psycopg://postgres:ci-only-password@localhost:5432/tickets_test
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Tests
+        run: uv run pytest --cov=app --cov-report=term-missing
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      # The frontend lives on the frontend branch until it is merged into main.
+      - name: Is there a frontend on this branch?
+        id: present
+        working-directory: .
+        run: |
+          if [ -f frontend/package.json ]; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "yes=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.present.outputs.yes == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - if: steps.present.outputs.yes == 'true'
+        run: npm ci
+      - if: steps.present.outputs.yes == 'true'
+        name: Lint
+        run: npm run lint
+      - if: steps.present.outputs.yes == 'true'
+        name: Tests
+        run: npm test
+      - if: steps.present.outputs.yes == 'true'
+        name: Type check and build
+        run: npm run build # tsc -b && vite build
+
+  smoke:
+    needs: backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: tickets
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:ci-only-password@localhost:5432/tickets
+      ROOT_NAME: CI Root
+      ROOT_EMAIL: root@ci.example.com
+      ROOT_PASSWORD: ci-only-root-password
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: uv sync --locked
+      - name: Migrate
+        run: uv run alembic upgrade head
+      - name: Seed root
+        run: uv run python -m app.seed
+      - name: Start the API
+        run: |
+          uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 > ../uvicorn.log 2>&1 &
+          for i in $(seq 1 30); do
+            # 401 without a token means the app is up and answering.
+            if [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/auth/me)" = "401" ]; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat ../uvicorn.log
+          exit 1
+      - name: Postman smoke test
+        working-directory: .
+        run: >-
+          npx --yes newman@6 run postman/event-ticket-booking.postman_collection.json
+          -e postman/local.postman_environment.json
+          --env-var "root_email=$ROOT_EMAIL"
+          --env-var "root_password=$ROOT_PASSWORD"
+          --bail
+      - name: Server log
+        if: failure()
+        run: cat ../uvicorn.log

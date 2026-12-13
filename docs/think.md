@@ -1177,6 +1177,21 @@ Each test, with its commit and how it was shown to fail:
 - **How it was run:** `newman` needed npm from the registry, which was not allowed. Instead a small runner sent each request through the app on tickets_test and ran each `pm` script in Node with a minimal `pm` shim. Two runs on the same database: 170 of 170 `pm.test`s passed. The runner was checked on a broken copy (one wrong number, one JavaScript syntax error); it reported both.
 - **Files:** `postman/event-ticket-booking.postman_collection.json` and `postman/local.postman_environment.json`, with `root_email` and `root_password` empty. They must never be committed filled in.
 
+### 124. GitHub Actions CI
+
+- **Parth asked for** `.github/workflows/ci.yml` with three jobs: backend (Postgres service `tickets_test`, `pytest --cov`, ruff), frontend (only when `frontend/package.json` exists), and smoke (migrate, seed, uvicorn in the background, then Newman on the Postman collection). Test-only values sit in the workflow; the real `.env` never does. Draft first.
+- **Claude's corrections to the request, agreed:** the collection is in `postman/`, not `docs/postman`. `npm run build` is already `tsc -b && vite build`, so there is no separate `tsc -b` step. `frontend/package.json` is only on the `frontend` branch, and `hashFiles()` cannot be used in a job-level `if`, so the first step checks for the file and the rest run only if it is there.
+- **Decisions, agreed:** smoke `needs: backend`; Node 24 (no `engines` or `.nvmrc`); actions pinned by tag, not SHA (Parth's choice); no `--cov-fail-under` (Parth: against decision 26). Postgres 15, the version tickets_test runs.
+- **Found by Parth:** uvicorn was not a dependency, so the smoke job would have failed with "program not found". Nothing in the project could run the server until then. Added in `c8a67bd` (build: add uvicorn to run the API server), plain `uvicorn` without `[standard]`.
+- **Checked in the sandbox:**
+  - YAML parses: three jobs, the triggers, smoke after backend.
+  - A clean copy made with `git archive HEAD`, without `.env`, and a fresh `postgres:15` container with `tickets_test` and `tickets`. With the workflow's values:
+    - Backend job: `uv sync --locked`, ruff clean, 365 passed, 99% coverage.
+    - Smoke job: `alembic upgrade head` (0008), seed ("Root account created."), uvicorn answering 401 on `/api/auth/me` after 3 s, then the collection over real HTTP: 37 requests, 85 of 85 `pm.test`s passed.
+  - Newman itself could not run here (npm download not allowed). A small HTTP runner with the same `pm` shim stood in.
+  - The frontend job was not run here.
+  - The first real run on GitHub, after Parth pushes, is the actual proof.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
@@ -1221,6 +1236,7 @@ What each of us got wrong, how it was found and what we changed.
 | Claude | Split three booking access tests into one commit each by cutting the file, but left the `root_token` import in the first one, `930ad88` (test: check an admin can book), where it is unused. Ruff fails on that commit alone | Claude noticed while listing improvements for Parth | The next commit uses it, so the branch is clean. When a file is cut into commits, ruff runs on each cut first |
 | Parth | api.md examples showed six error messages the API does not send, copied from the frontend's texts, and one booking 422 message for five different inputs | Claude sent the examples to the app with a script and compared (decision 120) | The examples show what the API sends; the frontend keeps its own texts |
 | Claude | Restored a copy check with `git checkout` on `repositories/bookings.py` while the file held the uncommitted GREEN, so the new `confirmed_tickets` function was lost too | `git status` after the copy showed the file unchanged, though the GREEN had not been committed | Wrote the function again and reran all tests (342 passed). A copy of a file with uncommitted changes is now made from a backup in the scratchpad, and restored from it |
+| Claude | Stopped the sandbox uvicorn with `pkill -f` and a pattern that was also in the running shell's own command line, so the shell killed itself (exit 144) before the cleanup lines ran | The exit code, and the cleanup messages missing from the output | Cleaned up in a separate call: the container and copy removed, no uvicorn left. Next time stop a background server by its PID (`$!`) |
 
 ## Still open
 
