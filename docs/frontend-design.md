@@ -63,7 +63,7 @@ The app uses client-side routing. **Decided (decision 58):** the router is `reac
 
 If the visitor was sent to login from a page (for example `/bookings?offset=20`), they go back to that page after login, but only if their role may open it. Otherwise they go to their home page.
 
-The return address travels in the router's `location.state`, never in the URL (so there is no `?next=` value for anyone to change in a link). It is used only if its first character is `/` and its second is neither `/` nor `\` (F-97): browsers treat `/\evil.com` like `//evil.com`, another site. Anything else is ignored, and the person goes to their home page. Login opens the return address with `replace`, so Back does not lead to the login page again. This stops a crafted link from sending someone to another site after login.
+The return address travels in the router's `location.state`, never in the URL (so there is no `?next=` value for anyone to change in a link). It is used only if its first character is `/` and its second is neither `/` nor `\` (F-97): browsers treat `/\evil.com` like `//evil.com`, another site. Anything else is ignored, and the person goes to their home page. After login, `routes/GuestRoute.tsx` on `/login` opens the return address, or the role's home page, with `replace`, so Back does not lead to the login page again. It is the only navigation after login (F-101). This stops a crafted link from sending someone to another site after login.
 
 ### Opening a page you may not use
 
@@ -163,7 +163,7 @@ The password hint says "At least 8 characters." The 72 byte rule is shown only w
 
 Login does not use the register rules (think.md decision 52). The form only checks that both fields are filled in, so it never hints at the password rules.
 
-**API call:** `POST /auth/login` with `{ email, password }`. The response is `{ access_token, user }`. The page passes it to `useSession().login`, which puts the token and user into the in-memory session store, then opens the return address if it is allowed, or the role's home page (F-91).
+**API call:** `POST /auth/login` with `{ email, password }`. The response is `{ access_token, user }`. The page passes it to `useSession().login`, which only puts the token and user into the in-memory session store. `GuestRoute` around `/login` then sees a logged-in person and opens the return address if it is allowed, or the role's home page (F-91, F-101).
 
 | State | What the user sees |
 |---|---|
@@ -458,7 +458,7 @@ The client:
 
 ### Where the token lives
 
-The access token and current user are kept in a small in-memory session store: a plain module variable that the client reads, with a React context on top for pages. Never `localStorage`, `sessionStorage` or a cookie set by JavaScript (NFR-SEC-07). A test checks that `localStorage` and `sessionStorage` both stay empty after login.
+The access token and current user are kept in a small in-memory session store: a plain module variable that the client reads, with a React context on top for pages. The context's `login` only stores the token and user; where to go next is decided by the routes, by `GuestRoute` on `/login` (F-101). Never `localStorage`, `sessionStorage` or a cookie set by JavaScript (NFR-SEC-07). A test checks that `localStorage` and `sessionStorage` both stay empty after login.
 
 The role that decides which pages and controls are shown is `user.role` from login (and from `/auth/me` after Step 6). It only decides what is shown. The server decides what is allowed.
 
@@ -784,6 +784,8 @@ frontend/
     App.tsx                   header and routes; no router or provider of its own
     routes/
       ProtectedRoute.tsx      sends visitors to login and checks the role
+      GuestRoute.tsx          sends a logged-in person away from /login: return address or home
+      isPlainPath.ts          the return address rule (F-97)
       roleHome.ts             the home path for each role
     api/                      talks to the server, and nothing else
       client.ts               fetch wrapper: base URL, Bearer header, ApiError, 401 handling

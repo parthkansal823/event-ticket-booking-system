@@ -499,7 +499,7 @@ Added by think.md F-49, for large numbers in messages.
 | After login the visitor returns to the page they were sent from, with its query | FR-UI-01 | Done |
 | A return address that is not a plain relative path is ignored, and login opens the home page ("//evil.com", "https://evil.com", "evil.com", "/\evil.com") | FR-UI-01 | Done |
 | After login, Back does not return to the login page (F-97) | FR-UI-01 | Done |
-| A logged-in person who opens /login goes to their home page | FR-UI-01 | |
+| A logged-in person who opens /login goes to their home page (user and admin "/", root "/users") | FR-UI-01 | Done |
 | Root who opens / or /bookings is sent to /users | FR-ROLE-06, FR-UI-09 | |
 | A user or admin who opens /users is sent to / | FR-UI-09 | |
 | An unknown address shows the Not found page with a link home | NFR-UX-03 | |
