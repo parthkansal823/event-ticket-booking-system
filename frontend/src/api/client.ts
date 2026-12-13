@@ -42,14 +42,13 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
     }
     let fresh: string
     try {
-      fresh = (await send<RefreshResponse>('/auth/refresh', { method: 'POST' }, null)).access_token
+      fresh = await refreshOnce()
     } catch {
       // The refresh cookie is gone or expired: the session is over, as before Step 6 (FR-AUTH-08).
       // The page still gets the first error, so it stops loading with no 401 code of its own.
       expireSession(token)
       throw error
     }
-    setToken(fresh)
     try {
       return await send<T>(path, options, fresh)
     } catch (again) {
@@ -59,6 +58,23 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
       throw again
     }
   }
+}
+
+// The refresh on its way, if any. Requests whose 401s come together wait for this one, so there
+// is one refresh, not one each (design 5).
+let refreshing: Promise<string> | null = null
+
+// A new access token from the refresh cookie, stored once for every request waiting on it.
+function refreshOnce(): Promise<string> {
+  refreshing ??= send<RefreshResponse>('/auth/refresh', { method: 'POST' }, null)
+    .then(({ access_token }) => {
+      setToken(access_token)
+      return access_token
+    })
+    .finally(() => {
+      refreshing = null
+    })
+  return refreshing
 }
 
 // One request with the given token, or none.

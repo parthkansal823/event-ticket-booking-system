@@ -734,7 +734,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | `api/auth`: logout sends POST /auth/logout with no body (F-126, F-315) | FR-AUTH-09 | Done |
 | A request that gets 401 `INVALID_TOKEN` refreshes once and is retried | FR-UI-10 | Done |
 | A retried request that gets 401 again logs out, with no second refresh (design 5, F-315) | FR-UI-10, FR-AUTH-08 | Done |
-| Several failed requests at once cause only one refresh | FR-UI-10 | |
+| Several failed requests at once cause only one refresh | FR-UI-10 | Done |
 | The user is sent to the login page when refresh fails | FR-UI-10, FR-AUTH-08 | |
 | Login's 401 `INVALID_CREDENTIALS` and refresh's own 401 never start a refresh (design 5, F-315) | FR-UI-10 | |
 | Reloading the page keeps the user logged in | FR-UI-10 | |
