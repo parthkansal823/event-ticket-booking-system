@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import { ApiError } from '../../api/errors'
+import { errorLines } from '../../api/errorMessages'
 import { createEvent } from '../../api/events'
 import type { Category } from '../../api/types'
 import { Button } from '../../components/Button'
@@ -86,15 +88,25 @@ export function EventFormDialog({ onClose, onSaved }: Props) {
     }
     // Exactly the seven fields: the API refuses any other with 422. Text is trimmed as the API
     // checks it; the code is sent as typed, since the server saves it in capitals.
-    await createEvent({
-      code: fields.code.trim(),
-      name: fields.name.trim(),
-      venue: fields.venue.trim(),
-      category: fields.category as Category,
-      starts_at: localInputToIso(fields.startsAt),
-      price: fields.price,
-      seats_available: Number(fields.seats),
-    })
+    try {
+      await createEvent({
+        code: fields.code.trim(),
+        name: fields.name.trim(),
+        venue: fields.venue.trim(),
+        category: fields.category as Category,
+        starts_at: localInputToIso(fields.startsAt),
+        price: fields.price,
+        seats_available: Number(fields.seats),
+      })
+    } catch (error) {
+      if (!(error instanceof ApiError)) throw error
+      // The field's own problem goes on the field, which gets focus to fix it (frontend-design.md 4.6).
+      if (error.code === 'EVENT_CODE_TAKEN') {
+        setErrors({ code: errorLines(error)[0] })
+        document.getElementById('event-code')?.focus()
+      }
+      return
+    }
     onSaved('Event added.')
   }
 
