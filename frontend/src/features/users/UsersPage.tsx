@@ -155,7 +155,12 @@ export function UsersPage() {
                       type="button"
                       // aria-disabled, not disabled, so keyboard focus stays on it (F-192).
                       aria-disabled={saving.has(user.id) || undefined}
-                      onClick={() => (user.role === 'user' ? void setRole(user, 'admin') : setConfirming(user))}
+                      onClick={() => {
+                        // aria-disabled does not stop clicks, so the handler does (F-192).
+                        if (saving.has(user.id)) return
+                        if (user.role === 'user') void setRole(user, 'admin')
+                        else setConfirming(user)
+                      }}
                     >
                       {saving.has(user.id) ? 'Saving…' : user.role === 'user' ? 'Make admin' : 'Make user'}
                     </Button>
