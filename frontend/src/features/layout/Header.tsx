@@ -2,6 +2,7 @@ import { startTransition, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import type { Role } from '../../api/types'
 import { Button } from '../../components/Button'
+import { LogoMark } from '../../components/LogoMark'
 import { roleHome } from '../../routes/roleHome'
 import { useSession } from '../../session/useSession'
 
@@ -56,7 +57,7 @@ export function Header() {
           to={user ? roleHome(user.role) : '/login'}
           className="flex items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring"
         >
-          <span aria-hidden="true" className="size-6 rounded-md bg-linear-to-br from-accent-start to-accent-end" />
+          <LogoMark />
           <span className="text-lg font-semibold">Event Ticket Booking</span>
         </Link>
         {user && (
