@@ -76,6 +76,9 @@ jobs:
       - if: steps.present.outputs.yes == 'true'
         run: npm ci
       - if: steps.present.outputs.yes == 'true'
+        name: Format
+        run: npm run format:check # prettier --check .
+      - if: steps.present.outputs.yes == 'true'
         name: Lint
         run: npm run lint
       - if: steps.present.outputs.yes == 'true'

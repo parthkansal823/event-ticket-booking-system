@@ -88,6 +88,8 @@ Extras (sort, the 30-second clock, filters in the URL) come last, only when aske
 React, Vite, TypeScript (strict), Tailwind v4 (`@theme`, no config file),
 react-router-dom, Vitest, React Testing Library, user-event, jsdom.
 Lint: oxlint (`npm run lint`), not ESLint (think.md F-6).
+Format: Prettier (`.prettierrc.json`: no semicolons, single quotes, 120 columns; Markdown is left
+as written). Run `npm run format` before each commit; CI runs `npm run format:check` (F-159).
 No other UI, form, state or date library without asking.
 
 ## Structure and layers
@@ -142,8 +144,8 @@ Folders as in frontend-design.md section 9.
 ## Commands (from frontend/)
 - In the sandbox, after every restart and before any npm command:
   `bash scripts/sandbox-node-modules.sh` (think.md F-7).
-- `npm test`, `npm run build`, `npm run lint`, `npx tsc -b`: all must pass at
-  the end of a section. Not `npx tsc --noEmit`: the root `tsconfig.json` has
+- `npm test`, `npm run build`, `npm run lint`, `npm run format:check`, `npx tsc -b`: all must
+  pass at the end of a section. Not `npx tsc --noEmit`: the root `tsconfig.json` has
   `files: []`, so it checks nothing (think.md F-8).
 - Dev server on `0.0.0.0:5173`. API address from `VITE_API_BASE_URL` (`.env.example` has
   `/api`); the dev server proxies `/api` to `API_PROXY_TARGET`, in the sandbox
