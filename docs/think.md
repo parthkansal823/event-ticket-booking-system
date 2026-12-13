@@ -1444,6 +1444,7 @@ What each step did:
 
 What each step did:
 - `test_access_token_expires_after_15_minutes`: RED in `0e9cde0` (test: add failing test for a 15-minute access token), `assert 3600 == 900`. The first run showed only `(exp - iat) == 900` with raw timestamps, so the guard did not commit; the test now names `lifetime` first, so the failure reads `3600 == 900`. GREEN: `ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)`.
+- `test_me_rejects_expired_token`: moved from 61 to 16 minutes ago, just past the new limit. It passed at once; copy check below. Also marks the 15-minute test Done.
 <!-- end of decision 140 -->
 
 ## Mistakes and corrections
