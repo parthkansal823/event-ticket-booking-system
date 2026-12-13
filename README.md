@@ -328,6 +328,22 @@ Checked in December 2026; the plans change, so see the providers' pricing pages.
 
 [PLAN.md](PLAN.md) explains each step: the setup, then how every build step was done.
 
+### How AI was used in each part
+
+**Backend (Claude Code, backend session)**
+
+- **Planning (Steps 1–2):** ChatGPT helped me turn the kata into `requirements.md`, `spec.md`, `api.md`, `DBdesign.md` and `test-plan.md`. and claude refine them. I chose the stack (FastAPI, PostgreSQL, SQLAlchemy, Alembic) and answered its questions on the rules.
+- **Building (Steps 3–6):** every feature was done with strict TDD: auth, events (add, edit, delete, add seats), search, sort and pages, booking and cancelling with a race test for the last seats, database rules, and the refresh token with logout. Each decision is in `think.md`.
+- **Delivery:** Claude wrote the Dockerfile, `start.sh`, `docker-compose.yml`, the demo seed, the CI workflow (pytest, ruff, and a Postman smoke run with Newman) and the HEAD health check for UptimeRobot.
+- **My part:** I reviewed each RED and GREEN report, chose between the options it gave and gave suggestions, ran the Postman collection, and set up Render, Neon and UptimeRobot myself.
+
+**Frontend (Claude Code, frontend session)**
+
+- **Design:** the UI followed `frontend-design.md` and the fixed Stitch screens in `docs/design-reference/`.
+- **Building:** 17 sections, all with TDD in Vitest and React Testing Library: the API client and error messages, session and routes, login and create account, the events page with filters and pages, booking, my bookings, admin dialogs, the users page for root, and the refresh token with retry and logout.
+- **Checks:** lint, type check, format, build and a Lighthouse accessibility check run in CI on every push.
+- **My part:** I reviewed every section, tested it in the browser on phone and desktop sizes, decided the UX questions, and set up Vercel myself.
+
 ### Reflection
 
 This was my first time building a full project with two AI agents working at the same time. It was faster than doing it alone, but only because I kept strict rules and checked everything.
