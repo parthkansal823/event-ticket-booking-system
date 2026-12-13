@@ -150,3 +150,18 @@ def test_login_replaces_earlier_refresh_token(client):
 
     assert response.status_code == 401, response.json()
     assert response.json()["error"]["code"] == "INVALID_REFRESH_TOKEN"
+
+
+def test_login_keeps_refresh_tokens_of_other_users(client):
+    assert register(client).status_code == 201
+    assert register(client, email="ravi@example.com").status_code == 201
+    others = refresh_cookie(login(client, email="ravi@example.com")).value
+    assert login(client).status_code == 200
+    client.cookies.clear()
+    client.cookies.set("refresh_token", others)
+
+    response = client.post(REFRESH_URL)
+
+    assert response.status_code == 200, response.json()
+    me = client.get("/api/auth/me", headers=auth_header(response.json()["access_token"]))
+    assert me.json()["email"] == "ravi@example.com"
