@@ -1,10 +1,11 @@
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
 from sqlalchemy.exc import IntegrityError
 
 from app.database import SessionLocal
-from app.models import Booking, Event, User
+from app.models import Booking, Event, RefreshToken, User
 from tests.helpers import save_event
 
 
@@ -95,3 +96,20 @@ def test_database_rejects_unknown_booking_status(clean_database):
         save_raw_booking(event_id, save_user(), status="canceled")
 
     assert broken_constraint(error) == "ck_bookings_status_valid"
+
+
+def save_refresh_token(user_id: int, token_hash: str) -> None:
+    with SessionLocal() as db:
+        expires_at = datetime.now(UTC) + timedelta(days=1)
+        db.add(RefreshToken(user_id=user_id, token_hash=token_hash, expires_at=expires_at))
+        db.commit()
+
+
+def test_database_allows_one_refresh_token_per_user(clean_database):
+    user_id = save_user()
+    save_refresh_token(user_id, "a" * 64)
+
+    with pytest.raises(IntegrityError) as error:
+        save_refresh_token(user_id, "b" * 64)
+
+    assert broken_constraint(error) == "uq_refresh_tokens_user_id"

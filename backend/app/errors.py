@@ -30,6 +30,14 @@ class InvalidToken(AppError):
     headers: ClassVar[dict[str, str]] = {"WWW-Authenticate": "Bearer"}
 
 
+class InvalidRefreshToken(AppError):
+    """No WWW-Authenticate header: the refresh token is a cookie, not a Bearer token."""
+
+    status_code = 401
+    code = "INVALID_REFRESH_TOKEN"
+    message = "Please log in again."
+
+
 class Forbidden(AppError):
     status_code = 403
     code = "FORBIDDEN"

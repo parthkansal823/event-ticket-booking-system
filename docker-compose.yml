@@ -26,6 +26,8 @@ services:
       DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD:-local-only-db-password}@db:5432/tickets
       JWT_SECRET: ${JWT_SECRET:-local-only-jwt-secret-of-at-least-32-characters}
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
+      # Plain HTTP on a laptop, so the refresh cookie cannot be Secure here.
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
       ROOT_NAME: ${ROOT_NAME:-Root}
       ROOT_EMAIL: ${ROOT_EMAIL:-root@example.com}
       ROOT_PASSWORD: ${ROOT_PASSWORD:-local-only-root-password}

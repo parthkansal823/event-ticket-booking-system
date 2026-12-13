@@ -1,5 +1,6 @@
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
+from http.cookies import Morsel, SimpleCookie
 
 from sqlalchemy import func, select, update
 
@@ -9,6 +10,8 @@ from app.services import auth
 
 REGISTER_URL = "/api/auth/register"
 LOGIN_URL = "/api/auth/login"
+REFRESH_URL = "/api/auth/refresh"
+LOGOUT_URL = "/api/auth/logout"
 EVENTS_URL = "/api/events"
 MY_BOOKINGS_URL = "/api/bookings/me"
 SEARCH_URL = f"{EVENTS_URL}/search"
@@ -28,6 +31,16 @@ def login(client, **changes: str):
     details = account()
     body = {"email": details["email"], "password": details["password"]} | changes
     return client.post(LOGIN_URL, json=body)
+
+
+def refresh_cookie(response) -> Morsel:
+    """The refresh cookie the response sets, with its attributes."""
+    header = response.headers.get("set-cookie")
+    assert header is not None, dict(response.headers)
+    cookies = SimpleCookie()
+    cookies.load(header)
+    assert "refresh_token" in cookies, header
+    return cookies["refresh_token"]
 
 
 def auth_header(token: str) -> dict[str, str]:

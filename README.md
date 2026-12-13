@@ -84,6 +84,7 @@ Copy `backend/.env.example` to `backend/.env` and fill it in. Never commit `.env
 | `JWT_SECRET` | At least 32 characters. The app does not start with a shorter one |
 | `ROOT_NAME`, `ROOT_EMAIL`, `ROOT_PASSWORD` | The root account the seed creates |
 | `FRONTEND_ORIGIN` | The frontend's address for CORS, `http://localhost:5173` |
+| `COOKIE_SECURE` | `false` locally, where the app runs over HTTP. Anything else, or leaving it out, makes the refresh cookie `Secure`, as production needs |
 | `DEMO_USER_PASSWORD`, `DEMO_ADMIN_PASSWORD` | Only for the demo seed: the demo accounts' passwords. There are no defaults in the code |
 | `SEED_DEMO` | Only for the Docker image's `start.sh`: `true` adds the demo data at start, `false` skips it. The script's default is `false`; Docker Compose sets `true`. Any other value stops the container |
 
@@ -155,7 +156,7 @@ _Frontend results to be added with the frontend._
 
 ## Postman smoke test
 
-`postman/` holds a collection of 38 requests that walk through the whole API on a running server: health, root, register and login, events, search, booking, My Bookings, cancel and the error cases. Each request has its own checks.
+`postman/` holds a collection of 41 requests that walk through the whole API on a running server: health, root, register and login, refresh and logout, events, search, booking, My Bookings, cancel and the error cases. Each request has its own checks.
 
 1. Start the server and seed root (see Setup).
 2. In Postman, import `postman/event-ticket-booking.postman_collection.json` and `postman/local.postman_environment.json`.
@@ -203,6 +204,7 @@ Set these in Render's dashboard, never in the repository. Render sets `PORT` its
 | `DATABASE_URL` | Neon's direct URL, starting with `postgresql+psycopg://` |
 | `JWT_SECRET` | At least 32 characters, random |
 | `FRONTEND_ORIGIN` | The frontend's Vercel address |
+| `COOKIE_SECURE` | Leave it out, so the refresh cookie is `Secure` |
 | `ROOT_NAME`, `ROOT_EMAIL`, `ROOT_PASSWORD` | The root account, created on the first start |
 | `SEED_DEMO` | `true` or `false`, see below |
 | `DEMO_USER_PASSWORD`, `DEMO_ADMIN_PASSWORD` | Needed only while `SEED_DEMO` is `true` |
@@ -262,12 +264,10 @@ _To be written._
 
 ## Future work
 
-- **Refresh token and logout (Step 6).** The design is ready in [docs/api.md](docs/api.md) and [docs/frontend-design.md](docs/frontend-design.md), but not built:
-  - A refresh token in an `HttpOnly`, `SameSite=Strict` cookie, valid for a day from login.
-  - `POST /auth/refresh` and `POST /auth/logout`.
-  - The access token goes back from 60 to 15 minutes.
-  - Behind Render's proxy, uvicorn needs `--proxy-headers` so that `Secure` cookies and HTTPS are seen correctly.
-- **Staying logged in after a reload.** The access token is kept only in memory, never in `localStorage`, so reloading the page or opening a new tab means logging in again. Step 6 fixes this by calling `/auth/refresh` when the app starts.
+- **Refresh token in the frontend (Step 6).** The backend is built: a refresh token in an `HttpOnly`, `SameSite=Strict` cookie, valid for a day from login, with `POST /auth/refresh` and `POST /auth/logout` ([docs/api.md](docs/api.md)). Still to come:
+  - The frontend calls `/auth/refresh` on a 401 and when it starts ([docs/frontend-design.md](docs/frontend-design.md)).
+  - Then the access token goes back from 60 to 15 minutes.
+- **Staying logged in after a reload.** The access token is kept only in memory, never in `localStorage`, so reloading the page or opening a new tab means logging in again. The frontend's Step 6 work fixes this by calling `/auth/refresh` when the app starts.
 - **Pagination for root's user list.**
-- **Staying logged in on several devices at once.** Step 6 is designed with one session per user.
+- **Staying logged in on several devices at once.** The database keeps one session per user (`UNIQUE(user_id)` on `refresh_tokens`). Several devices need one migration that drops it, and a login that inserts instead of replacing.
 - **Payments**, for example Razorpay in test mode, with seats held until payment succeeds and refunds on cancel.

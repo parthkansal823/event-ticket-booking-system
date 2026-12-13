@@ -737,23 +737,25 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 
 ## Step 6: Refresh token and logout (extra)
 
-### Backend: `tests/test_refresh.py` and `tests/test_logout.py`
+### Backend: `tests/test_refresh.py`, `tests/test_logout.py` and `tests/test_database_rules.py`
 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
-| `test_login_sets_refresh_cookie` | `HttpOnly`, `SameSite=Strict`, path `/api/auth`, 1 day | NFR-SEC-06 | |
-| `test_refresh_cookie_is_secure_in_production` | `Secure` is set when the production setting is on | NFR-SEC-06 | |
-| `test_database_stores_only_hash_of_refresh_token` | The token itself is not in the table | NFR-SEC-06 | |
-| `test_refresh_returns_working_access_token` | 200, and the new token works on `/auth/me` | FR-AUTH-07 | |
-| `test_refresh_rejects_missing_cookie` | 401 `INVALID_REFRESH_TOKEN` | FR-AUTH-08 | |
-| `test_refresh_rejects_unknown_token` | 401 `INVALID_REFRESH_TOKEN` | FR-AUTH-08 | |
-| `test_refresh_rejects_expired_token` | 401 `INVALID_REFRESH_TOKEN` | FR-AUTH-08 | |
-| `test_refresh_does_not_extend_expiry` | `expires_at` stays the same | NFR-SEC-02 | |
-| `test_login_replaces_earlier_refresh_token` | The earlier token gets 401 | FR-AUTH-11 | |
-| `test_login_keeps_refresh_tokens_of_other_users` | Another user can still refresh | FR-AUTH-11 | |
-| `test_logout_clears_cookie` | 204, and the cookie is cleared | FR-AUTH-09 | |
-| `test_refresh_after_logout_is_rejected` | 401, even when the old cookie is sent again | FR-AUTH-09 | |
-| `test_logout_without_cookie_succeeds` | 204 | FR-AUTH-09 | |
+| `test_login_sets_refresh_cookie` | `HttpOnly`, `SameSite=Strict`, path `/api/auth`, 1 day | NFR-SEC-06 || Done |
+| `test_refresh_cookie_is_secure_in_production` | `Secure` is set when the production setting is on | NFR-SEC-06 || Done |
+| `test_database_stores_only_hash_of_refresh_token` | The token itself is not in the table | NFR-SEC-06 || Done |
+| `test_database_allows_one_refresh_token_per_user` | In `test_database_rules.py`: a second row for the same user gets `IntegrityError` from `uq_refresh_tokens_user_id` (decision 139) | FR-AUTH-11 | |
+| `test_refresh_returns_working_access_token` | 200, and the new token works on `/auth/me` | FR-AUTH-07 || Done |
+| `test_token_responses_are_not_cached` | Login and refresh answer with `Cache-Control: no-store`, so no cache, such as Vercel's CDN, keeps a token. Parametrized: `login`, `refresh` (decision 139) | NFR-SEC-06 || Done |
+| `test_refresh_rejects_missing_cookie` | 401 `INVALID_REFRESH_TOKEN` | FR-AUTH-08 || Done |
+| `test_refresh_rejects_unknown_token` | 401 `INVALID_REFRESH_TOKEN` | FR-AUTH-08 || Done |
+| `test_refresh_rejects_expired_token` | 401 `INVALID_REFRESH_TOKEN` | FR-AUTH-08 || Done |
+| `test_refresh_does_not_extend_expiry` | `expires_at` stays the same, and the answer sets no new cookie | NFR-SEC-02 || Done |
+| `test_login_replaces_earlier_refresh_token` | The earlier token gets 401 | FR-AUTH-11 || Done |
+| `test_login_keeps_refresh_tokens_of_other_users` | Another user can still refresh | FR-AUTH-11 || Done |
+| `test_logout_clears_cookie` | 204, and the cookie is cleared | FR-AUTH-09 || Done |
+| `test_refresh_after_logout_is_rejected` | 401, even when the old cookie is sent again | FR-AUTH-09 || Done |
+| `test_logout_without_cookie_succeeds` | 204 | FR-AUTH-09 || Done |
 
 ### Frontend
 

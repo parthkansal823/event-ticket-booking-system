@@ -23,7 +23,7 @@ Anyone else who is logged in gets 403.
 - The API accepts browser requests only from the frontend address set in `FRONTEND_ORIGIN` (NFR-SEC-05). The app does not start without it.
 - A preflight `OPTIONS` request from that address gets 200, for the methods `GET`, `POST`, `PUT`, `PATCH` and `DELETE` and the headers `Authorization` and `Content-Type`. It never gets the 405 error body.
 - Other addresses get no `Access-Control-Allow-Origin` header, so the browser blocks the response.
-- Credentials (the refresh cookie) are not allowed yet. Step 6 adds them (frontend-design C3).
+- Credentials are not allowed, and the refresh cookie does not need them: the frontend reaches the API on its own origin (next point), and a same-origin `fetch` sends cookies by default (decision 139).
 - In the deployed app and in local development the frontend calls the API as `/api` on its own address: Vercel rewrites `/api/*` to Render, and the Vite dev server proxies it (decision 128). The browser then sees one origin, so these CORS rules do not come into play there.
 
 ## Tokens
@@ -31,13 +31,13 @@ Anyone else who is logged in gets 403.
 | | Access token | Refresh token |
 |---|---|---|
 | Purpose | Sent with each API request | Gets a new access token without logging in again |
-| Lasts | 60 minutes until Step 6, then 15 minutes (decision 127) | 1 day from login |
+| Lasts | 60 minutes; 15 once the frontend refreshes on a 401 (decisions 127, 139) | 1 day from login |
 | Format | JWT signed with HS256, containing `sub` (user ID), `iat` and `exp` | Random value, 256 bits |
 | Sent as | `Authorization: Bearer <token>` header | `refresh_token` cookie |
 | Frontend storage | Memory only, never `localStorage` | Browser cookie that JavaScript cannot read |
 | Database storage | Not stored | SHA-256 hash only |
 
-The refresh token is an extra that the spec does not ask for, so it is built last. Until then, login returns only the access token.
+The refresh token is an extra that the spec does not ask for, so it was built last, in Step 6 (decision 139). The backend part is done; the frontend's use of it (refresh on a 401 and at start) is still to come.
 
 How it works:
 
@@ -46,7 +46,11 @@ How it works:
 3. Reloading the page clears the access token from memory, so the frontend also calls `/auth/refresh` when it starts.
 4. If refresh fails, the user has to log in again. Refreshing does not extend the 1 day.
 
-Cookie settings: `HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age=86400`, plus `Secure` in production. `Secure` is a setting, so that local development and tests work over HTTP.
+Cookie settings: `HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age=86400`, plus `Secure` unless the `COOKIE_SECURE` setting is exactly `false`. Local development, Docker Compose and the tests set `false`, as they run over HTTP; a missing or mistyped value gives `Secure`.
+
+The login and refresh answers carry `Cache-Control: no-store`, so no cache keeps a token: in production they pass through Vercel's CDN.
+
+One session per user is kept by the database (`UNIQUE(user_id)` on `refresh_tokens`), so two logins at the same moment still leave one refresh token.
 
 ## About the examples
 
@@ -54,7 +58,6 @@ Cookie settings: `HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age=86400`, plu
 - Every protected request sends `Authorization: Bearer <access_token>`. The examples write it as `Authorization: Bearer eyJ...`.
 - IDs, times and tokens in the examples are made up. Code and tests rely only on `code`. Error `message` texts are for people and may change, but the examples show the texts the API sends today.
 - The frontend never reads `message` to decide anything. It shows its own text for each code, and adds the server's `message` only for `VALIDATION_ERROR` (which field failed) and `NOT_ENOUGH_SEATS` (how many seats are left), as frontend-design.md says.
-- Examples for parts not built yet show the planned answer: refresh and logout (Step 6).
 
 ## Health
 
@@ -80,15 +83,15 @@ GET /api/health
 | Method | Path | Access | Body | Success |
 |---|---|---|---|---|
 | POST | `/auth/register` | public | `{ name, email, password }` | 201 user, always with role `user`. Any other field, such as `role`, gets 422 |
-| POST | `/auth/login` | public | `{ email, password }` | 200 `{ access_token, user }` and sets the refresh cookie |
-| POST | `/auth/refresh` | refresh cookie | - | 200 `{ access_token }` |
+| POST | `/auth/login` | public | `{ email, password }` | 200 `{ access_token, user }`, sets the refresh cookie, `Cache-Control: no-store` |
+| POST | `/auth/refresh` | refresh cookie | - | 200 `{ access_token }`, `Cache-Control: no-store`. The cookie and its day stay as they are |
 | POST | `/auth/logout` | public | - | 204, deletes the refresh token and clears the cookie |
 | GET | `/auth/me` | any role | - | 200 user |
 
 - Login checks only the email and password, not the register rules. A wrong password, an unknown email, or a value that register would reject (such as a password over 72 bytes) all get the same 401 `INVALID_CREDENTIALS`. A missing field or a body that is not JSON gets 422, as on every endpoint.
 - Logout returns 204 even if the cookie is missing or expired.
 - A user has one session at a time. Logging in on another device replaces the refresh token, so the first device has to log in again once its access token expires.
-- After logout, an access token that was already issued still works until it expires, at most 15 minutes later (Step 6 brings the access token back to 15 minutes). The frontend discards it immediately.
+- After logout, an access token that was already issued still works until it expires, at most 60 minutes later (15 once the frontend refreshes on a 401). The frontend discards it immediately.
 
 ### Examples
 
@@ -124,7 +127,11 @@ POST /api/auth/login
 ```json
 { "email": "asha@example.com", "password": "secret123" }
 ```
-`200 OK`
+`200 OK`, with the headers
+```http
+Set-Cookie: refresh_token=...; HttpOnly; Max-Age=86400; Path=/api/auth; SameSite=strict; Secure
+Cache-Control: no-store
+```
 ```json
 {
   "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
@@ -136,7 +143,7 @@ POST /api/auth/login
 { "error": { "code": "INVALID_CREDENTIALS", "message": "Email or password is incorrect." } }
 ```
 
-**Refresh** (Step 6)
+**Refresh**
 
 ```http
 POST /api/auth/refresh
@@ -151,12 +158,13 @@ Cookie: refresh_token=...
 { "error": { "code": "INVALID_REFRESH_TOKEN", "message": "Please log in again." } }
 ```
 
-**Logout** (Step 6)
+**Logout**
 
 ```http
 POST /api/auth/logout
+Cookie: refresh_token=...
 ```
-`204 No Content`, no body.
+`204 No Content`, no body. The row is deleted and the cookie cleared with `Set-Cookie: refresh_token=""; Max-Age=0; Path=/api/auth; ...`. Without a cookie, or for a token already gone, the answer is the same.
 
 **Current user**
 
