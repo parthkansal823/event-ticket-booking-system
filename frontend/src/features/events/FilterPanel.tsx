@@ -78,7 +78,12 @@ export function FilterPanel({ onSearch }: { onSearch: (filters: EventFilters) =>
   function search(current: Fields) {
     const found = check(current)
     setErrors(found)
-    if (Object.values(found).some(Boolean)) return
+    if (Object.values(found).some(Boolean)) {
+      // Every message is on a field the phone button hides, so open it, or Search would seem to
+      // do nothing (F-234). From 768 px the fields show anyway.
+      setOpen(true)
+      return
+    }
     const filters = toFilters(current)
     setInUse(Object.keys(filters).filter((key) => key !== 'name').length)
     onSearch(filters)
