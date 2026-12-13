@@ -12,8 +12,9 @@ from typing import NamedTuple
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
-from app.schemas import EventCreateRequest
-from app.services import auth, events, users
+from app.models import Event, User
+from app.schemas import BookingRequest, EventCreateRequest
+from app.services import auth, bookings, events, users
 
 # India has no daylight saving, so a fixed offset is exact and needs no time-zone database.
 INDIA = timezone(timedelta(hours=5, minutes=30))
@@ -71,12 +72,17 @@ EVENTS = [
 ]  # fmt: skip
 
 
+# Booked for the demo user, so My Bookings has something to show. The last one is cancelled.
+DEMO_BOOKINGS = [("DEMO-CONCERT-01", 2), ("DEMO-CONFERENCE-01", 1), ("DEMO-SPORTS-04", 4)]
+
+
 def starts_at(today: date, days_ahead: int) -> datetime:
     return datetime.combine(today + timedelta(days=days_ahead), STARTS_AT, tzinfo=INDIA)
 
 
-def add_events(db: Session) -> None:
+def add_events(db: Session) -> dict[str, Event]:
     today = datetime.now(INDIA).date()
+    created = {}
     for event in EVENTS:
         details = EventCreateRequest(
             code=event.code,
@@ -87,12 +93,22 @@ def add_events(db: Session) -> None:
             price=Decimal(event.price),
             seats_available=event.seats,
         )
-        events.create_event(db, details)
+        created[event.code] = events.create_event(db, details)
+    return created
+
+
+def add_bookings(db: Session, user: User, created: dict[str, Event]) -> None:
+    """Book and cancel through the services, so the seats agree with the bookings."""
+    made = [
+        bookings.book_event(db, user, created[code].id, BookingRequest(tickets=tickets))
+        for code, tickets in DEMO_BOOKINGS
+    ]
+    bookings.cancel_booking(db, user, made[-1].id)
 
 
 def main() -> None:
     with SessionLocal() as db:
-        auth.register(
+        user = auth.register(
             db,
             name="Demo User",
             email="demo.user@example.com",
@@ -105,7 +121,8 @@ def main() -> None:
             password=os.environ["DEMO_ADMIN_PASSWORD"],
         )
         users.change_role(db, admin.id, "admin")
-        add_events(db)
+        created = add_events(db)
+        add_bookings(db, user, created)
 
 
 if __name__ == "__main__":
