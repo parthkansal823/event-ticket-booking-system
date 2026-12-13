@@ -42,6 +42,12 @@ def get_test_db():
         yield session
 
 
+@pytest.fixture
+def database_engine():
+    """The engine behind every request's session in the tests."""
+    return test_engine
+
+
 @pytest.fixture(scope="session")
 def api():
     from app.database import get_db
