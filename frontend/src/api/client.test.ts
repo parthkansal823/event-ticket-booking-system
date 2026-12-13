@@ -195,3 +195,17 @@ test.each([
   expect(onExpired).toHaveBeenCalledTimes(calls)
   expect(getToken()).toBe(tokenAfter)
 })
+
+test('two requests that both get a 401 INVALID_TOKEN end the session only once', async () => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  stubFetch(Response.json({ error: { code: 'INVALID_TOKEN', message: 'The token has expired.' } }, { status: 401 }))
+  setToken('abc.def.ghi')
+  const onExpired = vi.fn()
+  setOnExpired(onExpired)
+
+  // Both are sent with the same token before either answer arrives, as from one page.
+  const results = await Promise.allSettled([apiRequest('/auth/me'), apiRequest('/bookings')])
+
+  expect(results.map((result) => result.status)).toEqual(['rejected', 'rejected'])
+  expect(onExpired).toHaveBeenCalledTimes(1)
+})
