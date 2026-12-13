@@ -1365,6 +1365,7 @@ What each step did:
 - 4. `API_METHODS` in `main.py` replaces the two copies of the method list, in the CORS settings and in `allowed_methods`.
 - 8. `create_event` and `update_event` take `request`, like `add_seats` and `book_event`, instead of `details`.
 - 9. `count_search_upcoming_events` in the events repository is now `count_upcoming_events`.
+- 10. `seed_demo.py` names each demo account once, in `DEMO_USER` and `DEMO_ADMIN` (`DemoAccount`: name, email, password setting, role), instead of writing the name and email twice each.
 <!-- end of decision 136 -->
 
 ## Mistakes and corrections

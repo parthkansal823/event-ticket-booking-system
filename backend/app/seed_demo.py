@@ -74,19 +74,30 @@ EVENTS = [
 ]  # fmt: skip
 
 
+class DemoAccount(NamedTuple):
+    name: str
+    email: str
+    password_setting: str  # The environment variable that holds the password.
+    role: str
+
+
+DEMO_USER = DemoAccount("Demo User", "demo.user@example.com", "DEMO_USER_PASSWORD", "user")
+DEMO_ADMIN = DemoAccount("Demo Admin", "demo.admin@example.com", "DEMO_ADMIN_PASSWORD", "admin")
+
+
 # Booked for the demo user, so My Bookings has something to show. The last one is cancelled.
 DEMO_BOOKINGS = [("DEMO-CONCERT-01", 2), ("DEMO-CONFERENCE-01", 1), ("DEMO-SPORTS-04", 4)]
 
 
-def read_password(setting: str, name: str, email: str) -> str:
-    """The password from the setting, checked with the register rules. Stops the script if it
-    is missing or broken. The message names the setting but never shows the value."""
-    password = read_setting(setting)
+def read_password(account: DemoAccount) -> str:
+    """The account's password from its setting, checked with the register rules. Stops the
+    script if it is missing or broken. The message names the setting but never the value."""
+    password = read_setting(account.password_setting)
     try:
-        RegisterRequest(name=name, email=email, password=password)
+        RegisterRequest(name=account.name, email=account.email, password=password)
     except ValidationError as error:
         reasons = "; ".join(problem["msg"] for problem in error.errors())
-        raise SystemExit(f"{setting}: {reasons}") from None
+        raise SystemExit(f"{account.password_setting}: {reasons}") from None
     return password
 
 
@@ -94,16 +105,16 @@ def starts_at(today: date, days_ahead: int) -> datetime:
     return datetime.combine(today + timedelta(days=days_ahead), STARTS_AT, tzinfo=INDIA)
 
 
-def add_account(db: Session, name: str, email: str, password: str, role: str) -> User | None:
+def add_account(db: Session, account: DemoAccount, password: str) -> User | None:
     """Create the account, or return None if the email is taken. An existing account is never
     changed: no new role and no new password, as the root seed does."""
     try:
-        user = auth.register(db, name=name, email=email, password=password)
+        user = auth.register(db, name=account.name, email=account.email, password=password)
     except EmailAlreadyRegistered:
         db.rollback()
-        print(f"{email} already exists. Left unchanged.")
+        print(f"{account.email} already exists. Left unchanged.")
         return None
-    if role == "admin":
+    if account.role == "admin":
         users.change_role(db, user.id, "admin")
     return user
 
@@ -142,11 +153,11 @@ def add_bookings(db: Session, user: User, created: dict[str, Event]) -> None:
 
 def main() -> None:
     # Both passwords are checked before anything is written.
-    user_password = read_password("DEMO_USER_PASSWORD", "Demo User", "demo.user@example.com")
-    admin_password = read_password("DEMO_ADMIN_PASSWORD", "Demo Admin", "demo.admin@example.com")
+    user_password = read_password(DEMO_USER)
+    admin_password = read_password(DEMO_ADMIN)
     with SessionLocal() as db:
-        user = add_account(db, "Demo User", "demo.user@example.com", user_password, "user")
-        add_account(db, "Demo Admin", "demo.admin@example.com", admin_password, "admin")
+        user = add_account(db, DEMO_USER, user_password)
+        add_account(db, DEMO_ADMIN, admin_password)
         created = add_events(db)
         # Only in the run that made the demo user, so its bookings are never doubled and an
         # account someone else registered with that email gets none.
