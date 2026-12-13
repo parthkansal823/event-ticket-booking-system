@@ -85,3 +85,10 @@ test('VALIDATION_ERROR shows the default text, then each server problem on its o
     'password: String should have at least 8 characters',
   ])
 })
+
+test("NOT_ENOUGH_SEATS adds the server's message as a second line", () => {
+  expect(errorLines({ code: 'NOT_ENOUGH_SEATS', message: 'Only 3 seats are available.' })).toEqual([
+    'There are not enough seats left for that many tickets.',
+    'Only 3 seats are available.',
+  ])
+})
