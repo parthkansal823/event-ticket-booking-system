@@ -4,6 +4,7 @@ from fastapi import APIRouter
 router = APIRouter()
 
 
-@router.get("/health")
+# HEAD too: uptime monitors such as UptimeRobot send HEAD, and FastAPI does not add it to GET.
+@router.api_route("/health", methods=["GET", "HEAD"])
 def health() -> dict[str, str]:
     return {"status": "ok"}

@@ -1378,7 +1378,8 @@ What each step did:
 - **Only health:** the other `GET` routes still refuse `HEAD`. Nothing else is pinged.
 
 What each step did:
-- `test_health_answers_head_without_body`: committed in `68723c9` (test: add failing test for HEAD on the health route), but that run failed on the database connection (both host Postgres ports closed every connection at once), not on 405. Waiting for the databases to show the real RED. See Mistakes.
+- `test_health_answers_head_without_body`: committed in `68723c9` (test: add failing test for HEAD on the health route), but that run failed on the database connection (both host Postgres ports closed every connection at once), not on 405. Once Parth started them again, the rerun showed the real RED: `assert 405 == 200`. See Mistakes.
+- GREEN: the health route is `api_route` with `GET` and `HEAD`. The test client and uvicorn both drop the body of a HEAD answer.
 <!-- end of decision 137 -->
 
 ## Mistakes and corrections
