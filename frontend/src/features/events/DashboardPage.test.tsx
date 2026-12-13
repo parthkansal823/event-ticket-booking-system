@@ -339,3 +339,21 @@ test('a page past the end, after events went away, loads the last page that has 
   expect(await screen.findByText('Showing 21–40 of 40 events')).toBeInTheDocument()
   expect(listEvents).toHaveBeenLastCalledWith({ sort: 'starts_at', offset: 20 })
 })
+
+test('an older answer that comes after a newer one is ignored: the newer one stays on screen', async () => {
+  let answerRock!: (page: Page<TicketEvent>) => void
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT, TECH_TALK]))
+  vi.mocked(searchEvents).mockReturnValueOnce(new Promise((resolve) => (answerRock = resolve)))
+  renderAppAt('/', { user: ASHA })
+  await screen.findByRole('article', { name: 'Tech Talk 2027' })
+
+  // A slow search, then Clear filters, whose list answers at once.
+  await userEvent.type(screen.getByLabelText('Name'), 'rock{Enter}')
+  await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+  await waitFor(() => expect(screen.getByRole('list', { name: 'Events' })).not.toHaveAttribute('aria-busy'))
+
+  await act(async () => answerRock(pageOf([ROCK_NIGHT])))
+
+  expect(screen.getByRole('article', { name: 'Tech Talk 2027' })).toBeInTheDocument()
+  expect(screen.getByText('Showing 1–2 of 2 events')).toBeInTheDocument()
+})
