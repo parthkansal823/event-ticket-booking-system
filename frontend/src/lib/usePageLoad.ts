@@ -27,7 +27,10 @@ export function usePageLoad<T>(load: () => Promise<T>, key: string) {
     let current = true
     loadRef.current().then(
       (data) => {
-        if (current) setAnswer({ data, key: requestKey })
+        if (!current) return
+        setAnswer({ data, key: requestKey })
+        // A good answer ends an older failure, so the two never show together (F-234).
+        setError(null)
       },
       (failure: ApiError) => {
         if (current) setError(failure)
