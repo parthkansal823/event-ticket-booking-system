@@ -386,3 +386,17 @@ test('on phones, a message on a field inside the closed Filters panel opens the 
   expect(filters).toHaveAttribute('aria-expanded', 'true')
   expect(screen.getByLabelText('Min price')).toHaveAccessibleDescription(/Enter a price/)
 })
+
+test('when the pressed Previous or Next becomes disabled, focus moves to the result line', async () => {
+  vi.mocked(listEvents).mockImplementation(async ({ offset }) =>
+    pageOf(manyEvents(offset + 1, Math.min(20, 25 - offset)), 25, offset),
+  )
+  renderAppAt('/', { user: ASHA })
+  await screen.findByText('Showing 1–20 of 25 events')
+
+  await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+  expect(await screen.findByText('Showing 21–25 of 25 events')).toHaveFocus()
+
+  await userEvent.click(screen.getByRole('button', { name: 'Previous' }))
+  expect(await screen.findByText('Showing 1–20 of 25 events')).toHaveFocus()
+})
