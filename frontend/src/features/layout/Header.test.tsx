@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import { ASHA, ROOT } from '../../test/fixtures'
+import { ADMIN, ASHA, ROOT } from '../../test/fixtures'
 import { renderAppAt } from '../../test/renderWithProviders'
 
 function navLinks() {
@@ -28,4 +28,19 @@ test('root sees only Users and Log out', () => {
 
   expect(navLinks()).toStrictEqual([['Users', '/users']])
   expect(within(screen.getByRole('banner')).getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+})
+
+test.each([
+  { who: 'an admin', user: ADMIN, path: '/', badge: 'Admin' },
+  { who: 'root', user: ROOT, path: '/users', badge: 'Root' },
+  { who: 'a user', user: ASHA, path: '/', badge: null },
+])('$who sees the badge $badge', ({ user, path, badge }) => {
+  renderAppAt(path, { user })
+
+  // Root's name is also "Root", so the name, the element with a title, is left out.
+  const badges = within(screen.getByRole('banner'))
+    .queryAllByText(/^(Admin|Root)$/)
+    .filter((element) => !element.hasAttribute('title'))
+    .map((element) => element.textContent)
+  expect(badges).toStrictEqual(badge ? [badge] : [])
 })
