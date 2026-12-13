@@ -32,6 +32,13 @@ def test_wrong_method_lists_allowed_methods(client):
     assert set(response.headers["allow"].split(", ")) == {"GET", "POST"}
 
 
+def test_wrong_method_on_health_lists_head(client):
+    response = client.post("/api/health")
+
+    assert response.status_code == 405
+    assert set(response.headers["allow"].split(", ")) == {"GET", "HEAD"}
+
+
 def test_other_http_error_uses_standard_error_format(client, monkeypatch):
     def refuse(*args):
         raise HTTPException(status_code=400)

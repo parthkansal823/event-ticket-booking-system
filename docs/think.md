@@ -1376,6 +1376,8 @@ What each step did:
 - **Found by Parth:** UptimeRobot sends `HEAD /api/health` and got 405, because FastAPI routes, unlike plain Starlette routes, do not add `HEAD` to a `GET` route.
 - **Parth asked for:** a short TDD cycle. `HEAD /api/health` gets 200 with an empty body, the no-SQL test also runs on `HEAD`, and the 405 `Allow` test is checked again.
 - **Only health:** the other `GET` routes still refuse `HEAD`. Nothing else is pinged.
+- **The `Allow` header (Parth, from Claude's options):** once health takes `HEAD`, a 405 on `/api/health` must list it, because RFC 9110 says `Allow` lists every method the resource supports (decision 102). `allowed_methods` tried only the five methods of `API_METHODS`, so `HEAD` is added there. The other paths keep their `Allow`, as no other route matches `HEAD`. CORS also allows `HEAD` now, which changes nothing: `HEAD` is a CORS-safelisted method and never needs a preflight. The other option was to leave `Allow` without `HEAD` and write here that the RFC's MUST is broken on health.
+- **Decision 102 changes:** its limit, "No API route offers `HEAD`", no longer holds. `OPTIONS` is still never listed.
 
 What each step did:
 - `test_health_answers_head_without_body`: committed in `68723c9` (test: add failing test for HEAD on the health route), but that run failed on the database connection (both host Postgres ports closed every connection at once), not on 405. Once Parth started them again, the rerun showed the real RED: `assert 405 == 200`. See Mistakes.
