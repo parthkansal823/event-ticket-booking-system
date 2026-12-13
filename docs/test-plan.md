@@ -76,7 +76,7 @@ Claude works through a whole section without stopping when each step follows thi
 | `test_login_rejects_wrong_password` | 401 `INVALID_CREDENTIALS` | FR-AUTH-05 | Done |
 | `test_login_unknown_email_gives_same_error_as_wrong_password` | Same status and body | FR-AUTH-05 | Done |
 | `test_login_rejects_password_over_72_bytes` | 401 `INVALID_CREDENTIALS`, not 422 or 500 | FR-AUTH-05 | Done |
-| `test_access_token_expires_after_15_minutes` | In the token from login, `exp - iat` is 900 seconds. No waiting | NFR-SEC-02 | Done |
+| `test_access_token_expires_after_60_minutes` | In the token from login, `exp - iat` is 3600 seconds (decision 127). No waiting | NFR-SEC-02 | Done |
 
 ### Current user: `tests/test_me.py`
 
@@ -84,7 +84,7 @@ Claude works through a whole section without stopping when each step follows thi
 |---|---|---|---|
 | `test_me_returns_logged_in_user` | 200 with the user's details | FR-AUTH-10 | Done |
 | `test_me_rejects_missing_token` | 401 `INVALID_TOKEN` and the header `WWW-Authenticate: Bearer` | FR-AUTH-06 | Done |
-| `test_me_rejects_expired_token` | 401 `INVALID_TOKEN`, for a token made 16 minutes ago with the `now` argument of `create_access_token`. No waiting | FR-AUTH-06, NFR-SEC-02 | Done |
+| `test_me_rejects_expired_token` | 401 `INVALID_TOKEN`, for a token made 61 minutes ago with the `now` argument of `create_access_token` (decision 127). No waiting | FR-AUTH-06, NFR-SEC-02 | Done |
 | `test_me_rejects_token_of_unknown_user` | 401 `INVALID_TOKEN` | FR-AUTH-06 | Done |
 | `test_me_rejects_invalid_token` | 401 `INVALID_TOKEN` for each of: wrong secret, not a JWT, `alg: none`, no `sub`, a `sub` that is not a number, no `exp`, no `iat`. Each case first checks that the untouched token gives 200 | FR-AUTH-06, NFR-SEC-02 | Done |
 
@@ -384,6 +384,19 @@ These write to the database directly, to prove it protects the data even if the 
 | `test_database_rejects_booking_without_tickets` | `NULL` tickets: `NotNullViolation` on `tickets`. `0` tickets: `IntegrityError` from `ck_bookings_tickets_positive` | FR-BOOK-02 | Done |
 | `test_database_rejects_deleting_event_with_booking` | `IntegrityError` from `fk_bookings_event_id_events` | FR-EVT-12 | Done |
 | `test_database_rejects_unknown_booking_status` | `IntegrityError` from `ck_bookings_status_valid`, for `canceled` (decision 122) | FR-BOOK-08, FR-CANC-01 | Done |
+
+### Health: `tests/test_health.py`
+
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_health_returns_ok_without_token` | 200 with exactly `{"status": "ok"}`, without a token | NFR-OPS-01 | Done |
+| `test_health_sends_no_database_query` | No SQL statement during the request, counted with `before_cursor_execute` on the `Engine` class (decision 126) | NFR-OPS-01 | Done |
+
+### Database connection: `tests/test_database_connection.py`
+
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_request_survives_a_closed_pooled_connection` | The pool holds one connection; the test closes it on the server with `pg_terminate_backend` (only that PID). The next request that uses the database still succeeds | NFR-OPS-02 | Done |
 
 ## Step 5: Frontend
 

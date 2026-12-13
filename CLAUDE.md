@@ -11,14 +11,10 @@
 When a decision changes, update every doc it affects and add it to docs/think.md.
 
 ## Stack
-Backend: Python 3.12, FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL, PyJWT, bcrypt, uv.
 Backend tests: pytest + httpx2 TestClient + pytest-cov, against tickets_test (port 5433).
 Run backend tests: cd backend && uv run pytest --cov=app
 Lint backend: cd backend && uv run ruff check . && uv run ruff format --check .
 Migrate the dev database: cd backend, then uv run alembic upgrade head (Alembic loads backend/.env itself).
-Frontend: React + Vite + TypeScript + Tailwind v4 + react-router-dom.
-Frontend tests: Vitest + RTL.
-Run frontend tests: cd frontend && npm test
 
 ## Environment
 - Running Claude Code inside a microVM Docker. Postgres runs in Docker on my host, not in the sandbox: tickets on port 5432, tickets_test on port 5433. From the sandbox, the host is host.docker.internal, not localhost.
@@ -48,6 +44,7 @@ The frontend runs in parallel with Steps 3 and 4, on the `frontend` branch in it
 - A test that passes as soon as it is written must be checked on a temporary copy of the code that breaks the rule. It must fail there for that reason. Restore the code afterwards.
 - One behaviour per test. Several inputs that break the same rule are one parametrized test.
 - No requirement IDs in test code. They are only in docs/test-plan.md.
+- Tests never import from conftest. Pytest loads it as `conftest`, so `from tests.conftest import ...` runs it again and makes a second copy of its objects, such as a second engine. Anything shared comes from a fixture.
 - After every step, commit only that step's files, with a message that describes that step and ends with the AI co-author trailer (required by the spec). Always use exactly: `Co-authored-by: Claude <noreply@anthropic.com>`. Show me the commit in the reply.
 
 ## Code rules

@@ -1166,7 +1166,94 @@ Each test, with its commit and how it was shown to fail:
 - `test_database_rejects_deleting_event_with_booking`: committed in `8eb76b9` (test: check the database refuses deleting an event with a booking) after passing at once. Copy without `fk_bookings_event_id_events`: `DID NOT RAISE IntegrityError`, the event was deleted under its booking. `alembic check` after: no differences.
 - `test_database_rejects_unknown_booking_status` (new, decision 122): committed in `5c51fbc` (test: check the database refuses an unknown booking status) after passing at once. Copy without `ck_bookings_status_valid`: `DID NOT RAISE IntegrityError`, a `canceled` booking was saved. `alembic check` after: no differences.
 - **api.md after Step 4:** the cancel and delete-with-bookings examples lost their "planned" labels, now that both are built. Their messages were compared with `app/errors.py` and match (`This booking is already cancelled.`, `This event has bookings and cannot be deleted.`). Only refresh and logout stay planned.
-<!-- end of decision 122 -->
+
+### 123. Postman smoke test
+
+- **Parth** wrote a Postman collection (16 requests: root login, register, promote to admin, add an event, search, book, refuse too many tickets, My Bookings, cancel, cancel again, seats back, delete refused, root refused, no token) and a local environment, and asked Claude to check them and add what was missing.
+- **Check:** Claude replayed the 16 requests on tickets_test with every `pm.test` condition in Python: 40 of 40 passed, including the space in the searched name (`%20`), JavaScript's `toISOString()` with milliseconds, and a second run's event not matching the first run's search. No mistakes found.
+- **Notes for Parth, not mistakes:** `base_url` is `127.0.0.1:8000`, which reaches a server in the sandbox only once port 8000 is published to the host. Each run leaves users and one event with a cancelled booking, which cannot be deleted. Running one request alone reuses the last run's names, so a lone register gets 409.
+- **Added by Claude (Parth asked to add whatever was missing), 21 requests, 37 in all:** a duplicate email in capitals (409), a wrong password (401), root's user list, root's own role locked (409), a second plain user who cannot add an event (403) and cannot cancel someone else's booking (404, the IDOR rule), a duplicate event code (409), a start in the past (422 with the field in the message), the page shape with `limit=1`, zero tickets (422), the other user's empty My Bookings, a price change that leaves the booking's total at 9000.00, adding 30 seats, deleting an event without bookings (204) and again (404), a wrong method (405 with `Allow: GET, POST`) and an unknown path (404). Started-event rules cannot be reached: the API refuses an event in the past.
+- **How it was run:** `newman` needed npm from the registry, which was not allowed. Instead a small runner sent each request through the app on tickets_test and ran each `pm` script in Node with a minimal `pm` shim. Two runs on the same database: 170 of 170 `pm.test`s passed. The runner was checked on a broken copy (one wrong number, one JavaScript syntax error); it reported both.
+- **Files:** `postman/event-ticket-booking.postman_collection.json` and `postman/local.postman_environment.json`, with `root_email` and `root_password` empty. They must never be committed filled in.
+
+### 124. GitHub Actions CI
+
+- **Parth asked for** `.github/workflows/ci.yml` with three jobs: backend (Postgres service `tickets_test`, `pytest --cov`, ruff), frontend (only when `frontend/package.json` exists), and smoke (migrate, seed, uvicorn in the background, then Newman on the Postman collection). Test-only values sit in the workflow; the real `.env` never does. Draft first.
+- **Claude's corrections to the request, agreed:** the collection is in `postman/`, not `docs/postman`. `npm run build` is already `tsc -b && vite build`, so there is no separate `tsc -b` step. `frontend/package.json` is only on the `frontend` branch, and `hashFiles()` cannot be used in a job-level `if`, so the first step checks for the file and the rest run only if it is there.
+- **Decisions, agreed:** smoke `needs: backend`; Node 24 (no `engines` or `.nvmrc`); actions pinned by tag, not SHA (Parth's choice); no `--cov-fail-under` (Parth: against decision 26). Postgres 15, the version tickets_test runs.
+- **Found by Parth:** uvicorn was not a dependency, so the smoke job would have failed with "program not found". Nothing in the project could run the server until then. Added in `c8a67bd` (build: add uvicorn to run the API server), plain `uvicorn` without `[standard]`.
+- **Checked in the sandbox:**
+  - YAML parses: three jobs, the triggers, smoke after backend.
+  - A clean copy made with `git archive HEAD`, without `.env`, and a fresh `postgres:15` container with `tickets_test` and `tickets`. With the workflow's values:
+    - Backend job: `uv sync --locked`, ruff clean, 365 passed, 99% coverage.
+    - Smoke job: `alembic upgrade head` (0008), seed ("Root account created."), uvicorn answering 401 on `/api/auth/me` after 3 s, then the collection over real HTTP: 37 requests, 85 of 85 `pm.test`s passed.
+  - Newman itself could not run here (npm download not allowed). A small HTTP runner with the same `pm` shim stood in.
+  - The frontend job was not run here.
+  - The first real run on GitHub, after Parth pushes, is the actual proof.
+
+### 125. /doctor cleanup of CLAUDE.md
+
+- **/doctor findings:** one native install at the latest version (2.1.346), all settings files parse, no broken agent or skill files, hooks are async and light. Unused MCP connections (`mcp-gateway` and the claude.ai connectors) are left for Parth to turn off with `/mcp`. Auto mode was not proposed: the sandbox image keeps `bypassPermissions` on purpose.
+- **Contradiction noted, not edited:** the sandbox's global `~/.claude/CLAUDE.md` says to push from the sandbox; this project's CLAUDE.md says never push. The project rule wins here; the global file is shared by every project and is left alone.
+- **Removed from the root CLAUDE.md (Parth agreed), because other files already say it:**
+  - `Backend: Python 3.12, FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL, PyJWT, bcrypt, uv.` (in `backend/pyproject.toml`)
+  - `Frontend: React + Vite + TypeScript + Tailwind v4 + react-router-dom.`
+  - `Frontend tests: Vitest + RTL.`
+  - `Run frontend tests: cd frontend && npm test`
+  - The last three are in `frontend/CLAUDE.md`, which loads when working in `frontend/`.
+
+### 126. Health endpoint
+
+- **Parth asked for** `GET /api/health`, for a keep-alive ping after deploy, after checking it did not exist already. It did not: no route, test or doc mentioned it.
+- **Rules (Parth):** no token, 200 with `{"status": "ok"}`, and no SQL during the request. Two tests. The SQL count listens to `before_cursor_execute` on the `Engine` class, so any engine counts, as the N+1 count in decision 119 did. Its copy check is a copy whose route runs `SELECT 1`. Then the CI readiness check calls `/api/health` instead of expecting 401 from `/api/auth/me`.
+- **Why no database check:** a keep-alive ping arrives often. Touching the database each time would cost a connection for nothing and could keep a sleeping free-tier database awake. The endpoint says the server runs; a failing database still shows in every real request.
+- **Docs:** NFR-OPS-01 in requirements.md (new "Operations" heading), a Health section in api.md, a Health section in the test plan.
+
+Each test, with its commit and how it was shown to fail:
+- `test_health_returns_ok_without_token`: RED in `da4fb69` (test: add failing test for the health endpoint without a token), GREEN in `9f930d1` (feat: add a public health endpoint): 404, no route. GREEN: `app/routers/health.py`, a `GET /health` with no dependencies, included under `/api`. Parth renamed both tests before the RED commit.
+- `test_health_sends_no_database_query`: committed in `e3d89c0` (test: check the health endpoint sends no database query) after passing at once. On a clean tree, a copy whose route took a session and ran `SELECT 1` failed with `['SELECT 1'] == []`, which also shows the listener on the `Engine` class sees the app's statements.
+- **CI readiness:** the smoke job now waits for `curl -sf http://127.0.0.1:8000/api/health` instead of a 401 from `/api/auth/me`. The step was run in the sandbox against a live uvicorn whose `DATABASE_URL` pointed nowhere: ready after 3 s with `{"status":"ok"}`, which shows readiness no longer depends on the database. The steps before it (migrate, seed) and the collection after it still prove the database works. The server was stopped by its PID; a `pgrep -f` check afterwards matched its own shell and reported a false "still running", ruled out with `ps` and a closed port.
+- **Postman (Parth agreed):** the collection now starts with "1. The server is up", `GET /health` expecting 200 and exactly `{"status": "ok"}`. 38 requests in all; the other names moved down by one. Run twice on tickets_test: 174 of 174 `pm.test`s passed.
+<!-- end of decision 126 -->
+
+### 127. Access token lasts 60 minutes, Step 6 is future work
+
+- **Decided by:** Parth. Step 6 (refresh token and logout) moves to future work, so decision 20's fallback applies now: the access token lasts 60 minutes instead of 15.
+- **Why:** without a refresh token, a 15-minute token logs the user out four times an hour and loses any open form. 60 minutes is the trade decision 20 accepted: a stolen token works for longer, but it still expires, and nothing else changes.
+- **What stays:** the token is in memory only (NFR-SEC-07), so a reload still means logging in again. Step 6 would fix that and bring the token back to 15 minutes.
+- **Docs:** NFR-SEC-02, the api.md token table, frontend-design (the before-Step-6 table and the 401 notes), two test-plan rows. The README's Future work section will list Step 6 and the reload; the README does not exist yet.
+- **Tests:** `test_access_token_expires_after_60_minutes` (3600 s) and `test_me_rejects_expired_token` with a token made 61 minutes ago.
+
+Each test, with its commit and how it was shown to fail:
+- `test_me_rejects_expired_token`: moved from 16 to 61 minutes first, in `914c92e` (test: reject a token made 61 minutes ago), so the GREEN would not break it. It passed at once, as a 15-minute token made 61 minutes ago is expired too. On a clean tree after the GREEN, a copy with a 120-minute lifetime failed with `200 == 401`.
+- `test_access_token_expires_after_60_minutes`: RED in `a579c6b` (test: add failing test for a 60-minute access token), `exp - iat` was 900. GREEN in `64a9c76` (feat: make the access token last 60 minutes), 367 passed.
+<!-- end of decision 127 -->
+
+### 128. Deploy: Vercel, Render, Neon
+
+- **Decided by:** Parth, after Claude's list of what the three services need.
+- **One origin through a rewrite:** Vercel rewrites `/api/*` to the Render URL, and the Vite dev server proxies `/api` locally, so the frontend calls `/api` in both places. The browser sees one origin: the planned `SameSite=Strict` refresh cookie of Step 6 keeps working, and Vercel preview URLs need no CORS entry. Cost: each API call passes through Vercel, a little slower. The rewrite and the proxy are frontend files (`vercel.json`, `vite.config.ts`), for the frontend session.
+- **`pool_pre_ping=True`:** Neon suspends after 5 idle minutes and closes the connections, so a pooled connection can be dead when the next request takes it. The pool now checks each connection before use and replaces a dead one (NFR-OPS-02). The app and the tests build their engines with the same helper, so the tests run with the same setting. Cost: one tiny round trip per checkout.
+- **Neon:** Postgres 15, the version tickets_test and CI run. The URL needs the `postgresql+psycopg://` scheme and keeps `sslmode=require`. Migrations use the direct URL; the app may use the pooled one.
+- **Render:** start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Free instances sleep after 15 idle minutes, so an outside monitor pings `/api/health` (decision 126) about every 10 minutes; health does not touch the database, so Neon can still sleep. Secrets go in Render's dashboard only. Auto-deploy only after CI passes. Root is seeded once, from Parth's machine, against the direct Neon URL.
+- **Future, with Step 6:** uvicorn `--proxy-headers` behind Render's proxy, so `Secure` cookies and HTTPS are seen correctly.
+- **Docs:** this entry now; the README's Deploy section when the deploy is done.
+
+Each test, with its commit and how it was shown to fail:
+- Refactor first, in `126b572` (refactor: build the app and test engines with one helper): `make_engine` in `app/database.py`, used by the app, `test_engine` and the Kolkata engine. 367 passed.
+- `test_request_survives_a_closed_pooled_connection`: the first version passed at once, before any GREEN. It imported `test_engine` with `from tests.conftest import ...`; pytest loads conftest as `conftest`, so that import ran the file again and made a second engine. The test closed a connection of that second engine, which no request used (a pool log showed no checkout by the request; `same engine as the override: False`). Caught before any commit. Fixed with a `database_engine` fixture, and Parth added the rule to CLAUDE.md in `ee49521` (docs: add the rule that tests get shared objects from fixtures). RED in `0211b26` (test: add failing test for a request after the database closes a pooled connection): `OperationalError (psycopg.errors.AdminShutdown) terminating connection due to administrator command`. GREEN in `663eb86` (feat: check pooled database connections before use), 368 passed.
+- **Test time:** the check costs a round trip on every checkout. Whole suite, measured alternately on a clean tree: against tickets_test on Parth's machine, 60.8 s and 64.7 s with it, 50.0 s and 46.5 s without; against a `postgres:15` container in the sandbox (as in CI), 44.7 s with it, 37.1 s without.
+<!-- end of decision 128 -->
+
+### 129. README and PLAN.md
+
+- **Parth asked for** a README with the full outline: Project, Setup (backend), Running tests, Postman smoke test, Deploy, My AI Usage, Future work. The backend parts and Future work are filled in now. The frontend parts, the screenshots, the Deploy section and the reflection in My AI Usage are left as marked gaps.
+- **Facts checked before writing:**
+  - The app does not load `.env` itself; only Alembic does. So the seed and uvicorn commands use `uv run --env-file .env`.
+  - The latest test count is 368 passed, with 99% coverage. The one uncovered line is in `app/seed.py`.
+  - The collection has 38 requests, and its environment variables are `base_url`, `root_email` and `root_password`.
+- **My AI Usage:** the facts of how Claude Code was run: the `sbx` sandbox, CLAUDE.md's rules, the two sessions, and Parth's review and push. The models used and Parth's reflection are left for Parth.
+- **PLAN.md:** Parth's own file, from `5a3c01e`, had three setup steps: the sandbox command, specs and requirements, and Postgres in Docker. Claude first overwrote it without reading it, and caught that before any commit from the "updated" note of the write. Parth's lines were put back, with two heading typos fixed. Each setup step now says how it was done, and after them comes how every build step was done, with the decisions behind it.
 
 ## Mistakes and corrections
 
@@ -1212,6 +1299,7 @@ What each of us got wrong, how it was found and what we changed.
 | Claude | Split three booking access tests into one commit each by cutting the file, but left the `root_token` import in the first one, `930ad88` (test: check an admin can book), where it is unused. Ruff fails on that commit alone | Claude noticed while listing improvements for Parth | The next commit uses it, so the branch is clean. When a file is cut into commits, ruff runs on each cut first |
 | Parth | api.md examples showed six error messages the API does not send, copied from the frontend's texts, and one booking 422 message for five different inputs | Claude sent the examples to the app with a script and compared (decision 120) | The examples show what the API sends; the frontend keeps its own texts |
 | Claude | Restored a copy check with `git checkout` on `repositories/bookings.py` while the file held the uncommitted GREEN, so the new `confirmed_tickets` function was lost too | `git status` after the copy showed the file unchanged, though the GREEN had not been committed | Wrote the function again and reran all tests (342 passed). A copy of a file with uncommitted changes is now made from a backup in the scratchpad, and restored from it |
+| Claude | Stopped the sandbox uvicorn with `pkill -f` and a pattern that was also in the running shell's own command line, so the shell killed itself (exit 144) before the cleanup lines ran | The exit code, and the cleanup messages missing from the output | Cleaned up in a separate call: the container and copy removed, no uvicorn left. Next time stop a background server by its PID (`$!`) |
 
 ## Still open
 

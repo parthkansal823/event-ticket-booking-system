@@ -33,10 +33,10 @@ The sources are [spec.md](spec.md), [requirements.md](requirements.md), [api.md]
 | Situation | Before Step 6 | After Step 6 |
 |---|---|---|
 | Reload, or open a new tab | The access token was only in memory, so it is gone. The user sees the login page. | The app calls `/auth/refresh` on start and the user stays logged in. |
-| Access token expires (15 minutes, NFR-SEC-02) | The next request gets 401 `INVALID_TOKEN`. The app clears the session and shows the login page with "Your session has ended. Please log in again." | The app refreshes once and retries the request. The user does not notice. |
+| Access token expires (60 minutes before Step 6, 15 after; NFR-SEC-02, decision 127) | The next request gets 401 `INVALID_TOKEN`. The app clears the session and shows the login page with "Your session has ended. Please log in again." | The app refreshes once and retries the request. The user does not notice. |
 | Log out | The app forgets the token and user. No server call. | The app calls `POST /auth/logout`, then forgets the token and user. |
 
-After login, the app returns the user to the page they were on, with the same filters, if their role may open it (see [section 2](#2-pages-and-routes)). Think.md decision 20 notes that if the project stops before Step 6, the access token should last 60 minutes instead of 15.
+After login, the app returns the user to the page they were on, with the same filters, if their role may open it (see [section 2](#2-pages-and-routes)). Step 6 is now future work, so the access token lasts 60 minutes, as decision 20 said it should (decision 127). A reload still means logging in again until Step 6.
 
 ## 2. Pages and routes
 
@@ -961,7 +961,7 @@ Parth kept these nine of the suggested tests (decisions 87 and 88). Each is one 
 
 | Test | Module | Why |
 |---|---|---|
-| Before Step 6, a 401 `INVALID_TOKEN` clears the session and opens login with "Your session has ended" | `api/client`, `SessionProvider` | Happens every 15 minutes before Step 6 |
+| Before Step 6, a 401 `INVALID_TOKEN` clears the session and opens login with "Your session has ended" | `api/client`, `SessionProvider` | Happens every 60 minutes before Step 6 (decision 127) |
 | After login, the user returns to the page they were sent from | `LoginPage`, `ProtectedRoute` | Section 2 |
 | Root who opens `/` is sent to `/users` | `ProtectedRoute` | FR-ROLE-06 |
 | Every error code gets its message, and an unknown code gets the general one | `api/errorMessages` | Section 5 |

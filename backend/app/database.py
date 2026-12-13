@@ -16,7 +16,13 @@ class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
 
 
-engine = create_engine(os.environ["DATABASE_URL"])
+def make_engine(url: str, **options):
+    """Every engine, the app's and the tests', is built here, so they share the same settings."""
+    # Check a pooled connection before use: Neon closes idle connections when it suspends.
+    return create_engine(url, pool_pre_ping=True, **options)
+
+
+engine = make_engine(os.environ["DATABASE_URL"])
 SessionLocal = sessionmaker(engine)
 
 
