@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { getMe } from '../api/auth'
 import type { User } from '../api/types'
 import { SessionContext, type EndReason, type Session } from './sessionContext'
-import { getUser, setOnExpired, setOnForbidden, setToken, setUser } from './sessionStore'
+import { getToken, getUser, setOnExpired, setOnForbidden, setToken, setUser } from './sessionStore'
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   // The store holds the user; this state copies it so pages re-render when it changes.
@@ -19,8 +19,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // A 403 for the current session: the server's role wins, so the routes and controls follow it
     // (F-117).
     setOnForbidden(() => {
+      const sentWith = getToken()
       getMe()
         .then((me) => {
+          // Only for the session that asked: a 401 or a new login may have come meanwhile (F-121).
+          if (getToken() !== sentWith) return
           setUser(me)
           setUserState(me)
         })
