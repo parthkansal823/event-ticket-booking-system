@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { bookEvent } from '../../api/bookings'
+import { ApiError } from '../../api/errors'
 import type { Booking, TicketEvent } from '../../api/types'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
+import { ErrorAlert } from '../../components/ErrorAlert'
 import { ErrorIcon } from '../../components/ErrorIcon'
 import { formatDateTime } from '../../lib/dates'
 import { TICKETS_MAX } from '../../lib/limits'
@@ -14,18 +16,22 @@ interface Props {
   onClose: () => void
   // Called with the booking once the server has made it.
   onBooked: (booking: Booking) => void
+  // Called when the seats on the page are out of date, so it loads again behind the dialog.
+  onStale: () => void
 }
 
 // The step buttons beside the Tickets field: 44 px squares (frontend-design.md 7, Booking dialog look).
 const STEP = 'min-w-11 px-0 text-lg'
 
 // frontend-design.md 4.4: book tickets for one event, in a dialog on the dashboard.
-export function BookingDialog({ event, onClose, onBooked }: Props) {
+export function BookingDialog({ event, onClose, onBooked, onStale }: Props) {
   // Text, so a half-typed number stays as typed; it starts at 1.
   const [tickets, setTickets] = useState('1')
   const count = /^\d+$/.test(tickets) ? Number(tickets) : 0
   const ticketsRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string>()
+  // The server's answer when booking failed, in an alert in the dialog (frontend-design.md 4.4).
+  const [serverError, setServerError] = useState<ApiError | null>(null)
   // No more than the seats left, and never past the API's own cap (FR-BOOK-02, FR-BOOK-03).
   const most = Math.min(event.seats_available, TICKETS_MAX)
 
@@ -43,8 +49,16 @@ export function BookingDialog({ event, onClose, onBooked }: Props) {
       ticketsRef.current?.focus()
       return
     }
-    // A JSON number, never a string (api.md).
-    onBooked(await bookEvent(event.id, count))
+    setServerError(null)
+    try {
+      // A JSON number, never a string (api.md).
+      onBooked(await bookEvent(event.id, count))
+    } catch (failure) {
+      if (!(failure instanceof ApiError)) throw failure
+      setServerError(failure)
+      // Someone else booked first: the card's number is old (frontend-design.md 4.4).
+      if (failure.code === 'NOT_ENOUGH_SEATS') onStale()
+    }
   }
 
   return (
@@ -118,6 +132,7 @@ export function BookingDialog({ event, onClose, onBooked }: Props) {
             </p>
           </div>
         )}
+        {serverError && <ErrorAlert error={serverError} />}
         <div className="flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row-reverse sm:justify-start">
           <Button type="submit">Confirm booking</Button>
           <Button variant="secondary" type="button" onClick={onClose}>

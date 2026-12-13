@@ -683,7 +683,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | The estimated total updates exactly as tickets change | NFR-DATA-04, FR-BOOK-06 | Done |
 | The dialog does not allow more tickets than seats left | FR-BOOK-03 | Done |
 | The seats shown go down after booking | FR-UI-05 | Done |
-| Shows the server's error, such as not enough seats | NFR-UX-03 | |
+| Shows the server's error, such as not enough seats | NFR-UX-03 | Done |
 | Book is disabled and says "Sold out" when no seats are left | FR-UI-06 | |
 | The seats badge says "Only 5 seats left" at 10 or fewer, and "Only 1 seat left" for one (design 4.3, F-264) | FR-UI-06 | |
 | Book is disabled and says "Started" when the event has started | FR-UI-06 | |
