@@ -152,3 +152,38 @@ test('while a role change runs, that row says "Saving…" and is disabled; other
   await act(async () => answer({ ...ASHA, role: 'admin' }))
   expect(rowOf('asha@example.com').getByRole('button', { name: 'Make user' })).toBeEnabled()
 })
+
+test.each([
+  {
+    code: 'NOT_FOUND',
+    error: new ApiError(404, 'NOT_FOUND', 'User not found.'),
+    text: 'This user no longer exists.',
+    loads: 2,
+  },
+  {
+    code: 'ROOT_ROLE_LOCKED',
+    error: new ApiError(409, 'ROOT_ROLE_LOCKED', 'Root role is locked.'),
+    text: "The root account's role cannot be changed.",
+    loads: 1,
+  },
+  {
+    code: 'NETWORK_ERROR',
+    error: new ApiError(0, 'NETWORK_ERROR', 'The server could not be reached.'),
+    text: 'We could not reach the server. Check your connection and try again.',
+    loads: 1,
+  },
+])('a role change that fails with $code shows its text above the table', async ({ error, text, loads }) => {
+  vi.mocked(listUsers).mockResolvedValue([ROOT, ASHA])
+  vi.mocked(changeRole).mockRejectedValue(error)
+  renderAppAt('/users', { user: ROOT })
+  await screen.findByRole('cell', { name: 'asha@example.com' })
+
+  await userEvent.click(rowOf('asha@example.com').getByRole('button', { name: 'Make admin' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(text)
+  // Only a missing user makes the list stale, so only then does it load again.
+  await screen.findByRole('cell', { name: 'asha@example.com' })
+  expect(listUsers).toHaveBeenCalledTimes(loads)
+  expect(screen.getByRole('alert')).toHaveTextContent(text)
+  expect(screen.queryByText(/is now an admin/)).not.toBeInTheDocument()
+})
