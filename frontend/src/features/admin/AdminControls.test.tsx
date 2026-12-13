@@ -209,7 +209,8 @@ test('Edit, Add seats and Delete are disabled on a started event, and say why', 
   renderAppAt('/', { user: ADMIN })
   await screen.findByRole('article', { name: 'Rock Night' })
 
-  expect(cardOf('Rock Night').getByText('Started')).toBeInTheDocument()
+  // The badge, and the Book button that says it too.
+  expect(cardOf('Rock Night').getAllByText('Started')).toHaveLength(2)
   for (const name of ['Edit Rock Night', 'Add seats to Rock Night', 'Delete Rock Night']) {
     const button = cardOf('Rock Night').getByRole('button', { name })
     expect(button).toBeDisabled()

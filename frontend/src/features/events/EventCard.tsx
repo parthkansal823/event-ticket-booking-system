@@ -98,9 +98,14 @@ export function EventCard({ event, now, onBook, admin }: Props) {
       {/* The card's main action, at full width (frontend-design.md 7, Event card look). Its word says
           why when it cannot be used, and the event's name follows it, hidden, so the name starts
           with the visible word (WCAG 2.5.3). */}
-      <Button type="button" disabled={soldOut} className="w-full" onClick={() => onBook(event)}>
+      <Button
+        type="button"
+        disabled={started || soldOut}
+        className={`w-full ${started ? 'border border-slate-300' : ''}`}
+        onClick={() => onBook(event)}
+      >
         {/* The space stays outside the span: a name is built from trimmed parts. */}
-        {soldOut ? 'Sold out' : 'Book'} <span className="sr-only">{event.name}</span>
+        {started ? 'Started' : soldOut ? 'Sold out' : 'Book'} <span className="sr-only">{event.name}</span>
       </Button>
       {admin && (
         // Admins only (FR-UI-08). Each name says which event, as every card has the same three.
