@@ -12,6 +12,7 @@ from typing import NamedTuple
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
+from app.errors import EmailAlreadyRegistered, EventCodeTaken
 from app.models import Event, User
 from app.schemas import BookingRequest, EventCreateRequest
 from app.services import auth, bookings, events, users
@@ -80,7 +81,23 @@ def starts_at(today: date, days_ahead: int) -> datetime:
     return datetime.combine(today + timedelta(days=days_ahead), STARTS_AT, tzinfo=INDIA)
 
 
+def add_account(db: Session, name: str, email: str, password: str, role: str) -> User | None:
+    """Create the account, or return None if the email is taken. An existing account is never
+    changed: no new role and no new password, as the root seed does."""
+    try:
+        user = auth.register(db, name=name, email=email, password=password)
+    except EmailAlreadyRegistered:
+        db.rollback()
+        print(f"{email} already exists. Left unchanged.")
+        return None
+    if role == "admin":
+        users.change_role(db, user.id, "admin")
+    return user
+
+
 def add_events(db: Session) -> dict[str, Event]:
+    """Add the events whose code is not taken yet, and return them by code. Existing events,
+    which may have bookings, keep their dates."""
     today = datetime.now(INDIA).date()
     created = {}
     for event in EVENTS:
@@ -93,7 +110,11 @@ def add_events(db: Session) -> dict[str, Event]:
             price=Decimal(event.price),
             seats_available=event.seats,
         )
-        created[event.code] = events.create_event(db, details)
+        try:
+            created[event.code] = events.create_event(db, details)
+        except EventCodeTaken:
+            db.rollback()
+    print(f"{len(created)} demo events added, {len(EVENTS) - len(created)} already there.")
     return created
 
 
@@ -108,21 +129,17 @@ def add_bookings(db: Session, user: User, created: dict[str, Event]) -> None:
 
 def main() -> None:
     with SessionLocal() as db:
-        user = auth.register(
-            db,
-            name="Demo User",
-            email="demo.user@example.com",
-            password=os.environ["DEMO_USER_PASSWORD"],
+        user = add_account(
+            db, "Demo User", "demo.user@example.com", os.environ["DEMO_USER_PASSWORD"], "user"
         )
-        admin = auth.register(
-            db,
-            name="Demo Admin",
-            email="demo.admin@example.com",
-            password=os.environ["DEMO_ADMIN_PASSWORD"],
+        add_account(
+            db, "Demo Admin", "demo.admin@example.com", os.environ["DEMO_ADMIN_PASSWORD"], "admin"
         )
-        users.change_role(db, admin.id, "admin")
         created = add_events(db)
-        add_bookings(db, user, created)
+        # Only in the run that made the demo user, so its bookings are never doubled and an
+        # account someone else registered with that email gets none.
+        if user is not None:
+            add_bookings(db, user, created)
 
 
 if __name__ == "__main__":

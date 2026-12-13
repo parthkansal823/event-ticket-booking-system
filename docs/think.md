@@ -1285,6 +1285,7 @@ Each test, with its commit and how it was shown to fail:
 - `test_seed_demo_creates_upcoming_events_in_every_category`: RED in `82cbfeb` (test: add failing test for upcoming demo events in every category), `Counter()`. GREEN: 35 made-up events, 7 per category, 7 to 90 days ahead at 19:00 +05:30, through `create_event`, 371 passed.
 - `test_seed_demo_includes_sold_out_events`: RED in `8485631` (test: add failing test for sold-out demo events), `0 == 2`. GREEN: "Jazz by the Bay" and "Pottery Workshop" get 0 seats, 372 passed.
 - `test_seed_demo_books_for_the_demo_user`: RED in `97cce6a` (test: add failing test for the demo user bookings), `[] == [...]`. GREEN: 3 bookings through `book_event` (2, 1 and 4 tickets), the last cancelled through `cancel_booking`, so the seats agree, 373 passed.
+- `test_seed_demo_twice_changes_nothing`: RED in `4defb74` (test: add failing test for running the demo seed twice), `UniqueViolation` on `uq_users_email`. GREEN: the seed catches `EmailAlreadyRegistered` and `EventCodeTaken` from the services (the database decides, as in decision 36), rolls back and moves on; bookings only in the run that made the demo user. 374 passed. Two guards for a demo user that is new while its events already exist were dropped before the commit: no test covers that case, and it happens only if the user is deleted by hand.
 <!-- end of decision 131 -->
 
 ## Mistakes and corrections
