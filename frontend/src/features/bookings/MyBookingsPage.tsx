@@ -2,13 +2,16 @@ import { useId, type ReactNode } from 'react'
 import { myBookings } from '../../api/bookings'
 import type { Booking } from '../../api/types'
 import { Button } from '../../components/Button'
-import { formatDateTime } from '../../lib/dates'
+import { formatDateTime, hasStarted } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
 import { usePageLoad } from '../../lib/usePageLoad'
+import { useNow } from '../../lib/useNow'
 
 // frontend-design.md 4.5: the person's own bookings, newest first, as the API orders them.
 export function MyBookingsPage() {
   const titleId = useId()
+  // The dashboard's clock: Cancel goes when an event starts while the page is open (design 4.5).
+  const now = useNow()
   const { data: page, error: loadError } = usePageLoad(() => myBookings(0), 'bookings')
 
   return (
@@ -51,7 +54,7 @@ export function MyBookingsPage() {
           </thead>
           <tbody className="block divide-y divide-slate-200 xl:table-row-group">
             {page.items.map((booking) => (
-              <BookingRow key={booking.id} booking={booking} />
+              <BookingRow key={booking.id} booking={booking} now={now} />
             ))}
           </tbody>
         </table>
@@ -68,8 +71,10 @@ function ColumnHeader({ className = '', children }: { className?: string; childr
   )
 }
 
-function BookingRow({ booking }: { booking: Booking }) {
+function BookingRow({ booking, now }: { booking: Booking; now: Date }) {
   const { event } = booking
+  const confirmed = booking.status === 'confirmed'
+  const started = hasStarted(event.starts_at, now)
   const language = navigator.language
   return (
     <tr role="row" className="grid grid-cols-2 gap-x-4 gap-y-3 p-4 xl:table-row xl:p-0">
@@ -89,17 +94,26 @@ function BookingRow({ booking }: { booking: Booking }) {
         <time dateTime={booking.booked_at}>{formatDateTime(booking.booked_at, language)}</time>
       </Cell>
       <Cell label="Status">
-        <StatusBadge status={booking.status} />
+        <span className="flex flex-wrap gap-2">
+          <StatusBadge status={booking.status} />
+          {/* Only on a confirmed booking: a cancelled one needs no reason why it cannot be cancelled. */}
+          {confirmed && started && (
+            <span className="inline-flex rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-sm font-medium text-slate-700">
+              Event started
+            </span>
+          )}
+        </span>
       </Cell>
       {/* The cell stays, empty, so the table's columns line up; on a card an empty one takes no room. */}
       <td
         role="cell"
         className="col-span-2 empty:hidden xl:table-cell xl:px-4 xl:py-4 xl:text-right xl:align-top xl:empty:table-cell"
       >
-        {/* Only a confirmed booking can be cancelled (frontend-design.md 4.5, FR-CANC-02). The event's
+        {/* Only a confirmed booking of an event that has not started can be cancelled
+            (frontend-design.md 4.5, FR-CANC-02, FR-CANC-03). The event's
             name follows the visible word, hidden, so each row's button has its own name that starts
             with what it shows (WCAG 2.5.3). The space stays outside the span. */}
-        {booking.status === 'confirmed' && (
+        {confirmed && !started && (
           <Button variant="secondary" type="button" className="w-full xl:w-auto">
             Cancel <span className="sr-only">booking for {event.name}</span>
           </Button>
