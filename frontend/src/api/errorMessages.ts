@@ -26,6 +26,8 @@ const MESSAGES = new Map<string, string>(Object.entries({
   VALIDATION_ERROR: 'Some details are not valid:',
   HTTP_ERROR: GENERAL,
   INTERNAL_ERROR: 'Something went wrong on our side. Please try again.',
+  // Client only (api/client.ts): no answer came back.
+  NETWORK_ERROR: 'We could not reach the server. Check your connection and try again.',
 }))
 
 // The lines people see for an error, one per element. Decided by code, never by message (F-80).
