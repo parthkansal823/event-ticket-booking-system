@@ -29,7 +29,7 @@ A web app for browsing, searching and booking event tickets, built test-first as
 | Backend tests | pytest, pytest-cov, a real PostgreSQL test database |
 | Frontend | React 19, TypeScript (strict), Vite, Tailwind CSS v4, React Router 7 |
 | Frontend tests | Vitest, React Testing Library, user-event, jsdom; oxlint and Prettier |
-| CI | GitHub Actions: backend tests and lint, frontend checks, and a Postman smoke test against the app started with `docker compose up` |
+| CI | GitHub Actions: backend tests and lint, frontend checks with Lighthouse, and a Postman smoke test against the app started with `docker compose up` |
 
 ### Documents
 
@@ -46,7 +46,27 @@ A web app for browsing, searching and booking event tickets, built test-first as
 
 ### Screenshots
 
-_To be added with the frontend._
+The built app (`vite preview`) on the local API with the demo data, logged in as a user named Ananya, in Indian English and India's time zone.
+
+**Log in**
+
+![The login page](docs/screenshots/login.png)
+
+**Upcoming events**, with search and filters, and each card's seats left
+
+![The events dashboard](docs/screenshots/dashboard.png)
+
+**Booking tickets**, with the estimated total
+
+![The booking dialog for two tickets](docs/screenshots/booking.png)
+
+**My bookings**, newest first, with a cancelled and a confirmed booking
+
+![My bookings](docs/screenshots/my-bookings.png)
+
+**On a phone** (390 px wide), the filters fold away and the links move into a menu
+
+<img src="docs/screenshots/dashboard-phone.png" alt="The events dashboard on a phone" width="300">
 
 ## Quick start with Docker
 
@@ -165,18 +185,20 @@ npx tsc -b
 npm run lint
 npm run format:check
 npm run build
+npm run lhci
 ```
 
 - Component tests mock the `api/` modules; only the API client's tests, and the session's 401 and 403 tests, stub `fetch`.
 - The time zone is fixed (`Asia/Kolkata`) and tests that need the clock pass it in or use fake timers, so no test depends on the real time.
 - Elements are found by role and label, as a person or a screen reader finds them; there are no snapshot tests.
 - Vitest runs on half the cores (`maxWorkers: '50%'`), so a busy machine does not push tests past their 5-second limit.
+- `npm run lhci` runs Lighthouse CI on the built app (`vite preview`, so run `npm run build` first) for the public pages, `/login` and `/register`, as a phone. An accessibility score under 90 fails it; performance, best practices and SEO under 90 only warn. It needs Chrome; set `CHROME_PATH` if Chrome is not where Lighthouse looks. Reports go to `frontend/.lighthouseci/`, and CI keeps them as the `lighthouse-reports` artifact.
 
 ### Test report
 
 Backend, latest run: **400 passed, 99% coverage**. The two lines not covered are the `main()` calls under `if __name__ == "__main__":` in `app/seed.py` and `app/seed_demo.py`, which run only when a script is started from the command line. The tests call `main()` directly.
 
-Frontend, latest run: **351 passed**, with `tsc -b`, oxlint, Prettier and the production build all clean.
+Frontend, latest run: **351 passed**, with `tsc -b`, oxlint, Prettier and the production build all clean. Lighthouse (as a phone, with no API behind the preview): accessibility **100** on both pages; performance 89 and 91, best practices 96 (the failed start-up refresh is a console error), SEO 82 (no meta description and no `robots.txt`).
 
 ## Postman smoke test
 
@@ -201,7 +223,7 @@ Each run makes new accounts and events with unique names, so the collection can 
 |---|---|---|
 | API | Render | https://event-ticket-booking-system-n72x.onrender.com/api (health: `/api/health`) |
 | Database | Neon | Not public |
-| Frontend | Vercel | _To be added with the frontend._ |
+| Frontend | Vercel | https://event-ticket-booking-system-fronten-six.vercel.app |
 
 The reasons behind this setup are in [docs/think.md](docs/think.md), decisions 128 and 134.
 
@@ -254,7 +276,7 @@ Checked in December 2026; the plans change, so see the providers' pricing pages.
 |---|---|---|
 | Render (free web service) | Spins down after 15 idle minutes, up to a minute to start again. 750 instance hours a month per workspace; when they run out, free services are suspended until the next month. 512 MB RAM and 0.1 CPU. The filesystem is not kept. | UptimeRobot keeps it awake. Login is slower than on a laptop, because bcrypt cost 12 needs CPU. The app keeps nothing on disk, so the filesystem does not matter |
 | Neon (free) | 1 GB of storage and 100 compute-unit hours a month per project. Suspends after 5 idle minutes, which cannot be turned off | Plenty for this app. The first request after a quiet spell waits a moment for Neon to wake |
-| Vercel | _To be added with the frontend._ | |
+| Vercel (Hobby, free) | 100 GB of Fast Data Transfer and 1 million function invocations a month. Going over is not billed: Vercel pauses the project, in most cases for 30 days | The app is static files, about 100 KB gzipped on the first load, and uses no functions; `/api` is a rewrite to Render, so the API's answers pass through Vercel too |
 
 ## My AI Usage
 
