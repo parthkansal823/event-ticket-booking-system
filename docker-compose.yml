@@ -1,0 +1,44 @@
+# Runs the database and the API with one command: docker compose up --build
+# For a laptop only. The local-only values below are not secrets; a deploy sets its own.
+# Change any of them in a .env file next to this one (git ignores it).
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: tickets
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only-db-password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tickets"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    # No port on the host, so it never clashes with another PostgreSQL there.
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD:-local-only-db-password}@db:5432/tickets
+      JWT_SECRET: ${JWT_SECRET:-local-only-jwt-secret-of-at-least-32-characters}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
+      ROOT_NAME: ${ROOT_NAME:-Root}
+      ROOT_EMAIL: ${ROOT_EMAIL:-root@example.com}
+      ROOT_PASSWORD: ${ROOT_PASSWORD:-local-only-root-password}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-local-only-demo-user}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-local-only-demo-admin}
+    # Migrate, add root and the demo data (each safe to run again), then serve.
+    command: >-
+      sh -c "alembic upgrade head
+      && python -m app.seed
+      && python -m app.seed_demo
+      && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    ports:
+      - "8000:8000"
+
+volumes:
+  pgdata:

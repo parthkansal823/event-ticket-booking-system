@@ -1,0 +1,9 @@
+# Never in the image: secrets, local environments, tests and caches.
+.env
+.venv
+tests
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+**/__pycache__

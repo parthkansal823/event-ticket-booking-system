@@ -1290,6 +1290,23 @@ Each test, with its commit and how it was shown to fail:
 - `test_seed_demo_rejects_missing_or_weak_password`: RED in `a026dcc` (test: add failing test for a missing or weak demo password): `KeyError` for a missing setting, `DID NOT RAISE SystemExit` for an empty or short one. GREEN: both passwords are read with the root seed's `read_setting` and checked with `RegisterRequest` before anything is written; the message names the setting and the reason, never the value. 379 passed.
 <!-- end of decision 131 -->
 
+### 132. Docker Compose for the database and the API
+
+- **Parth asked for** `docker-compose.yml` with the database and the backend, running migrations, the root seed and the demo seed, all with one command. There was none.
+- **Files:**
+  - `backend/Dockerfile`: `python:3.12-slim` with uv 0.13.13 (the sandbox's version), `uv sync --locked --no-dev`. Only `app/`, `migrations/` and `alembic.ini` go in.
+  - `backend/.dockerignore`: keeps `.env`, `.venv`, tests and caches out of the image.
+  - `docker-compose.yml` at the root:
+    - `db` is `postgres:15` with a volume and a health check.
+    - `backend` waits for a healthy `db`, then runs `alembic upgrade head`, `python -m app.seed`, `python -m app.seed_demo` and `uvicorn`, on port 8000.
+- **Local-only defaults (Parth agreed):** every setting has a `local-only-...` default, so `docker compose up --build` needs no setup. A `.env` next to the compose file, which git ignores, can change any of them. A deploy sets its own.
+- **No database port on the host,** so the stack never clashes with Parth's containers on 5432 and 5433.
+- **Checked in the sandbox** (project `tickets-compose-check`, removed afterwards with its volume and image):
+  - Health answered after 2 s. The log showed "Root account created." and "35 demo events added".
+  - The demo admin logged in as admin. The demo user saw 35 upcoming events, two of them sold out, the first at 19:00 India time 8 days ahead, and 3 bookings, 1 cancelled.
+  - The Postman collection passed 87 of 87 checks.
+  - After restarting the backend, the log said root and both demo accounts were left unchanged and "0 demo events added, 35 already there". The database still had 35 demo events and one root, at migration 0008.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
