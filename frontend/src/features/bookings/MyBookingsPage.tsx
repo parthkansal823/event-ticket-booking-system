@@ -1,5 +1,5 @@
-import { useId, useState, type ReactNode } from 'react'
-import { myBookings } from '../../api/bookings'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { cancelBooking, myBookings } from '../../api/bookings'
 import type { Booking } from '../../api/types'
 import { Button } from '../../components/Button'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
@@ -15,7 +15,17 @@ export function MyBookingsPage() {
   const now = useNow()
   // The booking whose Cancel was pressed, while the question is open (decision 61).
   const [confirming, setConfirming] = useState<Booking | null>(null)
-  const { data: page, error: loadError } = usePageLoad(() => myBookings(0), 'bookings')
+  // The booking just cancelled: its heading takes focus, as its Cancel button is gone (design 4.5).
+  const [cancelledId, setCancelledId] = useState<number | null>(null)
+
+  async function cancel(booking: Booking) {
+    const changed = await cancelBooking(booking.id)
+    // The answer replaces the row, so the page shows what the server saved.
+    update((current) => ({ ...current, items: current.items.map((each) => (each.id === changed.id ? changed : each)) }))
+    setConfirming(null)
+    setCancelledId(changed.id)
+  }
+  const { data: page, error: loadError, update } = usePageLoad(() => myBookings(0), 'bookings')
 
   return (
     <div className="space-y-6">
@@ -57,7 +67,13 @@ export function MyBookingsPage() {
           </thead>
           <tbody className="block divide-y divide-slate-200 xl:table-row-group">
             {page.items.map((booking) => (
-              <BookingRow key={booking.id} booking={booking} now={now} onCancel={setConfirming} />
+              <BookingRow
+                key={booking.id}
+                booking={booking}
+                now={now}
+                focusHeading={booking.id === cancelledId}
+                onCancel={setConfirming}
+              />
             ))}
           </tbody>
         </table>
@@ -69,7 +85,7 @@ export function MyBookingsPage() {
           message={`Cancel ${confirming.tickets} ${confirming.tickets === 1 ? 'ticket' : 'tickets'} for ${confirming.event.name}? The seats go back on sale.`}
           confirmLabel="Cancel booking"
           cancelLabel="Keep booking"
-          onConfirm={() => undefined}
+          onConfirm={() => void cancel(confirming)}
           onCancel={() => setConfirming(null)}
         />
       )}
@@ -85,7 +101,20 @@ function ColumnHeader({ className = '', children }: { className?: string; childr
   )
 }
 
-function BookingRow({ booking, now, onCancel }: { booking: Booking; now: Date; onCancel: (booking: Booking) => void }) {
+interface RowProps {
+  booking: Booking
+  now: Date
+  // Moves focus to the heading, once, such as after this booking was cancelled.
+  focusHeading: boolean
+  onCancel: (booking: Booking) => void
+}
+
+function BookingRow({ booking, now, focusHeading, onCancel }: RowProps) {
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  // Runs after the dialog's cleanup, which tries to give focus back to the Cancel that is now gone.
+  useEffect(() => {
+    if (focusHeading) headingRef.current?.focus()
+  }, [focusHeading])
   const { event } = booking
   const confirmed = booking.status === 'confirmed'
   const started = hasStarted(event.starts_at, now)
@@ -93,7 +122,9 @@ function BookingRow({ booking, now, onCancel }: { booking: Booking; now: Date; o
   return (
     <tr role="row" className="grid grid-cols-2 gap-x-4 gap-y-3 p-4 xl:table-row xl:p-0">
       <td role="cell" className="col-span-2 space-y-1 xl:table-cell xl:px-4 xl:py-4 xl:align-top">
-        <h2 className="text-lg font-semibold">{event.name}</h2>
+        <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold">
+          {event.name}
+        </h2>
         <p className="text-sm break-all text-slate-600">{event.code}</p>
         <p className="text-sm text-slate-600">{event.venue}</p>
         <p className="text-sm text-slate-600">
