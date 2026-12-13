@@ -1,4 +1,4 @@
-import { getToken } from '../session/sessionStore'
+import { expireSession, getToken } from '../session/sessionStore'
 import { ApiError } from './errors'
 
 type QueryValue = string | number | null | undefined
@@ -52,7 +52,13 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
   }
   // 204 has no body, so there is nothing to parse (logout, delete).
   if (response.status === 204) return undefined as T
-  if (!response.ok) throw await errorFrom(response)
+  if (!response.ok) {
+    const error = await errorFrom(response)
+    // Only INVALID_TOKEN means the session is over; INVALID_CREDENTIALS is a wrong password at
+    // login. The page still gets the error, so it stops loading with no 401 code of its own.
+    if (error.code === 'INVALID_TOKEN') expireSession(token)
+    throw error
+  }
   // A Wi-Fi login page, or a base URL that points at the frontend, answers 200 with HTML.
   // Failing to parse is the signal, not Content-Type. Only parsing is inside the try.
   try {
