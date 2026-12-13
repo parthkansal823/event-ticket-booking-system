@@ -1,5 +1,6 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
+import type { User } from '../../api/types'
 import { listUsers } from '../../api/users'
 import { ADMIN, ASHA, ROOT } from '../../test/fixtures'
 import { renderAppAt } from '../../test/renderWithProviders'
@@ -34,4 +35,16 @@ test('lists the users in the order the API gives, root first, with their role ba
     ['Asha', 'asha@example.com', 'User'],
     ['Ravi', 'ravi@example.com', 'Admin'],
   ])
+})
+
+test('while loading, the list is busy and says "Loading users" to screen readers', async () => {
+  let answer!: (users: User[]) => void
+  vi.mocked(listUsers).mockReturnValue(new Promise((resolve) => (answer = resolve)))
+  renderAppAt('/users', { user: ROOT })
+
+  expect(screen.getByText('Loading users').closest('[aria-busy="true"]')).not.toBeNull()
+
+  await act(async () => answer([ROOT, ASHA]))
+  expect(screen.queryByText('Loading users')).not.toBeInTheDocument()
+  expect(document.querySelector('[aria-busy="true"]')).toBeNull()
 })
