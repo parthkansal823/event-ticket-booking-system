@@ -115,6 +115,8 @@ Clicking **Log out** clears the token and user from memory, clears `endReason` (
 
 ### Page frame
 
+**Error boundary (F-269):** the routes inside `<main>` are wrapped in `components/ErrorBoundary.tsx`. If a page throws while it draws, the header stays and the page shows an error alert, "Something went wrong. Reload the page.", with a **Reload page** button. It resets when the path changes, so the links in the header still work.
+
 - Content is centred, at most 1152 px wide (`max-w-6xl`), with side padding of 16 px on phones and 24 px from 768 px.
 - Each page has one `<h1>` and a `<main>` landmark. A "Skip to content" link is the first focusable item.
 - A toast area at the bottom shows short success messages, such as "Booking confirmed."
