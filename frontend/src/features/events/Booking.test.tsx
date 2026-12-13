@@ -131,3 +131,13 @@ test.each([
   const card = within(await screen.findByRole('article', { name: 'Rock Night' }))
   expect(card.getByText(text)).toBeInTheDocument()
 })
+
+test('Book is disabled and says "Started" when the event has started', async () => {
+  // An hour before TEST_NOW.
+  vi.mocked(listEvents).mockResolvedValue(pageOf([{ ...ROCK_NIGHT, starts_at: '2026-12-01T09:00:00Z' }]))
+  renderAppAt('/', { user: ASHA })
+  const card = within(await screen.findByRole('article', { name: 'Rock Night' }))
+
+  expect(card.getByRole('button', { name: 'Started Rock Night' })).toBeDisabled()
+  expect(card.queryByRole('button', { name: 'Book Rock Night' })).not.toBeInTheDocument()
+})
