@@ -26,5 +26,9 @@ def replace_user_token(db: Session, user_id: int, token_hash: str, expires_at: d
     db.execute(statement)
 
 
-def find_token(db: Session, token_hash: str) -> RefreshToken | None:
-    return db.scalar(select(RefreshToken).where(RefreshToken.token_hash == token_hash))
+def find_valid_token(db: Session, token_hash: str, now: datetime) -> RefreshToken | None:
+    """The token with this hash, if it has not expired."""
+    query = select(RefreshToken).where(
+        RefreshToken.token_hash == token_hash, RefreshToken.expires_at > now
+    )
+    return db.scalar(query)

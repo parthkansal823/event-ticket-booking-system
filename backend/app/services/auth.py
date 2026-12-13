@@ -80,7 +80,7 @@ def refresh(db: Session, token: str | None) -> str:
     """A new access token for the refresh token's user."""
     if token is None:
         raise InvalidRefreshToken
-    stored = refresh_tokens.find_token(db, hash_refresh_token(token))
+    stored = refresh_tokens.find_valid_token(db, hash_refresh_token(token), datetime.now(UTC))
     if stored is None:
         raise InvalidRefreshToken
     return create_access_token(stored.user_id)

@@ -1416,6 +1416,7 @@ What each step did:
 - `test_refresh_returns_working_access_token`: RED in `3ff1d8f` (test: add failing test for getting an access token by refresh), 404. GREEN: `POST /auth/refresh` reads the `refresh_token` cookie, `auth.refresh` finds the row by the hash (`find_token`) and returns a new access token as `RefreshResponse`. A missing or unknown token is not handled yet.
 - `test_refresh_rejects_missing_cookie`: RED in `dad3ead` (test: add failing test for refresh without a cookie), 422 `VALIDATION_ERROR` because the cookie was a required parameter. GREEN: `InvalidRefreshToken` (401 `INVALID_REFRESH_TOKEN`, "Please log in again.", no `WWW-Authenticate`) in `errors.py`; the cookie is optional and the service raises it when the cookie is missing.
 - `test_refresh_rejects_unknown_token`: RED in `0b870c2` (test: add failing test for refresh with an unknown token), `AttributeError: 'NoneType' object has no attribute 'user_id'`: the cookie reached the server, but no row had its hash. GREEN: no row gives `InvalidRefreshToken`.
+- `test_refresh_rejects_expired_token`: RED in `cb78f0e` (test: add failing test for refresh with an expired token), an expired token got 200. GREEN: `find_token` became `find_valid_token`, which matches only rows whose `expires_at` is after now.
 <!-- end of decision 139 -->
 
 ## Mistakes and corrections
