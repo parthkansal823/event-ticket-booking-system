@@ -54,6 +54,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setToken(null)
         setUser(null)
         setUserState(null)
+        // The visitor chose to leave: no "session ended" from an earlier 401 (F-110).
+        setEndReason(null)
       },
     }),
     [user, endReason],
