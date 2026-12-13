@@ -1,13 +1,19 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Cookie, Depends, Response, status
 from sqlalchemy.orm import Session
 
 from app import config
 from app.database import get_db
 from app.dependencies import CurrentUser
 from app.models import User
-from app.schemas import LoginRequest, LoginResponse, RegisterRequest, UserResponse
+from app.schemas import (
+    LoginRequest,
+    LoginResponse,
+    RefreshResponse,
+    RegisterRequest,
+    UserResponse,
+)
 from app.security import REFRESH_TOKEN_LIFETIME
 from app.services import auth
 
@@ -43,6 +49,14 @@ def login(
     access_token, refresh_token, user = auth.login(db, email=body.email, password=body.password)
     set_refresh_cookie(response, refresh_token)
     return LoginResponse(access_token=access_token, user=UserResponse.model_validate(user))
+
+
+@router.post("/refresh", response_model=RefreshResponse)
+def refresh(
+    db: Annotated[Session, Depends(get_db)],
+    refresh_token: Annotated[str, Cookie()],
+) -> RefreshResponse:
+    return RefreshResponse(access_token=auth.refresh(db, refresh_token))
 
 
 @router.get("/me", response_model=UserResponse)

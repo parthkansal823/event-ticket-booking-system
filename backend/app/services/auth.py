@@ -74,3 +74,9 @@ def get_current_user(db: Session, token: str) -> User:
     if user is None:
         raise InvalidToken
     return user
+
+
+def refresh(db: Session, token: str) -> str:
+    """A new access token for the refresh token's user."""
+    stored = refresh_tokens.find_token(db, hash_refresh_token(token))
+    return create_access_token(stored.user_id)

@@ -102,6 +102,10 @@ class LoginResponse(BaseModel):
     user: UserResponse
 
 
+class RefreshResponse(BaseModel):
+    access_token: str
+
+
 class EventUpdateRequest(BaseModel):
     """An event's details. Seats are left out: they change only by booking, cancelling and
     adding seats."""

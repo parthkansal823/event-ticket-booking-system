@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import func
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -24,3 +24,7 @@ def replace_user_token(db: Session, user_id: int, token_hash: str, expires_at: d
         },
     )
     db.execute(statement)
+
+
+def find_token(db: Session, token_hash: str) -> RefreshToken | None:
+    return db.scalar(select(RefreshToken).where(RefreshToken.token_hash == token_hash))
