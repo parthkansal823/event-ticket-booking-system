@@ -694,10 +694,12 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Fewer tickets is disabled at 1 (design 7, F-283) | FR-BOOK-02 | Done |
 | The booking dialog shows the seats left, and after a reload uses the page's fresh event for them and for the most tickets (design 7, F-283) | FR-BOOK-03 | Done |
 
-### 14. My Bookings (Next)
+### 14. My Bookings (Now)
 
 | Test | Requirement | Status |
 |---|---|---|
+| `api/bookings`: myBookings sends GET /bookings/me with limit 20 and the offset (F-126, F-290) | FR-BOOK-08, FR-UI-12 | |
+| `api/bookings`: cancelBooking sends POST /bookings/{id}/cancel with no body (F-126, F-290) | FR-CANC-01 | |
 | Lists the user's bookings, newest first | FR-UI-07, FR-BOOK-09 | |
 | While the first page loads, the list has `aria-busy`, grey rows in the bookings' shape and the hidden text "Loading bookings" (F-255) | NFR-UX-03 | |
 | Shows Cancel on a confirmed booking for an upcoming event | FR-UI-07 | |
