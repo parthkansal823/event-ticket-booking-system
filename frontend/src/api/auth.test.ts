@@ -5,6 +5,8 @@ import { ASHA } from '../test/fixtures'
 
 afterEach(() => {
   setToken(null)
+  vi.useRealTimers()
+  vi.restoreAllMocks()
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
 })
@@ -55,4 +57,35 @@ test('refresh sends POST to /auth/refresh with no body and no token, even while 
   expect(init?.method).toBe('POST')
   expect(init?.body).toBeUndefined()
   expect(new Headers(init?.headers).has('Authorization')).toBe(false)
+})
+
+test('logout gives up after 5 s with no answer, so the app can log out without the server', async () => {
+  vi.useFakeTimers()
+  // jsdom's AbortSignal.timeout runs on a clock fake timers do not move, so it is swapped for the
+  // same signal on setTimeout.
+  vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
+    const controller = new AbortController()
+    setTimeout(() => controller.abort(new DOMException('The operation timed out.', 'TimeoutError')), ms)
+    return controller.signal
+  })
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  // A server that never answers; fetch rejects only when its signal aborts.
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<typeof fetch>(
+      (_input, init) =>
+        new Promise<Response>((_resolve, reject) =>
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason)),
+        ),
+    ),
+  )
+  let failure: unknown = null
+  void logout().catch((error: unknown) => (failure = error))
+
+  await vi.advanceTimersByTimeAsync(4_999)
+  expect(failure).toBeNull()
+  await vi.advanceTimersByTimeAsync(1)
+
+  // A failed fetch is a network error, as when the server is down.
+  await vi.waitFor(() => expect(failure).toMatchObject({ code: 'NETWORK_ERROR' }), { timeout: 1_000 })
 })
