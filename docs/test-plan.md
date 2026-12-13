@@ -398,6 +398,18 @@ These write to the database directly, to prove it protects the data even if the 
 |---|---|---|---|
 | `test_request_survives_a_closed_pooled_connection` | The pool holds one connection; the test closes it on the server with `pg_terminate_backend` (only that PID). The next request that uses the database still succeeds | NFR-OPS-02 | Done |
 
+### Demo seed: `tests/test_seed_demo.py`
+
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_seed_demo_creates_demo_accounts` | `demo.user@example.com` with role `user` and `demo.admin@example.com` with role `admin`, each logging in with the password from `DEMO_USER_PASSWORD` or `DEMO_ADMIN_PASSWORD` | NFR-OPS-03 | |
+| `test_seed_demo_creates_upcoming_events_in_every_category` | 6 to 8 events in each of the five categories, each starting between 6 and 91 days from now | NFR-OPS-03 | |
+| `test_seed_demo_includes_sold_out_events` | Exactly two demo events have 0 seats | NFR-OPS-03 | |
+| `test_seed_demo_books_for_the_demo_user` | The demo user has 3 bookings, 1 of them cancelled. For each booked event, seats plus confirmed tickets equal the seats in the seed data | NFR-OPS-03 | |
+| `test_seed_demo_twice_changes_nothing` | A second run leaves the events, accounts, password hashes and bookings as they were | NFR-OPS-03 | |
+| `test_seed_demo_leaves_an_existing_account_alone` | An account that already has the demo admin email keeps role `user` and its own password | NFR-OPS-03 | |
+| `test_seed_demo_rejects_missing_or_weak_password` | The script stops, naming the setting but not the value, when `DEMO_USER_PASSWORD` or `DEMO_ADMIN_PASSWORD` is missing or breaks the register rules. Nothing is written | NFR-OPS-03 | |
+
 ## Step 5: Frontend
 
 The frontend is built in parallel with Steps 3 and 4, on the `frontend` branch (think.md decision 107). First: login and navigation, the root tests, and the added tests for the API client, error messages and session. The dashboard, booking and My Bookings tests wait for their backend sections.

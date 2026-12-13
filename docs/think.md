@@ -1265,6 +1265,24 @@ Each test, with its commit and how it was shown to fail:
   - Manual checks: NFR-DATA-03, PERF-01, UX-01, 02, 04, TEST-01, 02, 04, MAINT-01 to 03.
   - Error codes: `INVALID_REFRESH_TOKEN` belongs to Step 6. `FORBIDDEN` was checked by 13 tests, but their rows said only "403". Each of the 13 was confirmed to assert the code, and the rows now say "403 `FORBIDDEN`" (Parth agreed).
 
+### 131. Demo seed
+
+- **Parth asked for** `python -m app.seed_demo`, separate from the root seed, because the database is empty and a new user cannot add events. It is needed for screenshots and the deploy.
+- **Agreed design:**
+  - 7 events in each of the five categories. Each starts 7 to 90 days after the run, at 19:00 India time. A fixed +05:30 offset is used (India has no daylight saving), so no time-zone database is needed in a slim image.
+  - Codes such as `DEMO-CONCERT-01`. Events are made by the `create_event` service, so every API rule applies.
+  - Two events are sold out (0 seats).
+  - `demo.user@example.com` (user) and `demo.admin@example.com` (admin). Passwords come only from `DEMO_USER_PASSWORD` and `DEMO_ADMIN_PASSWORD`, are checked with the register rules, and have no default in the code. The deployed app is public, so an admin password in the repository would let anyone delete events. The demo user's password may go in the README; Parth sends the admin's to the reviewer separately.
+  - The demo user gets 3 bookings, 1 cancelled, made with the book and cancel services, so the seats agree (Parth).
+- **Running it again:**
+  - An event whose code exists is skipped, so dates are never moved. Old events may have bookings.
+  - An account whose email exists is never changed: no new role, no new password (as decision 70 does for root).
+  - Bookings are made only in the run that creates the demo user. So they are never doubled, and an account someone else registered with that email gets none (Claude's choice).
+- **Docs:** NFR-OPS-03, a Demo seed section in the test plan. The README will say the events are 7 to 90 days ahead and that a rerun does not move them.
+
+Each test, with its commit and how it was shown to fail:
+<!-- end of decision 131 -->
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
