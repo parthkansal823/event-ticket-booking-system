@@ -6,7 +6,14 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.routing import Match
 
 from app.config import settings
-from app.errors import AppError, MethodNotAllowed, NotFound
+from app.errors import (
+    AppError,
+    HttpError,
+    InternalError,
+    MethodNotAllowed,
+    NotFound,
+    ValidationFailed,
+)
 from app.routers import auth, bookings, events, health, root
 
 app = FastAPI(title="Event Ticket Booking System")
@@ -50,7 +57,7 @@ def handle_validation_error(request: Request, error: RequestValidationError) -> 
         f"{problem['msg'].removeprefix('Value error, ')}"
         for problem in error.errors()
     )
-    return error_response(422, "VALIDATION_ERROR", message)
+    return error_response(ValidationFailed.status_code, ValidationFailed.code, message)
 
 
 def allowed_methods(request: Request) -> str:
@@ -83,13 +90,11 @@ def handle_http_error(request: Request, error: StarletteHTTPException) -> JSONRe
             {"Allow": allowed_methods(request)},
         )
     # Any other status keeps its number. The app's own errors never come here.
-    return error_response(
-        error.status_code, "HTTP_ERROR", "The request could not be handled.", error.headers
-    )
+    return error_response(error.status_code, HttpError.code, HttpError.message, error.headers)
 
 
 @app.exception_handler(Exception)
 def handle_unexpected_error(request: Request, error: Exception) -> JSONResponse:
     # Nothing from the exception is sent: it can hold internal details. The server still logs
     # the traceback, because Starlette raises the exception again after this response.
-    return error_response(500, "INTERNAL_ERROR", "Something went wrong on the server.")
+    return error_response(InternalError.status_code, InternalError.code, InternalError.message)
