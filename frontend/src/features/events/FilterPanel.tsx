@@ -73,6 +73,13 @@ export function FilterPanel({ onSearch }: { onSearch: (filters: EventFilters) =>
     onSearch(toFilters(fields))
   }
 
+  // Removes every filter at once and shows the plain list (frontend-design.md 6).
+  function clear() {
+    setFields(EMPTY)
+    setErrors({})
+    onSearch({})
+  }
+
   return (
     <form
       role="search"
@@ -150,6 +157,9 @@ export function FilterPanel({ onSearch }: { onSearch: (filters: EventFilters) =>
         onChange={(event) => set('priceMax', event.target.value)}
       />
       <div className="flex items-end justify-end gap-3 md:col-span-2">
+        <Button variant="secondary" type="button" onClick={clear}>
+          Clear filters
+        </Button>
         <Button type="submit">Search</Button>
       </div>
     </form>
