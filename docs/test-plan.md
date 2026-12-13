@@ -678,7 +678,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 
 | Test | Requirement | Status |
 |---|---|---|
-| `api/bookings`: bookEvent sends POST /events/{id}/book with exactly `{ tickets }` as a number (F-126) | FR-BOOK-01 | |
+| `api/bookings`: bookEvent sends POST /events/{id}/book with exactly `{ tickets }` as a number (F-126) | FR-BOOK-01 | Done |
 | The user chooses the number of tickets and books | FR-UI-05 | |
 | The estimated total updates exactly as tickets change | NFR-DATA-04, FR-BOOK-06 | |
 | The dialog does not allow more tickets than seats left | FR-BOOK-03 | |

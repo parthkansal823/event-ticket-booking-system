@@ -72,3 +72,16 @@ export interface PageRequest {
   sort: EventSort
   offset: number
 }
+
+export type BookingStatus = 'confirmed' | 'cancelled'
+
+// A booking as the API sends it (api.md, Response objects): the event inside has no price or seats.
+export interface Booking {
+  id: number
+  event: Pick<TicketEvent, 'id' | 'code' | 'name' | 'venue' | 'starts_at'>
+  tickets: number
+  // The total set by the server at booking time, a decimal string (FR-BOOK-06).
+  total_price: string
+  status: BookingStatus
+  booked_at: string
+}
