@@ -207,3 +207,25 @@ test('while a search loads, the old cards stay, the list is busy, and a spinner 
   expect(screen.getByRole('list', { name: 'Events' })).not.toHaveAttribute('aria-busy')
   expect(screen.queryByText('Loading')).not.toBeInTheDocument()
 })
+
+test('the Filters button opens and closes the other fields, and counts the filters in use among them', async () => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT]))
+  vi.mocked(searchEvents).mockResolvedValue(pageOf([ROCK_NIGHT]))
+  renderAppAt('/', { user: ASHA })
+  await screen.findByRole('article', { name: 'Rock Night' })
+  const filters = screen.getByRole('button', { name: 'Filters' })
+  expect(filters).toHaveAttribute('aria-expanded', 'false')
+
+  await userEvent.click(filters)
+  expect(filters).toHaveAttribute('aria-expanded', 'true')
+
+  // Name is always shown, so it is not counted.
+  await userEvent.type(screen.getByLabelText('Name'), 'rock')
+  await userEvent.type(screen.getByLabelText('Venue'), 'arena')
+  await userEvent.selectOptions(screen.getByLabelText('Category'), 'Concert')
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+  expect(filters).toHaveAccessibleName('Filters (2)')
+
+  await userEvent.click(filters)
+  expect(filters).toHaveAttribute('aria-expanded', 'false')
+})
