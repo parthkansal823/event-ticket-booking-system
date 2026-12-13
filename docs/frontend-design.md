@@ -587,41 +587,61 @@ Error alerts use `role="alert"`, so screen readers read them out (NFR-UX-04).
 
 ## 7. Visual design
 
-Clean and modern, but simple: white cards on a light grey page, one strong brand colour, plenty of space, clear type. Only Tailwind's built-in classes, with no other UI library.
+Minimal, orange and white (F-140): white cards on a page that fades from a light orange tint to white, one brand orange for actions, plenty of space, clear type. Only Tailwind's built-in classes, with no other UI library.
+
+### Theme tokens
+
+Components never name an orange shade directly. The brand colours have names in `src/index.css`, so changing the brand means changing one place (Tailwind v4 `@theme`, decision 67):
+
+```css
+@theme {
+  --color-brand: var(--color-orange-700);       /* main buttons, links, active nav underline */
+  --color-brand-hover: var(--color-orange-800); /* hover on main buttons and links */
+  --color-brand-soft: var(--color-orange-50);   /* tints: the top of the page background */
+  --color-brand-ring: var(--color-orange-600);  /* focus ring */
+}
+```
+
+This gives classes such as `bg-brand`, `hover:bg-brand-hover`, `text-brand`, `from-brand-soft` and `ring-brand-ring`.
 
 ### Colour palette
 
-All colours are from Tailwind's default palette. WCAG AA needs 4.5:1 for normal text, and 3:1 for large text and for the borders of controls. The ratios below are approximate, worked out from the hex values; they should be checked again with a contrast tool when the theme is built. **Tailwind v4 (decision 67):** the theme is set in CSS with `@theme`, and there is no `tailwind.config.ts`. v4 defines its colours in OKLCH, so the hex values here are close but not exact, which is one more reason to check every pair with a tool.
+All colours are from Tailwind v4's default palette. WCAG AA needs 4.5:1 for normal text, and 3:1 for large text and for the borders and focus rings of controls. **Checked (F-140):** every ratio below was computed with the WCAG formula from the OKLCH values in Tailwind's own `theme.css` (`tailwindcss` 4, converted to sRGB), so they are the colours the app really draws, not the older hex values. The hex values are those conversions.
 
 | Role | Tailwind | Hex | Use | Contrast |
 |---|---|---|---|---|
-| Page background | `slate-50` | #F8FAFC | Behind cards | |
+| Page background | `bg-linear-to-b from-brand-soft to-white` (`orange-50` to `white`) | #FFF7ED to #FFFFFF | Behind everything | |
 | Surface | `white` | #FFFFFF | Cards, dialogs, header | |
-| Main text | `slate-900` | #0F172A | Headings and body | about 17.9:1 on white |
-| Secondary text | `slate-600` | #475569 | Venue, hints, details | about 7.6:1 on white |
+| Main text | `slate-900` | #0F172B | Headings and body | 17.84:1 on white, 16.82:1 on `orange-50` |
+| Secondary text | `slate-600` | #45556C | Venue, hints, details | 7.56:1 on white, 7.13:1 on `orange-50` |
 | Dividers | `slate-200` | #E2E8F0 | Card borders, lines | Decorative only |
-| Input borders | `slate-500` | #64748B | Text fields and selects | about 4.8:1 on white, passes 3:1 |
-| Primary | `indigo-600` | #4F46E5 | Main buttons, links, focus ring | White on it about 6.3:1 |
-| Primary hover | `indigo-700` | #4338CA | | White on it about 7.9:1 |
-| Success | `emerald-700` on `emerald-50` | #047857 / #ECFDF5 | Confirmed badge, success alerts | about 5.2:1 |
-| Warning | `amber-800` on `amber-50` | #92400E / #FFFBEB | "Only 5 seats left", "Started" | about 6.8:1 |
-| Danger text | `red-700` on `red-50` | #B91C1C / #FEF2F2 | Error alerts, field errors | about 5.9:1 |
-| Danger button | white on `red-600` | #DC2626 | Delete, cancel booking | about 4.8:1 |
-| Neutral badge | `slate-700` on `slate-100` | #334155 / #F1F5F9 | Cancelled, Sold out | about 9.4:1 |
-| Disabled button | `slate-600` on `slate-100` | #475569 / #F1F5F9 | Disabled buttons, such as "Sold out" and "Started" | about 6.9:1. WCAG does not require it, but the reason text must stay readable |
-| Started card surface | `slate-100` | #F1F5F9 | Card background for a started event, with the "Started" badge | Main text stays far above 4.5:1; secondary text (`slate-600`) on it is about 6.9:1 |
+| Input borders | `slate-500` | #62748E | Text fields and selects | 4.77:1 on white, passes 3:1 |
+| Primary (`brand`) | `orange-700` | #CA3500 | Main buttons (white text), links, active nav underline | White on it 5.23:1; as text 5.23:1 on white, 4.93:1 on `orange-50` |
+| Primary hover (`brand-hover`) | `orange-800` | #9F2D00 | Hover on main buttons and links | White on it 7.35:1 |
+| Not for text | `orange-600`, `orange-500` | #F54900, #FF6900 | Never behind or as text | White on them only 3.59:1 and 2.89:1, below 4.5:1 |
+| Focus ring (`brand-ring`) | `orange-600`, 2 px with a 2 px offset | #F54900 | Every control | 3.59:1 on white, 3.38:1 on `orange-50`, passes 3:1 |
+| Accent strip | `bg-linear-to-r from-orange-500 to-amber-400`, 3 px | #FF6900 to #FFB900 | Top edge of the header, and the logo mark | Decorative only, never text: `amber-400` on white is 1.72:1 |
+| Success | `emerald-700` on `emerald-50` | #007A55 / #ECFDF5 | Confirmed badge, success alerts | 5.09:1 |
+| Few seats | `red-700` on `red-50` | #C10007 / #FEF2F2 | "Only 5 seats left" | 5.88:1. Red, not amber, so it reads as a warning and not as the brand |
+| Danger text | `red-700` on `red-50` | #C10007 / #FEF2F2 | Error alerts, field errors | 5.88:1; on white 6.42:1 |
+| Danger button | white on `red-600` | #E7000B | Delete, cancel booking | 4.76:1 |
+| Neutral badge | `slate-700` on `slate-100` | #314158 / #F1F5F9 | Started, Cancelled, Sold out | 9.44:1 |
+| Disabled button | `slate-600` on `slate-100` | #45556C / #F1F5F9 | Disabled buttons, such as "Sold out" and "Started" | 6.90:1. WCAG does not require it, but the reason text must stay readable |
+| Started card surface | `slate-100` | #F1F5F9 | Card background for a started event, with the "Started" badge | Main text 16.28:1; secondary text 6.90:1 |
+
+**Header:** white, with the 3 px accent strip along its top edge. The logo is a small gradient mark with no letters; the app name next to it is `slate-900` text, so no text ever sits on the gradient.
 
 Colour is never the only signal. Every badge and alert has a word, and errors also have an icon.
 
-**Category badges** (dark text on a light tint, each above 4.5:1):
+**Category badges** (dark text on a light tint, each above 4.5:1, computed as above):
 
-| Category | Colours |
-|---|---|
-| Concert | `violet-700` on `violet-50` |
-| Conference | `sky-800` on `sky-50` |
-| Sports | `emerald-800` on `emerald-50` |
-| Theatre | `rose-700` on `rose-50` |
-| Other | `slate-700` on `slate-100` |
+| Category | Colours | Contrast |
+|---|---|---|
+| Concert | `violet-700` on `violet-50` | 6.64:1 |
+| Conference | `sky-800` on `sky-50` | 7.05:1 |
+| Sports | `emerald-800` on `emerald-50` | 7.19:1 |
+| Theatre | `rose-700` on `rose-50` | 5.51:1 |
+| Other | `slate-700` on `slate-100` | 9.44:1 |
 
 Dark mode is not planned (Q11).
 
@@ -659,7 +679,7 @@ Inputs are always at least 16 px, so phones do not zoom in when a field gets foc
 
 | Component | Description |
 |---|---|
-| **Button** | Variants: **primary** (indigo, white text), **secondary** (white, slate border), **danger** (red, white text), **ghost** (no border, for small card actions). Sizes `md` (44 px high, default) and `sm` (36 px, with a 44 px touch area). A `loading` prop shows a spinner, keeps the width, and sets `disabled` and `aria-busy`. Disabled: `slate-600` text on `slate-100`, `cursor-not-allowed`, no opacity change. |
+| **Button** | Variants: **primary** (`bg-brand`, `hover:bg-brand-hover`, white text), **secondary** (white, slate border), **danger** (`red-600`, white text; only in confirm dialogs, next to a secondary Cancel and never next to a primary button, and always naming its action, such as "Delete event", because `red-600` and the brand `orange-700` are close in hue, F-140), **ghost** (no border, for small card actions). Sizes `md` (44 px high, default) and `sm` (36 px, with a 44 px touch area). A `loading` prop shows a spinner, keeps the width, and sets `disabled` and `aria-busy`. Disabled: `slate-600` text on `slate-100`, `cursor-not-allowed`, no opacity change. |
 | **TextField** | A visible `<label>` above the input, never a placeholder alone. Hint below in `slate-600`. Error below in `red-700` with an icon, linked by `aria-describedby`, and the input gets `aria-invalid="true"`. Required fields say so in the label. |
 | **Select** | Same frame as TextField, using a native `<select>` for keyboard and phone support. |
 | **Card** | White, `rounded-xl`, `border border-slate-200`, `shadow-sm`. |
@@ -766,7 +786,7 @@ Tailwind is mobile-first. Every page is checked at three widths, and none scroll
 
 **Focus**
 
-- Visible focus on everything: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600`. Never `outline-none` without a replacement.
+- Visible focus on everything: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring` (`orange-600`, F-140). Never `outline-none` without a replacement.
 - **Dialogs:** on open, focus moves to the first field, or to the safe button in a confirm dialog. Tab stays inside the dialog. Escape closes it, except while a request runs. On close, focus returns to the button that opened it. If that button is gone (for example after a delete), focus goes to the page title.
 - **Page change:** when the pathname changes, focus moves to the new page's `<h1>`. A change to the query string alone (new filters, sort or page) does not move focus; the result line is read out instead. The browser tab title changes, such as "My bookings · Event Ticket Booking" (think.md F-2).
 - **Form errors:** after a failed submit, focus moves to the first field with an error, or to the alert if the error is not about one field.
