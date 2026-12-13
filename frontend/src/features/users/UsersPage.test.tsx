@@ -1,0 +1,37 @@
+import { screen, within } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+import { listUsers } from '../../api/users'
+import { ADMIN, ASHA, ROOT } from '../../test/fixtures'
+import { renderAppAt } from '../../test/renderWithProviders'
+
+vi.mock('../../api/users')
+
+afterEach(() => {
+  vi.resetAllMocks()
+})
+
+// Each body row's cells as text: name, email, role, and the action cell.
+function rowTexts() {
+  const table = screen.getByRole('table', { name: 'Users' })
+  return within(table)
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) =>
+      within(row)
+        .getAllByRole('cell')
+        .slice(0, 3)
+        .map((cell) => cell.textContent),
+    )
+}
+
+test('lists the users in the order the API gives, root first, with their role badges', async () => {
+  vi.mocked(listUsers).mockResolvedValue([ROOT, ASHA, ADMIN])
+  renderAppAt('/users', { user: ROOT })
+
+  expect(await screen.findByRole('cell', { name: 'asha@example.com' })).toBeInTheDocument()
+  expect(rowTexts()).toStrictEqual([
+    ['Root', 'root@example.com', 'Root'],
+    ['Asha', 'asha@example.com', 'User'],
+    ['Ravi', 'ravi@example.com', 'Admin'],
+  ])
+})
