@@ -1377,6 +1377,7 @@ What each step did:
 - **Parth asked for:** a short TDD cycle. `HEAD /api/health` gets 200 with an empty body, the no-SQL test also runs on `HEAD`, and the 405 `Allow` test is checked again.
 - **Only health:** the other `GET` routes still refuse `HEAD`. Nothing else is pinged.
 - **The `Allow` header (Parth, from Claude's options):** once health takes `HEAD`, a 405 on `/api/health` must list it, because RFC 9110 says `Allow` lists every method the resource supports (decision 102). `allowed_methods` tried only the five methods of `API_METHODS`, so `HEAD` is added there. The other paths keep their `Allow`, as no other route matches `HEAD`. CORS also allows `HEAD` now, which changes nothing: `HEAD` is a CORS-safelisted method and never needs a preflight. The other option was to leave `Allow` without `HEAD` and write here that the RFC's MUST is broken on health.
+- **Found by Claude after the GREEN:** one `api_route` with two methods gave both the same `operationId`, `health_api_health_get`, and FastAPI warned "Duplicate Operation ID". OpenAPI requires each to be unique, and `/docs` and client generators rely on it. A test on every operation's ID, not only health's, so a later route cannot repeat it.
 - **Decision 102 changes:** its limit, "No API route offers `HEAD`", no longer holds. `OPTIONS` is still never listed.
 
 What each step did:

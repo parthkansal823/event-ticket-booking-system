@@ -394,6 +394,7 @@ These write to the database directly, to prove it protects the data even if the 
 | `test_health_returns_ok_without_token` | 200 with exactly `{"status": "ok"}`, without a token | NFR-OPS-01 | Done |
 | `test_health_answers_head_without_body` | `HEAD` gets 200 with an empty body, as UptimeRobot sends `HEAD` (decision 137) | NFR-OPS-01 || Done |
 | `test_health_sends_no_database_query` | No SQL statement during the request, counted with `before_cursor_execute` on the `Engine` class (decision 126). Parametrized: `GET` and `HEAD` (decision 137) | NFR-OPS-01 | Done |
+| `test_every_operation_has_its_own_id` | Every operation in `/openapi.json` has a different `operationId`, as the OpenAPI spec requires (decision 137) | NFR-OPS-01 | |
 
 ### Database connection: `tests/test_database_connection.py`
 
