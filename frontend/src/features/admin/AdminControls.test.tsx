@@ -129,3 +129,22 @@ test('a code that is taken shows next to Code, which gets focus, and the form st
   expect(form.getByLabelText('Code')).toHaveAccessibleDescription(/Another event already uses this code\./)
   expect(screen.getByRole('dialog', { name: 'Add event' })).toBeInTheDocument()
 })
+
+test("the edit form opens with the event's details and has no seats field", async () => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT]))
+  renderAppAt('/', { user: ADMIN })
+  await screen.findByRole('article', { name: 'Rock Night' })
+
+  await userEvent.click(screen.getByRole('button', { name: 'Edit Rock Night' }))
+
+  const form = within(screen.getByRole('dialog', { name: 'Edit event' }))
+  expect(form.getByLabelText('Code')).toHaveValue('ROCK-01')
+  expect(form.getByLabelText('Name')).toHaveValue('Rock Night')
+  expect(form.getByLabelText('Venue')).toHaveValue('City Arena')
+  expect(form.getByLabelText('Category')).toHaveValue('concert')
+  // 13:30 UTC is 7:00 pm in Kolkata.
+  expect(form.getByLabelText('Starts at (India Standard Time)')).toHaveValue('2027-01-15T19:00')
+  expect(form.getByLabelText('Price')).toHaveValue('4500.00')
+  expect(form.queryByLabelText('Seats available')).not.toBeInTheDocument()
+  expect(form.getByText('Seats change only through bookings and Add seats.')).toBeInTheDocument()
+})
