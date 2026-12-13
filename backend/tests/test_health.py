@@ -11,6 +11,13 @@ def test_health_returns_ok_without_token(client):
     assert response.json() == {"status": "ok"}
 
 
+def test_health_answers_head_without_body(client):
+    response = client.head(HEALTH_URL)
+
+    assert response.status_code == 200, response.text
+    assert response.content == b""
+
+
 def test_health_sends_no_database_query(client):
     statements = []
 
