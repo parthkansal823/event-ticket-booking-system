@@ -202,3 +202,11 @@ test('while a row saves, a second click on its button sends no second request', 
 
   expect(changeRole).toHaveBeenCalledTimes(1)
 })
+
+test("root's own row has no role button", async () => {
+  vi.mocked(listUsers).mockResolvedValue([ROOT, ASHA])
+  renderAppAt('/users', { user: ROOT })
+  await screen.findByRole('cell', { name: 'asha@example.com' })
+
+  expect(rowOf('root@example.com').queryByRole('button')).not.toBeInTheDocument()
+})
