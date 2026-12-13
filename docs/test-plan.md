@@ -599,7 +599,7 @@ Added after section 7 (F-141), for both auth pages:
 | Lists the users with role badges, root first | FR-UI-09 | Done |
 | While loading, the list has `aria-busy` and the hidden text "Loading users" (design 7 Skeleton, F-178) | NFR-UX-03 | Done |
 | Shows "No other users yet. People appear here after they register." when only root exists | NFR-UX-03 | Done |
-| Shows an error with **Try again** when the users cannot be loaded; Try again loads them again (F-178) | NFR-UX-03 | |
+| Shows an error with **Try again** when the users cannot be loaded; Try again loads them again (F-178) | NFR-UX-03 | Done |
 | "Make admin" changes a user to admin and shows a toast | FR-UI-09, FR-ROLE-03 | |
 | "Make user" asks for confirmation first, then changes the role and shows "Asha is now a user." (F-178) | FR-UI-09 | |
 | The confirm dialog: Cancel has focus first; Cancel or Escape closes it with no request, and focus returns to Make user (F-178) | NFR-UX-04 | |

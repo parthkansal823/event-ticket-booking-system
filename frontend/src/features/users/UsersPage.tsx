@@ -2,16 +2,19 @@ import { useEffect, useState } from 'react'
 import type { ApiError } from '../../api/errors'
 import type { User } from '../../api/types'
 import { listUsers } from '../../api/users'
+import { Button } from '../../components/Button'
+import { ErrorAlert } from '../../components/ErrorAlert'
 import { RoleBadge } from '../../components/RoleBadge'
 
 // frontend-design.md 4.7: root makes users admins and back.
 export function UsersPage() {
   const [users, setUsers] = useState<User[] | null>(null)
-  // Kept so the load never fails unseen; the next row of the test plan shows it with Try again.
-  const [, setLoadError] = useState<ApiError | null>(null)
+  const [loadError, setLoadError] = useState<ApiError | null>(null)
+  // Try again bumps it, and the effect loads the list once more.
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
-    // An answer that arrives after the page has gone is dropped.
+    // An answer that arrives after the page has gone, or after a newer try, is dropped.
     let current = true
     listUsers()
       .then((list) => {
@@ -23,7 +26,12 @@ export function UsersPage() {
     return () => {
       current = false
     }
-  }, [])
+  }, [attempt])
+
+  function tryAgain() {
+    setLoadError(null)
+    setAttempt((count) => count + 1)
+  }
 
   return (
     <div className="space-y-6">
@@ -31,7 +39,14 @@ export function UsersPage() {
         <h1 className="text-2xl font-semibold md:text-3xl">Users</h1>
         <p className="text-sm text-slate-600">Make a user an admin, or change an admin back to a user.</p>
       </div>
-      {users === null && (
+      {loadError && (
+        <ErrorAlert error={loadError}>
+          <Button variant="secondary" type="button" onClick={tryAgain} className="mt-2">
+            Try again
+          </Button>
+        </ErrorAlert>
+      )}
+      {users === null && !loadError && (
         // Five grey rows in the table's shape; screen readers hear the hidden text instead
         // (frontend-design.md 7, Skeleton).
         <div aria-busy="true" className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
