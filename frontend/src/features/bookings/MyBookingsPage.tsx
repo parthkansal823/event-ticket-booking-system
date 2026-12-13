@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react'
 import { myBookings } from '../../api/bookings'
 import type { Booking } from '../../api/types'
+import { Button } from '../../components/Button'
 import { formatDateTime } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
 import { usePageLoad } from '../../lib/usePageLoad'
@@ -45,6 +46,7 @@ export function MyBookingsPage() {
               <ColumnHeader>Total</ColumnHeader>
               <ColumnHeader className="w-[20%]">Booked on</ColumnHeader>
               <ColumnHeader>Status</ColumnHeader>
+              <ColumnHeader className="text-right">Action</ColumnHeader>
             </tr>
           </thead>
           <tbody className="block divide-y divide-slate-200 xl:table-row-group">
@@ -89,6 +91,13 @@ function BookingRow({ booking }: { booking: Booking }) {
       <Cell label="Status">
         <StatusBadge status={booking.status} />
       </Cell>
+      <td role="cell" className="col-span-2 xl:table-cell xl:px-4 xl:py-4 xl:text-right xl:align-top">
+        {/* The event's name follows the visible word, hidden, so each row's button has its own name
+            that starts with what it shows (WCAG 2.5.3). The space stays outside the span. */}
+        <Button variant="secondary" type="button" className="w-full xl:w-auto">
+          Cancel <span className="sr-only">booking for {event.name}</span>
+        </Button>
+      </td>
     </tr>
   )
 }
