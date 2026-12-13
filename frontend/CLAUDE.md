@@ -142,8 +142,9 @@ Folders as in frontend-design.md section 9.
 - `npm test`, `npm run build`, `npm run lint`, `npx tsc -b`: all must pass at
   the end of a section. Not `npx tsc --noEmit`: the root `tsconfig.json` has
   `files: []`, so it checks nothing (think.md F-8).
-- Dev server on `0.0.0.0:5173`. API address from `VITE_API_BASE_URL`
-  (`.env.example` has `http://localhost:8000/api`).
+- Dev server on `0.0.0.0:5173`. API address from `VITE_API_BASE_URL` (`.env.example` has
+  `/api`); the dev server proxies `/api` to `API_PROXY_TARGET`, in the sandbox
+  `http://host.docker.internal:8000` (F-115).
 
 ## History
 At the end of every session, Parth runs `/export` into `prompts/`.

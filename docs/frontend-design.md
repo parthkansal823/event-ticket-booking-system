@@ -450,7 +450,7 @@ All requests go through `src/api/client.ts`. Pages never call `fetch` directly. 
 
 The client:
 
-1. Builds each URL from `import.meta.env.VITE_API_BASE_URL`, such as `http://localhost:8000/api`. `frontend/.env.example` lists the variable with that example value. If the variable is missing, the app shows a clear error at start instead of calling the wrong address.
+1. Builds each URL from `import.meta.env.VITE_API_BASE_URL`, which is `/api`: the app calls the API on its own address, through the Vite dev server's proxy in development and Vercel's rewrite when deployed (decision 128, F-115). `frontend/.env.example` lists the variable with that value. A full address such as `http://localhost:8000/api` still works, with CORS. If the variable is missing, the app shows a clear error at start instead of calling the wrong address.
 2. Adds `Authorization: Bearer <token>` when the session has a token.
 3. Sends the method, and a body as JSON with `Content-Type: application/json`, next to `Authorization`. Reads JSON. Leaves out empty query values, because the API rejects an empty `limit` or `offset`, and an empty filter means "no filter".
 4. On success, returns the parsed body, or nothing for 204.
@@ -790,7 +790,7 @@ frontend/
   index.html
   vite.config.ts              dev server on 0.0.0.0:5173, /api proxied to API_PROXY_TARGET (F-115);
                               Vitest config (jsdom, setup file)
-  .env.example                VITE_API_BASE_URL=http://localhost:8000/api
+  .env.example                VITE_API_BASE_URL=/api
                               API_PROXY_TARGET=http://localhost:8000 (sandbox: host.docker.internal)
   src/
     main.tsx                  mounts the app inside BrowserRouter and SessionProvider (F-95)
