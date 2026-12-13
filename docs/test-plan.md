@@ -497,7 +497,8 @@ Added by think.md F-49, for large numbers in messages.
 | After login, localStorage, sessionStorage and cookies stay empty | NFR-SEC-07 | Done |
 | A visitor on a protected page is sent to /login | FR-UI-01 | Done |
 | After login the visitor returns to the page they were sent from, with its query | FR-UI-01 | Done |
-| A return address that is not a plain relative path ("//evil.com") is ignored | FR-UI-01 | |
+| A return address that is not a plain relative path is ignored, and login opens the home page ("//evil.com", "https://evil.com", "evil.com", "/\evil.com") | FR-UI-01 | |
+| After login, Back does not return to the login page (F-97) | FR-UI-01 | |
 | A logged-in person who opens /login goes to their home page | FR-UI-01 | |
 | Root who opens / or /bookings is sent to /users | FR-ROLE-06, FR-UI-09 | |
 | A user or admin who opens /users is sent to / | FR-UI-09 | |

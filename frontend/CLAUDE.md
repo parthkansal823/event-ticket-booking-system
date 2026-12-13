@@ -116,8 +116,8 @@ Folders as in frontend-design.md section 9.
 - Limits live in `lib/limits.ts` and must match api.md.
 - Request bodies send exactly the fields api.md lists (register: name, email,
   password; edit event: no seats). The API rejects any extra field with 422.
-- Return address after login only through `location.state`, and only a path that
-  starts with "/" and not "//".
+- Return address after login only through `location.state`, and only a path whose
+  first character is "/" and whose second is neither "/" nor "\" (F-97).
 - On 401 `INVALID_TOKEN`: clear the session and open login with
   "Your session has ended. Please log in again."
 - On 403: show "You no longer have permission for this action." and reload the

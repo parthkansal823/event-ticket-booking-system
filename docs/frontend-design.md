@@ -63,7 +63,7 @@ The app uses client-side routing. **Decided (decision 58):** the router is `reac
 
 If the visitor was sent to login from a page (for example `/bookings?offset=20`), they go back to that page after login, but only if their role may open it. Otherwise they go to their home page.
 
-The return address travels in the router's `location.state`, never in the URL (so there is no `?next=` value for anyone to change in a link). It is used only if it is a relative path that starts with `/` and not with `//`. Anything else is ignored, and the person goes to their home page. This stops a crafted link from sending someone to another site after login.
+The return address travels in the router's `location.state`, never in the URL (so there is no `?next=` value for anyone to change in a link). It is used only if its first character is `/` and its second is neither `/` nor `\` (F-97): browsers treat `/\evil.com` like `//evil.com`, another site. Anything else is ignored, and the person goes to their home page. Login opens the return address with `replace`, so Back does not lead to the login page again. This stops a crafted link from sending someone to another site after login.
 
 ### Opening a page you may not use
 
