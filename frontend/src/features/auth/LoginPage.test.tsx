@@ -1,0 +1,36 @@
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, expect, test, vi } from 'vitest'
+import App from '../../App'
+import { login } from '../../api/auth'
+import { ASHA_LOGIN } from '../../test/fixtures'
+import { CurrentAddress, renderWithProviders } from '../../test/renderWithProviders'
+
+vi.mock('../../api/auth')
+
+afterEach(() => {
+  vi.resetAllMocks()
+})
+
+async function fillLoginForm(email: string, password: string) {
+  await userEvent.type(screen.getByLabelText('Email'), email)
+  await userEvent.type(screen.getByLabelText('Password'), password)
+}
+
+test('a user logs in with exactly the email and password and lands on the dashboard', async () => {
+  vi.mocked(login).mockResolvedValue(ASHA_LOGIN)
+  renderWithProviders(
+    <>
+      <App />
+      <CurrentAddress />
+    </>,
+    { path: '/login' },
+  )
+
+  await fillLoginForm('asha@example.com', 'secret123')
+  await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+
+  expect(vi.mocked(login).mock.calls).toStrictEqual([[{ email: 'asha@example.com', password: 'secret123' }]])
+  expect(await screen.findByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument()
+  expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/$/)
+})
