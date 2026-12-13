@@ -27,8 +27,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         // The token goes only into the in-memory store (NFR-SEC-07).
         setToken(response.access_token)
         setUser(response.user)
-        // Any other return address is ignored, and the person goes home.
-        if (from !== undefined) navigate(isPlainPath(from) ? from : '/')
+        // Any other return address is ignored, and the person goes home. replace: Back must not
+        // lead to /login again (F-97).
+        if (from !== undefined) navigate(isPlainPath(from) ? from : '/', { replace: true })
       },
     }),
     [user, from, navigate],
