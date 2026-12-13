@@ -17,6 +17,8 @@ export function UsersPage() {
   const [toast, setToast] = useState<string | null>(null)
   // The admin whose rights root is about to remove (decision 61: only this direction asks).
   const [confirming, setConfirming] = useState<User | null>(null)
+  // Ids of the rows whose change is running. Several can run at once (frontend-design.md 4.7).
+  const [saving, setSaving] = useState<ReadonlySet<number>>(new Set())
 
   useEffect(() => {
     // An answer that arrives after the page has gone, or after a newer try, is dropped.
@@ -34,10 +36,19 @@ export function UsersPage() {
   }, [attempt])
 
   async function setRole(user: User, role: 'admin' | 'user') {
-    const updated = await changeRole(user.id, role)
-    // The API's answer replaces the row, so the page shows what the server saved.
-    setUsers((list) => list?.map((each) => (each.id === updated.id ? updated : each)) ?? null)
-    setToast(`${updated.name} is now ${role === 'admin' ? 'an admin' : 'a user'}.`)
+    setSaving((ids) => new Set(ids).add(user.id))
+    try {
+      const updated = await changeRole(user.id, role)
+      // The API's answer replaces the row, so the page shows what the server saved.
+      setUsers((list) => list?.map((each) => (each.id === updated.id ? updated : each)) ?? null)
+      setToast(`${updated.name} is now ${role === 'admin' ? 'an admin' : 'a user'}.`)
+    } finally {
+      setSaving((ids) => {
+        const rest = new Set(ids)
+        rest.delete(user.id)
+        return rest
+      })
+    }
   }
 
   function confirmMakeUser(user: User) {
@@ -120,14 +131,15 @@ export function UsersPage() {
                   <RoleBadge role={user.role} />
                 </td>
                 <td role="cell" className="block pt-2 md:table-cell md:px-4 md:py-4 md:text-right">
-                  {user.role === 'user' && (
-                    <Button variant="secondary" type="button" onClick={() => void setRole(user, 'admin')}>
-                      Make admin
-                    </Button>
-                  )}
-                  {user.role === 'admin' && (
-                    <Button variant="secondary" type="button" onClick={() => setConfirming(user)}>
-                      Make user
+                  {user.role !== 'root' && (
+                    // One button whose text changes, so React keeps the same element.
+                    <Button
+                      variant="secondary"
+                      type="button"
+                      disabled={saving.has(user.id)}
+                      onClick={() => (user.role === 'user' ? void setRole(user, 'admin') : setConfirming(user))}
+                    >
+                      {saving.has(user.id) ? 'Saving…' : user.role === 'user' ? 'Make admin' : 'Make user'}
                     </Button>
                   )}
                 </td>
