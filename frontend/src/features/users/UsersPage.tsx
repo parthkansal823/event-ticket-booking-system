@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ApiError } from '../../api/errors'
 import type { User } from '../../api/types'
 import { changeRole, listUsers } from '../../api/users'
@@ -15,7 +15,8 @@ export function UsersPage() {
   const [loadError, setLoadError] = useState<ApiError | null>(null)
   // Try again bumps it, and the effect loads the list once more.
   const [attempt, setAttempt] = useState(0)
-  const [toast, setToast] = useState<string | null>(null)
+  const [toast, setToast] = useState<{ id: number; message: string } | null>(null)
+  const toastCount = useRef(0)
   // The admin whose rights root is about to remove (decision 61: only this direction asks).
   const [confirming, setConfirming] = useState<User | null>(null)
   // Ids of the rows whose change is running. Several can run at once (frontend-design.md 4.7).
@@ -45,7 +46,11 @@ export function UsersPage() {
       const updated = await changeRole(user.id, role)
       // The API's answer replaces the row, so the page shows what the server saved.
       setUsers((list) => list?.map((each) => (each.id === updated.id ? updated : each)) ?? null)
-      setToast(`${updated.name} is now ${role === 'admin' ? 'an admin' : 'a user'}.`)
+      toastCount.current += 1
+      setToast({
+        id: toastCount.current,
+        message: `${updated.name} is now ${role === 'admin' ? 'an admin' : 'a user'}.`,
+      })
     } catch (error) {
       setRoleError(error as ApiError)
       // The user was deleted, so the list is stale: load it again (frontend-design.md 4.7).
@@ -180,7 +185,7 @@ export function UsersPage() {
           onCancel={() => setConfirming(null)}
         />
       )}
-      <Toast message={toast} onClose={() => setToast(null)} />
+      <Toast id={toast?.id ?? 0} message={toast?.message ?? null} onClose={() => setToast(null)} />
     </div>
   )
 }

@@ -3,15 +3,15 @@ import { useEffect, useRef } from 'react'
 const SHOWN_FOR_MS = 5000
 
 interface Props {
-  // Not used yet: the next GREEN restarts the timer when it changes.
-  id?: number
+  // A new id is a new toast, so the same text twice still gets its own 5 seconds (F-192).
+  id: number
   message: string | null
   onClose: () => void
 }
 
 // The live region is always on the page, so screen readers announce a message put into it
 // (frontend-design.md 7, Toast). Bottom of the screen on phones, bottom right from 768 px.
-export function Toast({ message, onClose }: Props) {
+export function Toast({ id, message, onClose }: Props) {
   // The latest onClose, so a page that re-renders with a new function does not restart the timer.
   const onCloseRef = useRef(onClose)
   useEffect(() => {
@@ -22,7 +22,7 @@ export function Toast({ message, onClose }: Props) {
     if (!message) return
     const timer = setTimeout(() => onCloseRef.current(), SHOWN_FOR_MS)
     return () => clearTimeout(timer)
-  }, [message])
+  }, [id, message])
 
   return (
     <div role="status" className="fixed inset-x-4 bottom-4 z-20 md:inset-x-auto md:right-6 md:bottom-6 md:w-96">
