@@ -75,3 +75,10 @@ def test_refresh_returns_working_access_token(client):
     me = client.get("/api/auth/me", headers=auth_header(response.json()["access_token"]))
     assert me.status_code == 200, me.json()
     assert me.json()["email"] == "ananya@example.com"
+
+
+def test_refresh_rejects_missing_cookie(client):
+    response = client.post(REFRESH_URL)
+
+    assert response.status_code == 401, response.json()
+    assert response.json()["error"]["code"] == "INVALID_REFRESH_TOKEN"
