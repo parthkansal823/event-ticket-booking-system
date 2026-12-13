@@ -14,6 +14,8 @@ export interface RequestOptions {
   body?: unknown
   // false leaves the access token out, as for refresh, which goes by its cookie alone.
   sendToken?: boolean
+  // Ends the request when it aborts, such as a time limit; fetch then fails as a network error.
+  signal?: AbortSignal
 }
 
 // The API rejects an empty limit or offset, and an empty filter means "no filter", so empty values
@@ -111,6 +113,7 @@ async function send<T>(path: string, options: RequestOptions, token: string | nu
       method: options.method,
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      signal: options.signal,
     })
   } catch {
     // Status 0: the server sent nothing. People see the errorMessages text, not this message.

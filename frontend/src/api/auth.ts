@@ -23,7 +23,11 @@ export function refresh(): Promise<RefreshResponse> {
   return apiRequest<RefreshResponse>('/auth/refresh', { method: 'POST', sendToken: false })
 }
 
+// How long Log out waits for the server before logging out here anyway (F-330).
+const LOGOUT_WAIT_MS = 5_000
+
 // POST /auth/logout (public): the server deletes the refresh token and clears its cookie; 204.
+// A server that does not answer in time must not keep the person logged in, so it gives up.
 export function logout(): Promise<void> {
-  return apiRequest<void>('/auth/logout', { method: 'POST' })
+  return apiRequest<void>('/auth/logout', { method: 'POST', signal: AbortSignal.timeout(LOGOUT_WAIT_MS) })
 }
