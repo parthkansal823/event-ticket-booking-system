@@ -369,3 +369,20 @@ test('a load error goes away when a later load succeeds, such as a new search', 
   expect(await screen.findByRole('article', { name: 'Rock Night' })).toBeInTheDocument()
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })
+
+test('on phones, a message on a field inside the closed Filters panel opens the panel', async () => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT]))
+  renderAppAt('/', { user: ASHA })
+  await screen.findByRole('article', { name: 'Rock Night' })
+  const filters = screen.getByRole('button', { name: 'Filters' })
+  // Opened to type, then closed again before searching.
+  await userEvent.click(filters)
+  await userEvent.type(screen.getByLabelText('Min price'), 'abc')
+  await userEvent.click(filters)
+  expect(filters).toHaveAttribute('aria-expanded', 'false')
+
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+
+  expect(filters).toHaveAttribute('aria-expanded', 'true')
+  expect(screen.getByLabelText('Min price')).toHaveAccessibleDescription(/Enter a price/)
+})
