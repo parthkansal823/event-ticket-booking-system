@@ -1240,6 +1240,9 @@ Each test, with its commit and how it was shown to fail:
 - **Docs:** this entry now; the README's Deploy section when the deploy is done.
 
 Each test, with its commit and how it was shown to fail:
+- Refactor first, in `126b572` (refactor: build the app and test engines with one helper): `make_engine` in `app/database.py`, used by the app, `test_engine` and the Kolkata engine. 367 passed.
+- `test_request_survives_a_closed_pooled_connection`: the first version passed at once, before any GREEN. It imported `test_engine` with `from tests.conftest import ...`; pytest loads conftest as `conftest`, so that import ran the file again and made a second engine. The test closed a connection of that second engine, which no request used (a pool log showed no checkout by the request; `same engine as the override: False`). Caught before any commit. Fixed with a `database_engine` fixture, and Parth added the rule to CLAUDE.md in `ee49521` (docs: add the rule that tests get shared objects from fixtures). RED in `0211b26` (test: add failing test for a request after the database closes a pooled connection): `OperationalError (psycopg.errors.AdminShutdown) terminating connection due to administrator command`. GREEN in `663eb86` (feat: check pooled database connections before use), 368 passed.
+- **Test time:** the check costs a round trip on every checkout. Whole suite, measured alternately on a clean tree: against tickets_test on Parth's machine, 60.8 s and 64.7 s with it, 50.0 s and 46.5 s without; against a `postgres:15` container in the sandbox (as in CI), 44.7 s with it, 37.1 s without.
 <!-- end of decision 128 -->
 
 ## Mistakes and corrections

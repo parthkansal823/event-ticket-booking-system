@@ -396,7 +396,7 @@ These write to the database directly, to prove it protects the data even if the 
 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
-| `test_request_survives_a_closed_pooled_connection` | The pool holds one connection; the test closes it on the server with `pg_terminate_backend` (only that PID). The next request that uses the database still succeeds | NFR-OPS-02 | |
+| `test_request_survives_a_closed_pooled_connection` | The pool holds one connection; the test closes it on the server with `pg_terminate_backend` (only that PID). The next request that uses the database still succeeds | NFR-OPS-02 | Done |
 
 ## Step 5: Frontend
 
