@@ -628,6 +628,7 @@ All colours are from Tailwind v4's default palette. WCAG AA needs 4.5:1 for norm
 | Focus ring (`brand-ring`) | `orange-600`, 2 px with a 2 px offset | #F54900 | Every control | 3.59:1 on white, 3.38:1 on `orange-50`, passes 3:1 |
 | Accent strip | `bg-linear-to-r from-accent-start to-accent-end` (`orange-500` to `amber-400`), 3 px | #FF6900 to #FFB900 | Top edge of the header | Decorative only, never text: `amber-400` on white is 1.72:1 |
 | Logo mark | A white ticket on a tile from `#CA3500` to `#FF8A00`, 28 px, inline SVG (`components/LogoMark.tsx`, from `docs/design-reference/logo/`) | #CA3500 to #FF8A00 | Header, left of the app name; `aria-hidden`, since the name is the text | Darker than the strip on purpose, so the white ticket reads at 16 px (F-192) |
+| Favicon | `frontend/public/favicon.svg`: the same ticket without the star and dots, linked from `index.html` | #CA3500 to #FF8A00 | Browser tab | Simpler than the mark so it stays clear at 16 px (F-192) |
 | Success | `emerald-700` on `emerald-50` | #007A55 / #ECFDF5 | Confirmed badge, success alerts | 5.09:1 |
 | Few seats | `red-700` on `red-50` | #C10007 / #FEF2F2 | "Only 5 seats left" | 5.88:1. Red, not amber, so it reads as a warning and not as the brand |
 | Danger text | `red-700` on `red-50` | #C10007 / #FEF2F2 | Error alerts, field errors | 5.88:1; on white 6.42:1 |
