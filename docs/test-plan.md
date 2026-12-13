@@ -694,7 +694,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Fewer tickets is disabled at 1 (design 7, F-283) | FR-BOOK-02 | Done |
 | The booking dialog shows the seats left, and after a reload uses the page's fresh event for them and for the most tickets (design 7, F-283) | FR-BOOK-03 | Done |
 
-### 14. My Bookings (Now)
+### 14. My Bookings (Done)
 
 | Test | Requirement | Status |
 |---|---|---|

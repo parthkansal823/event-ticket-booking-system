@@ -172,7 +172,7 @@ Sections of the frontend test plan (test-plan Step 5); counts are test-plan rows
 | 11 | Dashboard | 25 | Done |
 | 12 | Admin controls | 21 | Done |
 | 13 | Booking | 15 | Done |
-| 14 | My Bookings | 13 | Now |
+| 14 | My Bookings | 13 | Done |
 | 15 | Extras | 3 | Only if time is left |
 | 16 | Refresh token | 4 | Future work (decision 127) |
 

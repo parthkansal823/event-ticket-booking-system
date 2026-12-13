@@ -291,7 +291,7 @@ The total updates as the number changes: price × tickets, worked out in whole c
 **After success:**
 
 1. Close the dialog and return focus to the card's Book button.
-2. Show a toast: "Booked 2 tickets for Rock Night." with a link to My Bookings.
+2. Show a toast: "Booked 2 tickets for Rock Night." with a link to My Bookings, "View my bookings" (F-304).
 3. **Agreed (Q5, decision 57):** reload the current dashboard page, so the seats shown go down (test: "The seats shown go down after booking"). The booking response has no `seats_available`, so a reload gives the real number, including other people's bookings.
 
 | State | What the user sees |
@@ -867,9 +867,8 @@ frontend/
         DeleteEventDialog.tsx
         AddSeatsDialog.tsx
       bookings/
-        MyBookingsPage.tsx
-        BookingItem.tsx
-        CancelBookingDialog.tsx
+        MyBookingsPage.tsx    one table, rows as cards below 1280 px (F-293); the cancel
+                              question is the shared ConfirmDialog
       users/
         UsersPage.tsx
         UserRow.tsx
