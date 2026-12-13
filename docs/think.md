@@ -1222,6 +1222,7 @@ Each test, with its commit and how it was shown to fail:
 - **Decided by:** Parth. Step 6 (refresh token and logout) moves to future work, so decision 20's fallback applies now: the access token lasts 60 minutes instead of 15.
 - **Why:** without a refresh token, a 15-minute token logs the user out four times an hour and loses any open form. 60 minutes is the trade decision 20 accepted: a stolen token works for longer, but it still expires, and nothing else changes.
 - **What stays:** the token is in memory only (NFR-SEC-07), so a reload still means logging in again. Step 6 would fix that and bring the token back to 15 minutes.
+- **Done in decision 140:** after the frontend's refresh section, the token lasts 15 minutes again.
 - **Docs:** NFR-SEC-02, the api.md token table, frontend-design (the before-Step-6 table and the 401 notes), two test-plan rows. The README's Future work section will list Step 6 and the reload; the README does not exist yet.
 - **Tests:** `test_access_token_expires_after_60_minutes` (3600 s) and `test_me_rejects_expired_token` with a token made 61 minutes ago.
 
@@ -1445,6 +1446,9 @@ What each step did:
 What each step did:
 - `test_access_token_expires_after_15_minutes`: RED in `0e9cde0` (test: add failing test for a 15-minute access token), `assert 3600 == 900`. The first run showed only `(exp - iat) == 900` with raw timestamps, so the guard did not commit; the test now names `lifetime` first, so the failure reads `3600 == 900`. GREEN: `ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)`.
 - `test_me_rejects_expired_token`: moved from 61 to 16 minutes ago, just past the new limit. It passed at once; copy check below. Also marks the 15-minute test Done.
+- Copy check of `test_me_rejects_expired_token`, on a clean tree after `9321ae1` (docs: describe the 15-minute access token): with a 60-minute lifetime it failed `assert 200 == 401`. Restored with `git checkout`.
+- Docs in `9321ae1`: the api.md token table and the logout note, NFR-SEC-02, DBdesign, and the README (the security line, and two Future work items removed: the frontend refresh and staying logged in after a reload). frontend-design still says 60 minutes in its before-Step-6 notes; it belongs to the frontend session.
+- The full suite took 15 min 42 s for this step instead of about 2 min: the host's PostgreSQL was slow. All 400 passed.
 <!-- end of decision 140 -->
 
 ## Mistakes and corrections
