@@ -154,3 +154,20 @@ test('Next and Previous load the right page of bookings, and the result line say
   expect(await screen.findByText('Showing 1–20 of 45 bookings')).toBeInTheDocument()
   expect(myBookings).toHaveBeenLastCalledWith(0)
 })
+
+test('Previous is disabled on the first page of bookings and Next on the last, where focus goes to the result line', async () => {
+  vi.mocked(myBookings).mockImplementation(async (offset) =>
+    pageOf(manyBookings(offset + 1, Math.min(20, 25 - offset)), 25, offset),
+  )
+  renderAppAt('/bookings', { user: ASHA })
+  await screen.findByText('Showing 1–20 of 25 bookings')
+  const pagination = within(screen.getByRole('navigation', { name: 'Pagination' }))
+  expect(pagination.getByRole('button', { name: 'Previous' })).toBeDisabled()
+  expect(pagination.getByRole('button', { name: 'Next' })).toBeEnabled()
+
+  await userEvent.click(pagination.getByRole('button', { name: 'Next' }))
+
+  expect(await screen.findByText('Showing 21–25 of 25 bookings')).toHaveFocus()
+  expect(pagination.getByRole('button', { name: 'Previous' })).toBeEnabled()
+  expect(pagination.getByRole('button', { name: 'Next' })).toBeDisabled()
+})
