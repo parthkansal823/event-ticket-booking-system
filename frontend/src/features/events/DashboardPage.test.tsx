@@ -160,3 +160,21 @@ test('pressing Enter in a filter field searches, like the Search button', async 
 
   expect(searchEvents).toHaveBeenCalledWith({ name: 'rock' }, { sort: 'starts_at', offset: 0 })
 })
+
+test('Clear filters empties the fields and shows all upcoming events again', async () => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT, TECH_TALK]))
+  vi.mocked(searchEvents).mockResolvedValue(pageOf([ROCK_NIGHT]))
+  renderAppAt('/', { user: ASHA })
+  await screen.findByRole('article', { name: 'Tech Talk 2027' })
+  await userEvent.type(screen.getByLabelText('Name'), 'rock')
+  await userEvent.selectOptions(screen.getByLabelText('Category'), 'Concert')
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+  await waitFor(() => expect(screen.queryByRole('article', { name: 'Tech Talk 2027' })).not.toBeInTheDocument())
+
+  await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+
+  expect(await screen.findByRole('article', { name: 'Tech Talk 2027' })).toBeInTheDocument()
+  expect(listEvents).toHaveBeenLastCalledWith({ sort: 'starts_at', offset: 0 })
+  expect(screen.getByLabelText('Name')).toHaveValue('')
+  expect(screen.getByLabelText('Category')).toHaveValue('')
+})
