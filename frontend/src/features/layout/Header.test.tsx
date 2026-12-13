@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
 import { ADMIN, ASHA, ROOT } from '../../test/fixtures'
 import { getToken, getUser } from '../../session/sessionStore'
-import { CurrentAddress, renderAppAt } from '../../test/renderWithProviders'
+import { CurrentAddress, LogInButton, renderAppAt } from '../../test/renderWithProviders'
 
 function navLinks() {
   const nav = within(screen.getByRole('banner')).getByRole('navigation', { name: 'Main' })
@@ -120,4 +120,25 @@ test.each([
   expect(skip).toHaveAttribute('href', `#${main.id}`)
   // tabIndex -1, so the jump moves focus into <main> too, not only the scroll position.
   expect(main).toHaveAttribute('tabindex', '-1')
+})
+
+test.each([
+  { id: 'from the 404 page, /login opens', path: '/nope', logInAgain: false, address: '/login' },
+  // ProtectedRoute would send the visitor on with from: /bookings, and the login would go back there.
+  { id: 'from /bookings, a new login lands on /', path: '/bookings', logInAgain: true, address: '/' },
+])('Log out opens /login itself: $id', async ({ path, logInAgain, address }) => {
+  renderAppAt(path, {
+    user: ASHA,
+    extras: (
+      <>
+        <LogInButton />
+        <CurrentAddress />
+      </>
+    ),
+  })
+
+  await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
+  if (logInAgain) await userEvent.click(screen.getByRole('button', { name: 'Test login' }))
+
+  expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(new RegExp(`^${address}$`))
 })
