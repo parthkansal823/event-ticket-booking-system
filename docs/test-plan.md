@@ -76,7 +76,7 @@ Claude works through a whole section without stopping when each step follows thi
 | `test_login_rejects_wrong_password` | 401 `INVALID_CREDENTIALS` | FR-AUTH-05 | Done |
 | `test_login_unknown_email_gives_same_error_as_wrong_password` | Same status and body | FR-AUTH-05 | Done |
 | `test_login_rejects_password_over_72_bytes` | 401 `INVALID_CREDENTIALS`, not 422 or 500 | FR-AUTH-05 | Done |
-| `test_access_token_expires_after_15_minutes` | In the token from login, `exp - iat` is 900 seconds (decisions 127, 140). No waiting | NFR-SEC-02 || Done |
+| `test_access_token_expires_after_15_minutes` | In the token from login, `exp - iat` is 900 seconds (decisions 127, 140). No waiting | NFR-SEC-02 | Done |
 
 ### Current user: `tests/test_me.py`
 
