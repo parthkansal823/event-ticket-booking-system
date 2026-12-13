@@ -101,6 +101,8 @@ Folders as in frontend-design.md section 9.
 - Mock the `api/` modules in component tests. Mock `fetch` only in client tests.
   The one exception: the session's 401 and 403 tests stub `fetch`, because they check the
   whole path, from the client through the session store to the Provider (F-119).
+- Every `api/` module (`auth.ts`, `events.ts`, `bookings.ts`, `users.ts`) gets a small test
+  with a `fetch` stub: each function's method, path and exact body (F-126).
 - Find elements by role and label (`getByRole`, `getByLabelText`), never by class or test id.
 - No snapshot tests. Test what the user sees and does.
 - Check the mapped error text, never the server's `message`.

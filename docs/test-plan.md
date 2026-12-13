@@ -530,6 +530,7 @@ Added by think.md F-49, for large numbers in messages.
 | Test | Requirement | Status |
 |---|---|---|
 | Sends exactly name (trimmed), email and password | FR-UI-01, FR-AUTH-01 | Done |
+| `api/auth`: register sends POST /auth/register with exactly name, email and password; getMe sends GET /auth/me (F-126) | FR-AUTH-01, FR-AUTH-10 | |
 | Shows field errors and sends nothing when the form is not valid | FR-AUTH-03 | |
 | Shows "An account with this email already exists." on 409 | FR-AUTH-02, NFR-UX-03 | |
 | On success opens /login with the email filled in and "Your account is ready. Please log in." | FR-UI-01 | |
