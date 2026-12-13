@@ -525,7 +525,7 @@ Added by think.md F-49, for large numbers in messages.
 | If /auth/me fails after a 403, the role stays and nothing crashes (F-119) | FR-ROLE-05 | Done |
 | An /auth/me answer that arrives after the session changed is ignored: after a 401 ended it, or after a new login (F-121) | FR-ROLE-05, FR-AUTH-06 | Done |
 
-### 7. Register page (Now)
+### 7. Register page (Done)
 
 | Test | Requirement | Status |
 |---|---|---|

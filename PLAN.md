@@ -161,8 +161,8 @@ Sections of the frontend test plan (test-plan Step 5); counts are test-plan rows
 | 4 | API client | 13 | Done |
 | 5 | `errorMessages` | 7 | Done |
 | 6 | Session and routes | 17 | Done |
-| 7 | Register page | 5 | Next |
-| 8 | Login page | 5 | Not started |
+| 7 | Register page | 12 | Done |
+| 8 | Login page | 5 | Next |
 | 9 | Header and log out | 4 | Not started |
 | 10 | Root users page | 8 | Not started |
 | 11 to 14 | Dashboard, admin controls, booking, My Bookings | 44 | Not started, waits for Parth's go |
