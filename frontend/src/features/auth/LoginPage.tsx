@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { useLocation } from 'react-router-dom'
 import { login } from '../../api/auth'
+import { ApiError } from '../../api/errors'
 import { errorLines } from '../../api/errorMessages'
 import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
@@ -24,11 +25,23 @@ export function LoginPage() {
   const session = useSession()
   const [email, setEmail] = useState(typeof state?.email === 'string' ? state.email : '')
   const [password, setPassword] = useState('')
+  const [serverError, setServerError] = useState<ApiError | null>(null)
+  const passwordField = useRef<HTMLInputElement>(null)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    // Only the session changes here; GuestRoute then opens the next page (F-101).
-    session.login(await login({ email, password }))
+    try {
+      // Only the session changes here; GuestRoute then opens the next page (F-101).
+      session.login(await login({ email, password }))
+    } catch (error) {
+      if (!(error instanceof ApiError)) throw error
+      setServerError(error)
+      // The email was probably right; the password is typed again (frontend-design.md 4.2).
+      if (error.code === 'INVALID_CREDENTIALS') {
+        setPassword('')
+        passwordField.current?.focus()
+      }
+    }
   }
 
   return (
@@ -41,6 +54,14 @@ export function LoginPage() {
             <Alert kind="info">{errorLines({ code: state.reason, message: '' })[0]}</Alert>
           )}
           {state?.registered === true && <Alert kind="success">Your account is ready. Please log in.</Alert>}
+          {/* The text comes from error.code, never from the server's message (frontend-design.md 5). */}
+          {serverError && (
+            <Alert kind="error">
+              {errorLines(serverError).map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </Alert>
+          )}
           <form onSubmit={submit} className="space-y-4">
             <TextField
               id="login-email"
@@ -53,6 +74,7 @@ export function LoginPage() {
             />
             <TextField
               id="login-password"
+              ref={passwordField}
               label="Password"
               type="password"
               autoComplete="current-password"
