@@ -14,8 +14,8 @@ interface Props {
   // While the confirmed request runs: the button keeps focus but says so and ignores clicks (NFR-UX-05).
   busy?: boolean
   busyLabel?: string
-  // While busy, the safe button and Escape wait too, as the request may still succeed (My Bookings,
-  // design 4.5). Opt-in, so the dialogs that do not ask for it keep their behaviour (F-306).
+  // While busy, the safe button and Escape wait too, as the request may still succeed (design 4.5).
+  // Every dialog does so since F-330; it was opt-in for Cancel booking first (F-306).
   waitWhileBusy?: boolean
   onConfirm: () => void
   onCancel: () => void
@@ -31,7 +31,7 @@ export function ConfirmDialog({
   error,
   busy = false,
   busyLabel,
-  waitWhileBusy = false,
+  waitWhileBusy = true,
   onConfirm,
   onCancel,
 }: Props) {
