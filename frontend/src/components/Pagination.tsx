@@ -15,16 +15,19 @@ export function Pagination({ offset, count, limit, total, onPage }: Props) {
   const page = Math.floor(offset / limit) + 1
   const pages = Math.ceil(total / limit)
   return (
-    <nav aria-label="Pagination" className="flex items-center justify-between gap-3">
+    // Grouped in the middle, close together, so the eye finds both at once (F-224).
+    <nav aria-label="Pagination" className="flex items-center justify-center gap-2 sm:gap-3">
       <Button
         variant="secondary"
         type="button"
         disabled={offset === 0}
         onClick={() => onPage(Math.max(0, offset - limit))}
+        className="gap-1"
       >
+        <Chevron direction="left" />
         Previous
       </Button>
-      <p className="text-sm text-slate-600">
+      <p className="px-1 text-sm whitespace-nowrap text-slate-600">
         Page {formatCount(page)} of {formatCount(pages)}
       </p>
       {/* The last page is the one whose items reach the total (frontend-design.md 6). */}
@@ -33,9 +36,20 @@ export function Pagination({ offset, count, limit, total, onPage }: Props) {
         type="button"
         disabled={offset + count >= total}
         onClick={() => onPage(offset + limit)}
+        className="gap-1"
       >
         Next
+        <Chevron direction="right" />
       </Button>
     </nav>
+  )
+}
+
+// Decorative: the words carry the meaning (frontend-design.md 7).
+function Chevron({ direction }: { direction: 'left' | 'right' }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" className="size-4">
+      <path d={direction === 'left' ? 'M12 5l-5 5 5 5' : 'M8 5l5 5-5 5'} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   )
 }

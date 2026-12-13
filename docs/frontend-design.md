@@ -699,7 +699,7 @@ Inputs are always at least 16 px, so phones do not zoom in when a field gets foc
 | **Alert** | Inline, inside the page or form. Error alerts use `role="alert"`; success and info use `role="status"`. Icon, short title, optional detail and optional action. |
 | **ErrorAlert** | An error `Alert` for an `ApiError`: one paragraph per line from `errorLines(error)`, never the server's `message`. Children add to it, such as register's 409 link to log in (F-159). |
 | **Toast** | Success messages after a dialog closes. Bottom of the screen on phones, bottom right on desktop. `role="status"`, stays 5 seconds, can be closed, and stays while hovered or focused. Errors are never shown only in a toast. |
-| **Pagination** | "Previous" and "Next" buttons with words, not only arrows, and "Page 2 of 3" between them, inside `<nav aria-label="Pagination">`. |
+| **Pagination** | "Previous" and "Next" buttons with words, not only arrows, and "Page 2 of 3" between them, inside `<nav aria-label="Pagination">`. The three sit together in the middle, 8 px apart on phones and 12 px from 640 px, and each button has a small decorative chevron (F-224). |
 | **EmptyState** | A simple line icon, one sentence and an optional action, centred in a dashed-border box. |
 | **Skeleton** | Grey blocks in the shape of the real content, with `animate-pulse`, turned off by `motion-reduce:animate-none`. The list has `aria-busy="true"` and hidden text "Loading events". |
 | **Spinner** | A small ring for buttons and the start-up screen, with hidden text "Loading". |
