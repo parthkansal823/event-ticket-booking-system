@@ -6,15 +6,25 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.routing import Match
 
 from app.config import settings
-from app.errors import AppError, MethodNotAllowed, NotFound
+from app.errors import (
+    AppError,
+    HttpError,
+    InternalError,
+    MethodNotAllowed,
+    NotFound,
+    ValidationFailed,
+)
 from app.routers import auth, bookings, events, health, root
+
+# Every method the API uses: CORS allows them, and a 405 lists those a path accepts.
+API_METHODS = ("GET", "POST", "PUT", "PATCH", "DELETE")
 
 app = FastAPI(title="Event Ticket Booking System")
 # The middleware answers a preflight OPTIONS itself, before routing, so our 405 never sees it.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_origin],
-    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_methods=list(API_METHODS),
     allow_headers=["Authorization", "Content-Type"],
 )
 app.include_router(auth.router, prefix="/api")
@@ -50,7 +60,7 @@ def handle_validation_error(request: Request, error: RequestValidationError) -> 
         f"{problem['msg'].removeprefix('Value error, ')}"
         for problem in error.errors()
     )
-    return error_response(422, "VALIDATION_ERROR", message)
+    return error_response(ValidationFailed.status_code, ValidationFailed.code, message)
 
 
 def allowed_methods(request: Request) -> str:
@@ -61,7 +71,7 @@ def allowed_methods(request: Request) -> str:
     """
     allowed = [
         method
-        for method in ("GET", "POST", "PUT", "PATCH", "DELETE")
+        for method in API_METHODS
         if any(
             route.matches({**request.scope, "method": method})[0] == Match.FULL
             for route in request.app.router.routes
@@ -83,13 +93,11 @@ def handle_http_error(request: Request, error: StarletteHTTPException) -> JSONRe
             {"Allow": allowed_methods(request)},
         )
     # Any other status keeps its number. The app's own errors never come here.
-    return error_response(
-        error.status_code, "HTTP_ERROR", "The request could not be handled.", error.headers
-    )
+    return error_response(error.status_code, HttpError.code, HttpError.message, error.headers)
 
 
 @app.exception_handler(Exception)
 def handle_unexpected_error(request: Request, error: Exception) -> JSONResponse:
     # Nothing from the exception is sent: it can hold internal details. The server still logs
     # the traceback, because Starlette raises the exception again after this response.
-    return error_response(500, "INTERNAL_ERROR", "Something went wrong on the server.")
+    return error_response(InternalError.status_code, InternalError.code, InternalError.message)

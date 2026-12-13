@@ -10,6 +10,7 @@ from app.security import (
     read_access_token,
     verify_password,
 )
+from app.vocab import Role
 
 
 def normalize_email(email: str) -> str:
@@ -41,7 +42,7 @@ def create_root(db: Session, name: str, email: str, password: str) -> User | Non
         name=name,
         email=email,
         password_hash=hash_password(password),
-        role="root",
+        role=Role.ROOT,
     )
     db.commit()
     return user

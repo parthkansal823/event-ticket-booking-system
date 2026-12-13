@@ -89,6 +89,20 @@ def test_add_seats_rejects_total_over_100000(client):
     assert saved_event(event_id).seats_available == 120
 
 
+def test_add_seats_limit_message_names_the_limit(client, monkeypatch):
+    monkeypatch.setattr("app.services.events.SEATS_MAX", 150)
+    event_id = save_event()
+    token = token_for_role(client, "admin")
+
+    response = client.post(add_seats_url(event_id), json={"seats": 31}, headers=auth_header(token))
+
+    assert response.status_code == 409, response.json()
+    assert response.json()["error"] == {
+        "code": "SEATS_LIMIT_EXCEEDED",
+        "message": "An event cannot have more than 150 seats.",
+    }
+
+
 def test_add_seats_limit_counts_confirmed_tickets_only(client):
     # Capacity is 99980 seats + 10 confirmed tickets = 99990. The cancelled tickets are
     # already back in the seats, so counting them again would be wrong.

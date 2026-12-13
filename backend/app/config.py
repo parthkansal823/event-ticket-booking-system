@@ -25,4 +25,16 @@ def load_settings() -> Settings:
     return Settings(jwt_secret=secret, frontend_origin=frontend_origin)
 
 
+def read_setting(name: str) -> str:
+    """A setting a seed script needs. Stops the script if it is missing or empty.
+
+    SystemExit, not RuntimeError like load_settings: the scripts stop with a short message,
+    the app stops with a traceback."""
+    value = os.environ.get(name, "")
+    if not value:
+        # The message names the setting but never shows a value.
+        raise SystemExit(f"{name} must be set.")
+    return value
+
+
 settings = load_settings()

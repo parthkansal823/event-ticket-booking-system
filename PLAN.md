@@ -71,7 +71,7 @@ Claude stopped and asked, even mid-section, for any question about layers, the A
 
 ## The build steps
 
-Counts are test-plan rows; one row can be a parametrized test with several cases, so pytest reports more (368 on the latest run).
+Counts are test-plan rows; one row can be a parametrized test with several cases, so pytest reports more (379 on the latest run).
 
 | Step | What | Tests | Status |
 |---|---|---|---|
@@ -80,7 +80,7 @@ Counts are test-plan rows; one row can be a parametrized test with several cases
 | 2 | Root and roles | 16 | Done |
 | 3 | Events and search | 110 | Done |
 | 4 | Booking and cancellation | 58 | Done |
-| After 4 | Health endpoint and database connection | 3 | Done |
+| After 4 | Health endpoint, database connection and demo seed | 10 | Done |
 | 5 | Frontend | in the test plan | In progress, on the `frontend` branch |
 | 6 | Refresh token and logout | 13 planned | Future work (decision 127) |
 
@@ -140,7 +140,11 @@ Counts are test-plan rows; one row can be a parametrized test with several cases
 ### After Step 4: checks around the running app
 
 - **Postman smoke test** (decision 123): 38 requests with checks, for the whole API on a running server.
-- **GitHub Actions CI** (decision 124): backend tests and lint, frontend checks when the frontend is on the branch, and the Postman collection against a freshly migrated and seeded server.
+- **Test plan audit** (decision 130): every FR and NFR ID and every error code checked against the Done rows.
+- **Demo seed** (decision 131): `python -m app.seed_demo` adds 35 upcoming events, a demo user with bookings and a demo admin, safe to run again. Built test-first like every other section.
+- **Docker Compose** (decision 132): `docker compose up --build` starts the database and the API, migrated and seeded.
+- **One start script** (decision 134): `backend/start.sh` migrates, seeds root, seeds the demo data when `SEED_DEMO` is `true`, and serves on `${PORT:-8000}`, for both Docker Compose and Render. A Neon-style URL with `sslmode=require` was checked against an SSL PostgreSQL, for the app and Alembic.
+- **GitHub Actions CI** (decision 124): backend tests and lint, frontend checks when the frontend is on the branch, and the Postman collection against a freshly migrated and seeded server. Since decision 133 that server is the Docker Compose stack, started the way a reviewer starts it.
 - **Health endpoint** (decision 126): `GET /api/health` for keep-alive pings, without touching the database.
 - **60-minute access token** (decision 127): Step 6 moved to future work, so the token lasts 60 minutes instead of 15.
 - **Deploy plan** (decision 128): Vercel, Render and Neon, with one origin through a Vercel rewrite, and `pool_pre_ping` so a connection Neon closed is replaced before use.

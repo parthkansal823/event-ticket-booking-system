@@ -4,6 +4,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models import Booking, Event
+from app.vocab import BookingStatus
 
 
 def add_booking(
@@ -36,7 +37,7 @@ def count_user_bookings(db: Session, user_id: int) -> int:
 def confirmed_tickets(db: Session, event_id: int) -> int:
     """All tickets of the event's confirmed bookings. Cancelled tickets are back in the seats."""
     query = select(func.coalesce(func.sum(Booking.tickets), 0)).where(
-        Booking.event_id == event_id, Booking.status == "confirmed"
+        Booking.event_id == event_id, Booking.status == BookingStatus.CONFIRMED
     )
     return db.scalar(query)
 

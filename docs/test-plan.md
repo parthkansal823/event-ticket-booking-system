@@ -108,10 +108,10 @@ Claude works through a whole section without stopping when each step follows thi
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
 | `test_root_lists_users` | 200 with all users, in `id` order (root first), each with exactly id, name, email and role, so no password or hash | FR-ROLE-03, NFR-SEC-01 | Done |
-| `test_list_users_rejects_other_roles` | 403, for user and admin | FR-ROLE-03, FR-ROLE-07 | Done |
+| `test_list_users_rejects_other_roles` | 403 `FORBIDDEN`, for user and admin | FR-ROLE-03, FR-ROLE-07 | Done |
 | `test_list_users_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
 | `test_root_changes_role` | 200 with the whole user and the new role, and a new login shows it. For user to admin and admin to user | FR-ROLE-03 | Done |
-| `test_change_role_rejects_other_roles` | 403, for user and admin | FR-ROLE-03, FR-ROLE-07 | Done |
+| `test_change_role_rejects_other_roles` | 403 `FORBIDDEN`, for user and admin | FR-ROLE-03, FR-ROLE-07 | Done |
 | `test_change_role_rejects_invalid_new_role` | 422 `VALIDATION_ERROR`, and the role stays `user`, for `root`, an unknown role (`manager`), the wrong case (`Admin`) and an empty role | FR-ROLE-03, FR-ROLE-04 | Done |
 | `test_change_role_of_root_is_rejected` | 409 `ROOT_ROLE_LOCKED` | FR-ROLE-04 | Done |
 | `test_change_role_of_unknown_user` | 404 | FR-ROLE-03 | Done |
@@ -124,11 +124,11 @@ Claude works through a whole section without stopping when each step follows thi
 |---|---|---|---|
 | `test_admin_creates_event` | 201 with every field | FR-EVT-01 | Done |
 | `test_create_event_returns_utc_when_database_time_zone_differs` | With the database session in `Asia/Kolkata`, `starts_at` still comes back as the same moment, ending in `Z` | NFR-DATA-05 | Done |
-| `test_create_event_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 | Done |
+| `test_create_event_rejects_other_roles` | 403 `FORBIDDEN`, for user and root | FR-ROLE-01, FR-ROLE-06 | Done |
 | `test_create_event_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
 | `test_create_event_without_token_and_with_bad_body_gives_401` | 401, not 422 (general error order in api.md) | FR-AUTH-06 | Done |
-| `test_create_event_as_user_with_bad_body_gives_403` | 403, not 422 (general error order in api.md) | FR-ROLE-01 | Done |
-| `test_demoted_admin_cannot_create_event_with_same_token` | The token creates an event (201), root makes the admin a user, and the same token then gets 403 | FR-ROLE-05 | Done |
+| `test_create_event_as_user_with_bad_body_gives_403` | 403 `FORBIDDEN`, not 422 (general error order in api.md) | FR-ROLE-01 | Done |
+| `test_demoted_admin_cannot_create_event_with_same_token` | The token creates an event (201), root makes the admin a user, and the same token then gets 403 `FORBIDDEN` | FR-ROLE-05 | Done |
 | `test_create_event_rejects_duplicate_code` | 409 `EVENT_CODE_TAKEN` | FR-EVT-02 | Done |
 | `test_add_event_passes_on_other_database_errors` | Calling the repository with the lowercase code `rock-01` raises the database's `IntegrityError` for `ck_events_code_uppercase`, not `EVENT_CODE_TAKEN` | FR-EVT-02, FR-EVT-03 | Done |
 | `test_create_event_rejects_duplicate_code_in_different_case` | 409 `EVENT_CODE_TAKEN` | FR-EVT-03 | Done |
@@ -157,7 +157,7 @@ Claude works through a whole section without stopping when each step follows thi
 | `test_list_returns_only_upcoming_events` | Past events are left out. The page is `total` 1, `limit` 20, `offset` 0 | FR-EVT-07 | Done |
 | `test_list_is_ordered_by_start_time` | Soonest first | FR-EVT-08 | Done |
 | `test_admin_can_list_events` | 200, and the admin sees the event | FR-EVT-07 | Done |
-| `test_list_rejects_root` | 403 | FR-ROLE-06 | Done |
+| `test_list_rejects_root` | 403 `FORBIDDEN` | FR-ROLE-06 | Done |
 | `test_list_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
 
 ### Update event: `tests/test_update_event.py`
@@ -165,7 +165,7 @@ Claude works through a whole section without stopping when each step follows thi
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
 | `test_admin_updates_event` | 200 with the new details, which the list also shows | FR-EVT-09 | Done |
-| `test_update_event_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 | Done |
+| `test_update_event_rejects_other_roles` | 403 `FORBIDDEN`, for user and root | FR-ROLE-01, FR-ROLE-06 | Done |
 | `test_update_event_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
 | `test_update_event_rejects_code_of_another_event` | 409 `EVENT_CODE_TAKEN` | FR-EVT-02 | Done |
 | `test_update_event_can_keep_its_own_code` | 200 | FR-EVT-02 | Done |
@@ -194,7 +194,7 @@ Done after the update event tests (decisions 99 and 101).
 |---|---|---|---|
 | `test_admin_deletes_event_without_bookings` | 204, and the event is gone | FR-EVT-11 | Done |
 | `test_delete_event_rejects_started_event` | 409 `EVENT_STARTED`, even when the event has no bookings, and the event is still there | FR-EVT-11 | Done |
-| `test_delete_event_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 | Done |
+| `test_delete_event_rejects_other_roles` | 403 `FORBIDDEN`, for user and root | FR-ROLE-01, FR-ROLE-06 | Done |
 | `test_delete_event_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
 | `test_delete_unknown_event` | 404 | FR-EVT-11 | Done |
 
@@ -205,7 +205,7 @@ Deleting an event that has bookings is tested in step 4.
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
 | `test_admin_adds_seats` | 200, with seats increased by that number | FR-EVT-13 | Done |
-| `test_add_seats_rejects_other_roles` | 403, for user and root | FR-ROLE-01, FR-ROLE-06 | Done |
+| `test_add_seats_rejects_other_roles` | 403 `FORBIDDEN`, for user and root | FR-ROLE-01, FR-ROLE-06 | Done |
 | `test_add_seats_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
 | `test_add_seats_rejects_invalid_number` | 422, for `0`, `-1`, `2.5`, `"5"`, `100001` and missing | FR-EVT-14 | Done |
 | `test_add_seats_rejects_started_event` | 409 `EVENT_STARTED` | FR-EVT-21 | Done |
@@ -213,6 +213,7 @@ Deleting an event that has bookings is tested in step 4.
 | `test_add_seats_to_started_event_checks_start_before_limit` | 409 `EVENT_STARTED` for a started event when the total would be over 100000 (error order in api.md) | FR-EVT-21 | Done |
 | `test_add_seats_accepts_total_of_100000` | 200 with 100000 seats | FR-EVT-22 | Done |
 | `test_add_seats_limit_counts_confirmed_tickets_only` | 99980 seats, a confirmed booking of 10 and a cancelled booking of 10: adding 11 gets 409 `SEATS_LIMIT_EXCEEDED` and the seats do not change; adding 10 succeeds, 99990 seats plus 10 confirmed tickets making 100000 (decision 121) | FR-EVT-22 | Done |
+| `test_add_seats_limit_message_names_the_limit` | With `SEATS_MAX` set to 150 for the test, going over it gets 409 with the message "An event cannot have more than 150 seats.", so the message always names the real limit (decision 136) | FR-EVT-22 || Done |
 | `test_add_seats_to_unknown_event` | 404 | FR-EVT-13 | Done |
 
 ### Search: `tests/test_search_events.py`
@@ -238,7 +239,7 @@ Deleting an event that has bookings is tested in step 4.
 | `test_search_leaves_out_past_events` | Past events are never returned | FR-SRCH-06 | Done |
 | `test_search_without_filters_returns_all_upcoming_events` | Same as the list | FR-SRCH-06 | Done |
 | `test_search_without_matches_returns_empty_list` | 200 with empty `items` and `total` 0 | FR-EVT-18 | Done |
-| `test_search_rejects_root` | 403 | FR-ROLE-06 | Done |
+| `test_search_rejects_root` | 403 `FORBIDDEN` | FR-ROLE-06 | Done |
 | `test_search_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
 
 ### Pages: `tests/test_event_pages.py`
@@ -304,7 +305,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | `test_booking_reduces_seats` | Seats go down by the number of tickets | FR-BOOK-01 | Done |
 | `test_booking_all_remaining_seats` | 201, and 0 seats are left | FR-BOOK-01 | Done |
 | `test_admin_can_book` | 201 | FR-BOOK-01 | Done |
-| `test_booking_rejects_root` | 403 | FR-ROLE-06 | Done |
+| `test_booking_rejects_root` | 403 `FORBIDDEN` | FR-ROLE-06 | Done |
 | `test_booking_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
 | `test_booking_rejects_invalid_ticket_number` | 422, for `0`, `-1`, `2.5`, `"2"`, `100001` and missing | FR-BOOK-02 | Done |
 | `test_invalid_ticket_number_does_not_change_seats` | Seats stay the same | FR-BOOK-02 | Done |
@@ -346,7 +347,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | `test_my_bookings_rejects_invalid_limit_or_offset` | 422, for the same values as events | FR-BOOK-10 | Done |
 | `test_my_bookings_offset_equal_to_total_is_empty` | 200 with empty `items` and the correct `total` | FR-BOOK-10 | Done |
 | `test_my_bookings_offset_past_total_is_empty` | The same, including `2**63`, too large for the database, which must not cause a 500 (decision 119) | FR-BOOK-10 | Done |
-| `test_my_bookings_rejects_root` | 403 | FR-ROLE-06 | Done |
+| `test_my_bookings_rejects_root` | 403 `FORBIDDEN` | FR-ROLE-06 | Done |
 | `test_my_bookings_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
 
 ### Cancel: `tests/test_cancel_booking.py`
@@ -356,7 +357,7 @@ Moved here from Step 5 (decision 113), because it is backend code on `main`. The
 | `test_owner_cancels_booking` | 200 with status `cancelled` | FR-CANC-01 | Done |
 | `test_cancel_returns_seats` | Seats go up by the number of tickets | FR-CANC-01 | Done |
 | `test_cancel_booking_of_someone_else_is_not_found` | 404 `NOT_FOUND`, for another user and for an admin, the same as an unknown booking | FR-CANC-02 | Done |
-| `test_cancel_rejects_root` | 403 | FR-ROLE-06 | Done |
+| `test_cancel_rejects_root` | 403 `FORBIDDEN` | FR-ROLE-06 | Done |
 | `test_cancel_rejects_missing_token` | 401 | FR-AUTH-06 | Done |
 | `test_cancel_rejects_started_event` | 409 `EVENT_STARTED` | FR-CANC-03 | Done |
 | `test_cancel_twice_is_rejected` | 409 `ALREADY_CANCELLED` | FR-CANC-04 | Done |
@@ -397,6 +398,18 @@ These write to the database directly, to prove it protects the data even if the 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
 | `test_request_survives_a_closed_pooled_connection` | The pool holds one connection; the test closes it on the server with `pg_terminate_backend` (only that PID). The next request that uses the database still succeeds | NFR-OPS-02 | Done |
+
+### Demo seed: `tests/test_seed_demo.py`
+
+| Test | Expected | Requirement | Status |
+|---|---|---|---|
+| `test_seed_demo_creates_demo_accounts` | `demo.user@example.com` with role `user` and `demo.admin@example.com` with role `admin`, each logging in with the password from `DEMO_USER_PASSWORD` or `DEMO_ADMIN_PASSWORD` | NFR-OPS-03 | Done |
+| `test_seed_demo_creates_upcoming_events_in_every_category` | 6 to 8 events in each of the five categories, each starting between 6 and 91 days from now | NFR-OPS-03 | Done |
+| `test_seed_demo_includes_sold_out_events` | Exactly two demo events have 0 seats | NFR-OPS-03 | Done |
+| `test_seed_demo_books_for_the_demo_user` | The demo user has 3 bookings, 1 of them cancelled. For each booked event, seats plus confirmed tickets equal the seats in the seed data | NFR-OPS-03 | Done |
+| `test_seed_demo_twice_changes_nothing` | A second run leaves the events, accounts, password hashes and bookings as they were | NFR-OPS-03 | Done |
+| `test_seed_demo_leaves_an_existing_account_alone` | An account that already has the demo admin email keeps role `user` and its own password | NFR-OPS-03 | Done |
+| `test_seed_demo_rejects_missing_or_weak_password` | The script stops, naming the setting but not the value, when `DEMO_USER_PASSWORD` or `DEMO_ADMIN_PASSWORD` is missing or breaks the register rules. Nothing is written | NFR-OPS-03 | Done |
 
 ## Step 5: Frontend
 

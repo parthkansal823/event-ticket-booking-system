@@ -1234,7 +1234,7 @@ Each test, with its commit and how it was shown to fail:
 - **Decided by:** Parth, after Claude's list of what the three services need.
 - **One origin through a rewrite:** Vercel rewrites `/api/*` to the Render URL, and the Vite dev server proxies `/api` locally, so the frontend calls `/api` in both places. The browser sees one origin: the planned `SameSite=Strict` refresh cookie of Step 6 keeps working, and Vercel preview URLs need no CORS entry. Cost: each API call passes through Vercel, a little slower. The rewrite and the proxy are frontend files (`vercel.json`, `vite.config.ts`), for the frontend session.
 - **`pool_pre_ping=True`:** Neon suspends after 5 idle minutes and closes the connections, so a pooled connection can be dead when the next request takes it. The pool now checks each connection before use and replaces a dead one (NFR-OPS-02). The app and the tests build their engines with the same helper, so the tests run with the same setting. Cost: one tiny round trip per checkout.
-- **Neon:** Postgres 15, the version tickets_test and CI run. The URL needs the `postgresql+psycopg://` scheme and keeps `sslmode=require`. Migrations use the direct URL; the app may use the pooled one.
+- **Neon:** Postgres 15, the version tickets_test and CI run. The URL needs the `postgresql+psycopg://` scheme and keeps `sslmode=require`. Migrations use the direct URL; the app may use the pooled one. **Changed by decision 134:** one start script runs migrations and the app with one `DATABASE_URL`, so both use Neon's direct URL.
 - **Render:** start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Free instances sleep after 15 idle minutes, so an outside monitor pings `/api/health` (decision 126) about every 10 minutes; health does not touch the database, so Neon can still sleep. Secrets go in Render's dashboard only. Auto-deploy only after CI passes. Root is seeded once, from Parth's machine, against the direct Neon URL.
 - **Future, with Step 6:** uvicorn `--proxy-headers` behind Render's proxy, so `Secure` cookies and HTTPS are seen correctly.
 - **Docs:** this entry now; the README's Deploy section when the deploy is done.
@@ -1254,6 +1254,122 @@ Each test, with its commit and how it was shown to fail:
   - The collection has 38 requests, and its environment variables are `base_url`, `root_email` and `root_password`.
 - **My AI Usage:** the facts of how Claude Code was run: the `sbx` sandbox, CLAUDE.md's rules, the two sessions, and Parth's review and push. The models used and Parth's reflection are left for Parth.
 - **PLAN.md:** Parth's own file, from `5a3c01e`, had three setup steps: the sandbox command, specs and requirements, and Postgres in Docker. Claude first overwrote it without reading it, and caught that before any commit from the "updated" note of the write. Parth's lines were put back, with two heading typos fixed. Each setup step now says how it was done, and after them comes how every build step was done, with the decisions behind it.
+
+### 130. Audit of the test plan against NFR-TEST-02
+
+- **Parth asked:** does every FR and NFR ID, and every error code in api.md, have at least one Done row in the test plan?
+- **How:** a script read every ID in requirements.md (100) and every code in api.md's error table (16), then compared them with the Done rows. It counted ranges such as "FR-EVT-01 to FR-EVT-23", and kept the "Checked without automated tests" section apart.
+- **Result:**
+  - Every backend ID has a Done row or a manual check.
+  - Not Done: Step 6 (FR-AUTH-07, 08, 09, 11, NFR-SEC-06, FR-UI-10), which is future work, and the frontend rows (FR-UI-01 to 09, 11 to 13, NFR-SEC-07, NFR-UX-05). These were not Done on `origin/frontend` either (last push `c34154e`), so the frontend session is to be asked.
+  - Manual checks: NFR-DATA-03, PERF-01, UX-01, 02, 04, TEST-01, 02, 04, MAINT-01 to 03.
+  - Error codes: `INVALID_REFRESH_TOKEN` belongs to Step 6. `FORBIDDEN` was checked by 13 tests, but their rows said only "403". Each of the 13 was confirmed to assert the code, and the rows now say "403 `FORBIDDEN`" (Parth agreed).
+
+### 131. Demo seed
+
+- **Parth asked for** `python -m app.seed_demo`, separate from the root seed, because the database is empty and a new user cannot add events. It is needed for screenshots and the deploy.
+- **Agreed design:**
+  - 7 events in each of the five categories. Each starts 7 to 90 days after the run, at 19:00 India time. A fixed +05:30 offset is used (India has no daylight saving), so no time-zone database is needed in a slim image.
+  - Codes such as `DEMO-CONCERT-01`. Events are made by the `create_event` service, so every API rule applies.
+  - Two events are sold out (0 seats).
+  - `demo.user@example.com` (user) and `demo.admin@example.com` (admin). Passwords come only from `DEMO_USER_PASSWORD` and `DEMO_ADMIN_PASSWORD`, are checked with the register rules, and have no default in the code. The deployed app is public, so an admin password in the repository would let anyone delete events. The demo user's password may go in the README; Parth sends the admin's to the reviewer separately.
+  - The demo user gets 3 bookings, 1 cancelled, made with the book and cancel services, so the seats agree (Parth).
+- **Running it again:**
+  - An event whose code exists is skipped, so dates are never moved. Old events may have bookings.
+  - An account whose email exists is never changed: no new role, no new password (as decision 70 does for root).
+  - Bookings are made only in the run that creates the demo user. So they are never doubled, and an account someone else registered with that email gets none (Claude's choice).
+- **Docs:** NFR-OPS-03, a Demo seed section in the test plan, and the README's Demo data section, which says the events are 7 to 90 days ahead and that a rerun does not move them.
+
+Each test, with its commit and how it was shown to fail:
+- `test_seed_demo_creates_demo_accounts`: RED in `c5e4c4f` (test: add failing test for the demo seed accounts), `ModuleNotFoundError`. Before it, `b13b362` (chore: tell ruff which packages are our own), so the import of a module that does not exist yet sorts as first-party. GREEN: `app/seed_demo.py` registers both accounts and makes the admin with `change_role`, 370 passed.
+- `test_seed_demo_creates_upcoming_events_in_every_category`: RED in `82cbfeb` (test: add failing test for upcoming demo events in every category), `Counter()`. GREEN: 35 made-up events, 7 per category, 7 to 90 days ahead at 19:00 +05:30, through `create_event`, 371 passed.
+- `test_seed_demo_includes_sold_out_events`: RED in `8485631` (test: add failing test for sold-out demo events), `0 == 2`. GREEN: "Jazz by the Bay" and "Pottery Workshop" get 0 seats, 372 passed.
+- `test_seed_demo_books_for_the_demo_user`: RED in `97cce6a` (test: add failing test for the demo user bookings), `[] == [...]`. GREEN: 3 bookings through `book_event` (2, 1 and 4 tickets), the last cancelled through `cancel_booking`, so the seats agree, 373 passed.
+- `test_seed_demo_twice_changes_nothing`: RED in `4defb74` (test: add failing test for running the demo seed twice), `UniqueViolation` on `uq_users_email`. GREEN: the seed catches `EmailAlreadyRegistered` and `EventCodeTaken` from the services (the database decides, as in decision 36), rolls back and moves on; bookings only in the run that made the demo user. 374 passed. Two guards for a demo user that is new while its events already exist were dropped before the commit: no test covers that case, and it happens only if the user is deleted by hand.
+- `test_seed_demo_leaves_an_existing_account_alone`: committed in `c2b5028` (test: check the demo seed leaves an existing account alone) after passing at once, since the previous GREEN already leaves existing accounts alone. On a clean tree, a copy that promoted the existing account failed with `'admin' == 'user'`, and a copy that reset its password failed with `401 == 200`.
+- `test_seed_demo_rejects_missing_or_weak_password`: RED in `a026dcc` (test: add failing test for a missing or weak demo password): `KeyError` for a missing setting, `DID NOT RAISE SystemExit` for an empty or short one. GREEN: both passwords are read with the root seed's `read_setting` and checked with `RegisterRequest` before anything is written; the message names the setting and the reason, never the value. 379 passed.
+<!-- end of decision 131 -->
+
+### 132. Docker Compose for the database and the API
+
+- **Parth asked for** `docker-compose.yml` with the database and the backend, running migrations, the root seed and the demo seed, all with one command. There was none.
+- **Files:**
+  - `backend/Dockerfile`: `python:3.12-slim` with uv 0.13.13 (the sandbox's version), `uv sync --locked --no-dev`. Only `app/`, `migrations/` and `alembic.ini` go in.
+  - `backend/.dockerignore`: keeps `.env`, `.venv`, tests and caches out of the image.
+  - `docker-compose.yml` at the root:
+    - `db` is `postgres:15` with a volume and a health check.
+    - `backend` waits for a healthy `db`, then runs `alembic upgrade head`, `python -m app.seed`, `python -m app.seed_demo` and `uvicorn`, on port 8000.
+- **Local-only defaults (Parth agreed):** every setting has a `local-only-...` default, so `docker compose up --build` needs no setup. A `.env` next to the compose file, which git ignores, can change any of them. A deploy sets its own.
+- **No database port on the host,** so the stack never clashes with Parth's containers on 5432 and 5433.
+- **Checked in the sandbox** (project `tickets-compose-check`, removed afterwards with its volume and image):
+  - Health answered after 2 s. The log showed "Root account created." and "35 demo events added".
+  - The demo admin logged in as admin. The demo user saw 35 upcoming events, two of them sold out, the first at 19:00 India time 8 days ahead, and 3 bookings, 1 cancelled.
+  - The Postman collection passed 87 of 87 checks.
+  - After restarting the backend, the log said root and both demo accounts were left unchanged and "0 demo events added, 35 already there". The database still had 35 demo events and one root, at migration 0008.
+
+### 133. The CI smoke test runs on Docker Compose
+
+- **Parth decided:** instead of a separate `docker build` step, the smoke job starts the app with `docker compose up -d --build`, waits for `/api/health`, then runs Newman. CI then tests the path a reviewer takes, and the hand-written steps go: Postgres service, uv, migrate, seed, uvicorn in the background, `uvicorn.log`.
+- **Values:** the job's `env` holds test-only values (`POSTGRES_PASSWORD`, `ROOT_*`, `DEMO_*`). Compose reads them before its local defaults, and Newman gets the same `ROOT_*`. The workflow's `JWT_SECRET` and `FRONTEND_ORIGIN` reach compose too. The demo seed now runs on every push as well.
+- **Wait:** a curl loop on `/api/health`, up to 60 s. `--wait` with a healthcheck was not used: the slim image has no curl, so it would need a Python check and a change to the compose file. On failure, `docker compose logs` shows both containers.
+- **Checked in the sandbox** (project `ci-smoke-check`, removed with its volume and image afterwards). The start and wait steps were taken word for word from the YAML, with the workflow's env:
+  - **Pass:** the steps ended with exit 0 after 25 s. The collection passed 87 of 87 checks; the HTTP runner stood in for Newman. Root in the database was `root@ci.example.com`, so the CI values replaced the compose defaults.
+  - **Fail:** with `DEMO_ADMIN_PASSWORD=short`, the backend container exited with 1 and the steps failed after 66 s. The logs showed `DEMO_ADMIN_PASSWORD: String should have at least 8 characters`, without the value.
+- **Seen:** on that failure the loop still waits the full 60 s, though the backend exited within seconds. The loop could stop as soon as the container has exited; left as it is for now.
+
+### 134. One start script for Docker Compose and Render, and the Neon URL
+
+- **Parth asked for** a start script in the image that migrates, seeds root, seeds the demo data and starts uvicorn on `${PORT:-8000}`, used by both Render and Compose so they stay alike. He also asked to prove that a Neon URL (`postgresql+psycopg://...?sslmode=require`) works in both the app and Alembic.
+- **`backend/start.sh`:** `set -e`, then `alembic upgrade head`, `python -m app.seed`, the demo seed if `SEED_DEMO` is `true`, and `exec uvicorn` on `${PORT:-8000}` (Render sets `PORT`). The Dockerfile runs it with `CMD ["sh", "start.sh"]`, so it needs no executable bit, which Windows and OneDrive drop. Compose lost its own `command` and uses the image's.
+- **`SEED_DEMO` (Parth's idea):**
+  - The script's default is `false`, so an image started without the setting makes no demo accounts and needs no `DEMO_*` passwords.
+  - Compose sets `${SEED_DEMO:-true}`, so a reviewer and CI still get the demo data.
+  - Only `true` or `false` is accepted; anything else stops the container, so a typo cannot skip the demo data silently.
+- **`.gitattributes`:** `*.sh text eol=lf`. Otherwise a Windows checkout could give `start.sh` CRLF endings, and `sh` would fail on `set -e\r`. Neither `origin/frontend` nor the local `frontend` branch has a `.gitattributes` in any commit, so the merge will not conflict. The fetch failed in the sandbox (no GitHub token), so only what was last fetched could be checked.
+- **Alembic and the app share one engine:** `migrations/env.py` uses `app.database.engine`, not a URL in `alembic.ini`. So a URL that works for the app works for Alembic, including `pool_pre_ping`, with no `ConfigParser` `%` problem.
+- **One URL, Neon's direct one:** decision 128 planned the direct URL for migrations and the pooled one for the app. One script now runs both with one `DATABASE_URL`, so it is the direct URL. One free instance does not need the pooler, and this avoids PgBouncer's transaction mode with prepared statements. Neon gives `postgresql://`; it must be changed to `postgresql+psycopg://` by hand, or SQLAlchemy looks for psycopg2. The code does not rewrite it, so a wrong URL fails at once and visibly.
+- **Checked in the sandbox** with the real image, on a Docker network, against `postgres:15` with SSL on (the image's snakeoil certificate) and one with SSL off. The URL was Neon-style: `?sslmode=require&channel_binding=require`.
+  - **A (SSL server, `PORT=9000`, `SEED_DEMO=true`):** health on 9000 after 17 s. Alembic reached 0008, root and 35 demo events were added, and the demo user logged in. `pg_stat_ssl` showed the app's connections with `ssl = true`, TLSv1.3.
+  - **B (server without SSL, same URL):** the container exited with 1 at `alembic upgrade head`: "server does not support SSL, but SSL was required". No table was made. So `sslmode` reaches Alembic's connection.
+  - **C (`SEED_DEMO=false`, no `DEMO_*`):** the app started, the log said "SEED_DEMO is not true. Demo data skipped.", and there were 0 demo events and 0 demo accounts. With `SEED_DEMO` not set at all, the same.
+  - **D (`SEED_DEMO=yes`):** the container exited with 1 after "SEED_DEMO must be true or false."
+  - **Compose through the script:** health after 11 s, root and 35 demo events added, and the Postman collection passed 87 of 87 checks. Everything was removed afterwards.
+- **On Render:**
+  - Set `DATABASE_URL`, `JWT_SECRET`, `ROOT_*` and `FRONTEND_ORIGIN`, plus `SEED_DEMO=true` and `DEMO_*` for the demo. The health check path is `/api/health`.
+  - Each deploy or restart runs the seeds again. They are safe to repeat; the demo seed spends two bcrypt hashes each time, about a second on a small CPU.
+  - After the demo data exists, `SEED_DEMO` can go back to `false`.
+
+### 135. README Deploy section
+
+- **Parth asked for** the Deploy section: Render (Docker, root `backend`, Singapore, the health path, After CI Checks Pass), Neon's direct URL and the `postgresql+psycopg://` change, the environment variables without values, when `SEED_DEMO` is true or false, UptimeRobot and why health does not touch the database, the free plan limits, and the live URL.
+- **Live API:** https://event-ticket-booking-system-n72x.onrender.com/api. The sandbox could not reach it yet: its firewall asked Parth to approve the host.
+- **Free plan limits** were taken from the providers' own pages in December 2026, not from memory:
+  - Render: spins down after 15 idle minutes, up to a minute to start, 750 instance hours a month per workspace, 512 MB and 0.1 CPU, ephemeral filesystem.
+  - Neon: 1 GB storage, 100 CU-hours a month per project, suspends after 5 idle minutes, which cannot be turned off. Older Neon pages still say 0.5 GB and 50 CU-hours.
+- **Added by Claude:** an always-awake service needs about 744 hours in a 31-day month, just under Render's 750, so it must be the only free service in the workspace.
+- **Gaps left:** the frontend's Vercel address, Vercel's limits, and the demo user's deployed password.
+
+### 136. Fixes from the backend review
+
+- **Parth chose** from Claude's read-only review of the whole backend. Each fix gets its own commit and a full test run.
+- **Order:** 1, 2, 5, 6 and 7, then 4, 8, 9, 10 and 12, then 3 last. Then 14, only the requirement-ID comments; the decision numbers stay.
+- **Not done (Parth):** 11 (services return response schemas), 13 (shared page helper) and 15 (register hashes before the email check).
+- **Rule for 3:** no API response or error message may change. Where an enum would change Pydantic's message, the schema keeps a `Literal` that takes its values from `vocab.py`.
+
+What each step did:
+- 1. `test_add_seats_limit_message_names_the_limit`: RED in `69e02a0` (test: add failing test for a seat limit message that names the limit), the message said 100000 while the limit was 150. GREEN: `SeatsLimitExceeded` takes the limit, as `NotEnoughSeats` takes the seats left; the service passes `SEATS_MAX`. The real message is unchanged.
+- 2. `VALIDATION_ERROR`, `HTTP_ERROR` and `INTERNAL_ERROR` moved from `main.py` into `errors.py` as `ValidationFailed`, `HttpError` and `InternalError`, so every code and fixed message is in one file. The handlers read them; no response changed. Also marks the step 1 test Done in the plan.
+- 5. The comment about the five lowercase categories moved from above `EventPrice` to above `EventCategory`, which it describes.
+- 6. The `get_event_to_change` docstring no longer says every change starts there: cancelling locks the event itself, to check `ALREADY_CANCELLED` before `EVENT_STARTED`.
+- 7. The `RootEmailTaken` docstring now says `create_root` raises it, and only the seed script calls `create_root`.
+- 4. `API_METHODS` in `main.py` replaces the two copies of the method list, in the CORS settings and in `allowed_methods`.
+- 8. `create_event` and `update_event` take `request`, like `add_seats` and `book_event`, instead of `details`.
+- 9. `count_search_upcoming_events` in the events repository is now `count_upcoming_events`.
+- 10. `seed_demo.py` names each demo account once, in `DEMO_USER` and `DEMO_ADMIN` (`DemoAccount`: name, email, password setting, role), instead of writing the name and email twice each.
+- 12. `read_setting` moved from `app/seed.py` to `app/config.py`, so `seed_demo.py` no longer imports one script from another. Both seeds already loaded `app.config` through `security.py`, so no new setting is needed.
+- 3. `app/vocab.py` holds `Role`, `Category` and `BookingStatus` as `StrEnum`s. Models, dependencies, services, repositories and the demo seed use the members instead of bare strings; the models build their CHECK constraints from them with `sql_list`. The schemas keep a `Literal` of the values: Claude checked that an enum field changes the error type from `literal_error` to `enum`, the role message (it would list root) and the OpenAPI schema. Checked before and after: the validation messages, the whole OpenAPI schema, the three CHECK constraints SQL, the root index and the server defaults are identical. Left as strings: the migrations (never changed), the demo seed event rows (checked by `EventCreateRequest` anyway) and the tests, which test the API contract.
+- 14. The requirement IDs `FR-ROLE-06` and `NFR-OPS-01` were taken out of two app comments; the sentences stay. The decision number in `security.py` stays, as Parth chose.
+<!-- end of decision 136 -->
 
 ## Mistakes and corrections
 
@@ -1300,6 +1416,7 @@ What each of us got wrong, how it was found and what we changed.
 | Parth | api.md examples showed six error messages the API does not send, copied from the frontend's texts, and one booking 422 message for five different inputs | Claude sent the examples to the app with a script and compared (decision 120) | The examples show what the API sends; the frontend keeps its own texts |
 | Claude | Restored a copy check with `git checkout` on `repositories/bookings.py` while the file held the uncommitted GREEN, so the new `confirmed_tickets` function was lost too | `git status` after the copy showed the file unchanged, though the GREEN had not been committed | Wrote the function again and reran all tests (342 passed). A copy of a file with uncommitted changes is now made from a backup in the scratchpad, and restored from it |
 | Claude | Stopped the sandbox uvicorn with `pkill -f` and a pattern that was also in the running shell's own command line, so the shell killed itself (exit 144) before the cleanup lines ran | The exit code, and the cleanup messages missing from the output | Cleaned up in a separate call: the container and copy removed, no uvicorn left. Next time stop a background server by its PID (`$!`) |
+| Claude | Wrote in the README (`093a13b`, docs: add the README and explain each step in PLAN.md) that the one uncovered line was the "root already exists" message in `app/seed.py`. It is the `main()` call under `if __name__ == "__main__":` | A coverage report with `term-missing` while building the demo seed | The test report now names both uncovered lines, in `app/seed.py` and `app/seed_demo.py`. A claim about coverage is checked with `term-missing` before it is written |
 
 ## Still open
 

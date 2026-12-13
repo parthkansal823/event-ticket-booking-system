@@ -51,7 +51,11 @@ class EventStarted(AppError):
 class SeatsLimitExceeded(AppError):
     status_code = 409
     code = "SEATS_LIMIT_EXCEEDED"
-    message = "An event cannot have more than 100000 seats."
+
+    def __init__(self, limit: int) -> None:
+        # The limit comes from the caller, so the message always names the one that was checked.
+        super().__init__()
+        self.message = f"An event cannot have more than {limit} seats."
 
 
 class NotEnoughSeats(AppError):
@@ -93,6 +97,29 @@ class MethodNotAllowed(AppError):
     message = "This path does not accept this method."
 
 
+class ValidationFailed(AppError):
+    """A request that breaks a schema rule. The message, built for each request in main.py,
+    lists each field and its reason."""
+
+    status_code = 422
+    code = "VALIDATION_ERROR"
+
+
+class HttpError(AppError):
+    """Any other error from the web framework itself. It keeps the framework's status."""
+
+    code = "HTTP_ERROR"
+    message = "The request could not be handled."
+
+
+class InternalError(AppError):
+    """An error the app did not expect. Nothing from the exception is sent."""
+
+    status_code = 500
+    code = "INTERNAL_ERROR"
+    message = "Something went wrong on the server."
+
+
 class RootRoleLocked(AppError):
     status_code = 409
     code = "ROOT_ROLE_LOCKED"
@@ -100,4 +127,5 @@ class RootRoleLocked(AppError):
 
 
 class RootEmailTaken(Exception):
-    """The root email already belongs to another account. Only the seed script raises it."""
+    """The root email already belongs to another account. Raised by create_root, which only the
+    seed script calls."""

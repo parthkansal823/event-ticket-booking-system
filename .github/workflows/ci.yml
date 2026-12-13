@@ -91,58 +91,39 @@ jobs:
   smoke:
     needs: backend
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    services:
-      postgres:
-        image: postgres:15
-        env:
-          POSTGRES_PASSWORD: ci-only-password
-          POSTGRES_DB: tickets
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U postgres" --health-interval 5s
-          --health-timeout 5s --health-retries 10
+    timeout-minutes: 15
+    # The path a reviewer takes: docker compose up. Compose reads these test-only
+    # values from the environment instead of its local defaults.
     env:
-      DATABASE_URL: postgresql+psycopg://postgres:ci-only-password@localhost:5432/tickets
+      POSTGRES_PASSWORD: ci-only-password
       ROOT_NAME: CI Root
       ROOT_EMAIL: root@ci.example.com
       ROOT_PASSWORD: ci-only-root-password
-    defaults:
-      run:
-        working-directory: backend
+      DEMO_USER_PASSWORD: ci-only-demo-user
+      DEMO_ADMIN_PASSWORD: ci-only-demo-admin
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-        with:
-          enable-cache: true
-          cache-dependency-glob: backend/uv.lock
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: uv sync --locked
-      - name: Migrate
-        run: uv run alembic upgrade head
-      - name: Seed root
-        run: uv run python -m app.seed
-      - name: Start the API
+      - name: Start the database and the API
+        run: docker compose up -d --build
+      - name: Wait for the API
         run: |
-          uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 > ../uvicorn.log 2>&1 &
-          for i in $(seq 1 30); do
+          for i in $(seq 1 60); do
             if curl -sf http://127.0.0.1:8000/api/health > /dev/null; then
               exit 0
             fi
             sleep 1
           done
-          cat ../uvicorn.log
           exit 1
       - name: Postman smoke test
-        working-directory: .
         run: >-
           npx --yes newman@6 run postman/event-ticket-booking.postman_collection.json
           -e postman/local.postman_environment.json
           --env-var "root_email=$ROOT_EMAIL"
           --env-var "root_password=$ROOT_PASSWORD"
           --bail
-      - name: Server log
+      - name: Compose logs
         if: failure()
-        run: cat ../uvicorn.log
+        run: docker compose logs

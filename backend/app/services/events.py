@@ -21,9 +21,9 @@ def normalize_code(code: str) -> str:
     return code.upper()
 
 
-def create_event(db: Session, details: EventCreateRequest) -> Event:
+def create_event(db: Session, request: EventCreateRequest) -> Event:
     event = events.add_event(
-        db, **details.model_dump(exclude={"code"}), code=normalize_code(details.code)
+        db, **request.model_dump(exclude={"code"}), code=normalize_code(request.code)
     )
     db.commit()
     return event
@@ -43,7 +43,8 @@ def ensure_not_started(event: Event) -> None:
 def get_event_to_change(db: Session, event_id: int) -> Event:
     """Lock the event's row and check that it can still be changed.
 
-    Every change to an existing event starts here: update, delete, add seats and booking.
+    Update, delete, add seats and booking start here. Cancelling does not: it locks the event
+    itself, so that ALREADY_CANCELLED is checked before EVENT_STARTED, as api.md orders them.
     """
     event = events.get_event_for_update(db, event_id)
     if event is None:
@@ -53,11 +54,11 @@ def get_event_to_change(db: Session, event_id: int) -> Event:
     return event
 
 
-def update_event(db: Session, event_id: int, details: EventUpdateRequest) -> Event:
+def update_event(db: Session, event_id: int, request: EventUpdateRequest) -> Event:
     event = get_event_to_change(db, event_id)
-    for field, value in details.model_dump(exclude={"code"}).items():
+    for field, value in request.model_dump(exclude={"code"}).items():
         setattr(event, field, value)
-    event.code = normalize_code(details.code)
+    event.code = normalize_code(request.code)
     events.save_changes(db)
     db.commit()
     return event
@@ -79,7 +80,7 @@ def add_seats(db: Session, event_id: int, request: AddSeatsRequest) -> Event:
     # Added up after the lock, so no booking or cancel can change them meanwhile.
     booked = bookings.confirmed_tickets(db, event.id)
     if event.seats_available + booked + request.seats > SEATS_MAX:
-        raise SeatsLimitExceeded
+        raise SeatsLimitExceeded(SEATS_MAX)
     event.seats_available += request.seats
     db.commit()
     return event
@@ -102,7 +103,7 @@ def search_upcoming_events(db: Session, filters: EventSearchQuery) -> EventPage:
 def upcoming_page(db: Session, search: events.SearchFilters, page: EventPageQuery) -> EventPage:
     """One page of upcoming events that match the filters, and how many match in all."""
     now = datetime.now(UTC)
-    total = events.count_search_upcoming_events(db, now, search)
+    total = events.count_upcoming_events(db, now, search)
     sort = events.SortOrder(
         column=page.sort.removeprefix("-"), descending=page.sort.startswith("-")
     )

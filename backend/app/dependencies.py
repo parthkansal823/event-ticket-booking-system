@@ -8,6 +8,7 @@ from app.database import get_db
 from app.errors import Forbidden, InvalidToken
 from app.models import User
 from app.services import auth
+from app.vocab import Role
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -26,19 +27,19 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
 def require_root(user: CurrentUser) -> User:
-    if user.role != "root":
+    if user.role != Role.ROOT:
         raise Forbidden
     return user
 
 
 def require_admin(user: CurrentUser) -> User:
-    if user.role != "admin":
+    if user.role != Role.ADMIN:
         raise Forbidden
     return user
 
 
 def require_member(user: CurrentUser) -> User:
     """Users and admins. The roles let in are named, so a new role gets no access by default."""
-    if user.role not in ("user", "admin"):
+    if user.role not in (Role.USER, Role.ADMIN):
         raise Forbidden
     return user

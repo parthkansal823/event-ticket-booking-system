@@ -9,7 +9,7 @@ from app.models import Booking, User
 from app.schemas import BookingPage, BookingRequest, BookingResponse, PageQuery
 from app.services import bookings
 
-# Users and admins book; root never does (FR-ROLE-06).
+# Users and admins book; root never does.
 router = APIRouter()
 
 

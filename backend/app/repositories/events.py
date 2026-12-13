@@ -104,7 +104,7 @@ def search_upcoming_events(
     return list(db.scalars(query))
 
 
-def count_search_upcoming_events(db: Session, now: datetime, filters: SearchFilters) -> int:
+def count_upcoming_events(db: Session, now: datetime, filters: SearchFilters) -> int:
     query = select(func.count()).select_from(Event).where(*search_conditions(now, filters))
     return db.scalar(query)
 

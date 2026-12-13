@@ -28,3 +28,7 @@ pythonpath = ["."]
 
 [tool.ruff]
 line-length = 100
+
+[tool.ruff.lint.isort]
+# Our own packages, even before a new module exists, so a RED commit sorts its imports the same.
+known-first-party = ["app", "tests"]
