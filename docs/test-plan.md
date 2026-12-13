@@ -487,7 +487,7 @@ Added by think.md F-49, for large numbers in messages.
 | NETWORK_ERROR gets "We could not reach the server. Check your connection and try again." | NFR-UX-03 | Done |
 | METHOD_NOT_ALLOWED and HTTP_ERROR get the general message | NFR-UX-03 | Done |
 | INTERNAL_ERROR gets "Something went wrong on our side. Please try again." | NFR-UX-03 | Done |
-| VALIDATION_ERROR shows the default text, then each server problem on its own line | NFR-UX-03 | |
+| VALIDATION_ERROR shows the default text, then each server problem on its own line | NFR-UX-03 | Done |
 | NOT_ENOUGH_SEATS adds the server's message as a second line | NFR-UX-03 | |
 
 ### 6. Session and routes (Now)

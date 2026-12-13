@@ -33,5 +33,8 @@ const MESSAGES = new Map<string, string>(Object.entries({
 // The lines people see for an error, one per element. Decided by code, never by message (F-80).
 export function errorLines(error: Pick<ApiError, 'code' | 'message'>): string[] {
   // A code the app does not know, such as a new one from the API, still gets a message.
-  return [MESSAGES.get(error.code) ?? GENERAL]
+  const text = MESSAGES.get(error.code) ?? GENERAL
+  // Only the server says which field failed. The API joins several problems with "; " (api.md).
+  if (error.code === 'VALIDATION_ERROR') return [text, ...error.message.split('; ')]
+  return [text]
 }
