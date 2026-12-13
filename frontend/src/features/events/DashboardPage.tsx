@@ -44,6 +44,8 @@ export function DashboardPage() {
   const [offset, setOffset] = useState(0)
   const [sort, setSort] = useState<EventSort>('starts_at')
   const resultLineRef = useRef<HTMLParagraphElement>(null)
+  // The no-match box's Clear filters bumps it: a new key gives the panel empty fields (F-234).
+  const [panelKey, setPanelKey] = useState(0)
   const focusResultLine = useCallback(() => resultLineRef.current?.focus(), [])
 
   // Each answer keeps whether it came from a search: an empty answer says which it was, even
@@ -84,7 +86,7 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold md:text-3xl">Upcoming events</h1>
-      <FilterPanel onSearch={search} />
+      <FilterPanel key={panelKey} onSearch={search} />
       {loadError && (
         <ErrorAlert error={loadError}>
           <Button variant="secondary" type="button" onClick={tryAgain} className="mt-2">
@@ -131,7 +133,20 @@ export function DashboardPage() {
         </div>
       )}
       {result?.page.total === 0 && (
-        <EmptyState message={result.searched ? 'No events match your search.' : 'No upcoming events yet.'} />
+        <EmptyState message={result.searched ? 'No events match your search.' : 'No upcoming events yet.'}>
+          {result.searched && (
+            <Button
+              variant="secondary"
+              type="button"
+              onClick={() => {
+                setPanelKey((count) => count + 1)
+                search({})
+              }}
+            >
+              Clear filters
+            </Button>
+          )}
+        </EmptyState>
       )}
       {result && result.page.items.length > 0 && (
         // 1 column on phones, 2 from 768 px, 3 from 1280 px (frontend-design.md 4.3).
