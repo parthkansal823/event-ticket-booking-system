@@ -45,7 +45,13 @@ export function UsersPage() {
           ))}
         </div>
       )}
-      {users && (
+      {/* Root alone has no one to manage, so a sentence instead of a table of one. */}
+      {users?.every((user) => user.role === 'root') && (
+        <p className="rounded-xl border border-slate-200 bg-white p-4 text-slate-600">
+          No other users yet. People appear here after they register.
+        </p>
+      )}
+      {users?.some((user) => user.role !== 'root') && (
         // One table at every width: on phones CSS shows each row as a card. The explicit roles keep
         // it a table for screen readers when the display changes (F-178).
         <table
