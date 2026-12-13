@@ -2,7 +2,7 @@ import { format } from 'node:util'
 import { afterEach, expect, test, vi } from 'vitest'
 import { apiRequest } from './client'
 import { ApiError } from './errors'
-import { setToken } from '../session/sessionStore'
+import { getToken, setOnExpired, setToken } from '../session/sessionStore'
 
 // A real Response, cloned on each call, because a body can be read only once.
 function stubFetch(response: Response = Response.json({})) {
@@ -175,4 +175,23 @@ test.each([
   const printed = spies.flatMap((spy) => spy.mock.calls.map((args) => format(...args))).join('\n')
   expect(printed).not.toContain('abc.def.ghi')
   expect(printed).not.toContain('tickets')
+})
+
+test.each([
+  { id: 'INVALID_TOKEN with a token', outcome: 'ends', token: 'abc.def.ghi', code: 'INVALID_TOKEN', calls: 1, tokenAfter: null },
+  // A wrong password at login: the old token, if any, is still good.
+  { id: 'INVALID_CREDENTIALS with a token', outcome: 'keeps', token: 'abc.def.ghi', code: 'INVALID_CREDENTIALS', calls: 0, tokenAfter: 'abc.def.ghi' },
+  // No token was sent, so there is no session for this answer to end.
+  { id: 'INVALID_TOKEN without a token', outcome: 'does not end', token: null, code: 'INVALID_TOKEN', calls: 0, tokenAfter: null },
+])('a 401 $id $outcome the session', async ({ token, code, calls, tokenAfter }) => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  stubFetch(Response.json({ error: { code, message: 'Not allowed.' } }, { status: 401 }))
+  setToken(token)
+  const onExpired = vi.fn()
+  setOnExpired(onExpired)
+
+  await expect(apiRequest('/auth/me')).rejects.toMatchObject({ status: 401, code })
+
+  expect(onExpired).toHaveBeenCalledTimes(calls)
+  expect(getToken()).toBe(tokenAfter)
 })
