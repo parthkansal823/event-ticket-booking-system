@@ -493,7 +493,7 @@ A 403 on a page the person could open usually means their role changed while the
 
 - **The text:** the page or dialog that sent the request shows it with `errorLines`, in a `role="alert"` alert, as it does any other error. It is the one `FORBIDDEN` text in `errorMessages` (F-64). There is no global 403 alert, so the error never shows twice.
 - `api/client.ts`, on 403 `FORBIDDEN`, calls `reportForbidden` in `session/sessionStore.ts` with the token the request was sent with, then throws the `ApiError` as usual. `reportForbidden(sentWith)` does nothing unless `sentWith` is the token the store holds now, as for 401: a 403 for an older session says nothing about the new one. Otherwise it calls the listener set with `setOnForbidden(listener)`.
-- `session/SessionProvider.tsx` sets that listener in the same `useEffect` as the 401 one. It calls `GET /auth/me` through `api/auth.ts` and stores the user it returns, in the store and in its state. `ProtectedRoute`'s role check and each page's controls then follow the new role.
+- `session/SessionProvider.tsx` sets that listener in the same `useEffect` as the 401 one. It calls `GET /auth/me` through `api/auth.ts` and stores the user it returns, in the store and in its state. If `/auth/me` fails, the role stays as it was and the failure is caught, so nothing crashes; a 401 there still ends the session through the client (F-119). `ProtectedRoute`'s role check and each page's controls then follow the new role.
 - Several 403s at once each call `/auth/me`. This is left as it is for now (F-117).
 
 ### Safe handling of data
