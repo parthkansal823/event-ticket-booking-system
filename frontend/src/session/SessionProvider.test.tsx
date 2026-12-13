@@ -50,3 +50,21 @@ test('a 401 INVALID_TOKEN clears the session and opens login with the session-en
   expect(screen.getByText('Your session has ended. Please log in again.')).toHaveAttribute('role', 'status')
   expect(getUser()).toBeNull()
 })
+
+test('after a session ends, logging in again returns to the same page and query', async () => {
+  stubExpiredToken()
+  renderWithProviders(
+    <>
+      <App />
+      <LogInButton />
+      <CurrentAddress />
+    </>,
+    { path: '/bookings?offset=20', user: ASHA },
+  )
+  await act(() => apiRequest('/auth/me').catch(() => undefined))
+
+  await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+
+  expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/bookings\?offset=20$/)
+  expect(screen.getByRole('heading', { name: 'My bookings' })).toBeInTheDocument()
+})
