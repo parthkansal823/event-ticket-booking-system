@@ -116,3 +116,20 @@ test.each([
   expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/$/)
   expect(screen.getByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument()
 })
+
+test.each([
+  { who: 'a visitor', user: undefined, home: /^\/login$/ },
+  { who: 'a user', user: ASHA, home: /^\/$/ },
+])('$who on an unknown address sees Not found, with a link home', async ({ user, home }) => {
+  renderWithProviders(
+    <>
+      <App />
+      <CurrentAddress />
+    </>,
+    { path: '/nope', user },
+  )
+
+  expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('link', { name: 'Go to the home page' }))
+  expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(home)
+})
