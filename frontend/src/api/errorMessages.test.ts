@@ -58,3 +58,9 @@ test('every error code in api.md maps to its message', () => {
 test.each(['SOMETHING_NEW', 'UNKNOWN_ERROR', 'toString', '__proto__'])('%s gets only the general message', (code) => {
   expect(errorLines({ code, message: 'Server text.' })).toEqual(['Something went wrong. Please try again.'])
 })
+
+test('NETWORK_ERROR tells people the server could not be reached', () => {
+  expect(errorLines({ code: 'NETWORK_ERROR', message: 'The server could not be reached.' })).toEqual([
+    'We could not reach the server. Check your connection and try again.',
+  ])
+})
