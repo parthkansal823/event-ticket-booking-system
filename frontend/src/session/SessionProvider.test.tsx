@@ -210,3 +210,17 @@ test.each([
   expect(getUser()).toEqual(user)
   expect(screen.getByRole('status', { name: 'Current name' })).toHaveTextContent(name)
 })
+
+test('when refresh fails too, the user is sent to the login page with the session-ended text', async () => {
+  stubExpiredToken()
+  renderAppAt('/bookings', { user: ASHA, extras: <CurrentAddress /> })
+
+  await act(() => apiRequest('/auth/me').catch(() => undefined))
+
+  // The app tried to refresh once before giving up (FR-AUTH-08).
+  const refreshes = vi.mocked(fetch).mock.calls.filter(([input]) => String(input).endsWith('/auth/refresh'))
+  expect(refreshes).toHaveLength(1)
+  expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/login$/)
+  expect(screen.getByText('Your session has ended. Please log in again.')).toBeInTheDocument()
+  expect(getUser()).toBeNull()
+})
