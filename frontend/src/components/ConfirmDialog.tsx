@@ -56,8 +56,7 @@ export function ConfirmDialog({ title, message, confirmLabel, onConfirm, onCance
         <Button ref={cancelRef} variant="secondary" type="button" onClick={onCancel}>
           Cancel
         </Button>
-        {/* The risky action is red (frontend-design.md 7). */}
-        <Button type="button" onClick={onConfirm} className="bg-red-700 hover:bg-red-800">
+        <Button variant="danger" type="button" onClick={onConfirm}>
           {confirmLabel}
         </Button>
       </div>

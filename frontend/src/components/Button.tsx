@@ -11,6 +11,9 @@ const VARIANTS = {
   primary: 'bg-brand px-4 py-2 text-base text-white hover:bg-brand-hover',
   // Everything else, such as Menu, Log out and Show: white with a slate-500 border (F-172).
   secondary: 'border border-slate-500 bg-white px-3 text-sm text-slate-900 hover:bg-brand-soft',
+  // Only in confirm dialogs, beside a secondary Cancel, and always naming its action: red-600 and
+  // the brand orange are close in hue (F-140). White on red-600 is 4.77:1.
+  danger: 'bg-red-600 px-4 py-2 text-base text-white hover:bg-red-700',
 }
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
