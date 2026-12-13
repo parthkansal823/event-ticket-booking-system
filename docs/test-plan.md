@@ -533,7 +533,7 @@ Added by think.md F-49, for large numbers in messages.
 | `api/auth`: register sends POST /auth/register with exactly name, email and password; getMe sends GET /auth/me (F-126) | FR-AUTH-01, FR-AUTH-10 | Done |
 | Shows field errors and sends nothing when the form is not valid | FR-AUTH-03 | Done |
 | Row above, one more case: an empty email is stopped by the browser and nothing is sent; if jsdom does not stop it, the email field is checked with `toBeRequired()` and the form for no `noValidate` instead (F-60, F-129) | FR-AUTH-03 | |
-| Shows "An account with this email already exists." on 409 | FR-AUTH-02, NFR-UX-03 | |
+| Shows "An account with this email already exists." on 409 | FR-AUTH-02, NFR-UX-03 | Done |
 | On success opens /login with the email filled in and "Your account is ready. Please log in." | FR-UI-01 | |
 | The button is disabled and says "Creating account…" while the request runs | NFR-UX-05 | |
 | The password hint "At least 8 characters." is always shown and becomes the error when the password is too short; one line, never two (F-129) | FR-AUTH-03, NFR-UX-04 | |

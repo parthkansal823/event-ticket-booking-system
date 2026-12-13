@@ -1,5 +1,8 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { register } from '../../api/auth'
+import { ApiError } from '../../api/errors'
+import { errorLines } from '../../api/errorMessages'
 import { validateEmail, validateName, validatePassword } from '../../lib/validation'
 
 interface FieldErrors {
@@ -14,8 +17,9 @@ export function RegisterPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<FieldErrors>({})
+  const [serverError, setServerError] = useState<ApiError | null>(null)
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     // The browser has checked required and the email format; these are the API's limits (api.md).
     const found: FieldErrors = {
@@ -26,12 +30,26 @@ export function RegisterPage() {
     setErrors(found)
     if (found.name || found.email || found.password) return
     // Exactly these three fields: the API refuses any other with 422 (decision 34).
-    void register({ name: name.trim(), email, password })
+    try {
+      await register({ name: name.trim(), email, password })
+    } catch (error) {
+      if (!(error instanceof ApiError)) throw error
+      setServerError(error)
+    }
   }
 
   return (
     <>
       <h1>Create an account</h1>
+      {/* The text comes from error.code, never from the server's message (frontend-design.md 5). */}
+      {serverError && (
+        <div role="alert">
+          {errorLines(serverError).map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+          {serverError.code === 'EMAIL_ALREADY_REGISTERED' && <Link to="/login">Log in</Link>}
+        </div>
+      )}
       <form onSubmit={submit}>
         <label htmlFor="register-name">Name</label>
         <input
