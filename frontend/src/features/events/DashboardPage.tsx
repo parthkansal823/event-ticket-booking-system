@@ -7,6 +7,7 @@ import { EmptyState } from '../../components/EmptyState'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { Pagination } from '../../components/Pagination'
 import { Spinner } from '../../components/Spinner'
+import { Toast } from '../../components/Toast'
 import { formatCount } from '../../lib/numbers'
 import { usePageLoad } from '../../lib/usePageLoad'
 import { useSession } from '../../session/useSession'
@@ -51,6 +52,9 @@ export function DashboardPage() {
   const [panelKey, setPanelKey] = useState(0)
   // The admin's Add event dialog is open (frontend-design.md 4.6).
   const [adding, setAdding] = useState(false)
+  // A new id for each toast, so the same text twice still restarts its timer.
+  const [toast, setToast] = useState<{ id: number; message: string } | null>(null)
+  const toastCount = useRef(0)
   const focusResultLine = useCallback(() => resultLineRef.current?.focus(), [])
 
   // Each answer keeps whether it came from a search: an empty answer says which it was, even
@@ -75,6 +79,15 @@ export function DashboardPage() {
     },
     requestKey(filters, sort, offset),
   )
+
+  // An admin's change is saved: close the dialog, say so, and load the page again, so the list
+  // shows what the server now has (frontend-design.md 4.6).
+  function saved(message: string) {
+    setAdding(false)
+    toastCount.current += 1
+    setToast({ id: toastCount.current, message })
+    tryAgain()
+  }
 
   // New filters start from the first page (frontend-design.md 6).
   function search(next: EventFilters) {
@@ -185,7 +198,8 @@ export function DashboardPage() {
           onPage={setOffset}
         />
       )}
-      {adding && <EventFormDialog onClose={() => setAdding(false)} />}
+      {adding && <EventFormDialog onClose={() => setAdding(false)} onSaved={saved} />}
+      <Toast id={toast?.id ?? 0} message={toast?.message ?? null} onClose={() => setToast(null)} />
     </div>
   )
 }

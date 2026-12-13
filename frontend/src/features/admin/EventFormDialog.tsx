@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { createEvent } from '../../api/events'
 import type { Category } from '../../api/types'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
@@ -56,7 +57,13 @@ function check(fields: Fields, now: Date): Errors {
 }
 
 // frontend-design.md 4.6: the Add event form, in a dialog on the dashboard.
-export function EventFormDialog({ onClose }: { onClose: () => void }) {
+interface Props {
+  onClose: () => void
+  // Called with the toast's text once the server has saved the event.
+  onSaved: (message: string) => void
+}
+
+export function EventFormDialog({ onClose, onSaved }: Props) {
   const [fields, setFields] = useState<Fields>(EMPTY)
   const [errors, setErrors] = useState<Errors>({})
   // Read once, when the dialog opens.
@@ -68,7 +75,7 @@ export function EventFormDialog({ onClose }: { onClose: () => void }) {
     setErrors((current) => ({ ...current, [field]: undefined }))
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const found = check(fields, new Date())
     setErrors(found)
@@ -77,6 +84,18 @@ export function EventFormDialog({ onClose }: { onClose: () => void }) {
       document.getElementById(`event-${firstWrong}`)?.focus()
       return
     }
+    // Exactly the seven fields: the API refuses any other with 422. Text is trimmed as the API
+    // checks it; the code is sent as typed, since the server saves it in capitals.
+    await createEvent({
+      code: fields.code.trim(),
+      name: fields.name.trim(),
+      venue: fields.venue.trim(),
+      category: fields.category as Category,
+      starts_at: localInputToIso(fields.startsAt),
+      price: fields.price,
+      seats_available: Number(fields.seats),
+    })
+    onSaved('Event added.')
   }
 
   return (
