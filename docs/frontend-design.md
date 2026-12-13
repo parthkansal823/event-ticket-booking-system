@@ -111,7 +111,7 @@ From 768 px up, the header shows everything in one row: links, name, role badge 
 
 ### Log out
 
-Clicking **Log out** clears the token and user from memory, clears any loaded page data, and opens `/login` (FR-UI-02). Nothing is stored in `localStorage` or `sessionStorage`, so there is nothing else to clear (NFR-SEC-07). From Step 6 it first calls `POST /auth/logout`. If that call fails, the app still logs out locally, because the user asked to leave.
+Clicking **Log out** clears the token and user from memory, clears `endReason` (section 5, 401 `INVALID_TOKEN`), clears any loaded page data, and opens `/login` (FR-UI-02). So after a session that a 401 ended, a new login and then a log out, the login page shows no "Your session has ended" text (F-110). Nothing is stored in `localStorage` or `sessionStorage`, so there is nothing else to clear (NFR-SEC-07). From Step 6 it first calls `POST /auth/logout`. If that call fails, the app still logs out locally, because the user asked to leave.
 
 ### Page frame
 
@@ -480,7 +480,7 @@ Only `INVALID_TOKEN` starts this. `INVALID_CREDENTIALS` from login and `INVALID_
 
 - `session/sessionStore.ts` holds the token, the user and one listener, set with `setOnExpired(listener)`. `expireSession(sentWith)` does nothing when `sentWith` is `null` or is not the token the store holds now. Otherwise it clears the token and the user at once and then calls the listener.
 - `api/client.ts` remembers the token each request was sent with. On 401 `INVALID_TOKEN` it calls `expireSession` with that token, then throws the `ApiError` as usual, so the page stops loading and needs no 401 code of its own. A request sent without a token, such as login, never calls it, so a wrong password stays "The email or password is wrong."
-- `session/SessionProvider.tsx` sets the listener in a `useEffect` and removes it in the cleanup. The listener does not navigate (F-110): it re-renders the Provider from the store, which is now empty, and keeps `endReason: 'INVALID_TOKEN'` in the Provider's state. The context gives `endReason` to the routes, and `login` sets it back to `null`.
+- `session/SessionProvider.tsx` sets the listener in a `useEffect` and removes it in the cleanup. The listener does not navigate (F-110): it re-renders the Provider from the store, which is now empty, and keeps `endReason: 'INVALID_TOKEN'` in the Provider's state. The context gives `endReason` to the routes. Log out sets it back to `null` (section 3, Log out); login does not need to, because `ProtectedRoute` reads it only when no one is logged in, and only a 401 or a log out leaves no one logged in (F-110).
 - The page the person is on then sends them on, as it does any visitor: `ProtectedRoute` opens `/login` with `replace` and `location.state` `{ from, reason: endReason }`, where `from` is the path and query. Requests with a token are sent only from protected pages, so every 401 `INVALID_TOKEN` arrives inside a `ProtectedRoute`. So there is one navigation, from one place, as after login (F-101), and `from` is set only in `ProtectedRoute`. After the new login, `GuestRoute` returns to `from` (F-109).
 - The login page shows `errorLines({ code: reason })` as an info line, `role="status"`, so the text lives only in `errorMessages`.
 - **Only one logout:** the first 401 clears the token before anything else runs, so every other 401 compares its own token with `null` and does nothing. For the same reason, a 401 from a request sent before a new login is ignored, and the new session stays.
