@@ -627,7 +627,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Shows the start time in the user's local time | NFR-DATA-05 | Done |
 | Shows a loading state: the list has `aria-busy` and the hidden text "Loading events" (design 7 Skeleton) | NFR-UX-03 | Done |
 | "No upcoming events yet." and "No events match your search." are different messages | NFR-UX-03 | |
-| Shows an error with Try again when events cannot load | NFR-UX-03 | |
+| Shows an error with Try again when events cannot load | NFR-UX-03 | Done |
 | Searching sends the chosen filters | FR-UI-04 | |
 | A reversed date or price range shows an error and is not sent | FR-SRCH-05 | |
 | Clearing the filters shows all upcoming events | FR-UI-04 | |
