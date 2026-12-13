@@ -118,3 +118,30 @@ def test_seed_demo_leaves_an_existing_account_alone(client, demo_settings):
     assert response.status_code == 200, response.json()
     assert response.json()["user"]["role"] == "user"
     assert login(client, email=email, password=ADMIN_PASSWORD).status_code == 401
+
+
+@pytest.mark.parametrize(
+    ("setting", "value"),
+    [
+        pytest.param("DEMO_USER_PASSWORD", None, id="user_missing"),
+        pytest.param("DEMO_ADMIN_PASSWORD", None, id="admin_missing"),
+        pytest.param("DEMO_USER_PASSWORD", "", id="user_empty"),
+        pytest.param("DEMO_ADMIN_PASSWORD", "short7!", id="admin_too_short"),
+    ],
+)
+def test_seed_demo_rejects_missing_or_weak_password(
+    client, demo_settings, monkeypatch, setting, value
+):
+    if value is None:
+        monkeypatch.delenv(setting)
+    else:
+        monkeypatch.setenv(setting, value)
+
+    with pytest.raises(SystemExit) as stopped:
+        main()
+
+    message = str(stopped.value)
+    assert setting in message
+    if value:
+        assert value not in message
+    assert everything() == ([], [], [])
