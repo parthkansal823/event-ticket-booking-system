@@ -407,7 +407,7 @@ These write to the database directly, to prove it protects the data even if the 
 | `test_seed_demo_includes_sold_out_events` | Exactly two demo events have 0 seats | NFR-OPS-03 | Done |
 | `test_seed_demo_books_for_the_demo_user` | The demo user has 3 bookings, 1 of them cancelled. For each booked event, seats plus confirmed tickets equal the seats in the seed data | NFR-OPS-03 | Done |
 | `test_seed_demo_twice_changes_nothing` | A second run leaves the events, accounts, password hashes and bookings as they were | NFR-OPS-03 | Done |
-| `test_seed_demo_leaves_an_existing_account_alone` | An account that already has the demo admin email keeps role `user` and its own password | NFR-OPS-03 | |
+| `test_seed_demo_leaves_an_existing_account_alone` | An account that already has the demo admin email keeps role `user` and its own password | NFR-OPS-03 | Done |
 | `test_seed_demo_rejects_missing_or_weak_password` | The script stops, naming the setting but not the value, when `DEMO_USER_PASSWORD` or `DEMO_ADMIN_PASSWORD` is missing or breaks the register rules. Nothing is written | NFR-OPS-03 | |
 
 ## Step 5: Frontend
