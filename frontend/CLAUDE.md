@@ -107,6 +107,8 @@ Folders as in frontend-design.md section 9.
 - Find elements by role and label (`getByRole`, `getByLabelText`), never by class or test id.
 - `findBy…` waits only for something that appears after the change, never for something
   already on the page from the start, or it returns at once and the test races (F-149).
+- To wait for something to go, use `waitFor(() => expect(…).not.toBeInTheDocument())`, not
+  `waitForElementToBeRemoved`: a mock that answers at once may remove it before the wait starts (F-211, F-212).
 - No snapshot tests. Test what the user sees and does.
 - Check the mapped error text, never the server's `message`.
 - Fixed time zone in the test setup. Pass the clock in; never rely on the real time.

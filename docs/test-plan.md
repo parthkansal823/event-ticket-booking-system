@@ -626,12 +626,15 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Shows the upcoming events, with ₹ price | FR-UI-03 | Done |
 | Shows the start time in the user's local time | NFR-DATA-05 | Done |
 | Shows a loading state: the list has `aria-busy` and the hidden text "Loading events" (design 7 Skeleton) | NFR-UX-03 | Done |
-| "No upcoming events yet." and "No events match your search." are different messages | NFR-UX-03 | |
 | Shows an error with Try again when events cannot load | NFR-UX-03 | Done |
 | Searching sends the chosen filters | FR-UI-04 | Done |
-| A reversed date or price range shows an error and is not sent | FR-SRCH-05 | |
+| "No upcoming events yet." and "No events match your search." are different messages (moved after the search row, F-212) | NFR-UX-03 | |
+| A reversed date or price range shows an error and is not sent; a price that is not a price, such as "abc", gets the price message first and does not crash the page (F-60, F-212) | FR-SRCH-05 | |
 | Clearing the filters shows all upcoming events | FR-UI-04 | |
-| Next and Previous load the right page | FR-UI-11 | |
+| Each card shows its category badge and event code (F-212) | FR-UI-03 | |
+| While a new page or new filters load, the old cards stay, faded and busy, with a small spinner by the result line (F-212) | NFR-UX-03 | |
+| On phones a **Filters (n)** button shows and hides the fields other than Name, with `aria-expanded`; n counts the filters in use among them (F-212) | FR-UI-04, NFR-UX-01 | |
+| Next and Previous load the right page; the result line says which events are shown, such as "Showing 21–40 of 45 events", and is `aria-live` (F-212) | FR-UI-11 | |
 | Previous is disabled on the first page and Next on the last | FR-UI-11 | |
 | Changing the filters goes back to the first page | FR-UI-11 | |
 | Moving to the next page keeps the filters and sort order | FR-UI-11, FR-SRCH-08 | |
