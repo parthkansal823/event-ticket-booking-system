@@ -202,7 +202,7 @@ Sending the form again removes the last answer's alert, as on register. The "ses
 | Min price | text, `inputmode="decimal"` | `price_min` | Optional. 0 to 99999999.99, at most two decimals. Sent as the typed string (Q15) |
 | Max price | same | `price_max` | Same |
 
-The panel has **Search** and **Clear filters** buttons. Filters apply when **Search** is pressed (or Enter), not on each key. This keeps requests low and makes "Searching sends the chosen filters" simple to test.
+The panel has **Search** and **Clear filters** buttons. Filters apply when **Search** is pressed (or Enter), not on each key. This keeps requests low and makes "Searching sends the chosen filters" simple to test. **Changed by F-220:** choosing a Category searches at once, like the Sort select, with everything in the panel, checked as by Search. A choice in a list is one action, not a key.
 
 Min and max price are compared as whole cents with `BigInt`, using `money.ts`, never with `Number`. If From date is after To date, or Min price is more than Max price, the form shows "The start must not be after the end." next to that range and does not send (FR-SRCH-05). Either end can be left out (FR-SRCH-04).
 
