@@ -1390,6 +1390,12 @@ What each step did:
 - Docs: NFR-OPS-01, the api.md Health table and note, the README UptimeRobot line and decision 102 name `HEAD`; the last two plan rows are Done. Checked by hand: `POST /api/health` gets `Allow: GET, HEAD`, other paths keep theirs (`DELETE /api/events` `GET, POST`, `GET /api/events/1` `PUT, DELETE`, `HEAD /api/events` 405 `GET, POST`), and uvicorn sends 0 body bytes for HEAD and 15 for GET.
 <!-- end of decision 137 -->
 
+### 138. A fuller .env.example
+
+- **Parth asked** to update `backend/.env.example`.
+- **Added:** each setting's format and limits (the URLs as in the README, `JWT_SECRET` 32 characters, passwords at least 8 characters and at most 72 bytes), which command reads which settings, and `SEED_DEMO=false`, which was missing. Values that are secrets stay empty.
+- **Said in the file:** Docker Compose does not read `backend/.env`. It has its own local-only defaults and reads a `.env` next to `docker-compose.yml`, so a reader does not expect a change in `backend/.env` to reach the containers.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
