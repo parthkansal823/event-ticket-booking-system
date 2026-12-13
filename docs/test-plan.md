@@ -652,7 +652,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 
 | Test | Requirement | Status |
 |---|---|---|
-| `api/events`: createEvent sends POST /events with the seven fields; updateEvent sends PUT /events/{id} with the six fields and no seats; deleteEvent sends DELETE /events/{id}; addSeats sends POST /events/{id}/add-seats with `{ seats }` (F-126, F-240) | FR-EVT-01, FR-EVT-10, FR-EVT-12, FR-EVT-13 | |
+| `api/events`: createEvent sends POST /events with the seven fields; updateEvent sends PUT /events/{id} with the six fields and no seats; deleteEvent sends DELETE /events/{id}; addSeats sends POST /events/{id}/add-seats with `{ seats }` (F-126, F-240) | FR-EVT-01, FR-EVT-10, FR-EVT-12, FR-EVT-13 | Done |
 | An admin sees Add event, Edit, Add seats and Delete | FR-UI-08 | |
 | A user does not see them | FR-UI-08 | |
 | The add form checks the limits, then creates an event | FR-UI-08, FR-EVT-23 | |

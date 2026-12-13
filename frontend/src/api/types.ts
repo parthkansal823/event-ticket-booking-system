@@ -43,6 +43,12 @@ export interface TicketEvent {
   seats_available: number
 }
 
+// What an admin sends to add an event (api.md POST /events): the event without its id.
+export type NewEvent = Omit<TicketEvent, 'id'>
+
+// What an edit sends: never the seats, which change only through bookings and Add seats (FR-EVT-10).
+export type EventChanges = Omit<NewEvent, 'seats_available'>
+
 // The page object of the event list, event search and My Bookings (api.md, Response objects).
 export interface Page<T> {
   items: T[]
