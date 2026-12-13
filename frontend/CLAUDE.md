@@ -110,7 +110,9 @@ Folders as in frontend-design.md section 9.
 - No snapshot tests. Test what the user sees and does.
 - Check the mapped error text, never the server's `message`.
 - Fixed time zone in the test setup. Pass the clock in; never rely on the real time.
-- With fake timers: `userEvent.setup({ advanceTimers: vi.advanceTimersByTime })`.
+- Fake timers only in a test that needs the clock. With user-event, use
+  `vi.useFakeTimers({ shouldAdvanceTime: true })` and `userEvent.setup({ advanceTimers: vi.advanceTimersByTime })`:
+  plain fake timers stop Testing Library's `asyncWrapper`, so a click never finishes (F-191, F-192).
 - Shared sample data in `src/test/fixtures.ts`.
 
 ## Code rules

@@ -604,7 +604,9 @@ Added after section 7 (F-141), for both auth pages:
 | "Make user" asks for confirmation first, then changes the role and shows "Asha is now a user." (F-178) | FR-UI-09 | Done |
 | The confirm dialog: Cancel has focus first; Cancel or Escape closes it with no request, and focus returns to Make user (F-178) | NFR-UX-04 | Done |
 | Root's own row has no role button | FR-ROLE-04 | |
-| The row's button is disabled and says "Saving…" while the request runs; other rows stay usable | NFR-UX-05 | Done |
+| The row's button is disabled and says "Saving…" while the request runs; other rows stay usable. Changed by F-192: `aria-disabled`, not `disabled`, so it keeps focus | NFR-UX-05 | Done |
+| While a row saves, a second click on its button sends no second request (F-192) | NFR-UX-05 | |
+| The same toast text shown again starts the 5 seconds again (F-192) | NFR-UX-03 | |
 | A failed role change shows its message above the table: 404 "This user no longer exists." and the list loads again; 409 and a network error show their own text (F-178) | NFR-UX-03 | Done |
 | The toast closes by itself after 5 seconds (F-178) | NFR-UX-03 | Done |
 | The toast's Close button closes it at once (F-178) | NFR-UX-04 | Done |
