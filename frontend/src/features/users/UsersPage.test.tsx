@@ -48,3 +48,12 @@ test('while loading, the list is busy and says "Loading users" to screen readers
   expect(screen.queryByText('Loading users')).not.toBeInTheDocument()
   expect(document.querySelector('[aria-busy="true"]')).toBeNull()
 })
+
+test('with only root, says "No other users yet. People appear here after they register."', async () => {
+  vi.mocked(listUsers).mockResolvedValue([ROOT])
+  renderAppAt('/users', { user: ROOT })
+
+  expect(await screen.findByText('No other users yet. People appear here after they register.')).toBeInTheDocument()
+  // Root alone is no list to manage.
+  expect(screen.queryByRole('table', { name: 'Users' })).not.toBeInTheDocument()
+})
