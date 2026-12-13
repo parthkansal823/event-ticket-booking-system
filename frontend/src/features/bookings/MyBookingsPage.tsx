@@ -110,7 +110,7 @@ function BookingRow({ booking, now }: { booking: Booking; now: Date }) {
         className="col-span-2 empty:hidden xl:table-cell xl:px-4 xl:py-4 xl:text-right xl:align-top xl:empty:table-cell"
       >
         {/* Only a confirmed booking of an event that has not started can be cancelled
-            (frontend-design.md 4.5, FR-CANC-02, FR-CANC-03). The event's
+            (frontend-design.md 4.5, FR-CANC-01, FR-CANC-03, FR-CANC-04). The event's
             name follows the visible word, hidden, so each row's button has its own name that starts
             with what it shows (WCAG 2.5.3). The space stays outside the span. */}
         {confirmed && !started && (
