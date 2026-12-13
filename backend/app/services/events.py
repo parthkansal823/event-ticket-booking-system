@@ -43,7 +43,8 @@ def ensure_not_started(event: Event) -> None:
 def get_event_to_change(db: Session, event_id: int) -> Event:
     """Lock the event's row and check that it can still be changed.
 
-    Every change to an existing event starts here: update, delete, add seats and booking.
+    Update, delete, add seats and booking start here. Cancelling does not: it locks the event
+    itself, so that ALREADY_CANCELLED is checked before EVENT_STARTED, as api.md orders them.
     """
     event = events.get_event_for_update(db, event_id)
     if event is None:

@@ -1360,6 +1360,7 @@ What each step did:
 - 1. `test_add_seats_limit_message_names_the_limit`: RED in `69e02a0` (test: add failing test for a seat limit message that names the limit), the message said 100000 while the limit was 150. GREEN: `SeatsLimitExceeded` takes the limit, as `NotEnoughSeats` takes the seats left; the service passes `SEATS_MAX`. The real message is unchanged.
 - 2. `VALIDATION_ERROR`, `HTTP_ERROR` and `INTERNAL_ERROR` moved from `main.py` into `errors.py` as `ValidationFailed`, `HttpError` and `InternalError`, so every code and fixed message is in one file. The handlers read them; no response changed. Also marks the step 1 test Done in the plan.
 - 5. The comment about the five lowercase categories moved from above `EventPrice` to above `EventCategory`, which it describes.
+- 6. The `get_event_to_change` docstring no longer says every change starts there: cancelling locks the event itself, to check `ALREADY_CANCELLED` before `EVENT_STARTED`.
 <!-- end of decision 136 -->
 
 ## Mistakes and corrections
