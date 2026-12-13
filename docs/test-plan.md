@@ -505,6 +505,7 @@ Added by think.md F-49, for large numbers in messages.
 | An unknown address shows the Not found page with a link home | NFR-UX-03 | Done |
 | A 401 INVALID_TOKEN reports the session as expired with the token it was sent with; INVALID_CREDENTIALS and requests without a token do not (F-90) | FR-AUTH-06 | Done |
 | A 401 INVALID_TOKEN clears the session and opens login with "Your session has ended. Please log in again." | FR-AUTH-06 | |
+| After a session ends, logging in again returns to the same page (F-109) | FR-AUTH-06 | |
 | Several 401s at once log out only once | FR-AUTH-06 | |
 | A 401 from a request sent before a new login is ignored, and the new session stays (F-90) | FR-AUTH-06 | |
 | A 403 shows "You no longer have permission for this action." | FR-ROLE-05, NFR-UX-03 | |
