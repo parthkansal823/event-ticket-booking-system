@@ -437,12 +437,14 @@ A button is clearer than a select for a two-way choice, because it says what wil
 
 | State | What the user sees |
 |---|---|
-| Loading | 5 skeleton rows |
+| Loading | 5 skeleton rows; the list has `aria-busy="true"` and the hidden text "Loading users" (F-178) |
 | Only root exists | "No other users yet. People appear here after they register." |
-| Load failed | Alert with **Try again** |
+| Load failed | Alert with **Try again**, which loads the list again |
 | Change running | That row's button disabled, text "Saving…". Other rows stay usable. |
 | 409 `ROOT_ROLE_LOCKED` | "The root account's role cannot be changed." This should not happen, because root's row has no control. |
 | 404 `NOT_FOUND` | "This user no longer exists." Then the list reloads. |
+
+Errors from a role change show in an alert above the table, never only in a toast (F-178). On narrow screens the same table shows each row as a card through CSS; explicit `role="table"`, `"row"`, `"columnheader"` and `"cell"` keep its meaning for screen readers when CSS changes the display (F-178). "Make user" shows the toast "Asha is now a user."; the confirm dialog's buttons are **Cancel** (focused first) and a red **Make user**.
 
 ## 5. Talking to the API
 

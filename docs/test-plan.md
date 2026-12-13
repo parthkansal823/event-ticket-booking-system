@@ -595,14 +595,20 @@ Added after section 7 (F-141), for both auth pages:
 
 | Test | Requirement | Status |
 |---|---|---|
+| `api/users`: listUsers sends GET /root/users; changeRole sends PATCH /root/users/{id}/role with exactly `{ role }` (F-126) | FR-ROLE-03 | |
 | Lists the users with role badges, root first | FR-UI-09 | |
-| Shows a loading state | NFR-UX-03 | |
+| While loading, the list has `aria-busy` and the hidden text "Loading users" (design 7 Skeleton, F-178) | NFR-UX-03 | |
 | Shows "No other users yet. People appear here after they register." when only root exists | NFR-UX-03 | |
-| Shows an error when the users cannot be loaded | NFR-UX-03 | |
+| Shows an error with **Try again** when the users cannot be loaded; Try again loads them again (F-178) | NFR-UX-03 | |
 | "Make admin" changes a user to admin and shows a toast | FR-UI-09, FR-ROLE-03 | |
-| "Make user" asks for confirmation first, then changes the role | FR-UI-09 | |
+| "Make user" asks for confirmation first, then changes the role and shows "Asha is now a user." (F-178) | FR-UI-09 | |
+| The confirm dialog: Cancel has focus first; Cancel or Escape closes it with no request, and focus returns to Make user (F-178) | NFR-UX-04 | |
 | Root's own row has no role button | FR-ROLE-04 | |
-| The row's button is disabled and says "Saving…" while the request runs | NFR-UX-05 | |
+| The row's button is disabled and says "Saving…" while the request runs; other rows stay usable | NFR-UX-05 | |
+| A failed role change shows its message above the table: 404 "This user no longer exists." and the list loads again; 409 and a network error show their own text (F-178) | NFR-UX-03 | |
+| The toast closes by itself after 5 seconds (F-178) | NFR-UX-03 | |
+| The toast's Close button closes it at once (F-178) | NFR-UX-04 | |
+| The toast stays while hovered or focused (F-178) | NFR-UX-04 | |
 
 Section 9 added no alert, so this moved here (F-172): when this section adds the first alert, the section 6 test "a user or admin who opens /users is sent to the dashboard" also checks that no alert is shown (`queryByRole('alert')` is `null`), so the Users page stays hidden (decision 19, F-105).
 
