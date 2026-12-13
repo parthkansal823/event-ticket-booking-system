@@ -5,7 +5,7 @@ import App from '../../App'
 import { register } from '../../api/auth'
 import { ApiError } from '../../api/errors'
 import { ASHA } from '../../test/fixtures'
-import { renderWithProviders } from '../../test/renderWithProviders'
+import { CurrentAddress, renderWithProviders } from '../../test/renderWithProviders'
 
 vi.mock('../../api/auth')
 
@@ -80,4 +80,23 @@ test('an empty email is stopped by the browser and nothing is sent', async () =>
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
 
   expect(register).not.toHaveBeenCalled()
+})
+
+test('on success opens /login with the email filled in and "Your account is ready. Please log in."', async () => {
+  vi.mocked(register).mockResolvedValue(ASHA)
+  renderWithProviders(
+    <>
+      <App />
+      <CurrentAddress />
+    </>,
+    { path: '/register' },
+  )
+
+  await fillRegisterForm({})
+  await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+
+  // Exactly /login: the email travels in location.state, never in the URL (decision 60).
+  expect(await screen.findByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/login$/)
+  expect(screen.getByLabelText('Email')).toHaveValue('asha@example.com')
+  expect(screen.getByText('Your account is ready. Please log in.')).toHaveAttribute('role', 'status')
 })
