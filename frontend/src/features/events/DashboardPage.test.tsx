@@ -262,3 +262,20 @@ test('Next and Previous load the right page, and the result line says which even
   expect(await screen.findByText('Showing 1–20 of 45 events')).toBeInTheDocument()
   expect(listEvents).toHaveBeenLastCalledWith({ sort: 'starts_at', offset: 0 })
 })
+
+test('Previous is disabled on the first page and Next on the last', async () => {
+  vi.mocked(listEvents).mockImplementation(async ({ offset }) =>
+    pageOf(manyEvents(offset + 1, Math.min(20, 25 - offset)), 25, offset),
+  )
+  renderAppAt('/', { user: ASHA })
+  await screen.findByText('Showing 1–20 of 25 events')
+  const pagination = within(screen.getByRole('navigation', { name: 'Pagination' }))
+  expect(pagination.getByRole('button', { name: 'Previous' })).toBeDisabled()
+  expect(pagination.getByRole('button', { name: 'Next' })).toBeEnabled()
+
+  await userEvent.click(pagination.getByRole('button', { name: 'Next' }))
+
+  expect(await screen.findByText('Showing 21–25 of 25 events')).toBeInTheDocument()
+  expect(pagination.getByRole('button', { name: 'Previous' })).toBeEnabled()
+  expect(pagination.getByRole('button', { name: 'Next' })).toBeDisabled()
+})
