@@ -189,3 +189,21 @@ test('each card shows its category and its event code', async () => {
   expect(cardOf('Tech Talk 2027').getByText('Conference')).toBeInTheDocument()
   expect(cardOf('Tech Talk 2027').getByText('TECH-02')).toBeInTheDocument()
 })
+
+test('while a search loads, the old cards stay, the list is busy, and a spinner says Loading', async () => {
+  let answer!: (page: Page<TicketEvent>) => void
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT, TECH_TALK]))
+  vi.mocked(searchEvents).mockReturnValue(new Promise((resolve) => (answer = resolve)))
+  renderAppAt('/', { user: ASHA })
+  await screen.findByRole('article', { name: 'Tech Talk 2027' })
+
+  await userEvent.type(screen.getByLabelText('Name'), 'rock{Enter}')
+
+  expect(screen.getByRole('list', { name: 'Events' })).toHaveAttribute('aria-busy', 'true')
+  expect(screen.getByRole('article', { name: 'Tech Talk 2027' })).toBeInTheDocument()
+  expect(screen.getByText('Loading')).toBeInTheDocument()
+
+  await act(async () => answer(pageOf([ROCK_NIGHT])))
+  expect(screen.getByRole('list', { name: 'Events' })).not.toHaveAttribute('aria-busy')
+  expect(screen.queryByText('Loading')).not.toBeInTheDocument()
+})
