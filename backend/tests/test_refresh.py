@@ -5,7 +5,9 @@ from sqlalchemy import text
 
 from app import config
 from app.database import SessionLocal
-from tests.helpers import login, register
+from tests.helpers import auth_header, login, register
+
+REFRESH_URL = "/api/auth/refresh"
 
 
 def refresh_cookie(response) -> Morsel:
@@ -60,3 +62,16 @@ def test_database_stores_only_hash_of_refresh_token(client):
     assert len(rows) == 1, rows
     assert rows[0]["token_hash"] == hashlib.sha256(token.encode()).hexdigest()
     assert token not in str(rows)
+
+
+def test_refresh_returns_working_access_token(client):
+    assert register(client).status_code == 201
+    assert login(client).status_code == 200
+
+    response = client.post(REFRESH_URL)
+
+    assert response.status_code == 200, response.json()
+    assert set(response.json()) == {"access_token"}
+    me = client.get("/api/auth/me", headers=auth_header(response.json()["access_token"]))
+    assert me.status_code == 200, me.json()
+    assert me.json()["email"] == "ananya@example.com"
