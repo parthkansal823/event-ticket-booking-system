@@ -1,11 +1,17 @@
 import { Link } from 'react-router-dom'
+import type { Role } from '../../api/types'
 import { useSession } from '../../session/useSession'
 
-// Events and bookings for users and admins (frontend-design.md 3).
+// Each role's links (frontend-design.md 3): root only manages users (FR-UI-09).
 const MEMBER_LINKS = [
   { to: '/', label: 'Events' },
   { to: '/bookings', label: 'My Bookings' },
 ]
+const LINKS: Record<Role, { to: string; label: string }[]> = {
+  user: MEMBER_LINKS,
+  admin: MEMBER_LINKS,
+  root: [{ to: '/users', label: 'Users' }],
+}
 
 // White, with the decorative accent strip on top (frontend-design.md 3 and 7).
 export function Header() {
@@ -22,7 +28,7 @@ export function Header() {
         {user && (
           <>
             <nav aria-label="Main" className="flex gap-4">
-              {MEMBER_LINKS.map(({ to, label }) => (
+              {LINKS[user.role].map(({ to, label }) => (
                 <Link key={to} to={to} className="text-sm font-medium text-slate-900 hover:text-brand">
                   {label}
                 </Link>
