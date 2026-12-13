@@ -24,9 +24,11 @@ The sources are [spec.md](spec.md), [requirements.md](requirements.md), [api.md]
 
 ### What waits for Step 6
 
+**Built in section 16 (F-315):** the frontend now does the "After Step 6" column below. The list and the "before" column stay as the record of Step 5.
+
 - The refresh token and `POST /auth/refresh` (FR-AUTH-07, FR-AUTH-08, FR-UI-10).
 - Staying logged in after a page reload (FR-UI-10).
-- `POST /auth/logout` on the server (FR-AUTH-09). api.md lists it, but it is built in Step 6, so the Step 5 frontend never calls it.
+- `POST /auth/logout` on the server (FR-AUTH-09). api.md lists it, but it is built in Step 6, so the Step 5 frontend never called it. Log out calls it now (F-329).
 
 ### How the app behaves before Step 6
 
@@ -36,7 +38,7 @@ The sources are [spec.md](spec.md), [requirements.md](requirements.md), [api.md]
 | Access token expires (60 minutes before Step 6, 15 after; NFR-SEC-02, decision 127) | The next request gets 401 `INVALID_TOKEN`. The app clears the session and shows the login page with "Your session has ended. Please log in again." | The app refreshes once and retries the request. The user does not notice. |
 | Log out | The app forgets the token and user. No server call. | The app calls `POST /auth/logout`, then forgets the token and user. |
 
-After login, the app returns the user to the page they were on, with the same filters, if their role may open it (see [section 2](#2-pages-and-routes)). Step 6 is now future work, so the access token lasts 60 minutes, as decision 20 said it should (decision 127). A reload still means logging in again until Step 6.
+After login, the app returns the user to the page they were on, with the same filters, if their role may open it (see [section 2](#2-pages-and-routes)). Step 6 was future work for a while, so the access token lasted 60 minutes, as decision 20 said it should (decision 127). Now that it is built, a reload keeps the person logged in (F-327).
 
 ## 2. Pages and routes
 
@@ -111,7 +113,7 @@ From 768 px up, the header shows everything in one row: links, name, role badge 
 
 ### Log out
 
-Clicking **Log out** clears the token and user from memory, clears `endReason` (section 5, 401 `INVALID_TOKEN`), clears any loaded page data, and opens `/login` itself, replacing the current entry, so it works from the 404 page too and the next login lands on the home page, not on the page logged out from (FR-UI-02, F-172). react-router changes the address inside `startTransition`, so Log out clears the session inside the same transition: React renders both together and `ProtectedRoute` never sends the visitor on with a `from`. Outside it, the cleared session renders first, still on the old page (F-173). So after a session that a 401 ended, a new login and then a log out, the login page shows no "Your session has ended" text (F-110). Nothing is stored in `localStorage` or `sessionStorage`, so there is nothing else to clear (NFR-SEC-07). From Step 6 it first calls `POST /auth/logout`. If that call fails, the app still logs out locally, because the user asked to leave.
+Clicking **Log out** clears the token and user from memory, clears `endReason` (section 5, 401 `INVALID_TOKEN`), clears any loaded page data, and opens `/login` itself, replacing the current entry, so it works from the 404 page too and the next login lands on the home page, not on the page logged out from (FR-UI-02, F-172). react-router changes the address inside `startTransition`, so Log out clears the session inside the same transition: React renders both together and `ProtectedRoute` never sends the visitor on with a `from`. Outside it, the cleared session renders first, still on the old page (F-173). So after a session that a 401 ended, a new login and then a log out, the login page shows no "Your session has ended" text (F-110). Nothing is stored in `localStorage` or `sessionStorage`, so there is nothing else to clear (NFR-SEC-07). Since Step 6 it first calls `POST /auth/logout` and waits for the answer, so a reload cannot log the person back in; then it clears the session as above. If that call fails, the app still logs out locally, because the user asked to leave (F-329). A refresh that finishes after Log out keeps no token (F-324).
 
 ### Page frame
 
@@ -495,6 +497,14 @@ Only `INVALID_TOKEN` starts this. `INVALID_CREDENTIALS` from login and `INVALID_
 - The login page shows `errorLines({ code: reason })` as an info line, `role="status"`, so the text lives only in `errorMessages`.
 - **Only one logout:** the first 401 clears the token before anything else runs, so every other 401 compares its own token with `null` and does nothing. For the same reason, a 401 from a request sent before a new login is ignored, and the new session stays.
 
+**How, after Step 6 (F-319 to F-328):**
+
+- `api/client.ts`: `apiRequest` sends once. On 401 `INVALID_TOKEN` for the token the store holds, it calls `refreshOnce`, then sends the request again with the new token, once. If that answer is 401 `INVALID_TOKEN` too, the session ends (`expireSession`) with no second refresh. If the refresh fails, the session ends as before Step 6 and the page gets the first error.
+- `refreshOnce` keeps the refresh on its way in a module variable, so requests whose 401s come together share it (F-321). It stores the new token only if the store still holds the token it started from; after Log out or a new login it keeps nothing and the waiting requests fail (F-324). It remembers which token it replaced, so a 401 for that token that arrives after the refresh is sent again with the new token, not refreshed twice (F-323).
+- `refresh()` is sent without the access token, so its own 401 and login's `INVALID_CREDENTIALS` never start a refresh (F-326).
+- `session/SessionProvider.tsx`: with an empty store at start, it sets `restoring`, calls `refresh()`, stores the token, calls `getMe()` and stores the user; on any failure it clears both, with no `endReason` (F-327). Only the current effect run writes the store, as StrictMode runs it twice in development. `restore` (default true) lets tests turn this off: `renderWithProviders` passes `false` unless a test asks.
+- `App.tsx` shows a full-page spinner (`aria-busy`) instead of the header and routes while `restoring` is true, so no route runs before the session is known (F-328).
+
 ### 403 `FORBIDDEN`
 
 A 403 on a page the person could open usually means their role changed while they were logged in (FR-ROLE-05), such as an admin that root made a user. **Agreed (Q8, decision 57; decision 68; F-117):** the app shows "You no longer have permission for this action." and calls `GET /auth/me` to get the current role. The page then shows the right controls, or sends the person to their home page if the page is no longer allowed.
@@ -844,14 +854,14 @@ frontend/
       client.ts               fetch wrapper: base URL, Bearer header, ApiError, 401 handling
       errors.ts               ApiError type
       errorMessages.ts        error code -> message for people
-      auth.ts                 register, login, me (refresh and logout in Step 6)
+      auth.ts                 register, login, me, refresh, logout
       events.ts               listEvents, searchEvents, createEvent, updateEvent, deleteEvent, addSeats
       bookings.ts             bookEvent, myBookings, cancelBooking
       users.ts                listUsers, changeRole
       types.ts                User, Event, Booking, Page<T>, Role, Category
     session/                  who is logged in
       sessionStore.ts         token and user in memory (never localStorage)
-      SessionProvider.tsx     React context with login and logout
+      SessionProvider.tsx     React context with login, logout and the start-up refresh
       useSession.ts
     features/                 pages and their parts, one folder per area
       auth/
@@ -1058,7 +1068,7 @@ Parth answered every question on 2026-12-12, so none is open. The owner question
 | C3 | test-plan Step 3 (moved from Step 5, decision 113), `tests/test_cors.py` | The CORS tests check only the allow-origin header. Step 6 also needs credentials to be allowed (Q9), or the refresh cookie will not be sent. | **Settled by decision 128 (F-314):** the app and `/api` share one origin, so the cookie needs no CORS credentials and no CORS credentials test |
 | C4 | FR-UI-06 and the Step 5 test "Book becomes disabled when the event starts while the page is open" | After an event starts it is no longer upcoming, so the next load removes it. The docs do not say whether the card should stay (disabled) or go at once. | Keep it, disabled, until the next load (as designed). Removing it would shift the page under the user. |
 | C5 | FR-AUTH-04 against api.md "Tokens" | FR-AUTH-04 says login returns a refresh token. api.md says login returns only the access token until Step 6. requirements.md explains this under Authentication, so it is only a wording issue. | None needed. The Step 5 frontend reads only `access_token` and `user` |
-| C6 | api.md Auth table | `POST /auth/logout` is listed as available, but it is built in Step 6. | The Step 5 frontend must not call it (section 3) |
+| C6 | api.md Auth table | `POST /auth/logout` is listed as available, but it is built in Step 6. | The Step 5 frontend must not call it (section 3). **Done:** Log out calls it since section 16 (F-329) |
 | C7 | think.md decision 20 | Before Step 6, users log in again every 15 minutes, and any open form is lost. Decision 20 says the token should last 60 minutes if the project stops before Step 6. | Nothing to change now. Worth a reminder if Step 6 slips |
 | C8 | test-plan Step 5 "Login form logs in and opens the dashboard" | True for user and admin. Root goes to `/users` instead; a separate root test covers that. | None needed. The test should log in as a user |
 | C9 | think.md decision 21 | The root user list will change from a list to a page object later, which breaks this page. | Build `UsersPage` so the list and pages can be added in one change |
