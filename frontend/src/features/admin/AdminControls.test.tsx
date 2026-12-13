@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { listEvents } from '../../api/events'
+import { createEvent, listEvents } from '../../api/events'
 import { ADMIN, ASHA, pageOf, ROCK_NIGHT, TECH_TALK } from '../../test/fixtures'
 import { fixDate } from '../../test/clock'
 import { renderAppAt } from '../../test/renderWithProviders'
@@ -41,4 +42,37 @@ test('a user sees none of them', async () => {
   for (const name of ['Add event', 'Edit Rock Night', 'Add seats to Rock Night', 'Delete Rock Night']) {
     expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
   }
+})
+
+// Opens the Add event dialog on a dashboard with Rock Night, as Ravi.
+async function openAddForm() {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT]))
+  renderAppAt('/', { user: ADMIN })
+  await screen.findByRole('article', { name: 'Rock Night' })
+  await userEvent.click(screen.getByRole('button', { name: 'Add event' }))
+  return within(screen.getByRole('dialog', { name: 'Add event' }))
+}
+
+test('the add form shows a message on each field past its limit, focuses the first, and sends nothing', async () => {
+  const form = await openAddForm()
+
+  await userEvent.type(form.getByLabelText('Code'), 'X'.repeat(51))
+  await userEvent.type(form.getByLabelText('Name'), 'Jazz Night')
+  await userEvent.type(form.getByLabelText('Venue'), 'Blue Room')
+  await userEvent.selectOptions(form.getByLabelText('Category'), 'Concert')
+  // TEST_NOW is 3:30 pm on 1 December in Kolkata, so 3:00 pm that day has passed.
+  await userEvent.type(form.getByLabelText('Starts at (Asia/Kolkata time)'), '2026-12-01T15:00')
+  await userEvent.type(form.getByLabelText('Price'), '12.345')
+  await userEvent.type(form.getByLabelText('Seats available'), '100001')
+  await userEvent.click(form.getByRole('button', { name: 'Add event' }))
+
+  expect(form.getByLabelText('Code')).toHaveAccessibleDescription(/Use at most 50 characters\./)
+  expect(form.getByLabelText('Code')).toHaveFocus()
+  expect(form.getByLabelText('Starts at (Asia/Kolkata time)')).toHaveAccessibleDescription(
+    'Choose a start time in the future.',
+  )
+  expect(form.getByLabelText('Price')).toHaveAccessibleDescription(/Enter a price from ₹0/)
+  expect(form.getByLabelText('Seats available')).toHaveAccessibleDescription('Enter a whole number from 0 to 1,00,000.')
+  expect(form.getByLabelText('Name')).not.toHaveAccessibleDescription()
+  expect(createEvent).not.toHaveBeenCalled()
 })
