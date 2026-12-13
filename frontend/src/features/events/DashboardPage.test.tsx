@@ -1,8 +1,8 @@
-import { act, screen, within } from '@testing-library/react'
+import { act, screen, waitForElementToBeRemoved, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { ApiError } from '../../api/errors'
-import { listEvents } from '../../api/events'
+import { listEvents, searchEvents } from '../../api/events'
 import type { Page, TicketEvent } from '../../api/types'
 import { ASHA, pageOf, ROCK_NIGHT, TECH_TALK } from '../../test/fixtures'
 import { renderAppAt } from '../../test/renderWithProviders'
@@ -68,4 +68,36 @@ test('when the events cannot be loaded, an alert says why and Try again loads th
   expect(await screen.findByRole('article', { name: 'Rock Night' })).toBeInTheDocument()
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   expect(listEvents).toHaveBeenCalledTimes(2)
+})
+
+test('Search sends the chosen filters, trimmed, with whole local days, and starts from the first page', async () => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT, TECH_TALK]))
+  vi.mocked(searchEvents).mockResolvedValue(pageOf([ROCK_NIGHT]))
+  renderAppAt('/', { user: ASHA })
+  await screen.findByRole('article', { name: 'Rock Night' })
+
+  await userEvent.type(screen.getByLabelText('Name'), '  rock ')
+  await userEvent.type(screen.getByLabelText('Venue'), 'arena')
+  await userEvent.selectOptions(screen.getByLabelText('Category'), 'Concert')
+  await userEvent.type(screen.getByLabelText('From date'), '2027-01-10')
+  await userEvent.type(screen.getByLabelText('To date'), '2027-01-20')
+  await userEvent.type(screen.getByLabelText('Min price'), '100')
+  await userEvent.type(screen.getByLabelText('Max price'), '5000.50')
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+
+  // Asia/Kolkata is 5:30 ahead of UTC: a local day starts at 18:30 UTC the day before.
+  expect(searchEvents).toHaveBeenCalledWith(
+    {
+      name: 'rock',
+      venue: 'arena',
+      category: 'concert',
+      date_from: '2027-01-09T18:30:00.000Z',
+      date_to: '2027-01-20T18:29:59.999Z',
+      price_min: '100',
+      price_max: '5000.50',
+    },
+    { sort: 'starts_at', offset: 0 },
+  )
+  // The search's answer replaces the list.
+  await waitForElementToBeRemoved(() => screen.queryByRole('article', { name: 'Tech Talk 2027' }))
 })
