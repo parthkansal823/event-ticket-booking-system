@@ -76,7 +76,7 @@ Claude works through a whole section without stopping when each step follows thi
 | `test_login_rejects_wrong_password` | 401 `INVALID_CREDENTIALS` | FR-AUTH-05 | Done |
 | `test_login_unknown_email_gives_same_error_as_wrong_password` | Same status and body | FR-AUTH-05 | Done |
 | `test_login_rejects_password_over_72_bytes` | 401 `INVALID_CREDENTIALS`, not 422 or 500 | FR-AUTH-05 | Done |
-| `test_access_token_expires_after_60_minutes` | In the token from login, `exp - iat` is 3600 seconds (decision 127). No waiting | NFR-SEC-02 | |
+| `test_access_token_expires_after_60_minutes` | In the token from login, `exp - iat` is 3600 seconds (decision 127). No waiting | NFR-SEC-02 | Done |
 
 ### Current user: `tests/test_me.py`
 
@@ -84,7 +84,7 @@ Claude works through a whole section without stopping when each step follows thi
 |---|---|---|---|
 | `test_me_returns_logged_in_user` | 200 with the user's details | FR-AUTH-10 | Done |
 | `test_me_rejects_missing_token` | 401 `INVALID_TOKEN` and the header `WWW-Authenticate: Bearer` | FR-AUTH-06 | Done |
-| `test_me_rejects_expired_token` | 401 `INVALID_TOKEN`, for a token made 61 minutes ago with the `now` argument of `create_access_token` (decision 127). No waiting | FR-AUTH-06, NFR-SEC-02 | |
+| `test_me_rejects_expired_token` | 401 `INVALID_TOKEN`, for a token made 61 minutes ago with the `now` argument of `create_access_token` (decision 127). No waiting | FR-AUTH-06, NFR-SEC-02 | Done |
 | `test_me_rejects_token_of_unknown_user` | 401 `INVALID_TOKEN` | FR-AUTH-06 | Done |
 | `test_me_rejects_invalid_token` | 401 `INVALID_TOKEN` for each of: wrong secret, not a JWT, `alg: none`, no `sub`, a `sub` that is not a number, no `exp`, no `iat`. Each case first checks that the untouched token gives 200 | FR-AUTH-06, NFR-SEC-02 | Done |
 

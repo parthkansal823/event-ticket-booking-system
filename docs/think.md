@@ -1225,6 +1225,8 @@ Each test, with its commit and how it was shown to fail:
 - **Tests:** `test_access_token_expires_after_60_minutes` (3600 s) and `test_me_rejects_expired_token` with a token made 61 minutes ago.
 
 Each test, with its commit and how it was shown to fail:
+- `test_me_rejects_expired_token`: moved from 16 to 61 minutes first, in `914c92e` (test: reject a token made 61 minutes ago), so the GREEN would not break it. It passed at once, as a 15-minute token made 61 minutes ago is expired too. On a clean tree after the GREEN, a copy with a 120-minute lifetime failed with `200 == 401`.
+- `test_access_token_expires_after_60_minutes`: RED in `a579c6b` (test: add failing test for a 60-minute access token), `exp - iat` was 900. GREEN in `64a9c76` (feat: make the access token last 60 minutes), 367 passed.
 <!-- end of decision 127 -->
 
 ### 128. Deploy: Vercel, Render, Neon
