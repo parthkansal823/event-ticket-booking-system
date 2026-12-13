@@ -542,7 +542,7 @@ Added by think.md F-49, for large numbers in messages.
 | The server's alert goes away when the form is sent again (F-131) | NFR-UX-03 | Done |
 | After a submit with errors, focus moves to the first field with an error (F-129) | NFR-UX-04 | Done |
 
-### 8. Login page (Now)
+### 8. Login page (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
