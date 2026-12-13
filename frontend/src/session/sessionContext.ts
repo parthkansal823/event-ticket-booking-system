@@ -1,7 +1,8 @@
 import { createContext } from 'react'
-import type { LoginResponse } from '../api/types'
+import type { LoginResponse, User } from '../api/types'
 
 export interface Session {
+  user: User | null
   login: (response: LoginResponse) => void
 }
 

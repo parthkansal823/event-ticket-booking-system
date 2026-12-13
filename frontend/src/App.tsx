@@ -1,8 +1,9 @@
 import { Route, Routes } from 'react-router-dom'
 import { LoginPage } from './features/auth/LoginPage'
+import { MyBookingsPage } from './features/bookings/MyBookingsPage'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 
-// The router comes from main.tsx (BrowserRouter) or from a test (MemoryRouter).
+// The router and SessionProvider come from main.tsx, or from renderWithProviders in tests (F-95).
 export default function App() {
   return (
     <>
@@ -11,7 +12,14 @@ export default function App() {
       </header>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/bookings" element={<ProtectedRoute />} />
+        <Route
+          path="/bookings"
+          element={
+            <ProtectedRoute>
+              <MyBookingsPage />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </>
   )

@@ -7,6 +7,8 @@ import { useSession } from '../session/useSession'
 import { ASHA_LOGIN } from './fixtures'
 
 // What main.tsx gives the app, with a MemoryRouter at the given address (F-95).
+// Only tests load this file, never the dev server, so fast refresh does not apply.
+// oxlint-disable-next-line react/only-export-components
 export function renderWithProviders(ui: ReactNode, { path = '/' }: { path?: string } = {}) {
   return render(
     <MemoryRouter initialEntries={[path]}>
