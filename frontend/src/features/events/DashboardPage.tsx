@@ -3,13 +3,16 @@ import type { ApiError } from '../../api/errors'
 import { listEvents, searchEvents } from '../../api/events'
 import type { EventFilters, Page, TicketEvent } from '../../api/types'
 import { Button } from '../../components/Button'
+import { EmptyState } from '../../components/EmptyState'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { EventCard } from './EventCard'
 import { FilterPanel } from './FilterPanel'
 
 // frontend-design.md 4.3: the upcoming events, for users and admins.
 export function DashboardPage() {
-  const [page, setPage] = useState<Page<TicketEvent> | null>(null)
+  // The last answer, with whether it came from a search: an empty answer says which it was, even
+  // while a newer request is still on its way.
+  const [result, setResult] = useState<{ page: Page<TicketEvent>; searched: boolean } | null>(null)
   const [loadError, setLoadError] = useState<ApiError | null>(null)
   // Try again bumps it, and the effect loads the page once more.
   const [attempt, setAttempt] = useState(0)
@@ -21,10 +24,11 @@ export function DashboardPage() {
     let current = true
     const page = { sort: 'starts_at', offset: 0 } as const
     // No filter: the list endpoint; any filter: search (decision 57).
-    const request = Object.keys(filters).length > 0 ? searchEvents(filters, page) : listEvents(page)
+    const searched = Object.keys(filters).length > 0
+    const request = searched ? searchEvents(filters, page) : listEvents(page)
     request
       .then((answer) => {
-        if (current) setPage(answer)
+        if (current) setResult({ page: answer, searched })
       })
       .catch((error: ApiError) => {
         if (current) setLoadError(error)
@@ -50,7 +54,7 @@ export function DashboardPage() {
           </Button>
         </ErrorAlert>
       )}
-      {page === null && !loadError && (
+      {result === null && !loadError && (
         // Six grey cards in the cards' shape; screen readers hear the hidden text instead
         // (frontend-design.md 4.3 and 7, Skeleton).
         <div aria-busy="true" className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -64,10 +68,13 @@ export function DashboardPage() {
           ))}
         </div>
       )}
-      {page && (
+      {result?.page.total === 0 && (
+        <EmptyState message={result.searched ? 'No events match your search.' : 'No upcoming events yet.'} />
+      )}
+      {result && result.page.items.length > 0 && (
         // 1 column on phones, 2 from 768 px, 3 from 1280 px (frontend-design.md 4.3).
         <ul aria-label="Events" className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {page.items.map((event) => (
+          {result.page.items.map((event) => (
             <li key={event.id} className="flex">
               <EventCard event={event} />
             </li>

@@ -628,7 +628,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Shows a loading state: the list has `aria-busy` and the hidden text "Loading events" (design 7 Skeleton) | NFR-UX-03 | Done |
 | Shows an error with Try again when events cannot load | NFR-UX-03 | Done |
 | Searching sends the chosen filters | FR-UI-04 | Done |
-| "No upcoming events yet." and "No events match your search." are different messages (moved after the search row, F-212) | NFR-UX-03 | |
+| "No upcoming events yet." and "No events match your search." are different messages (moved after the search row, F-212) | NFR-UX-03 | Done |
 | A reversed date or price range shows an error and is not sent; a price that is not a price, such as "abc", gets the price message first and does not crash the page (F-60, F-212) | FR-SRCH-05 | |
 | Clearing the filters shows all upcoming events | FR-UI-04 | |
 | Each card shows its category badge and event code (F-212) | FR-UI-03 | |
