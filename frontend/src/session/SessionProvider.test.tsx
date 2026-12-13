@@ -28,6 +28,12 @@ function CurrentRole() {
   return <output aria-label="Current role">{user?.role}</output>
 }
 
+// Shows who the session holds now, so a test can tell two people with the same role apart.
+function CurrentName() {
+  const { user } = useSession()
+  return <output aria-label="Current name">{user?.name}</output>
+}
+
 test('after login the token is only in memory: localStorage, sessionStorage and cookies stay empty', async () => {
   renderWithProviders(<LogInButton />)
 
@@ -132,4 +138,52 @@ test.each([
   } finally {
     process.off('unhandledRejection', uncaught)
   }
+})
+
+test.each([
+  {
+    id: 'a 401 ended the session',
+    change: () => apiRequest('/bookings/me').catch(() => undefined),
+    user: null,
+    name: /^$/,
+  },
+  {
+    id: 'Asha logged in',
+    change: () => userEvent.click(screen.getByRole('button', { name: 'Log in' })),
+    user: ASHA,
+    name: /^Asha$/,
+  },
+])('an /auth/me answer that arrives after $id is ignored', async ({ change, user, name }) => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  // /auth/me waits until the test answers it, so the session can change first.
+  let answerMe!: (response: Response) => void
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<typeof fetch>((input) => {
+      const url = String(input)
+      if (url.endsWith('/auth/me')) return new Promise<Response>((resolve) => (answerMe = resolve))
+      if (url.endsWith('/bookings/me')) {
+        return Promise.resolve(Response.json({ error: { code: 'INVALID_TOKEN', message: 'Expired.' } }, { status: 401 }))
+      }
+      return Promise.resolve(Response.json({ error: { code: 'FORBIDDEN', message: 'Not allowed.' } }, { status: 403 }))
+    }),
+  )
+  renderWithProviders(
+    <>
+      <CurrentName />
+      <LogInButton />
+    </>,
+    { user: ADMIN },
+  )
+
+  // Ravi's 403 sends /auth/me; the session changes while it is on its way.
+  await act(() => apiRequest('/events', { method: 'POST', body: {} }).catch(() => undefined))
+  await act(change)
+  await act(async () => {
+    answerMe(Response.json({ ...ADMIN, role: 'user' }))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  })
+
+  expect(getUser()).toEqual(user)
+  expect(screen.getByRole('status', { name: 'Current name' })).toHaveTextContent(name)
 })
