@@ -4,6 +4,7 @@ import type { User } from '../api/types'
 let token: string | null = null
 let user: User | null = null
 let onExpired: (() => void) | null = null
+let onForbidden: (() => void) | null = null
 
 export function getToken(): string | null {
   return token
@@ -35,4 +36,16 @@ export function expireSession(sentWith: string | null): void {
   token = null
   user = null
   onExpired?.()
+}
+
+// Who to tell when a 403 may mean the role changed: SessionProvider, which reloads the user.
+export function setOnForbidden(listener: (() => void) | null): void {
+  onForbidden = listener
+}
+
+// Only a 403 for the session's own token says anything about its role. One for an older token
+// came from the session before a new login (F-117).
+export function reportForbidden(sentWith: string | null): void {
+  if (sentWith !== token) return
+  onForbidden?.()
 }

@@ -1,4 +1,4 @@
-import { expireSession, getToken } from '../session/sessionStore'
+import { expireSession, getToken, reportForbidden } from '../session/sessionStore'
 import { ApiError } from './errors'
 
 type QueryValue = string | number | null | undefined
@@ -57,6 +57,9 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
     // Only INVALID_TOKEN means the session is over; INVALID_CREDENTIALS is a wrong password at
     // login. The page still gets the error, so it stops loading with no 401 code of its own.
     if (error.code === 'INVALID_TOKEN') expireSession(token)
+    // The role may have changed while the person was logged in (FR-ROLE-05). The page still
+    // shows the error itself (F-117).
+    if (error.code === 'FORBIDDEN') reportForbidden(token)
     throw error
   }
   // A Wi-Fi login page, or a base URL that points at the frontend, answers 200 with HTML.

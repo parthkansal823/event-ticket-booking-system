@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
-import { setOnExpired, setToken, setUser } from '../session/sessionStore'
+import { setOnExpired, setOnForbidden, setToken, setUser } from '../session/sessionStore'
 
 // A fixed zone, so date tests give the same result on every machine (think.md F-3).
 process.env.TZ = 'Asia/Kolkata'
@@ -12,4 +12,5 @@ afterEach(() => {
   setToken(null)
   setUser(null)
   setOnExpired(null)
+  setOnForbidden(null)
 })

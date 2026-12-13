@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { getMe } from '../api/auth'
 import type { User } from '../api/types'
 import { SessionContext, type EndReason, type Session } from './sessionContext'
-import { getUser, setOnExpired, setToken, setUser } from './sessionStore'
+import { getUser, setOnExpired, setOnForbidden, setToken, setUser } from './sessionStore'
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   // The store holds the user; this state copies it so pages re-render when it changes.
@@ -15,7 +16,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setUserState(getUser())
       setEndReason('INVALID_TOKEN')
     })
-    return () => setOnExpired(null)
+    // A 403 for the current session: the server's role wins, so the routes and controls follow it
+    // (F-117).
+    setOnForbidden(() => {
+      void getMe().then((me) => {
+        setUser(me)
+        setUserState(me)
+      })
+    })
+    return () => {
+      setOnExpired(null)
+      setOnForbidden(null)
+    }
   }, [])
 
   const session = useMemo<Session>(
