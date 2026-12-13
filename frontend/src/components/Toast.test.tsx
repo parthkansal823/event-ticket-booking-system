@@ -74,3 +74,19 @@ test.each([
   act(() => vi.advanceTimersByTime(1500))
   expect(onClose).toHaveBeenCalledTimes(1)
 })
+
+test('a toast closed while hovered does not stop the next one from closing by itself', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+  const onClose = vi.fn()
+  const { rerender } = render(<Toast id={1} message="Asha is now an admin." onClose={onClose} />)
+
+  // The pointer is on the toast when Close removes it, so no mouseleave ever comes.
+  await user.hover(screen.getByText('Asha is now an admin.'))
+  await user.click(screen.getByRole('button', { name: 'Close' }))
+  rerender(<Toast id={1} message={null} onClose={onClose} />)
+  rerender(<Toast id={2} message="Ravi is now an admin." onClose={onClose} />)
+
+  act(() => vi.advanceTimersByTime(5500))
+  expect(onClose).toHaveBeenCalledTimes(2)
+})
