@@ -1,6 +1,7 @@
-import { act, screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { myBookings } from '../../api/bookings'
+import { cancelBooking, myBookings } from '../../api/bookings'
 import type { Booking, Page } from '../../api/types'
 import { fixDate } from '../../test/clock'
 import { ASHA, pageOf, ROCK_CANCELLED, TALK_BOOKING } from '../../test/fixtures'
@@ -93,4 +94,23 @@ test('a confirmed booking whose event has started has no Cancel button, and says
   expect(talk.getByText('Confirmed')).toBeInTheDocument()
   expect(talk.getByText('Event started')).toBeInTheDocument()
   expect(talk.queryByRole('button', { name: /^Cancel/ })).not.toBeInTheDocument()
+})
+
+test('Cancel asks first; Keep booking closes the question, sends nothing and returns focus to Cancel', async () => {
+  vi.mocked(myBookings).mockResolvedValue(pageOf([TALK_BOOKING]))
+  renderAppAt('/bookings', { user: ASHA })
+  await screen.findByRole('table', { name: 'My bookings' })
+  const cancel = rowOf('Tech Talk').getByRole('button', { name: 'Cancel booking for Tech Talk' })
+
+  await userEvent.click(cancel)
+  const dialog = within(screen.getByRole('dialog', { name: 'Cancel booking' }))
+  expect(dialog.getByText('Cancel 1 ticket for Tech Talk? The seats go back on sale.')).toBeInTheDocument()
+  expect(dialog.getByRole('button', { name: 'Keep booking' })).toHaveFocus()
+  expect(dialog.getByRole('button', { name: 'Cancel booking' })).toBeInTheDocument()
+
+  await userEvent.click(dialog.getByRole('button', { name: 'Keep booking' }))
+
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(cancel).toHaveFocus()
+  expect(cancelBooking).not.toHaveBeenCalled()
 })
