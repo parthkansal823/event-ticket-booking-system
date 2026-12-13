@@ -258,3 +258,16 @@ test('the booking toast has a link to My Bookings', async () => {
 
   expect(await screen.findByRole('table', { name: 'My bookings' })).toBeInTheDocument()
 })
+
+test('when the step button just pressed becomes disabled, focus moves to Tickets', async () => {
+  const dialog = await openBooking({ ...ROCK_NIGHT, seats_available: 2 })
+  const field = dialog.getByLabelText('Tickets')
+
+  await userEvent.click(dialog.getByRole('button', { name: 'More tickets' }))
+  expect(dialog.getByRole('button', { name: 'More tickets' })).toBeDisabled()
+  expect(field).toHaveFocus()
+
+  await userEvent.click(dialog.getByRole('button', { name: 'Fewer tickets' }))
+  expect(dialog.getByRole('button', { name: 'Fewer tickets' })).toBeDisabled()
+  expect(field).toHaveFocus()
+})
