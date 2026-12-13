@@ -1383,6 +1383,7 @@ What each step did:
 - `test_health_answers_head_without_body`: committed in `68723c9` (test: add failing test for HEAD on the health route), but that run failed on the database connection (both host Postgres ports closed every connection at once), not on 405. Once Parth started them again, the rerun showed the real RED: `assert 405 == 200`. See Mistakes.
 - GREEN: the health route is `api_route` with `GET` and `HEAD`. The test client and uvicorn both drop the body of a HEAD answer.
 - `test_health_sends_no_database_query` is parametrized over `GET` and `HEAD`. The HEAD case passed at once, because the GREEN routes both methods to the same function; the copy check is below. Also marks the HEAD test Done in the plan.
+- `test_wrong_method_on_health_lists_head`: RED `assert {'GET'} == {'GET', 'HEAD'}` in `e87d1ee` (test: add failing test for HEAD in the Allow header of health). GREEN: `HEAD` added to `API_METHODS`. `test_wrong_method_lists_allowed_methods` still passes: `DELETE /api/events` gets exactly `GET` and `POST`.
 <!-- end of decision 137 -->
 
 ## Mistakes and corrections

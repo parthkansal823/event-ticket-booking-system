@@ -17,7 +17,8 @@ from app.errors import (
 from app.routers import auth, bookings, events, health, root
 
 # Every method the API uses: CORS allows them, and a 405 lists those a path accepts.
-API_METHODS = ("GET", "POST", "PUT", "PATCH", "DELETE")
+# Only the health route takes HEAD, so only its 405 lists it.
+API_METHODS = ("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE")
 
 app = FastAPI(title="Event Ticket Booking System")
 # The middleware answers a preflight OPTIONS itself, before routing, so our 405 never sees it.
