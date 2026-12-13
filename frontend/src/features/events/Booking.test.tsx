@@ -203,3 +203,17 @@ test.each([
   }
   await waitFor(() => expect(listEvents).toHaveBeenCalledTimes(reloads ? 1 : 0))
 })
+
+test('Confirm turns "Started" and waits when the event starts while the booking dialog is open', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  vi.setSystemTime('2026-12-01T08:59:45Z')
+  const dialog = await openBooking({ ...ROCK_NIGHT, starts_at: '2026-12-01T09:00:00Z' })
+  expect(dialog.getByRole('button', { name: 'Confirm booking' })).not.toHaveAttribute('aria-disabled')
+
+  await act(async () => vi.advanceTimersByTime(30_000))
+  const started = dialog.getByRole('button', { name: 'Started' })
+  await userEvent.click(started)
+
+  expect(started).toHaveAttribute('aria-disabled', 'true')
+  expect(bookEvent).not.toHaveBeenCalled()
+})
