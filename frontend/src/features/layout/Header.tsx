@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { Role } from '../../api/types'
+import { roleHome } from '../../routes/roleHome'
 import { useSession } from '../../session/useSession'
 
 // Each role's links (frontend-design.md 3): root only manages users (FR-UI-09).
@@ -23,10 +24,14 @@ export function Header() {
       {/* Decorative only, with no text on it: its colours are too light for text. */}
       <div aria-hidden="true" className="h-[3px] bg-linear-to-r from-accent-start to-accent-end" />
       <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 md:px-6">
-        <div className="flex items-center gap-2">
+        {/* Home is each role's own first page; a visitor's is the login page (frontend-design.md 3). */}
+        <Link
+          to={user ? roleHome(user.role) : '/login'}
+          className="flex items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring"
+        >
           <span aria-hidden="true" className="size-6 rounded-md bg-linear-to-br from-accent-start to-accent-end" />
-          <p className="text-lg font-semibold">Event Ticket Booking</p>
-        </div>
+          <span className="text-lg font-semibold">Event Ticket Booking</span>
+        </Link>
         {user && (
           <>
             <nav aria-label="Main" className="flex gap-4">
