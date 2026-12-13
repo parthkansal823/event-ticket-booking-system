@@ -1419,6 +1419,7 @@ What each step did:
 - `test_refresh_rejects_expired_token`: RED in `cb78f0e` (test: add failing test for refresh with an expired token), an expired token got 200. GREEN: `find_token` became `find_valid_token`, which matches only rows whose `expires_at` is after now.
 - `test_refresh_does_not_extend_expiry`: passed at once, as refresh writes nothing. It also checks that refresh sets no new cookie, which would extend the day in the browser (plan row updated). Copy check below. Also marks four refresh tests Done.
 - Copy checks of `test_refresh_does_not_extend_expiry`, on a clean tree after `bb49e4f` (test: check that refresh does not extend the refresh token): a copy where refresh moves `expires_at` a day ahead failed on the two dates; a copy where refresh sets the cookie again failed on `'set-cookie' not in Headers(...)`. Both restored with `git checkout`.
+- `test_token_responses_are_not_cached` (`login`, `refresh`): RED in `0ffdf73` (test: add failing test for token responses that are never cached), no `cache-control` header on either. GREEN: `no_store(response)` in the auth router, called by login and refresh. Written by Claude out of the plan order (after test 8 instead of test 4), once both endpoints existed.
 <!-- end of decision 139 -->
 
 ## Mistakes and corrections

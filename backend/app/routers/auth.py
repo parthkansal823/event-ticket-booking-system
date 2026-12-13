@@ -24,6 +24,12 @@ REFRESH_COOKIE = "refresh_token"
 REFRESH_COOKIE_PATH = "/api/auth"
 
 
+def no_store(response: Response) -> None:
+    """An answer that carries a token. In production it passes through Vercel's CDN, which
+    must never keep it, and neither may the browser's cache."""
+    response.headers["Cache-Control"] = "no-store"
+
+
 def set_refresh_cookie(response: Response, token: str) -> None:
     response.set_cookie(
         REFRESH_COOKIE,
@@ -48,16 +54,20 @@ def login(
 ) -> LoginResponse:
     access_token, refresh_token, user = auth.login(db, email=body.email, password=body.password)
     set_refresh_cookie(response, refresh_token)
+    no_store(response)
     return LoginResponse(access_token=access_token, user=UserResponse.model_validate(user))
 
 
 @router.post("/refresh", response_model=RefreshResponse)
 def refresh(
+    response: Response,
     db: Annotated[Session, Depends(get_db)],
     # Optional, so a missing cookie gets INVALID_REFRESH_TOKEN, not a 422.
     refresh_token: Annotated[str | None, Cookie()] = None,
 ) -> RefreshResponse:
-    return RefreshResponse(access_token=auth.refresh(db, refresh_token))
+    access_token = auth.refresh(db, refresh_token)
+    no_store(response)
+    return RefreshResponse(access_token=access_token)
 
 
 @router.get("/me", response_model=UserResponse)
