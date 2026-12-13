@@ -740,7 +740,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | The user is sent to the login page when refresh fails | FR-UI-10, FR-AUTH-08 | Done |
 | Login's 401 `INVALID_CREDENTIALS` and refresh's own 401 never start a refresh (design 5, F-315) | FR-UI-10 | Done |
 | Reloading the page keeps the user logged in | FR-UI-10 | Done |
-| On start a full-page spinner shows until refresh and `/auth/me` are done; if refresh fails, login opens with no message (design 5, F-315) | FR-UI-10, NFR-UX-03 | |
+| On start a full-page spinner shows until refresh and `/auth/me` are done; if refresh fails, login opens with no message (design 5, F-315) | FR-UI-10, NFR-UX-03 | Done |
 | Log out first sends POST /auth/logout, and still logs out here if that fails (design 3, F-315) | FR-AUTH-09 | |
 
 ## Step 6: Refresh token and logout (extra)

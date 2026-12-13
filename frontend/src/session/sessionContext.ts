@@ -7,6 +7,8 @@ export type EndReason = 'INVALID_TOKEN'
 export interface Session {
   user: User | null
   endReason: EndReason | null
+  // The start-up refresh is still running: nobody is known to be logged in or out yet (design 5).
+  restoring: boolean
   login: (response: LoginResponse) => void
   logout: () => void
 }

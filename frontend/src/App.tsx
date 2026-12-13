@@ -1,5 +1,6 @@
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { Spinner } from './components/Spinner'
 import { LoginPage } from './features/auth/LoginPage'
 import { RegisterPage } from './features/auth/RegisterPage'
 import { MyBookingsPage } from './features/bookings/MyBookingsPage'
@@ -9,6 +10,7 @@ import { NotFoundPage } from './features/layout/NotFoundPage'
 import { UsersPage } from './features/users/UsersPage'
 import { GuestRoute } from './routes/GuestRoute'
 import { ProtectedRoute } from './routes/ProtectedRoute'
+import { useSession } from './session/useSession'
 
 // The router and SessionProvider come from main.tsx, or from renderWithProviders in tests (F-95).
 
@@ -19,6 +21,19 @@ const ROOT_ONLY = ['root'] as const
 
 export default function App() {
   const location = useLocation()
+  const { restoring } = useSession()
+  // While the start-up refresh runs, a spinner over the whole page: no route has run yet, so no
+  // one is sent to /login, and a logged-in person never sees it flash (frontend-design.md 5).
+  if (restoring) {
+    return (
+      <div
+        aria-busy="true"
+        className="flex min-h-screen items-center justify-center bg-linear-to-b from-brand-soft to-white"
+      >
+        <Spinner />
+      </div>
+    )
+  }
   return (
     // A light orange tint at the top fading to white (frontend-design.md 7, F-140).
     <div className="min-h-screen bg-linear-to-b from-brand-soft to-white text-slate-900">

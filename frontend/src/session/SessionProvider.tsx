@@ -15,8 +15,8 @@ export function SessionProvider({ children, restore = true }: Props) {
   // The store holds the user; this state copies it so pages re-render when it changes.
   const [user, setUserState] = useState<User | null>(getUser)
   const [endReason, setEndReason] = useState<EndReason | null>(null)
-  // Until the start-up refresh is done, the routes wait, so a logged-in person is not sent to
-  // /login first.
+  // Until the start-up refresh is done, the app shows a spinner instead of the routes, so a
+  // logged-in person is not sent to /login first (App).
   const [restoring, setRestoring] = useState(() => restore && getUser() === null)
 
   // Refresh returns only a token, so /auth/me gives the user and role (design 5). If either fails,
@@ -81,6 +81,7 @@ export function SessionProvider({ children, restore = true }: Props) {
     () => ({
       user,
       endReason,
+      restoring,
       // Only the session changes here. Where to go next is GuestRoute's job on /login (F-101).
       login: (response) => {
         // The token and user go only into the in-memory store (NFR-SEC-07).
@@ -98,8 +99,8 @@ export function SessionProvider({ children, restore = true }: Props) {
         setEndReason(null)
       },
     }),
-    [user, endReason],
+    [user, endReason, restoring],
   )
 
-  return <SessionContext value={session}>{restoring ? null : children}</SessionContext>
+  return <SessionContext value={session}>{children}</SessionContext>
 }
