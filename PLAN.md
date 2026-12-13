@@ -147,7 +147,27 @@ Counts are test-plan rows; one row can be a parametrized test with several cases
 
 ### Step 5: Frontend
 
-Built in parallel with Steps 3 and 4 by a second Claude Code session, on the `frontend` branch in its own Git worktree (decision 107), following [docs/frontend-design.md](docs/frontend-design.md) and its own list of tests (decision 110). Each part started only once its API was finished. _Status and details to be filled in from the frontend work._
+Built in parallel with Steps 3 and 4 by a second Claude Code session, on the `frontend` branch in its own Git worktree (decision 107), following [docs/frontend-design.md](docs/frontend-design.md) and its own list of tests (decision 110). Each part started only once its API was finished. _Details to be filled in from the frontend work._
+
+Sections of the frontend test plan (test-plan Step 5); counts are test-plan rows:
+
+| Section | What | Tests | Status |
+|---|---|---|---|
+| 0 | Scaffold | 1 | Done |
+| 1 | `lib/money` | 12 | Done |
+| 2 | `lib/dates` | 5 | Done |
+| 3 | `lib/validation`, built on `lib/limits` | 13 | Done |
+| 3b | `lib/numbers` | 1 | Done |
+| 4 | API client | 13 | Done |
+| 5 | `errorMessages` | 7 | Done |
+| 6 | Session and routes | 17 | Done |
+| 7 | Register page | 5 | Next |
+| 8 | Login page | 5 | Not started |
+| 9 | Header and log out | 4 | Not started |
+| 10 | Root users page | 8 | Not started |
+| 11 to 14 | Dashboard, admin controls, booking, My Bookings | 44 | Not started, waits for Parth's go |
+| 15 | Extras | 3 | Only if time is left |
+| 16 | Refresh token | 4 | Future work (decision 127) |
 
 ### Step 6: Refresh token and logout
 

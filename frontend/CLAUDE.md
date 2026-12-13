@@ -21,6 +21,8 @@ Read first:
     the "Frontend mistakes" table at the end of the file (F-63).
   - `docs/test-plan.md`: change only Step 5 rows (status, names, new frontend tests).
   - `docs/frontend-design.md`: yours; keep it matching the code.
+  - `PLAN.md`: only the section table under "Step 5: Frontend": update a section's
+    status when it is done (F-123).
   - `docs/api.md`, `docs/requirements.md`, `docs/DBdesign.md`: the API contract.
     Never change them yourself. If the frontend needs something the API does not
     give, stop and ask Parth.

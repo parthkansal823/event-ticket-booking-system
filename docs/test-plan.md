@@ -412,15 +412,15 @@ The frontend is built in parallel with Steps 3 and 4, on the `frontend` branch (
 
 ### Frontend tests
 
-One row is one test and one RED/GREEN cycle, in build order. "Now" sections use endpoints that are built. "Later" sections wait for their backend sections. From decision 110 on, only the frontend session changes these rows.
+One row is one test and one RED/GREEN cycle, in build order. "Done" sections have every row Done. "Now" sections use endpoints that are built. "Later" sections wait for their backend sections. From decision 110 on, only the frontend session changes these rows.
 
-### 0. Scaffold (Now)
+### 0. Scaffold (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
 | Renders the app name "Event Ticket Booking" in the header | Setup | Done |
 
-### 1. lib/money (Now)
+### 1. lib/money (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
@@ -437,7 +437,7 @@ One row is one test and one RED/GREEN cycle, in build order. "Now" sections use 
 | Shows typed prices with no or one decimal with two decimals ("500" -> "₹500.00", "10.5" -> "₹10.50", "4500" -> "₹4,500.00") | NFR-DATA-04 | Done |
 | Accepts a price with up to two decimals and rejects three ("10.001") | FR-EVT-23 | Done |
 
-### 2. lib/dates (Now)
+### 2. lib/dates (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
@@ -447,7 +447,7 @@ One row is one test and one RED/GREEN cycle, in build order. "Now" sections use 
 | End of a local day for date_to: "2027-01-15" -> "2027-01-15T18:29:59.999Z" | FR-SRCH-04, NFR-DATA-05 | Done |
 | An event has started when starts_at equals now, and not one second before | FR-UI-06 | Done |
 
-### 3. lib/validation, built on lib/limits (Now)
+### 3. lib/validation, built on lib/limits (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
@@ -465,7 +465,7 @@ One row is one test and one RED/GREEN cycle, in build order. "Now" sections use 
 | Tickets are a whole number from 1 to the smaller of seats left and 100000 (today seats left never pass 100000, but the cap is kept and tested with 150000 seats left: "Book at most 1,00,000 tickets.") | FR-BOOK-02, FR-BOOK-03 | Done |
 | Seats to add keep the new total at most 100000 | FR-EVT-14, FR-EVT-22 | Done |
 
-### 3b. lib/numbers (Now)
+### 3b. lib/numbers (Done)
 
 Added by think.md F-49, for large numbers in messages.
 
@@ -473,7 +473,7 @@ Added by think.md F-49, for large numbers in messages.
 |---|---|---|
 | Shows a count with Indian grouping: 254 -> "254", 1000 -> "1,000", 100000 -> "1,00,000" | NFR-UX-03 | Done |
 
-### 4. API client (Now)
+### 4. API client (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
@@ -491,7 +491,7 @@ Added by think.md F-49, for large numbers in messages.
 | A success body that is not JSON throws UNKNOWN_ERROR and keeps the status (200 with an HTML page) | NFR-UX-03 | Done |
 | Never writes the token or request body to the console | NFR-SEC-07 | Done |
 
-### 5. errorMessages (Now)
+### 5. errorMessages (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
@@ -503,7 +503,7 @@ Added by think.md F-49, for large numbers in messages.
 | VALIDATION_ERROR shows the default text, then each server problem on its own line | NFR-UX-03 | Done |
 | NOT_ENOUGH_SEATS adds the server's message as a second line | NFR-UX-03 | Done |
 
-### 6. Session and routes (Now)
+### 6. Session and routes (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
