@@ -599,6 +599,8 @@ Components never name an orange shade directly. The brand colours have names in 
   --color-brand-hover: var(--color-orange-800); /* hover on main buttons and links */
   --color-brand-soft: var(--color-orange-50);   /* tints: the top of the page background */
   --color-brand-ring: var(--color-orange-600);  /* focus ring */
+  --color-accent-start: var(--color-orange-500); /* decorative strip and logo mark only */
+  --color-accent-end: var(--color-amber-400);
 }
 ```
 
@@ -620,7 +622,7 @@ All colours are from Tailwind v4's default palette. WCAG AA needs 4.5:1 for norm
 | Primary hover (`brand-hover`) | `orange-800` | #9F2D00 | Hover on main buttons and links | White on it 7.35:1 |
 | Not for text | `orange-600`, `orange-500` | #F54900, #FF6900 | Never behind or as text | White on them only 3.59:1 and 2.89:1, below 4.5:1 |
 | Focus ring (`brand-ring`) | `orange-600`, 2 px with a 2 px offset | #F54900 | Every control | 3.59:1 on white, 3.38:1 on `orange-50`, passes 3:1 |
-| Accent strip | `bg-linear-to-r from-orange-500 to-amber-400`, 3 px | #FF6900 to #FFB900 | Top edge of the header, and the logo mark | Decorative only, never text: `amber-400` on white is 1.72:1 |
+| Accent strip | `bg-linear-to-r from-accent-start to-accent-end` (`orange-500` to `amber-400`), 3 px | #FF6900 to #FFB900 | Top edge of the header, and the logo mark | Decorative only, never text: `amber-400` on white is 1.72:1 |
 | Success | `emerald-700` on `emerald-50` | #007A55 / #ECFDF5 | Confirmed badge, success alerts | 5.09:1 |
 | Few seats | `red-700` on `red-50` | #C10007 / #FEF2F2 | "Only 5 seats left" | 5.88:1. Red, not amber, so it reads as a warning and not as the brand |
 | Danger text | `red-700` on `red-50` | #C10007 / #FEF2F2 | Error alerts, field errors | 5.88:1; on white 6.42:1 |

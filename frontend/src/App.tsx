@@ -17,53 +17,61 @@ const ROOT_ONLY = ['root'] as const
 
 export default function App() {
   return (
-    <>
-      <header>
-        <p>Event Ticket Booking</p>
+    // A light orange tint at the top fading to white (frontend-design.md 7, F-140).
+    <div className="min-h-screen bg-linear-to-b from-brand-soft to-white text-slate-900">
+      <header className="border-b border-slate-200 bg-white">
+        {/* Decorative only, with no text on it: its colours are too light for text. */}
+        <div aria-hidden="true" className="h-[3px] bg-linear-to-r from-accent-start to-accent-end" />
+        <div className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-3">
+          <span aria-hidden="true" className="size-6 rounded-md bg-linear-to-br from-accent-start to-accent-end" />
+          <p className="text-lg font-semibold">Event Ticket Booking</p>
+        </div>
       </header>
-      <Routes>
-        <Route
-          path="/login"
-          element={
-            <GuestRoute>
-              <LoginPage />
-            </GuestRoute>
-          }
-        />
-        <Route
-          path="/register"
-          element={
-            <GuestRoute>
-              <RegisterPage />
-            </GuestRoute>
-          }
-        />
-        <Route
-          path="/"
-          element={
-            <ProtectedRoute roles={MEMBERS}>
-              <DashboardPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/bookings"
-          element={
-            <ProtectedRoute roles={MEMBERS}>
-              <MyBookingsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/users"
-          element={
-            <ProtectedRoute roles={ROOT_ONLY}>
-              <UsersPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </>
+      <main className="mx-auto max-w-5xl px-4 py-6">
+        <Routes>
+          <Route
+            path="/login"
+            element={
+              <GuestRoute>
+                <LoginPage />
+              </GuestRoute>
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <GuestRoute>
+                <RegisterPage />
+              </GuestRoute>
+            }
+          />
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute roles={MEMBERS}>
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/bookings"
+            element={
+              <ProtectedRoute roles={MEMBERS}>
+                <MyBookingsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/users"
+            element={
+              <ProtectedRoute roles={ROOT_ONLY}>
+                <UsersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
+    </div>
   )
 }

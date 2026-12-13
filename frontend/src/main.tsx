@@ -8,7 +8,7 @@ import { SessionProvider } from './session/SessionProvider'
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      {/* Inside the router: the Provider reads the location to return after login. */}
+      {/* The session wraps the app; where to go after login is the routes' job (F-101). */}
       <SessionProvider>
         <App />
       </SessionProvider>

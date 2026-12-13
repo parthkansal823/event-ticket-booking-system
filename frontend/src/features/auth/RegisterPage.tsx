@@ -3,6 +3,10 @@ import { Link, useNavigate } from 'react-router-dom'
 import { register } from '../../api/auth'
 import { ApiError } from '../../api/errors'
 import { errorLines } from '../../api/errorMessages'
+import { Alert } from '../../components/Alert'
+import { Button } from '../../components/Button'
+import { Card } from '../../components/Card'
+import { TextField } from '../../components/TextField'
 import { PASSWORD_HINT, validateEmail, validateName, validatePassword } from '../../lib/validation'
 
 interface FieldErrors {
@@ -50,10 +54,10 @@ export function RegisterPage() {
       fields[firstWrong].current?.focus()
       return
     }
-    // Exactly these three fields: the API refuses any other with 422 (decision 34).
     // Disabled while the request runs, so a double click cannot send it twice (NFR-UX-05).
     setSubmitting(true)
     try {
+      // Exactly these three fields: the API refuses any other with 422 (decision 34).
       await register({ name: name.trim(), email, password })
       // The email goes in location.state, never in the URL, so it stays out of history and
       // server logs (decision 60).
@@ -67,76 +71,75 @@ export function RegisterPage() {
   }
 
   return (
-    <>
-      <h1>Create an account</h1>
-      {/* The text comes from error.code, never from the server's message (frontend-design.md 5). */}
-      {serverError && (
-        <div role="alert">
-          {errorLines(serverError).map((line) => (
-            <p key={line}>{line}</p>
-          ))}
-          {/* The account exists, so login gets the email as after a new account, without the note. */}
-          {serverError.code === 'EMAIL_ALREADY_REGISTERED' && (
-            <Link to="/login" state={{ email }}>
-              Log in
-            </Link>
+    <div className="mx-auto max-w-md">
+      <Card>
+        <h1 className="text-2xl font-semibold md:text-3xl">Create an account</h1>
+        <div className="mt-4 space-y-4">
+          {/* The text comes from error.code, never from the server's message (frontend-design.md 5). */}
+          {serverError && (
+            <Alert kind="error">
+              {errorLines(serverError).map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+              {/* The account exists, so login gets the email as after a new account, without the note. */}
+              {serverError.code === 'EMAIL_ALREADY_REGISTERED' && (
+                <Link to="/login" state={{ email }} className="font-medium underline">
+                  Log in
+                </Link>
+              )}
+            </Alert>
           )}
+          <form onSubmit={submit} className="space-y-4">
+            <TextField
+              id="register-name"
+              ref={fields.name}
+              label="Name"
+              error={errors.name}
+              autoComplete="name"
+              required
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value)
+                clearError('name')
+              }}
+            />
+            <TextField
+              id="register-email"
+              ref={fields.email}
+              label="Email"
+              error={errors.email}
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value)
+                clearError('email')
+              }}
+            />
+            {/* The hint is the short-password error, so only aria-invalid changes; one line, never two. */}
+            <TextField
+              id="register-password"
+              ref={fields.password}
+              label="Password"
+              hint={PASSWORD_HINT}
+              error={passwordMessage}
+              invalid={Boolean(errors.password)}
+              type="password"
+              autoComplete="new-password"
+              required
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value)
+                clearError('password')
+              }}
+            />
+            <Button type="submit" disabled={submitting} className="w-full">
+              {submitting ? 'Creating account…' : 'Create account'}
+            </Button>
+          </form>
         </div>
-      )}
-      <form onSubmit={submit}>
-        <label htmlFor="register-name">Name</label>
-        <input
-          id="register-name"
-          ref={fields.name}
-          aria-invalid={errors.name ? true : undefined}
-          aria-describedby={errors.name ? 'register-name-error' : undefined}
-          autoComplete="name"
-          required
-          value={name}
-          onChange={(event) => {
-            setName(event.target.value)
-            clearError('name')
-          }}
-        />
-        {errors.name && <p id="register-name-error">{errors.name}</p>}
-        <label htmlFor="register-email">Email</label>
-        <input
-          id="register-email"
-          ref={fields.email}
-          aria-invalid={errors.email ? true : undefined}
-          aria-describedby={errors.email ? 'register-email-error' : undefined}
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(event) => {
-            setEmail(event.target.value)
-            clearError('email')
-          }}
-        />
-        {errors.email && <p id="register-email-error">{errors.email}</p>}
-        <label htmlFor="register-password">Password</label>
-        <input
-          id="register-password"
-          ref={fields.password}
-          aria-invalid={errors.password ? true : undefined}
-          aria-describedby={passwordMessage ? 'register-password-hint register-password-error' : 'register-password-hint'}
-          type="password"
-          autoComplete="new-password"
-          required
-          value={password}
-          onChange={(event) => {
-            setPassword(event.target.value)
-            clearError('password')
-          }}
-        />
-        {/* The hint is the short-password error, so only aria-invalid changes; one line, never two. */}
-        <p id="register-password-hint">{PASSWORD_HINT}</p>
-        {passwordMessage && <p id="register-password-error">{passwordMessage}</p>}
-        <button type="submit" disabled={submitting}>
-          {submitting ? 'Creating account…' : 'Create account'}
-        </button>
-      </form>
-    </>
+      </Card>
+    </div>
   )
 }
