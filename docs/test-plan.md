@@ -669,7 +669,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | While an admin dialog's request runs, its submit button stays focused, is `aria-disabled` with text such as "Adding…", and a second click sends nothing (F-247) | NFR-UX-05 | Done |
 | A 403 in an admin dialog shows "You no longer have permission for this action." in the dialog (moved from section 6, F-117) | FR-ROLE-05, NFR-UX-03 | Done |
 | Edit, Delete and Add seats each give their own message for 409 `EVENT_STARTED`, such as "This event has started, so it can no longer be deleted." (design 4.6, F-264) | FR-EVT-11, FR-EVT-20, FR-EVT-21 | Done |
-| Edit and Delete on an event that is gone (404) say so, such as "This event was already deleted.", close and reload the page (design 4.6, F-264) | NFR-UX-03 | |
+| Edit and Delete on an event that is gone (404) say so, such as "This event was already deleted.", close and reload the page (design 4.6, F-264) | NFR-UX-03 | Done |
 | The Add seats dialog shows the new total as the number changes: "New total: 170 seats." (design 4.6, F-264) | FR-EVT-13 | |
 | Add seats is disabled on an event that already has 1,00,000 seats (design 4.6, F-264) | FR-EVT-22 | |
 

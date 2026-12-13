@@ -10,6 +10,8 @@ interface Props {
   onClose: () => void
   // Called with the toast's text once the server has deleted it.
   onDeleted: (message: string) => void
+  // Called with the page's message when the event is already gone (404).
+  onGone: (message: string) => void
 }
 
 // Delete's own words for its errors (frontend-design.md 4.6); any other code gets the usual text.
@@ -19,7 +21,7 @@ const DELETE_MESSAGES: Partial<Record<string, string>> = {
 }
 
 // frontend-design.md 4.6, Delete event: asks first, with the safe choice focused.
-export function DeleteEventDialog({ event, onClose, onDeleted }: Props) {
+export function DeleteEventDialog({ event, onClose, onDeleted, onGone }: Props) {
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
 
@@ -30,6 +32,11 @@ export function DeleteEventDialog({ event, onClose, onDeleted }: Props) {
     } catch (failure) {
       setBusy(false)
       if (!(failure instanceof ApiError)) throw failure
+      // Deleted by another admin meanwhile (frontend-design.md 4.6).
+      if (failure.code === 'NOT_FOUND') {
+        onGone('This event was already deleted.')
+        return
+      }
       setError(DELETE_MESSAGES[failure.code] ?? errorLines(failure).join(' '))
       return
     }

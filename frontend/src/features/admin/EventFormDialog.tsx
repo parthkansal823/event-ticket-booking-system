@@ -91,9 +91,11 @@ interface Props {
   onClose: () => void
   // Called with the toast's text once the server has saved the event.
   onSaved: (message: string) => void
+  // Called with the page's message when the event being edited is gone (404).
+  onGone: (message: string) => void
 }
 
-export function EventFormDialog({ event, onClose, onSaved }: Props) {
+export function EventFormDialog({ event, onClose, onSaved, onGone }: Props) {
   const [fields, setFields] = useState<Fields>(() => (event ? fieldsOf(event) : EMPTY))
   const [errors, setErrors] = useState<Errors>({})
   // Once the admin types in Code, it is theirs: a new name no longer changes it (F-249).
@@ -148,6 +150,11 @@ export function EventFormDialog({ event, onClose, onSaved }: Props) {
     } catch (error) {
       setBusy(false)
       if (!(error instanceof ApiError)) throw error
+      // Deleted by another admin meanwhile: nothing here to fix, so the page says so (frontend-design.md 4.6).
+      if (event && error.code === 'NOT_FOUND') {
+        onGone('This event no longer exists.')
+        return
+      }
       // The field's own problem goes on the field, which gets focus to fix it (frontend-design.md 4.6).
       if (error.code === 'EVENT_CODE_TAKEN') {
         setErrors({ code: errorLines(error)[0] })

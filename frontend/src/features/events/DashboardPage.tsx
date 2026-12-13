@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { listEvents, searchEvents } from '../../api/events'
 import type { EventFilters, EventSort, Page, TicketEvent } from '../../api/types'
+import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
 import { Select } from '../../components/Select'
 import { EmptyState } from '../../components/EmptyState'
@@ -58,6 +59,8 @@ export function DashboardPage() {
   const [form, setForm] = useState<{ event?: TicketEvent } | null>(null)
   // The event the admin is about to delete, while the confirm dialog is open.
   const [deleting, setDeleting] = useState<TicketEvent | null>(null)
+  // Why an admin's change could not be made, shown on the page once its dialog has closed (F-178).
+  const [notice, setNotice] = useState<string | null>(null)
   // The event getting more seats, while its dialog is open.
   const [addingSeats, setAddingSeats] = useState<TicketEvent | null>(null)
   // A new id for each toast, so the same text twice still restarts its timer.
@@ -94,6 +97,7 @@ export function DashboardPage() {
   function saved(message: string) {
     setForm(null)
     setDeleting(null)
+    setNotice(null)
     toastCount.current += 1
     setToast({ id: toastCount.current, message })
     tryAgain()
@@ -107,6 +111,15 @@ export function DashboardPage() {
       ...current,
       page: { ...current.page, items: current.page.items.map((each) => (each.id === changed.id ? changed : each)) },
     }))
+  }
+
+  // The event is gone, deleted by another admin: close the dialog, say so on the page, and load
+  // the page again without it (frontend-design.md 4.6).
+  function gone(message: string) {
+    setForm(null)
+    setDeleting(null)
+    setNotice(message)
+    tryAgain()
   }
 
   // New filters start from the first page (frontend-design.md 6).
@@ -133,6 +146,7 @@ export function DashboardPage() {
         )}
       </div>
       <FilterPanel key={panelKey} onSearch={search} />
+      {notice && <Alert kind="error">{notice}</Alert>}
       {loadError && (
         <ErrorAlert error={loadError}>
           <Button variant="secondary" type="button" onClick={tryAgain} className="mt-2">
@@ -230,8 +244,10 @@ export function DashboardPage() {
           onPage={setOffset}
         />
       )}
-      {form && <EventFormDialog event={form.event} onClose={() => setForm(null)} onSaved={saved} />}
-      {deleting && <DeleteEventDialog event={deleting} onClose={() => setDeleting(null)} onDeleted={saved} />}
+      {form && <EventFormDialog event={form.event} onGone={gone} onClose={() => setForm(null)} onSaved={saved} />}
+      {deleting && (
+        <DeleteEventDialog event={deleting} onGone={gone} onClose={() => setDeleting(null)} onDeleted={saved} />
+      )}
       {addingSeats && <AddSeatsDialog event={addingSeats} onClose={() => setAddingSeats(null)} onAdded={seatsAdded} />}
       <Toast id={toast?.id ?? 0} message={toast?.message ?? null} onClose={() => setToast(null)} />
     </div>
