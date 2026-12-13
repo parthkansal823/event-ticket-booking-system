@@ -36,16 +36,17 @@ export function TextField({
       <label htmlFor={id} className="block text-sm font-medium text-slate-900">
         {label}
       </label>
-      <div className="flex gap-2">
+      {/* An action, such as the password's Show button, sits inside the field on the right. */}
+      <div className="relative">
         <input
           id={id}
           ref={ref}
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
-          className={`block w-full min-w-0 flex-1 rounded-lg border border-slate-500 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring aria-invalid:border-red-700 ${className}`}
+          className={`block min-h-11 w-full rounded-lg border border-slate-500 bg-white py-2 pl-3 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring aria-invalid:border-red-700 ${action ? 'pr-20' : 'pr-3'} ${className}`}
           {...props}
         />
-        {action}
+        {action && <div className="absolute inset-y-0 right-0 flex items-center">{action}</div>}
       </div>
       {hint && (
         // Red when the hint itself is the error.

@@ -2,14 +2,14 @@ import type { ButtonHTMLAttributes, Ref } from 'react'
 
 // Shared by both: 44 px high, the brand focus ring, and a reason-keeping disabled look.
 const BASE =
-  'inline-flex min-h-11 items-center justify-center rounded-lg font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600'
+  'inline-flex min-h-11 items-center justify-center rounded-lg font-medium transition-colors duration-150 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600'
 
 const VARIANTS = {
   // The main action (frontend-design.md 7). White text only on brand orange-700 or darker:
   // lighter oranges are below 4.5:1 (F-140).
   primary: 'bg-brand px-4 py-2 text-base text-white hover:bg-brand-hover',
   // Everything else, such as Menu, Log out and Show: white with a slate-500 border (F-172).
-  secondary: 'border border-slate-500 bg-white px-3 text-sm text-slate-900 hover:bg-slate-50',
+  secondary: 'border border-slate-500 bg-white px-3 text-sm text-slate-900 hover:bg-brand-soft',
 }
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {

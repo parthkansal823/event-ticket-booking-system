@@ -1,5 +1,4 @@
 import { useState, type ComponentProps } from 'react'
-import { Button } from './Button'
 import { TextField } from './TextField'
 
 type Props = Omit<ComponentProps<typeof TextField>, 'type' | 'action'>
@@ -13,10 +12,15 @@ export function PasswordField(props: Props) {
       {...props}
       type={shown ? 'text' : 'password'}
       action={
-        <Button variant="secondary" type="button" onClick={() => setShown((current) => !current)} className="shrink-0">
+        // Inside the field, as tall as it (44 px), in brand text (frontend-design.md 7).
+        <button
+          type="button"
+          onClick={() => setShown((current) => !current)}
+          className="h-full min-w-16 rounded-r-lg px-3 text-sm font-medium text-brand transition-colors duration-150 ease-out hover:bg-brand-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-ring motion-reduce:transition-none"
+        >
           {/* The space stays outside the span: a name is built from trimmed parts. */}
           {shown ? 'Hide' : 'Show'} <span className="sr-only">password</span>
-        </Button>
+        </button>
       }
     />
   )

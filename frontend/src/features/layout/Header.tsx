@@ -49,7 +49,7 @@ export function Header() {
       <div aria-hidden="true" className="h-[3px] bg-linear-to-r from-accent-start to-accent-end" />
       <div
         onKeyDown={closeOnEscape}
-        className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-3 md:flex-nowrap md:px-6"
+        className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-3 md:h-16 md:flex-nowrap md:px-6 md:py-0"
       >
         {/* Home is each role's own first page; a visitor's is the login page (frontend-design.md 3). */}
         <Link
@@ -75,19 +75,20 @@ export function Header() {
             {/* One copy of the links: below md the Menu shows it as a column, from md it is the row. */}
             <div
               id="header-menu"
-              className={`${menuOpen ? 'flex' : 'hidden'} w-full flex-col gap-3 md:flex md:w-auto md:flex-1 md:flex-row md:items-center md:gap-4`}
+              className={`${menuOpen ? 'flex' : 'hidden'} w-full flex-col gap-3 border-t border-slate-200 pt-3 md:flex md:h-full md:w-auto md:flex-1 md:flex-row md:items-center md:gap-6 md:border-t-0 md:pt-0`}
             >
-              <nav aria-label="Main" className="flex gap-4">
+              <nav aria-label="Main" className="flex flex-col gap-1 md:h-full md:flex-row md:gap-6">
                 {LINKS[user.role].map(({ to, label }) => (
                   // NavLink sets aria-current="page" ("/" only on "/" itself, by react-router's rule). The
-                  // current link is underlined, not only coloured (frontend-design.md 3).
+                  // current link is marked by more than colour: a tinted row in the menu, and a 2 px bottom
+                  // border along the header from md (frontend-design.md 3).
                   <NavLink
                     key={to}
                     to={to}
                     // On a phone the chosen page is what matters now, so the menu gets out of its way.
                     onClick={() => setMenuOpen(false)}
                     className={({ isActive }) =>
-                      `text-sm font-medium hover:text-brand ${isActive ? 'text-brand underline decoration-2 underline-offset-8' : 'text-slate-900'}`
+                      `flex min-h-11 items-center rounded-lg px-3 text-base font-medium transition-colors duration-150 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring md:h-full md:rounded-none md:border-b-2 md:px-1 ${isActive ? 'bg-brand-soft text-brand md:border-brand md:bg-transparent' : 'text-slate-900 hover:bg-brand-soft hover:text-brand md:border-transparent md:hover:bg-transparent'}`
                     }
                   >
                     {label}
