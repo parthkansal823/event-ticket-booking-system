@@ -2,13 +2,13 @@ import { useState, type FormEvent } from 'react'
 import { ApiError } from '../../api/errors'
 import { errorLines } from '../../api/errorMessages'
 import { createEvent } from '../../api/events'
-import type { Category } from '../../api/types'
+import type { Category, TicketEvent } from '../../api/types'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { ErrorIcon } from '../../components/ErrorIcon'
 import { Select } from '../../components/Select'
 import { TextField } from '../../components/TextField'
-import { hasStarted, localInputToIso } from '../../lib/dates'
+import { hasStarted, isoToLocalInput, localInputToIso } from '../../lib/dates'
 import {
   validateEventCode,
   validateEventName,
@@ -31,6 +31,12 @@ interface Fields {
 type Errors = Partial<Record<keyof Fields, string>>
 
 const EMPTY: Fields = { code: '', name: '', venue: '', category: '', startsAt: '', price: '', seats: '' }
+
+// An event's details as the form shows them; seats are not in the Edit form (FR-EVT-10).
+function fieldsOf(event: TicketEvent): Fields {
+  const { code, name, venue, category, starts_at, price } = event
+  return { code, name, venue, category, startsAt: isoToLocalInput(starts_at), price, seats: '' }
+}
 
 // In form order, so focus goes to the first field with a message (NFR-UX-04).
 const ORDER: (keyof Fields)[] = ['code', 'name', 'venue', 'category', 'startsAt', 'price', 'seats']
@@ -60,13 +66,15 @@ function check(fields: Fields, now: Date): Errors {
 
 // frontend-design.md 4.6: the Add event form, in a dialog on the dashboard.
 interface Props {
+  // The event to edit; none means a new one.
+  event?: TicketEvent
   onClose: () => void
   // Called with the toast's text once the server has saved the event.
   onSaved: (message: string) => void
 }
 
-export function EventFormDialog({ onClose, onSaved }: Props) {
-  const [fields, setFields] = useState<Fields>(EMPTY)
+export function EventFormDialog({ event, onClose, onSaved }: Props) {
+  const [fields, setFields] = useState<Fields>(() => (event ? fieldsOf(event) : EMPTY))
   const [errors, setErrors] = useState<Errors>({})
   // Read once, when the dialog opens.
   const [zoneName] = useState(() => timeZoneName(new Date()))
@@ -111,7 +119,7 @@ export function EventFormDialog({ onClose, onSaved }: Props) {
   }
 
   return (
-    <Dialog title="Add event" onClose={onClose}>
+    <Dialog title={event ? 'Edit event' : 'Add event'} onClose={onClose}>
       <form onSubmit={submit} className="mt-4 space-y-4">
         <p className="text-sm text-slate-600">All fields are required.</p>
         <TextField
@@ -186,16 +194,21 @@ export function EventFormDialog({ onClose, onSaved }: Props) {
           value={fields.price}
           onChange={(event) => change('price', event.target.value)}
         />
-        <TextField
-          id="event-seats"
-          label="Seats available"
-          type="number"
-          min={0}
-          required
-          error={errors.seats}
-          value={fields.seats}
-          onChange={(event) => change('seats', event.target.value)}
-        />
+        {event ? (
+          // Seats are never edited here (FR-EVT-10, decision 10).
+          <p className="text-sm text-slate-600">Seats change only through bookings and Add seats.</p>
+        ) : (
+          <TextField
+            id="event-seats"
+            label="Seats available"
+            type="number"
+            min={0}
+            required
+            error={errors.seats}
+            value={fields.seats}
+            onChange={(event) => change('seats', event.target.value)}
+          />
+        )}
         <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
           <Button variant="secondary" type="button" onClick={onClose}>
             Cancel

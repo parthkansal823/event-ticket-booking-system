@@ -7,7 +7,12 @@ import { CATEGORY_COLOURS, CATEGORY_LABELS } from './categories'
 
 // One event on the dashboard (frontend-design.md 4.3 and 7, Event card look). The card is not a
 // link; it is an article named by its heading, so each card can be found by the event's name.
-export function EventCard({ event, admin = false }: { event: TicketEvent; admin?: boolean }) {
+// What an admin can do from a card; left out for everyone else.
+export interface AdminActions {
+  onEdit: (event: TicketEvent) => void
+}
+
+export function EventCard({ event, admin }: { event: TicketEvent; admin?: AdminActions }) {
   const headingId = useId()
   return (
     <article
@@ -47,7 +52,7 @@ export function EventCard({ event, admin = false }: { event: TicketEvent; admin?
       {admin && (
         // Admins only (FR-UI-08). Each name says which event, as every card has the same three.
         <div className="-mx-3 flex flex-wrap gap-1">
-          <Button variant="ghost" type="button" aria-label={`Edit ${event.name}`}>
+          <Button variant="ghost" type="button" aria-label={`Edit ${event.name}`} onClick={() => admin.onEdit(event)}>
             Edit
           </Button>
           <Button variant="ghost" type="button" aria-label={`Add seats to ${event.name}`}>

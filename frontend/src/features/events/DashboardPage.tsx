@@ -50,8 +50,8 @@ export function DashboardPage() {
   const resultLineRef = useRef<HTMLParagraphElement>(null)
   // The no-match box's Clear filters bumps it: a new key gives the panel empty fields (F-234).
   const [panelKey, setPanelKey] = useState(0)
-  // The admin's Add event dialog is open (frontend-design.md 4.6).
-  const [adding, setAdding] = useState(false)
+  // The admin's event form, for a new event or for the one being edited (frontend-design.md 4.6).
+  const [form, setForm] = useState<{ event?: TicketEvent } | null>(null)
   // A new id for each toast, so the same text twice still restarts its timer.
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null)
   const toastCount = useRef(0)
@@ -83,7 +83,7 @@ export function DashboardPage() {
   // An admin's change is saved: close the dialog, say so, and load the page again, so the list
   // shows what the server now has (frontend-design.md 4.6).
   function saved(message: string) {
-    setAdding(false)
+    setForm(null)
     toastCount.current += 1
     setToast({ id: toastCount.current, message })
     tryAgain()
@@ -107,7 +107,7 @@ export function DashboardPage() {
         <h1 className="text-2xl font-semibold md:text-3xl">Upcoming events</h1>
         {/* Admins only (FR-UI-08); the API refuses everyone else with 403 anyway. */}
         {user?.role === 'admin' && (
-          <Button type="button" onClick={() => setAdding(true)}>
+          <Button type="button" onClick={() => setForm({})}>
             Add event
           </Button>
         )}
@@ -183,7 +183,10 @@ export function DashboardPage() {
         >
           {result.page.items.map((event) => (
             <li key={event.id} className="flex">
-              <EventCard event={event} admin={user?.role === 'admin'} />
+              <EventCard
+                event={event}
+                admin={user?.role === 'admin' ? { onEdit: (chosen) => setForm({ event: chosen }) } : undefined}
+              />
             </li>
           ))}
         </ul>
@@ -198,7 +201,7 @@ export function DashboardPage() {
           onPage={setOffset}
         />
       )}
-      {adding && <EventFormDialog onClose={() => setAdding(false)} onSaved={saved} />}
+      {form && <EventFormDialog event={form.event} onClose={() => setForm(null)} onSaved={saved} />}
       <Toast id={toast?.id ?? 0} message={toast?.message ?? null} onClose={() => setToast(null)} />
     </div>
   )
