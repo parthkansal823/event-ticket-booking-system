@@ -1,8 +1,9 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from '../../App'
 import { register } from '../../api/auth'
+import { ApiError } from '../../api/errors'
 import { ASHA } from '../../test/fixtures'
 import { renderWithProviders } from '../../test/renderWithProviders'
 
@@ -58,4 +59,16 @@ test.each([
   expect(input).toHaveAttribute('aria-invalid', 'true')
   expect(input).toHaveAccessibleDescription(message)
   expect(register).not.toHaveBeenCalled()
+})
+
+test('a 409 shows "An account with this email already exists." with a link to log in', async () => {
+  vi.mocked(register).mockRejectedValue(new ApiError(409, 'EMAIL_ALREADY_REGISTERED', 'This email is already registered.'))
+  renderWithProviders(<App />, { path: '/register' })
+
+  await fillRegisterForm({})
+  await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+
+  const alert = await screen.findByRole('alert')
+  expect(alert).toHaveTextContent(/^An account with this email already exists\.\s*Log in$/)
+  expect(within(alert).getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login')
 })
