@@ -198,7 +198,7 @@ npm run lhci
 
 Backend, latest run: **400 passed, 99% coverage**. The two lines not covered are the `main()` calls under `if __name__ == "__main__":` in `app/seed.py` and `app/seed_demo.py`, which run only when a script is started from the command line. The tests call `main()` directly.
 
-Frontend, latest run: **351 passed**, with `tsc -b`, oxlint, Prettier and the production build all clean. **Lighthouse** (as a phone), latest run in the sandbox: performance, accessibility and SEO **100** on both pages, best practices 96. The one miss is a console error from the start-up refresh: the API behind the preview there was older than Step 6 and answered 404. In CI no API runs at all, so the same refresh fails there too. Performance moves with the machine's load (89 to 100 across runs).
+Frontend, latest run: **351 passed**, with `tsc -b`, oxlint, Prettier and the production build all clean. **Lighthouse** (as a phone), latest CI run: accessibility, best practices and SEO **100** on both pages, performance 93 on `/login` and 100 on `/register`, with no assertion failed or warned. The CI build has no `VITE_API_BASE_URL`, so the start-up refresh stops before sending anything and logs nothing. The reports below are from a run in the sandbox, where the preview reached an API older than Step 6: its 404 for `/auth/refresh` is a console error, so best practices is 96 there. Performance moves with the machine's load (89 to 100 across runs).
 
 ![Lighthouse report for the login page: performance 100, accessibility 100, best practices 96, SEO 100](docs/screenshots/lighthouse-login.png)
 
