@@ -563,7 +563,7 @@ Added after section 7 (F-141), for both auth pages:
 | Login: the last answer's alert goes when the form is sent again (F-151) | NFR-UX-03 | Done |
 | Login: the "session ended" and "account is ready" notes go once the form is sent (F-151) | NFR-UX-03 | Done |
 
-### 9. Header and log out (Now)
+### 9. Header and log out (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
