@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ApiError } from '../../api/errors'
-import { createEvent, listEvents } from '../../api/events'
+import { createEvent, listEvents, updateEvent } from '../../api/events'
 import { ADMIN, ASHA, pageOf, ROCK_NIGHT, TECH_TALK } from '../../test/fixtures'
 import { fixDate } from '../../test/clock'
 import { renderAppAt } from '../../test/renderWithProviders'
@@ -174,4 +174,30 @@ test('once the admin has changed the suggested code, a new name does not overwri
   await userEvent.type(form.getByLabelText('Name'), ' Live')
 
   expect(form.getByLabelText('Code')).toHaveValue('ROCK-NIGHT-2')
+})
+
+test('saving an edit sends the details without seats, says "Event updated." and reloads the page', async () => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT]))
+  vi.mocked(updateEvent).mockResolvedValue({ ...ROCK_NIGHT, name: 'Rock Night Live' })
+  renderAppAt('/', { user: ADMIN })
+  await screen.findByRole('article', { name: 'Rock Night' })
+  await userEvent.click(screen.getByRole('button', { name: 'Edit Rock Night' }))
+  const form = within(screen.getByRole('dialog', { name: 'Edit event' }))
+  vi.mocked(listEvents).mockClear()
+
+  await userEvent.type(form.getByLabelText('Name'), ' Live')
+  await userEvent.click(form.getByRole('button', { name: 'Save changes' }))
+
+  // The six fields and no seats (api.md PUT /events/{id}); the code is the event's own.
+  expect(updateEvent).toHaveBeenCalledWith(7, {
+    code: 'ROCK-01',
+    name: 'Rock Night Live',
+    venue: 'City Arena',
+    category: 'concert',
+    starts_at: '2027-01-15T13:30:00.000Z',
+    price: '4500.00',
+  })
+  expect(await screen.findByRole('status')).toHaveTextContent('Event updated.')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(listEvents).toHaveBeenCalledTimes(1)
 })
