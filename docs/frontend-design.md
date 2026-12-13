@@ -487,7 +487,14 @@ Only `INVALID_TOKEN` starts this. `INVALID_CREDENTIALS` from login and `INVALID_
 
 ### 403 `FORBIDDEN`
 
-A 403 on a page the person could open usually means their role changed while they were logged in (FR-ROLE-05), such as an admin that root made a user. **Agreed (Q8, decision 57; decision 68):** the app shows "You no longer have permission for this action.", the one `FORBIDDEN` text in `errorMessages` (F-64), and calls `GET /auth/me` to get the current role. The page then shows the right controls, or sends the person to their home page if the page is no longer allowed.
+A 403 on a page the person could open usually means their role changed while they were logged in (FR-ROLE-05), such as an admin that root made a user. **Agreed (Q8, decision 57; decision 68; F-117):** the app shows "You no longer have permission for this action." and calls `GET /auth/me` to get the current role. The page then shows the right controls, or sends the person to their home page if the page is no longer allowed.
+
+**How (F-117):**
+
+- **The text:** the page or dialog that sent the request shows it with `errorLines`, in a `role="alert"` alert, as it does any other error. It is the one `FORBIDDEN` text in `errorMessages` (F-64). There is no global 403 alert, so the error never shows twice.
+- `api/client.ts`, on 403 `FORBIDDEN`, calls `reportForbidden` in `session/sessionStore.ts` with the token the request was sent with, then throws the `ApiError` as usual. `reportForbidden(sentWith)` does nothing unless `sentWith` is the token the store holds now, as for 401: a 403 for an older session says nothing about the new one. Otherwise it calls the listener set with `setOnForbidden(listener)`.
+- `session/SessionProvider.tsx` sets that listener in the same `useEffect` as the 401 one. It calls `GET /auth/me` through `api/auth.ts` and stores the user it returns, in the store and in its state. `ProtectedRoute`'s role check and each page's controls then follow the new role.
+- Several 403s at once each call `/auth/me`. This is left as it is for now (F-117).
 
 ### Safe handling of data
 
@@ -969,7 +976,7 @@ Parth kept these nine of the suggested tests (decisions 87 and 88). Each is one 
 | Money: ₹ with Indian grouping, "Free" for an event price of 0, price × tickets, min price after max, at most two decimals (test-plan Step 5, section 1) | `lib/money`: `formatMoney`, `formatEventPrice`, `multiplyMoney`, `isMinPriceAfterMax`, `isValidPrice`, all on `BigInt` cents or the string, never `Number` | NFR-DATA-04, FR-SRCH-04, FR-SRCH-05, FR-EVT-23 |
 | A local date-time is sent with a time zone, and date filters cover the whole local day | `lib/dates` | NFR-DATA-05, FR-SRCH-04 |
 | A reversed date or price range shows an error and is not sent | `EventFilters` | FR-SRCH-05 |
-| A 403 reloads the current user and hides controls the role lost | `SessionProvider`, `api/client` | FR-ROLE-05, decision 68 |
+| A 403 sent with the current token reloads the current user, so the controls follow the new role (F-117) | `SessionProvider`, `api/client`, `sessionStore` | FR-ROLE-05, decision 68 |
 
 ## 11. Open questions and conflicts
 

@@ -521,8 +521,7 @@ Added by think.md F-49, for large numbers in messages.
 | After a session ends, logging in again returns to the same page (F-109) | FR-AUTH-06 | Done |
 | Several 401s at once log out only once | FR-AUTH-06 | Done |
 | A 401 from a request sent before a new login is ignored, and the new session stays (F-90) | FR-AUTH-06 | Done |
-| A 403 shows "You no longer have permission for this action." | FR-ROLE-05, NFR-UX-03 | |
-| A 403 reloads the user with /auth/me and hides the controls the role lost | FR-ROLE-05 | |
+| A 403 FORBIDDEN sent with the current token reloads the user with /auth/me, so the role changes; one sent with an older token does not (F-117) | FR-ROLE-05 | |
 
 ### 7. Register page (Now)
 
@@ -602,6 +601,7 @@ When this section adds the first alert, the section 6 test "a user or admin who 
 | Shows why an event with bookings cannot be deleted | FR-EVT-12, NFR-UX-03 | |
 | Add seats updates the seats shown on the card | FR-EVT-13 | |
 | Add seats does not allow a total over 100000 | FR-EVT-22 | |
+| A 403 in an admin dialog shows "You no longer have permission for this action." in the dialog (moved from section 6, F-117) | FR-ROLE-05, NFR-UX-03 | |
 
 ### 13. Booking (Later: after backend Step 4)
 
