@@ -82,3 +82,15 @@ def test_refresh_rejects_missing_cookie(client):
 
     assert response.status_code == 401, response.json()
     assert response.json()["error"]["code"] == "INVALID_REFRESH_TOKEN"
+
+
+def test_refresh_rejects_unknown_token(client):
+    assert register(client).status_code == 201
+    assert login(client).status_code == 200
+    client.cookies.clear()
+    client.cookies.set("refresh_token", "a-token-the-server-never-gave")
+
+    response = client.post(REFRESH_URL)
+
+    assert response.status_code == 401, response.json()
+    assert response.json()["error"]["code"] == "INVALID_REFRESH_TOKEN"
