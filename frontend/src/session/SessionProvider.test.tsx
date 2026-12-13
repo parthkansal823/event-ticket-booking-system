@@ -98,8 +98,9 @@ test('after a 401 and a new login, Log out opens login without the session-ended
 
   await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
 
-  // On the login page again, and this time it says nothing about an ended session.
-  expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument()
+  // On the login page again, after the server's answer, and this time it says nothing about an
+  // ended session.
+  expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
   expect(screen.queryByText('Your session has ended. Please log in again.')).not.toBeInTheDocument()
 })
 

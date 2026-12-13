@@ -55,9 +55,10 @@ test('Log out clears the token and user and opens /login', async () => {
 
   await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
 
+  // After the server's answer (Step 6).
+  expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
   expect(getToken()).toBeNull()
   expect(getUser()).toBeNull()
-  expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument()
   expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/login$/)
 })
 
@@ -141,6 +142,8 @@ test.each([
   })
 
   await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
+  // After the server's answer (Step 6).
+  await screen.findByRole('heading', { name: 'Log in' })
   if (logInAgain) await userEvent.click(screen.getByRole('button', { name: 'Test login' }))
 
   expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(new RegExp(`^${address}$`))

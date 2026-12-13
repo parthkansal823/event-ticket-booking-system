@@ -1,5 +1,6 @@
 import { startTransition, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { logout as endServerSession } from '../../api/auth'
 import type { Role } from '../../api/types'
 import { Button } from '../../components/Button'
 import { LogoMark } from '../../components/LogoMark'
@@ -26,10 +27,17 @@ export function Header() {
   const menuButton = useRef<HTMLButtonElement>(null)
   const navigate = useNavigate()
 
-  // The router changes the address inside a transition, so the session is cleared in the same
-  // one: React renders both together, and ProtectedRoute never sees nobody on the old page and
-  // adds a from. So /login opens even from the 404 page, and the next login lands at home (F-172).
-  function logOut() {
+  // First the server deletes the refresh token and its cookie, so a reload cannot log the person
+  // back in (FR-AUTH-09). If that fails, the person still leaves here: they asked to (design 3).
+  async function logOut() {
+    try {
+      await endServerSession()
+    } catch {
+      // Nothing to show: the cookie runs out by itself, and the token here is cleared below.
+    }
+    // The router changes the address inside a transition, so the session is cleared in the same
+    // one: React renders both together, and ProtectedRoute never sees nobody on the old page and
+    // adds a from. So /login opens even from the 404 page, and the next login lands at home (F-172).
     startTransition(() => {
       logout()
       navigate('/login', { replace: true })
