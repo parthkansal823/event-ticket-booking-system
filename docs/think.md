@@ -1415,6 +1415,7 @@ What each step did:
 - Copy check of `test_database_allows_one_refresh_token_per_user`, on a clean tree after `d61292b` (test: check the database keeps one refresh token per user), with the decision 122 harness: inside one rolled-back transaction, without `uq_refresh_tokens_user_id`, it failed `DID NOT RAISE IntegrityError`; the same harness with nothing dropped passed; `alembic check` after: no differences.
 - `test_refresh_returns_working_access_token`: RED in `3ff1d8f` (test: add failing test for getting an access token by refresh), 404. GREEN: `POST /auth/refresh` reads the `refresh_token` cookie, `auth.refresh` finds the row by the hash (`find_token`) and returns a new access token as `RefreshResponse`. A missing or unknown token is not handled yet.
 - `test_refresh_rejects_missing_cookie`: RED in `dad3ead` (test: add failing test for refresh without a cookie), 422 `VALIDATION_ERROR` because the cookie was a required parameter. GREEN: `InvalidRefreshToken` (401 `INVALID_REFRESH_TOKEN`, "Please log in again.", no `WWW-Authenticate`) in `errors.py`; the cookie is optional and the service raises it when the cookie is missing.
+- `test_refresh_rejects_unknown_token`: RED in `0b870c2` (test: add failing test for refresh with an unknown token), `AttributeError: 'NoneType' object has no attribute 'user_id'`: the cookie reached the server, but no row had its hash. GREEN: no row gives `InvalidRefreshToken`.
 <!-- end of decision 139 -->
 
 ## Mistakes and corrections

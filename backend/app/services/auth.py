@@ -81,4 +81,6 @@ def refresh(db: Session, token: str | None) -> str:
     if token is None:
         raise InvalidRefreshToken
     stored = refresh_tokens.find_token(db, hash_refresh_token(token))
+    if stored is None:
+        raise InvalidRefreshToken
     return create_access_token(stored.user_id)
