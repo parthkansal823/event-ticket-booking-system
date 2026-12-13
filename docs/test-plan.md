@@ -522,7 +522,7 @@ Added by think.md F-49, for large numbers in messages.
 | Several 401s at once log out only once | FR-AUTH-06 | Done |
 | A 401 from a request sent before a new login is ignored, and the new session stays (F-90) | FR-AUTH-06 | Done |
 | A 403 FORBIDDEN sent with the current token reloads the user with /auth/me, so the role changes; one sent with an older token does not (F-117) | FR-ROLE-05 | Done |
-| If /auth/me fails after a 403, the role stays and nothing crashes (F-119) | FR-ROLE-05 | |
+| If /auth/me fails after a 403, the role stays and nothing crashes (F-119) | FR-ROLE-05 | Done |
 
 ### 7. Register page (Now)
 

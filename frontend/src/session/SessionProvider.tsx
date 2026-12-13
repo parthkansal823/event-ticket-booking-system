@@ -19,10 +19,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // A 403 for the current session: the server's role wins, so the routes and controls follow it
     // (F-117).
     setOnForbidden(() => {
-      void getMe().then((me) => {
-        setUser(me)
-        setUserState(me)
-      })
+      getMe()
+        .then((me) => {
+          setUser(me)
+          setUserState(me)
+        })
+        // If the reload fails, the role stays as it was; the page already shows its own error, and
+        // a 401 here has ended the session through the client (F-119).
+        .catch(() => undefined)
     })
     return () => {
       setOnExpired(null)
