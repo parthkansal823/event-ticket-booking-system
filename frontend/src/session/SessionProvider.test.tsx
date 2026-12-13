@@ -29,7 +29,7 @@ afterEach(() => {
   sessionStorage.clear()
 })
 
-test('after login the token is only in memory: localStorage and sessionStorage stay empty', async () => {
+test('after login the token is only in memory: localStorage, sessionStorage and cookies stay empty', async () => {
   renderSession()
 
   await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
@@ -38,4 +38,5 @@ test('after login the token is only in memory: localStorage and sessionStorage s
   expect(getToken()).toBe('abc.def.ghi')
   expect(localStorage).toHaveLength(0)
   expect(sessionStorage).toHaveLength(0)
+  expect(document.cookie).toBe('')
 })

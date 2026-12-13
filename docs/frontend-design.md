@@ -874,7 +874,7 @@ Frontend tests use Vitest and React Testing Library, with the API modules mocked
 | Login form shows an error for wrong details | `LoginPage` |
 | A visitor who is not logged in is sent to the login page | `routes/ProtectedRoute` |
 | Logging out returns to the login page | `features/layout/Header`, `SessionProvider` |
-| The access token is not saved in `localStorage` | `session/SessionProvider` and `session/sessionStore`, through `useSession().login` (F-91). The same test also checks that `sessionStorage` stays empty |
+| The access token is not saved in `localStorage` | `session/SessionProvider` and `session/sessionStore`, through `useSession().login` (F-91). The same test also checks that `sessionStorage` and `document.cookie` stay empty (F-93) |
 
 **Dashboard and search**
 
