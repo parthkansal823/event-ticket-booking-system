@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from '../../App'
 import { login } from '../../api/auth'
+import { ApiError } from '../../api/errors'
 import { ASHA_LOGIN, ROOT_LOGIN } from '../../test/fixtures'
 import { CurrentAddress, renderWithProviders } from '../../test/renderWithProviders'
 
@@ -50,4 +51,26 @@ test('root logs in and lands on /users', async () => {
 
   expect(await screen.findByRole('heading', { name: 'Users' })).toBeInTheDocument()
   expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/users$/)
+})
+
+test('wrong details show "The email or password is wrong.", and clear and focus the password', async () => {
+  vi.mocked(login).mockRejectedValue(new ApiError(401, 'INVALID_CREDENTIALS', 'Invalid email or password.'))
+  renderWithProviders(
+    <>
+      <App />
+      <CurrentAddress />
+    </>,
+    { path: '/login' },
+  )
+
+  await fillLoginForm('asha@example.com', 'wrong-password')
+  await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(/^The email or password is wrong\.$/)
+  const password = screen.getByLabelText('Password')
+  expect(password).toHaveValue('')
+  expect(password).toHaveFocus()
+  // The email stays, and a wrong password is never an ended session.
+  expect(screen.getByLabelText('Email')).toHaveValue('asha@example.com')
+  expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/login$/)
 })
