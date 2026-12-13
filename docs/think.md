@@ -1212,6 +1212,7 @@ Each test, with its commit and how it was shown to fail:
 Each test, with its commit and how it was shown to fail:
 - `test_health_returns_ok_without_token`: RED in `da4fb69` (test: add failing test for the health endpoint without a token), GREEN in `9f930d1` (feat: add a public health endpoint): 404, no route. GREEN: `app/routers/health.py`, a `GET /health` with no dependencies, included under `/api`. Parth renamed both tests before the RED commit.
 - `test_health_sends_no_database_query`: committed in `e3d89c0` (test: check the health endpoint sends no database query) after passing at once. On a clean tree, a copy whose route took a session and ran `SELECT 1` failed with `['SELECT 1'] == []`, which also shows the listener on the `Engine` class sees the app's statements.
+- **CI readiness:** the smoke job now waits for `curl -sf http://127.0.0.1:8000/api/health` instead of a 401 from `/api/auth/me`. The step was run in the sandbox against a live uvicorn whose `DATABASE_URL` pointed nowhere: ready after 3 s with `{"status":"ok"}`, which shows readiness no longer depends on the database. The steps before it (migrate, seed) and the collection after it still prove the database works. The server was stopped by its PID; a `pgrep -f` check afterwards matched its own shell and reported a false "still running", ruled out with `ps` and a closed port.
 <!-- end of decision 126 -->
 
 ## Mistakes and corrections

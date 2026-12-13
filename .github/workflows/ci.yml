@@ -125,8 +125,7 @@ jobs:
         run: |
           uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 > ../uvicorn.log 2>&1 &
           for i in $(seq 1 30); do
-            # 401 without a token means the app is up and answering.
-            if [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/auth/me)" = "401" ]; then
+            if curl -sf http://127.0.0.1:8000/api/health > /dev/null; then
               exit 0
             fi
             sleep 1
