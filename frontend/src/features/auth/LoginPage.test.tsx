@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from '../../App'
 import { login } from '../../api/auth'
-import { ASHA_LOGIN } from '../../test/fixtures'
+import { ASHA_LOGIN, ROOT_LOGIN } from '../../test/fixtures'
 import { CurrentAddress, renderWithProviders } from '../../test/renderWithProviders'
 
 vi.mock('../../api/auth')
@@ -33,4 +33,21 @@ test('a user logs in with exactly the email and password and lands on the dashbo
   expect(vi.mocked(login).mock.calls).toStrictEqual([[{ email: 'asha@example.com', password: 'secret123' }]])
   expect(await screen.findByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument()
   expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/$/)
+})
+
+test('root logs in and lands on /users', async () => {
+  vi.mocked(login).mockResolvedValue(ROOT_LOGIN)
+  renderWithProviders(
+    <>
+      <App />
+      <CurrentAddress />
+    </>,
+    { path: '/login' },
+  )
+
+  await fillLoginForm('root@example.com', 'root-password')
+  await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+
+  expect(await screen.findByRole('heading', { name: 'Users' })).toBeInTheDocument()
+  expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/users$/)
 })

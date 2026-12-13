@@ -547,7 +547,7 @@ Added by think.md F-49, for large numbers in messages.
 | Test | Requirement | Status |
 |---|---|---|
 | A user logs in and lands on the dashboard | FR-UI-01 | Done |
-| Root logs in and lands on /users | FR-UI-09 | |
+| Root logs in and lands on /users | FR-UI-09 | Done |
 | Wrong details show "The email or password is wrong.", clear and focus the password | FR-AUTH-05, NFR-UX-03 | |
 | Shows the "session ended" message when sent here after a 401 | FR-AUTH-06 | |
 | The button is disabled and says "Logging in…" while the request runs | NFR-UX-05 | |
