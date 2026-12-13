@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ApiError } from '../../api/errors'
-import { createEvent, listEvents, updateEvent } from '../../api/events'
+import { createEvent, deleteEvent, listEvents, updateEvent } from '../../api/events'
 import { ADMIN, ASHA, pageOf, ROCK_NIGHT, TECH_TALK } from '../../test/fixtures'
 import { fixDate } from '../../test/clock'
 import { renderAppAt } from '../../test/renderWithProviders'
@@ -217,4 +217,22 @@ test('Edit, Add seats and Delete are disabled on a started event, and say why', 
   }
   expect(cardOf('Tech Talk 2027').getByRole('button', { name: 'Edit Tech Talk 2027' })).toBeEnabled()
   expect(cardOf('Tech Talk 2027').queryByText('Started')).not.toBeInTheDocument()
+})
+
+test('Delete asks first, with Keep event focused; keeping it sends nothing', async () => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT]))
+  renderAppAt('/', { user: ADMIN })
+  await screen.findByRole('article', { name: 'Rock Night' })
+
+  await userEvent.click(screen.getByRole('button', { name: 'Delete Rock Night' }))
+
+  const dialog = screen.getByRole('dialog', { name: 'Delete event' })
+  expect(dialog).toHaveTextContent('Delete Rock Night (ROCK-01)? This cannot be undone.')
+  expect(within(dialog).getByRole('button', { name: 'Keep event' })).toHaveFocus()
+  expect(within(dialog).getByRole('button', { name: 'Delete event' })).toBeInTheDocument()
+
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Keep event' }))
+
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(deleteEvent).not.toHaveBeenCalled()
 })
