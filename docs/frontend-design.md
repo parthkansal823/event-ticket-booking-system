@@ -90,16 +90,16 @@ A bar across the top of every page, with:
 - Navigation links in the middle on wide screens, or in a menu on narrow screens.
 - On the right: the person's name, a role badge for admin and root, and a **Log out** button (FR-UI-02).
 
-On the login and register pages the header shows only the app name.
+For a visitor the header shows only the app name, which links to `/login`; the login and register pages link to each other (F-152, F-162).
 
 ### Navigation for each role
 
-| Role | Links |
-|---|---|
-| visitor | Log in, Register |
-| user | Events, My Bookings, Log out |
-| admin | Events, My Bookings, Log out. The **Add event** button is on the dashboard, not in the header. |
-| root | Users, Log out |
+| Role | Links | On the right |
+|---|---|---|
+| visitor | None | Nothing |
+| user | Events, My Bookings | Name, **Log out** |
+| admin | Events, My Bookings. The **Add event** button is on the dashboard, not in the header. | Name, "Admin" badge, **Log out** |
+| root | Users | Name, "Root" badge, **Log out** |
 
 The current page's link has `aria-current="page"` and a visible underline, not only a colour change.
 

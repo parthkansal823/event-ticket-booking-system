@@ -567,10 +567,14 @@ Added after section 7 (F-141), for both auth pages:
 
 | Test | Requirement | Status |
 |---|---|---|
-| A user sees Events, My Bookings and Log out | FR-UI-02, FR-UI-07 | |
+| A user sees Events, My Bookings, their name (the full name in `title`) and Log out | FR-UI-02, FR-UI-07 | |
 | Root sees only Users and Log out | FR-UI-09 | |
-| An admin sees an Admin badge | FR-UI-08 | |
+| An admin sees an Admin badge and root a Root badge; a user has none | FR-UI-08 | |
 | Log out clears the session and loaded data and opens /login; after a 401 and a new login, log out shows no session-ended text (F-110) | FR-UI-02 | |
+| The app name links to the person's home page; for a visitor, to /login, and the header shows nothing else (F-162) | FR-UI-01 | |
+| The current page's link has `aria-current="page"` (F-162) | NFR-UX-04 | |
+| The Menu button: `aria-expanded` follows it, Escape closes it and focus returns to the button. What each screen width shows is CSS, checked by hand at 768 px (F-162) | NFR-UX-04 | |
+| "Skip to content" is the first focusable item and leads to `<main>` (F-162) | NFR-UX-04 | |
 
 When this section adds the first alert, the section 6 test "a user or admin who opens /users is sent to the dashboard" also checks that no alert is shown (`queryByRole('alert')` is `null`), so the Users page stays hidden (decision 19, F-105).
 
