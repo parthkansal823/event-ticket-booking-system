@@ -125,6 +125,10 @@ export function DashboardPage() {
     tryAgain()
   }
 
+  // The dialog shows the page's latest copy of the event, so a reload behind it (decision 57) also
+  // updates its seats left and its check; the opened copy stays if the event left the page.
+  const bookingEvent = booking && (result?.page.items.find(({ id }) => id === booking.id) ?? booking)
+
   // Booked: close the dialog (focus goes back to Book), say what was booked, and reload
   // (frontend-design.md 4.4).
   function booked({ tickets, event }: Booking) {
@@ -267,9 +271,9 @@ export function DashboardPage() {
         <DeleteEventDialog event={deleting} onGone={gone} onClose={() => setDeleting(null)} onDeleted={saved} />
       )}
       {addingSeats && <AddSeatsDialog event={addingSeats} onClose={() => setAddingSeats(null)} onAdded={seatsAdded} />}
-      {booking && (
+      {bookingEvent && (
         <BookingDialog
-          event={booking}
+          event={bookingEvent}
           now={now}
           onStale={tryAgain}
           onClose={() => setBooking(null)}

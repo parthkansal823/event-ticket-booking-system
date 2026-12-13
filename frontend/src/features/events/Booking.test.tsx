@@ -85,13 +85,14 @@ test('the dialog does not allow more tickets than seats left', async () => {
 test('the seats shown go down after booking: the page loads again', async () => {
   vi.mocked(bookEvent).mockResolvedValue(ROCK_BOOKING)
   const dialog = await openBooking()
-  expect(screen.getByText('120 seats left')).toBeInTheDocument()
+  const card = within(screen.getByRole('article', { name: 'Rock Night' }))
+  expect(card.getByText('120 seats left')).toBeInTheDocument()
   vi.mocked(listEvents).mockResolvedValue(pageOf([{ ...ROCK_NIGHT, seats_available: 118 }]))
 
   await userEvent.click(dialog.getByRole('button', { name: 'More tickets' }))
   await userEvent.click(dialog.getByRole('button', { name: 'Confirm booking' }))
 
-  expect(await screen.findByText('118 seats left')).toBeInTheDocument()
+  expect(await card.findByText('118 seats left')).toBeInTheDocument()
 })
 
 test("shows the server's error in the dialog, such as not enough seats, and reloads the page behind it", async () => {

@@ -9,6 +9,7 @@ import { ErrorIcon } from '../../components/ErrorIcon'
 import { formatDateTime, hasStarted } from '../../lib/dates'
 import { TICKETS_MAX } from '../../lib/limits'
 import { formatMoney, multiplyMoney } from '../../lib/money'
+import { formatCount } from '../../lib/numbers'
 import { validateTickets } from '../../lib/validation'
 
 interface Props {
@@ -131,6 +132,9 @@ export function BookingDialog({ event, now, onClose, onBooked, onStale }: Props)
               +
             </Button>
           </div>
+          <p className="text-sm text-slate-600">
+            {formatCount(event.seats_available)} {event.seats_available === 1 ? 'seat' : 'seats'} left
+          </p>
           {error && (
             <p id="booking-tickets-error" className="flex gap-1 text-sm text-red-700">
               <ErrorIcon />
