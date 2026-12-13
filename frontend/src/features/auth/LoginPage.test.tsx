@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from '../../App'
@@ -85,4 +85,20 @@ test.each([
   // Otherwise no note at all: not this text, and not another reason's text either.
   if (shown) expect(screen.getByRole('status')).toHaveTextContent(/^Your session has ended\. Please log in again\.$/)
   else expect(screen.queryByRole('status')).not.toBeInTheDocument()
+})
+
+test('the button is disabled and says "Logging in…" only while the request runs', async () => {
+  // The request ends with wrong details, so the page stays and the button can be checked after it.
+  let fail!: () => void
+  vi.mocked(login).mockReturnValue(
+    new Promise((_, reject) => (fail = () => reject(new ApiError(401, 'INVALID_CREDENTIALS', 'Wrong.')))),
+  )
+  renderWithProviders(<App />, { path: '/login' })
+
+  await fillLoginForm('asha@example.com', 'secret123')
+  await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+  expect(screen.getByRole('button', { name: 'Logging in…' })).toBeDisabled()
+
+  await act(async () => fail())
+  expect(screen.getByRole('button', { name: 'Log in' })).toBeEnabled()
 })
