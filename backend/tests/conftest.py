@@ -6,7 +6,7 @@ from alembic import command
 from alembic.config import Config
 from dotenv import load_dotenv
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, inspect, make_url, text
+from sqlalchemy import inspect, make_url, text
 from sqlalchemy.orm import sessionmaker
 
 BACKEND = Path(__file__).parents[1]
@@ -31,7 +31,9 @@ import app.limits
 
 app.limits.BCRYPT_ROUNDS = 4
 
-test_engine = create_engine(TEST_DATABASE_URL)
+from app.database import make_engine
+
+test_engine = make_engine(TEST_DATABASE_URL)
 TestSessionLocal = sessionmaker(test_engine)
 
 
@@ -72,7 +74,7 @@ def database_in_kolkata(api, monkeypatch):
     """The API's database sessions use Asia/Kolkata instead of the server's UTC."""
     from app.database import get_db
 
-    engine = create_engine(TEST_DATABASE_URL, connect_args={"options": "-c timezone=Asia/Kolkata"})
+    engine = make_engine(TEST_DATABASE_URL, connect_args={"options": "-c timezone=Asia/Kolkata"})
     with engine.connect() as connection:
         assert connection.scalar(text("SHOW TimeZone")) == "Asia/Kolkata"
     kolkata_session = sessionmaker(engine)
