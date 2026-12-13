@@ -148,3 +148,20 @@ test("the edit form opens with the event's details and has no seats field", asyn
   expect(form.queryByLabelText('Seats available')).not.toBeInTheDocument()
   expect(form.getByText('Seats change only through bookings and Add seats.')).toBeInTheDocument()
 })
+
+test.each([
+  { name: 'Rock Night', code: 'ROCK-NIGHT' },
+  { name: '  Rock & Roll: Live!  ', code: 'ROCK-ROLL-LIVE' },
+  { name: 'Diwali Mela 2026', code: 'DIWALI-MELA-2026' },
+  { name: 'a'.repeat(60), code: 'A'.repeat(50) },
+  // Cut at 50 would end in "-", which is dropped.
+  { name: `${'a'.repeat(49)} b`, code: 'A'.repeat(49) },
+  // No A-Z or 0-9 at all: Code stays empty for the admin to fill.
+  { name: 'दिवाली मेला', code: '' },
+])('the add form fills Code from the name "$name" as "$code"', async ({ name, code }) => {
+  const form = await openAddForm()
+
+  await userEvent.type(form.getByLabelText('Name'), name)
+
+  expect(form.getByLabelText('Code')).toHaveValue(code)
+})
