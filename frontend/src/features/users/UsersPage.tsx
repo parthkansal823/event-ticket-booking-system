@@ -3,6 +3,7 @@ import type { ApiError } from '../../api/errors'
 import type { User } from '../../api/types'
 import { changeRole, listUsers } from '../../api/users'
 import { Button } from '../../components/Button'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { RoleBadge } from '../../components/RoleBadge'
 import { Toast } from '../../components/Toast'
@@ -14,6 +15,8 @@ export function UsersPage() {
   // Try again bumps it, and the effect loads the list once more.
   const [attempt, setAttempt] = useState(0)
   const [toast, setToast] = useState<string | null>(null)
+  // The admin whose rights root is about to remove (decision 61: only this direction asks).
+  const [confirming, setConfirming] = useState<User | null>(null)
 
   useEffect(() => {
     // An answer that arrives after the page has gone, or after a newer try, is dropped.
@@ -30,11 +33,16 @@ export function UsersPage() {
     }
   }, [attempt])
 
-  async function makeAdmin(user: User) {
-    const updated = await changeRole(user.id, 'admin')
+  async function setRole(user: User, role: 'admin' | 'user') {
+    const updated = await changeRole(user.id, role)
     // The API's answer replaces the row, so the page shows what the server saved.
     setUsers((list) => list?.map((each) => (each.id === updated.id ? updated : each)) ?? null)
-    setToast(`${updated.name} is now an admin.`)
+    setToast(`${updated.name} is now ${role === 'admin' ? 'an admin' : 'a user'}.`)
+  }
+
+  function confirmMakeUser(user: User) {
+    setConfirming(null)
+    void setRole(user, 'user')
   }
 
   function tryAgain() {
@@ -113,12 +121,12 @@ export function UsersPage() {
                 </td>
                 <td role="cell" className="block pt-2 md:table-cell md:px-4 md:py-4 md:text-right">
                   {user.role === 'user' && (
-                    <Button variant="secondary" type="button" onClick={() => void makeAdmin(user)}>
+                    <Button variant="secondary" type="button" onClick={() => void setRole(user, 'admin')}>
                       Make admin
                     </Button>
                   )}
                   {user.role === 'admin' && (
-                    <Button variant="secondary" type="button">
+                    <Button variant="secondary" type="button" onClick={() => setConfirming(user)}>
                       Make user
                     </Button>
                   )}
@@ -127,6 +135,14 @@ export function UsersPage() {
             ))}
           </tbody>
         </table>
+      )}
+      {confirming && (
+        <ConfirmDialog
+          title="Make user"
+          message={`Remove admin rights from ${confirming.name}? They can still book events.`}
+          confirmLabel="Make user"
+          onConfirm={() => confirmMakeUser(confirming)}
+        />
       )}
       <Toast message={toast} />
     </div>
