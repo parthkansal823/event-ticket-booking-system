@@ -30,6 +30,10 @@ export function AddSeatsDialog({ event, onClose, onAdded }: Props) {
   // A failure from the server, in an alert at the top of the form, such as 403.
   const [serverError, setServerError] = useState<ApiError | null>(null)
 
+  // The total once added, while the number is a whole one of at least 1 (frontend-design.md 4.6).
+  const adding = /^\d+$/.test(seats) ? Number(seats) : 0
+  const newTotal = adding >= 1 ? event.seats_available + adding : null
+
   async function submit(submitted: FormEvent<HTMLFormElement>) {
     submitted.preventDefault()
     // The button stays focusable while busy, so a second press reaches here and stops (F-247).
@@ -71,6 +75,10 @@ export function AddSeatsDialog({ event, onClose, onAdded }: Props) {
             setError(undefined)
           }}
         />
+        {/* Read out as it changes, after the typing settles. */}
+        <p aria-live="polite" className="text-sm text-slate-600">
+          {newTotal !== null && `New total: ${formatCount(newTotal)} seats.`}
+        </p>
         <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
           <Button variant="secondary" type="button" onClick={onClose}>
             Cancel
