@@ -634,7 +634,7 @@ All colours are from Tailwind v4's default palette. WCAG AA needs 4.5:1 for norm
 | Danger text | `red-700` on `red-50` | #C10007 / #FEF2F2 | Error alerts, field errors | 5.88:1; on white 6.42:1 |
 | Danger button | white on `red-600` | #E7000B | Delete, cancel booking | 4.76:1 |
 | Neutral badge | `slate-700` on `slate-100` | #314158 / #F1F5F9 | Started, Cancelled, Sold out | 9.44:1 |
-| Role badge | `orange-700` on `orange-50` (`text-brand` on `bg-brand-soft`) | #CA3500 / #FFF7ED | "Admin" and "Root" next to the name in the header | 4.93:1 |
+| Role badge | `orange-700` on `orange-50` (`text-brand` on `bg-brand-soft`) | #CA3500 / #FFF7ED | "Admin" and "Root" next to the name in the header and in the Users table, at 14 px like every badge (`components/RoleBadge.tsx`, F-192). "User" in the table is the neutral badge | 4.93:1 |
 | Disabled button | `slate-600` on `slate-100` | #45556C / #F1F5F9 | Disabled buttons, such as "Sold out" and "Started" | 6.90:1. WCAG does not require it, but the reason text must stay readable |
 | Started card surface | `slate-100` | #F1F5F9 | Card background for a started event, with the "Started" badge | Main text 16.28:1; secondary text 6.90:1 |
 
