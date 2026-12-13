@@ -295,3 +295,19 @@ test('Add seats puts the new seats on the card at once, with no reload', async (
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(listEvents).not.toHaveBeenCalled()
 })
+
+test('Add seats does not allow a total over 1,00,000: a message on the field, and nothing sent', async () => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([{ ...ROCK_NIGHT, seats_available: 99990 }]))
+  renderAppAt('/', { user: ADMIN })
+  await screen.findByRole('article', { name: 'Rock Night' })
+  await userEvent.click(screen.getByRole('button', { name: 'Add seats to Rock Night' }))
+  const dialog = within(screen.getByRole('dialog', { name: 'Add seats' }))
+
+  await userEvent.type(dialog.getByLabelText('Seats to add'), '11')
+  await userEvent.click(dialog.getByRole('button', { name: 'Add seats' }))
+
+  expect(dialog.getByLabelText('Seats to add')).toHaveAccessibleDescription(
+    'An event can have at most 1,00,000 seats, including booked ones.',
+  )
+  expect(addSeats).not.toHaveBeenCalled()
+})
