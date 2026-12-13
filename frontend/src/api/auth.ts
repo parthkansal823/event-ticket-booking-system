@@ -11,8 +11,8 @@ export function register({ name, email, password }: RegisterRequest): Promise<Us
   return apiRequest<User>('/auth/register', { method: 'POST', body: { name, email, password } })
 }
 
-// POST /auth/login. Not built yet: the Login page section adds it.
-export function login(details: LoginRequest): Promise<LoginResponse> {
-  void details
-  return Promise.reject(new Error('login is not built yet.'))
+// POST /auth/login, with only the email and password. Only a visitor sees the login page, so it
+// goes without a token, and its 401 is a wrong password, never an ended session (F-90).
+export function login({ email, password }: LoginRequest): Promise<LoginResponse> {
+  return apiRequest<LoginResponse>('/auth/login', { method: 'POST', body: { email, password } })
 }
