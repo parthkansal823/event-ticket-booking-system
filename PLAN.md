@@ -168,7 +168,7 @@ Sections of the frontend test plan (test-plan Step 5); counts are test-plan rows
 | 7 | Register page | 12 | Done |
 | 8 | Login page | 11 | Done |
 | 9 | Header and log out | 10 | Done |
-| 10 | Root users page | 8 | Next |
+| 10 | Root users page | 17 | Done |
 | 11 to 14 | Dashboard, admin controls, booking, My Bookings | 44 | Not started, waits for Parth's go |
 | 15 | Extras | 3 | Only if time is left |
 | 16 | Refresh token | 4 | Future work (decision 127) |

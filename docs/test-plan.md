@@ -591,7 +591,7 @@ Added after section 7 (F-141), for both auth pages:
 | Log out opens /login itself: from the 404 page too, and a login after it lands on the home page, not on the page logged out from (F-172) | FR-UI-02 | Done |
 | Choosing a link in the Menu closes it (F-172) | NFR-UX-04 | Done |
 
-### 10. Root users page (Now)
+### 10. Root users page (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
