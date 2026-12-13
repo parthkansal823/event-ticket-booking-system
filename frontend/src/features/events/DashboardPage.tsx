@@ -25,6 +25,11 @@ const SORTS: { value: EventSort; label: string }[] = [
   { value: '-price', label: 'Price: high to low' },
 ]
 
+// Where the last page with items starts, such as 40 for 45 events in pages of 20.
+function lastPageOffset({ total, limit }: Page<TicketEvent>): number {
+  return Math.floor((total - 1) / limit) * limit
+}
+
 // "Showing 21–40 of 45 events": which events are on screen (frontend-design.md 4.3).
 function resultLine({ items, total, offset }: Page<TicketEvent>): string {
   const noun = total === 1 ? 'event' : 'events'
@@ -58,7 +63,15 @@ export function DashboardPage() {
     const request = searched ? searchEvents(filters, page) : listEvents(page)
     request
       .then((answer) => {
-        if (current) setResult({ page: answer, searched, key: requestKey(filters, sort, offset, attempt) })
+        if (!current) return
+        // Past the end, such as after events were deleted: load the last page that has events
+        // (FR-EVT-18). Only ever a smaller offset, so it cannot loop.
+        const last = lastPageOffset(answer)
+        if (answer.items.length === 0 && answer.total > 0 && offset > last) {
+          setOffset(last)
+          return
+        }
+        setResult({ page: answer, searched, key: requestKey(filters, sort, offset, attempt) })
       })
       .catch((error: ApiError) => {
         if (current) setLoadError(error)

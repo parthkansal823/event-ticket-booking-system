@@ -641,7 +641,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Changing the filters goes back to the first page | FR-UI-11 | Done |
 | Choosing a sort order sends it and goes back to the first page (moved before the next row, which needs the sort) | FR-UI-11, FR-UI-13 | Done |
 | Moving to the next page keeps the filters and sort order | FR-UI-11, FR-SRCH-08 | Done |
-| A page past the end loads the last page with events | FR-EVT-18 | |
+| A page past the end loads the last page with events | FR-EVT-18 | Done |
 | An older page that answers after a newer one is ignored: the newer page stays on screen (F-72) | FR-UI-04, FR-UI-11 | |
 
 ### 12. Admin controls (Later: after the backend Step 3 sections)
