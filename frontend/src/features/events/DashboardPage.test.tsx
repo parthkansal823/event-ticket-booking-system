@@ -306,3 +306,17 @@ test('choosing a sort order sends it at once and goes back to the first page', a
   expect(listEvents).toHaveBeenLastCalledWith({ sort: 'price', offset: 0 })
   expect(await screen.findByText('Showing 1–20 of 45 events')).toBeInTheDocument()
 })
+
+test('Next keeps the filters and the sort order', async () => {
+  vi.mocked(listEvents).mockImplementation(async ({ offset }) => pageOf(manyEvents(offset + 1, 20), 45, offset))
+  vi.mocked(searchEvents).mockImplementation(async (_, { offset }) => pageOf(manyEvents(offset + 1, 20), 45, offset))
+  renderAppAt('/', { user: ASHA })
+  await screen.findByText('Showing 1–20 of 45 events')
+  await userEvent.type(screen.getByLabelText('Name'), 'event{Enter}')
+  await userEvent.selectOptions(screen.getByLabelText('Sort'), 'Price: high to low')
+
+  await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+
+  expect(await screen.findByText('Showing 21–40 of 45 events')).toBeInTheDocument()
+  expect(searchEvents).toHaveBeenLastCalledWith({ name: 'event' }, { sort: '-price', offset: 20 })
+})
