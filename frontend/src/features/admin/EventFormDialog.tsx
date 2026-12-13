@@ -1,0 +1,177 @@
+import { useState, type FormEvent } from 'react'
+import type { Category } from '../../api/types'
+import { Button } from '../../components/Button'
+import { Dialog } from '../../components/Dialog'
+import { ErrorIcon } from '../../components/ErrorIcon'
+import { Select } from '../../components/Select'
+import { TextField } from '../../components/TextField'
+import { hasStarted, localInputToIso } from '../../lib/dates'
+import {
+  validateEventCode,
+  validateEventName,
+  validateEventPrice,
+  validateEventSeats,
+  validateVenue,
+} from '../../lib/validation'
+import { CATEGORY_LABELS } from '../events/categories'
+
+interface Fields {
+  code: string
+  name: string
+  venue: string
+  category: Category | ''
+  startsAt: string
+  price: string
+  seats: string
+}
+
+type Errors = Partial<Record<keyof Fields, string>>
+
+const EMPTY: Fields = { code: '', name: '', venue: '', category: '', startsAt: '', price: '', seats: '' }
+
+// In form order, so focus goes to the first field with a message (NFR-UX-04).
+const ORDER: (keyof Fields)[] = ['code', 'name', 'venue', 'category', 'startsAt', 'price', 'seats']
+
+// The user's own zone by its everyday name, such as "India Standard Time", for the Starts at label
+// (frontend-design.md 4.6). Not the IANA id: browsers and Node still call Kolkata "Asia/Calcutta" (F-244).
+function timeZoneName(now: Date): string {
+  const parts = new Intl.DateTimeFormat(navigator.language, { timeZoneName: 'long' }).formatToParts(now)
+  return parts.find((part) => part.type === 'timeZoneName')?.value ?? 'local time'
+}
+
+// The API's limits (api.md), checked before sending. The browser's required check runs first.
+function check(fields: Fields, now: Date): Errors {
+  let startsAt: string | undefined
+  if (fields.startsAt === '') startsAt = 'Choose when the event starts.'
+  else if (hasStarted(localInputToIso(fields.startsAt), now)) startsAt = 'Choose a start time in the future.'
+  return {
+    code: validateEventCode(fields.code),
+    name: validateEventName(fields.name),
+    venue: validateVenue(fields.venue),
+    category: fields.category === '' ? 'Choose a category.' : undefined,
+    startsAt,
+    price: validateEventPrice(fields.price),
+    seats: validateEventSeats(fields.seats),
+  }
+}
+
+// frontend-design.md 4.6: the Add event form, in a dialog on the dashboard.
+export function EventFormDialog({ onClose }: { onClose: () => void }) {
+  const [fields, setFields] = useState<Fields>(EMPTY)
+  const [errors, setErrors] = useState<Errors>({})
+  // Read once, when the dialog opens.
+  const [zoneName] = useState(() => timeZoneName(new Date()))
+
+  // A field's message goes once it changes; nothing is checked while typing, only on submit.
+  function change(field: keyof Fields, value: string) {
+    setFields((current) => ({ ...current, [field]: value }))
+    setErrors((current) => ({ ...current, [field]: undefined }))
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const found = check(fields, new Date())
+    setErrors(found)
+    const firstWrong = ORDER.find((field) => found[field])
+    if (firstWrong) {
+      document.getElementById(`event-${firstWrong}`)?.focus()
+      return
+    }
+  }
+
+  return (
+    <Dialog title="Add event" onClose={onClose}>
+      <form onSubmit={submit} className="mt-4 space-y-4">
+        <p className="text-sm text-slate-600">All fields are required.</p>
+        <TextField
+          id="event-code"
+          label="Code"
+          required
+          hint="Saved in capitals. Must be unique."
+          error={errors.code}
+          className="uppercase"
+          value={fields.code}
+          onChange={(event) => change('code', event.target.value)}
+        />
+        <TextField
+          id="event-name"
+          label="Name"
+          required
+          error={errors.name}
+          value={fields.name}
+          onChange={(event) => change('name', event.target.value)}
+        />
+        <TextField
+          id="event-venue"
+          label="Venue"
+          required
+          error={errors.venue}
+          value={fields.venue}
+          onChange={(event) => change('venue', event.target.value)}
+        />
+        <div className="space-y-1">
+          <label htmlFor="event-category" className="block text-sm font-medium text-slate-900">
+            Category
+          </label>
+          {/* No default, so the admin must choose (frontend-design.md 4.6). */}
+          <Select
+            id="event-category"
+            required
+            aria-invalid={errors.category ? true : undefined}
+            aria-describedby={errors.category ? 'event-category-error' : undefined}
+            value={fields.category}
+            onChange={(event) => change('category', event.target.value)}
+          >
+            <option value="">Choose a category</option>
+            {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </Select>
+          {errors.category && (
+            <p id="event-category-error" className="flex gap-1 text-sm text-red-700">
+              <ErrorIcon />
+              {errors.category}
+            </p>
+          )}
+        </div>
+        <TextField
+          id="event-startsAt"
+          label={`Starts at (${zoneName})`}
+          type="datetime-local"
+          required
+          error={errors.startsAt}
+          value={fields.startsAt}
+          onChange={(event) => change('startsAt', event.target.value)}
+        />
+        <TextField
+          id="event-price"
+          label="Price"
+          inputMode="decimal"
+          prefix="₹"
+          required
+          error={errors.price}
+          value={fields.price}
+          onChange={(event) => change('price', event.target.value)}
+        />
+        <TextField
+          id="event-seats"
+          label="Seats available"
+          type="number"
+          min={0}
+          required
+          error={errors.seats}
+          value={fields.seats}
+          onChange={(event) => change('seats', event.target.value)}
+        />
+        <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
+          <Button variant="secondary" type="button" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit">Add event</Button>
+        </div>
+      </form>
+    </Dialog>
+  )
+}

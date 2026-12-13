@@ -61,14 +61,14 @@ test('the add form shows a message on each field past its limit, focuses the fir
   await userEvent.type(form.getByLabelText('Venue'), 'Blue Room')
   await userEvent.selectOptions(form.getByLabelText('Category'), 'Concert')
   // TEST_NOW is 3:30 pm on 1 December in Kolkata, so 3:00 pm that day has passed.
-  await userEvent.type(form.getByLabelText('Starts at (Asia/Kolkata time)'), '2026-12-01T15:00')
+  await userEvent.type(form.getByLabelText('Starts at (India Standard Time)'), '2026-12-01T15:00')
   await userEvent.type(form.getByLabelText('Price'), '12.345')
   await userEvent.type(form.getByLabelText('Seats available'), '100001')
   await userEvent.click(form.getByRole('button', { name: 'Add event' }))
 
   expect(form.getByLabelText('Code')).toHaveAccessibleDescription(/Use at most 50 characters\./)
   expect(form.getByLabelText('Code')).toHaveFocus()
-  expect(form.getByLabelText('Starts at (Asia/Kolkata time)')).toHaveAccessibleDescription(
+  expect(form.getByLabelText('Starts at (India Standard Time)')).toHaveAccessibleDescription(
     'Choose a start time in the future.',
   )
   expect(form.getByLabelText('Price')).toHaveAccessibleDescription(/Enter a price from ₹0/)

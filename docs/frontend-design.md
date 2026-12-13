@@ -362,7 +362,7 @@ Opened by **Add event**.
 | Name | text | 1 to 200 characters | Trim, required, at most 200 |
 | Venue | text | 1 to 200 characters | Trim, required, at most 200 |
 | Category | select | concert, conference, sports, theatre, other | Required, with no default, so the admin must choose |
-| Starts at | `datetime-local` | Must be in the future (FR-EVT-06) | Required, later than now. The label names the user's time zone, such as "Starts at (Asia/Kolkata time)". Sent as ISO 8601 with a time zone |
+| Starts at | `datetime-local` | Must be in the future (FR-EVT-06) | Required, later than now. The label names the user's time zone by its everyday name, such as "Starts at (India Standard Time)" (F-244). Sent as ISO 8601 with a time zone |
 | Price | text, `inputmode="decimal"` | 0 to 99999999.99, at most two decimals | Pattern `^\d{1,8}(\.\d{1,2})?$`. 0 is allowed (FR-EVT-04). Sent as a string, never through `Number` |
 | Seats available | number | 0 to 100000 | Whole number from 0 to 100000 |
 

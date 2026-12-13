@@ -12,6 +12,7 @@ import { usePageLoad } from '../../lib/usePageLoad'
 import { useSession } from '../../session/useSession'
 import { EventCard } from './EventCard'
 import { FilterPanel } from './FilterPanel'
+import { EventFormDialog } from '../admin/EventFormDialog'
 
 // One text per request the page can make, to tell whether the answer on screen is the current one.
 function requestKey(filters: EventFilters, sort: EventSort, offset: number): string {
@@ -48,6 +49,8 @@ export function DashboardPage() {
   const resultLineRef = useRef<HTMLParagraphElement>(null)
   // The no-match box's Clear filters bumps it: a new key gives the panel empty fields (F-234).
   const [panelKey, setPanelKey] = useState(0)
+  // The admin's Add event dialog is open (frontend-design.md 4.6).
+  const [adding, setAdding] = useState(false)
   const focusResultLine = useCallback(() => resultLineRef.current?.focus(), [])
 
   // Each answer keeps whether it came from a search: an empty answer says which it was, even
@@ -90,7 +93,11 @@ export function DashboardPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold md:text-3xl">Upcoming events</h1>
         {/* Admins only (FR-UI-08); the API refuses everyone else with 403 anyway. */}
-        {user?.role === 'admin' && <Button type="button">Add event</Button>}
+        {user?.role === 'admin' && (
+          <Button type="button" onClick={() => setAdding(true)}>
+            Add event
+          </Button>
+        )}
       </div>
       <FilterPanel key={panelKey} onSearch={search} />
       {loadError && (
@@ -178,6 +185,7 @@ export function DashboardPage() {
           onPage={setOffset}
         />
       )}
+      {adding && <EventFormDialog onClose={() => setAdding(false)} />}
     </div>
   )
 }
