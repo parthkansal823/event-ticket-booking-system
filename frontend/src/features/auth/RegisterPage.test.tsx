@@ -217,3 +217,25 @@ test.each([
 
   expect(screen.getByLabelText(first)).toHaveFocus()
 })
+
+test.each([
+  {
+    id: '422',
+    error: new ApiError(422, 'VALIDATION_ERROR', 'password: must be at most 72 bytes'),
+    lines: ['Some details are not valid:', 'password: must be at most 72 bytes'],
+  },
+  {
+    id: 'a network error',
+    error: new ApiError(0, 'NETWORK_ERROR', 'The server could not be reached.'),
+    lines: ['We could not reach the server. Check your connection and try again.'],
+  },
+])('on $id the alert shows exactly its lines', async ({ error, lines }) => {
+  vi.mocked(register).mockRejectedValue(error)
+  renderWithProviders(<App />, { path: '/register' })
+
+  await fillRegisterForm({})
+  await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+
+  const alert = await screen.findByRole('alert')
+  expect(within(alert).getAllByRole('paragraph').map((line) => line.textContent)).toStrictEqual(lines)
+})
