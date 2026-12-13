@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { getMe, register } from './auth'
+import { getMe, login, register } from './auth'
 import { ASHA } from '../test/fixtures'
 
 afterEach(() => {
@@ -14,6 +14,13 @@ test.each([
     method: 'POST',
     url: 'http://api.test/api/auth/register',
     body: { name: 'Asha', email: 'asha@example.com', password: 'secret123' },
+  },
+  {
+    id: 'login',
+    call: () => login({ email: 'asha@example.com', password: 'secret123' }),
+    method: 'POST',
+    url: 'http://api.test/api/auth/login',
+    body: { email: 'asha@example.com', password: 'secret123' },
   },
   { id: 'getMe', call: () => getMe(), method: 'GET', url: 'http://api.test/api/auth/me', body: undefined },
 ])('$id sends $method to its path with exactly its body', async ({ call, method, url, body }) => {
