@@ -114,3 +114,22 @@ test('Cancel asks first; Keep booking closes the question, sends nothing and ret
   expect(cancel).toHaveFocus()
   expect(cancelBooking).not.toHaveBeenCalled()
 })
+
+test('Cancel booking cancels it: the row shows the answer, Cancelled with no Cancel, and focus moves to its heading', async () => {
+  vi.mocked(myBookings).mockResolvedValue(pageOf([TALK_BOOKING]))
+  vi.mocked(cancelBooking).mockResolvedValue({ ...TALK_BOOKING, status: 'cancelled' })
+  renderAppAt('/bookings', { user: ASHA })
+  await screen.findByRole('table', { name: 'My bookings' })
+  await userEvent.click(rowOf('Tech Talk').getByRole('button', { name: 'Cancel booking for Tech Talk' }))
+
+  await userEvent.click(
+    within(screen.getByRole('dialog', { name: 'Cancel booking' })).getByRole('button', { name: 'Cancel booking' }),
+  )
+
+  expect(cancelBooking).toHaveBeenCalledWith(43)
+  expect(await rowOf('Tech Talk').findByText('Cancelled')).toBeInTheDocument()
+  expect(rowOf('Tech Talk').queryByRole('button', { name: /^Cancel/ })).not.toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Tech Talk' })).toHaveFocus()
+  expect(myBookings).toHaveBeenCalledTimes(1)
+})
