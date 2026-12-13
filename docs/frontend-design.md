@@ -788,6 +788,8 @@ Tailwind is mobile-first. Every page is checked at three widths, and none scroll
 ```
 frontend/
   index.html
+  vercel.json                 rewrites: /api/* to the Render URL first, then every other path to
+                              /index.html, so a reload on /bookings opens the app (F-115)
   vite.config.ts              dev server on 0.0.0.0:5173, /api proxied to API_PROXY_TARGET (F-115);
                               Vitest config (jsdom, setup file)
   .env.example                VITE_API_BASE_URL=/api
