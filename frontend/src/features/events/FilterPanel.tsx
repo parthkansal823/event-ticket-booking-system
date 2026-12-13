@@ -70,10 +70,15 @@ export function FilterPanel({ onSearch }: { onSearch: (filters: EventFilters) =>
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    const found = check(fields)
+    search(fields)
+  }
+
+  // Search, Enter and a new category all come here, so they go through the same checks.
+  function search(current: Fields) {
+    const found = check(current)
     setErrors(found)
     if (Object.values(found).some(Boolean)) return
-    const filters = toFilters(fields)
+    const filters = toFilters(current)
     setInUse(Object.keys(filters).filter((key) => key !== 'name').length)
     onSearch(filters)
   }
@@ -133,7 +138,12 @@ export function FilterPanel({ onSearch }: { onSearch: (filters: EventFilters) =>
           <select
             id="filter-category"
             value={fields.category}
-            onChange={(event) => set('category', event.target.value as Category | '')}
+            onChange={(event) => {
+              // A choice in a list is one action, so it searches at once, like Sort (F-220).
+              const next = { ...fields, category: event.target.value as Category | '' }
+              setFields(next)
+              search(next)
+            }}
             className="block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring"
           >
             <option value="">Any</option>
