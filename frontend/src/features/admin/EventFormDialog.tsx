@@ -92,6 +92,8 @@ export function EventFormDialog({ event, onClose, onSaved }: Props) {
   const [errors, setErrors] = useState<Errors>({})
   // Once the admin types in Code, it is theirs: a new name no longer changes it (F-249).
   const [codeTyped, setCodeTyped] = useState(false)
+  // The request is running (NFR-UX-05).
+  const [busy, setBusy] = useState(false)
   // Read once, when the dialog opens.
   const [zoneName] = useState(() => timeZoneName(new Date()))
 
@@ -109,6 +111,8 @@ export function EventFormDialog({ event, onClose, onSaved }: Props) {
 
   async function submit(submitted: FormEvent<HTMLFormElement>) {
     submitted.preventDefault()
+    // The button stays focusable while busy, so a second press reaches here and stops (F-247).
+    if (busy) return
     const found = check(fields, new Date(), !event)
     setErrors(found)
     const firstWrong = ORDER.find((field) => found[field])
@@ -126,11 +130,13 @@ export function EventFormDialog({ event, onClose, onSaved }: Props) {
       starts_at: localInputToIso(fields.startsAt),
       price: fields.price,
     }
+    setBusy(true)
     try {
       // An edit never sends seats (FR-EVT-10); a new event adds them.
       if (event) await updateEvent(event.id, changes)
       else await createEvent({ ...changes, seats_available: Number(fields.seats) })
     } catch (error) {
+      setBusy(false)
       if (!(error instanceof ApiError)) throw error
       // The field's own problem goes on the field, which gets focus to fix it (frontend-design.md 4.6).
       if (error.code === 'EVENT_CODE_TAKEN') {
@@ -237,7 +243,9 @@ export function EventFormDialog({ event, onClose, onSaved }: Props) {
           <Button variant="secondary" type="button" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit">{event ? 'Save changes' : 'Add event'}</Button>
+          <Button type="submit" aria-disabled={busy || undefined}>
+            {busy ? (event ? 'Saving…' : 'Adding…') : event ? 'Save changes' : 'Add event'}
+          </Button>
         </div>
       </form>
     </Dialog>

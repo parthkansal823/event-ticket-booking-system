@@ -18,9 +18,13 @@ interface Props {
 export function AddSeatsDialog({ event, onClose, onAdded }: Props) {
   const [seats, setSeats] = useState('')
   const [error, setError] = useState<string>()
+  // The request is running (NFR-UX-05).
+  const [busy, setBusy] = useState(false)
 
   async function submit(submitted: FormEvent<HTMLFormElement>) {
     submitted.preventDefault()
+    // The button stays focusable while busy, so a second press reaches here and stops (F-247).
+    if (busy) return
     // At least 1, and the total at most 100000 (FR-EVT-22). The server also counts booked tickets,
     // which the page cannot see, so it may still refuse (decision 121).
     const found = validateSeatsToAdd(seats, event.seats_available)
@@ -29,7 +33,13 @@ export function AddSeatsDialog({ event, onClose, onAdded }: Props) {
       document.getElementById('add-seats')?.focus()
       return
     }
-    onAdded(await addSeats(event.id, Number(seats)))
+    setBusy(true)
+    try {
+      onAdded(await addSeats(event.id, Number(seats)))
+    } catch (failure) {
+      setBusy(false)
+      throw failure
+    }
   }
 
   return (
@@ -53,7 +63,9 @@ export function AddSeatsDialog({ event, onClose, onAdded }: Props) {
           <Button variant="secondary" type="button" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit">Add seats</Button>
+          <Button type="submit" aria-disabled={busy || undefined}>
+            {busy ? 'Adding…' : 'Add seats'}
+          </Button>
         </div>
       </form>
     </Dialog>

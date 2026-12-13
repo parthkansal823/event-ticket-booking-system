@@ -20,11 +20,14 @@ const DELETE_MESSAGES: Partial<Record<string, string>> = {
 // frontend-design.md 4.6, Delete event: asks first, with the safe choice focused.
 export function DeleteEventDialog({ event, onClose, onDeleted }: Props) {
   const [error, setError] = useState<string>()
+  const [busy, setBusy] = useState(false)
 
   async function remove() {
+    setBusy(true)
     try {
       await deleteEvent(event.id)
     } catch (failure) {
+      setBusy(false)
       if (!(failure instanceof ApiError)) throw failure
       setError(DELETE_MESSAGES[failure.code] ?? errorLines(failure).join(' '))
       return
@@ -39,6 +42,8 @@ export function DeleteEventDialog({ event, onClose, onDeleted }: Props) {
       confirmLabel="Delete event"
       cancelLabel="Keep event"
       error={error}
+      busy={busy}
+      busyLabel="Deleting…"
       onConfirm={remove}
       onCancel={onClose}
     />

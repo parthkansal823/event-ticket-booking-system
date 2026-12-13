@@ -10,6 +10,9 @@ interface Props {
   cancelLabel?: string
   // Why the last confirm failed, shown in the dialog so the person can choose again.
   error?: string
+  // While the confirmed request runs: the button keeps focus but says so and ignores clicks (NFR-UX-05).
+  busy?: boolean
+  busyLabel?: string
   onConfirm: () => void
   onCancel: () => void
 }
@@ -22,6 +25,8 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel = 'Cancel',
   error,
+  busy = false,
+  busyLabel,
   onConfirm,
   onCancel,
 }: Props) {
@@ -74,8 +79,8 @@ export function ConfirmDialog({
         <Button ref={cancelRef} variant="secondary" type="button" onClick={onCancel}>
           {cancelLabel}
         </Button>
-        <Button variant="danger" type="button" onClick={onConfirm}>
-          {confirmLabel}
+        <Button variant="danger" type="button" aria-disabled={busy || undefined} onClick={busy ? undefined : onConfirm}>
+          {busy ? busyLabel : confirmLabel}
         </Button>
       </div>
     </dialog>
