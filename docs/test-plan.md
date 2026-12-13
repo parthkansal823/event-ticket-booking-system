@@ -657,7 +657,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | A user does not see them | FR-UI-08 | Done |
 | The add form checks the limits, then creates an event | FR-UI-08, FR-EVT-23 | Done |
 | A code that is taken shows next to the Code field | FR-EVT-02 | Done |
-| Until the admin changes Code, the add form fills it from the name and start date, such as "JAZZ-NIGHT-0201" (F-249) | FR-EVT-01 | |
+| The add form fills Code from Name, such as "ROCK-NIGHT" from "Rock Night" (only A-Z, 0-9 and "-", at most 50); the admin can change it, and once they have, a new Name does not overwrite it (F-249) | FR-EVT-01 | |
 | The edit form opens with the current details and has no seats field | FR-UI-08, FR-EVT-10 | |
 | Saving an edit sends the details without seats, shows "Event updated." and reloads the page (F-240) | FR-EVT-10 | |
 | Edit, Add seats and Delete are disabled on a started event | FR-EVT-11, FR-EVT-20, FR-EVT-21 | |
