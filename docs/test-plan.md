@@ -648,7 +648,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | When the pressed Previous or Next becomes disabled, focus moves to the result line (design 6, F-234) | NFR-UX-04 | Done |
 | "No events match your search." has a Clear filters button that empties the fields and shows all upcoming events (design 4.3, F-234) | FR-UI-04 | Done |
 
-### 12. Admin controls (Now)
+### 12. Admin controls (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
