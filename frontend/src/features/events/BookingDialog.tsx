@@ -4,6 +4,7 @@ import type { Booking, TicketEvent } from '../../api/types'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { formatDateTime } from '../../lib/dates'
+import { formatMoney, multiplyMoney } from '../../lib/money'
 
 interface Props {
   event: TicketEvent
@@ -78,6 +79,21 @@ export function BookingDialog({ event, onClose, onBooked }: Props) {
             </Button>
           </div>
         </div>
+        {count >= 1 && (
+          // Worked out in whole cents with BigInt, never floats (NFR-DATA-04). "Estimated", because
+          // the server sets the real total when it books (FR-BOOK-06).
+          <div className="space-y-1">
+            <p className="text-sm text-slate-600">
+              {formatMoney(event.price)} × {count}
+            </p>
+            <p className="flex items-baseline justify-between gap-3">
+              <span className="font-medium">Estimated total</span>
+              <span className="text-xl font-semibold tabular-nums">
+                {formatMoney(multiplyMoney(event.price, count))}
+              </span>
+            </p>
+          </div>
+        )}
         <div className="flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row-reverse sm:justify-start">
           <Button type="submit">Confirm booking</Button>
           <Button variant="secondary" type="button" onClick={onClose}>
