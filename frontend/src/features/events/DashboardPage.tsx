@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ApiError } from '../../api/errors'
 import { listEvents, searchEvents } from '../../api/events'
-import type { EventFilters, Page, TicketEvent } from '../../api/types'
+import type { EventFilters, EventSort, Page, TicketEvent } from '../../api/types'
 import { Button } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
 import { ErrorAlert } from '../../components/ErrorAlert'
@@ -12,9 +12,17 @@ import { EventCard } from './EventCard'
 import { FilterPanel } from './FilterPanel'
 
 // One text per request the page can make, to tell whether the answer on screen is the current one.
-function requestKey(filters: EventFilters, offset: number, attempt: number): string {
-  return `${JSON.stringify(filters)} ${offset} ${attempt}`
+function requestKey(filters: EventFilters, sort: EventSort, offset: number, attempt: number): string {
+  return `${JSON.stringify(filters)} ${sort} ${offset} ${attempt}`
 }
+
+// frontend-design.md 4.3, Sort select. The first is the API's default.
+const SORTS: { value: EventSort; label: string }[] = [
+  { value: 'starts_at', label: 'Date: soonest first' },
+  { value: '-starts_at', label: 'Date: latest first' },
+  { value: 'price', label: 'Price: low to high' },
+  { value: '-price', label: 'Price: high to low' },
+]
 
 // "Showing 21–40 of 45 events": which events are on screen (frontend-design.md 4.3).
 function resultLine({ items, total, offset }: Page<TicketEvent>): string {
@@ -34,21 +42,22 @@ export function DashboardPage() {
   const [filters, setFilters] = useState<EventFilters>({})
   // Where the page starts; Previous and Next move it by 20 (frontend-design.md 6).
   const [offset, setOffset] = useState(0)
+  const [sort, setSort] = useState<EventSort>('starts_at')
 
   // What the page asks for now. While the answer on screen is for an older key, a request is on
   // its way, so the old cards stay, faded and busy (frontend-design.md 4.3).
-  const loading = result !== null && result.key !== requestKey(filters, offset, attempt) && !loadError
+  const loading = result !== null && result.key !== requestKey(filters, sort, offset, attempt) && !loadError
 
   useEffect(() => {
     // An answer that arrives after the page has gone, or after a newer request, is dropped (F-72).
     let current = true
-    const page = { sort: 'starts_at', offset } as const
+    const page = { sort, offset }
     // No filter: the list endpoint; any filter: search (decision 57).
     const searched = Object.keys(filters).length > 0
     const request = searched ? searchEvents(filters, page) : listEvents(page)
     request
       .then((answer) => {
-        if (current) setResult({ page: answer, searched, key: requestKey(filters, offset, attempt) })
+        if (current) setResult({ page: answer, searched, key: requestKey(filters, sort, offset, attempt) })
       })
       .catch((error: ApiError) => {
         if (current) setLoadError(error)
@@ -56,11 +65,17 @@ export function DashboardPage() {
     return () => {
       current = false
     }
-  }, [filters, offset, attempt])
+  }, [filters, sort, offset, attempt])
 
   // New filters start from the first page (frontend-design.md 6).
   function search(next: EventFilters) {
     setFilters(next)
+    setOffset(0)
+  }
+
+  // A new order sends at once and starts from the first page (FR-UI-13, frontend-design.md 6).
+  function changeSort(next: EventSort) {
+    setSort(next)
     setOffset(0)
   }
 
@@ -95,12 +110,32 @@ export function DashboardPage() {
         </div>
       )}
       {result && result.page.items.length > 0 && (
-        <div className="flex items-center gap-2">
-          {/* Read out when it changes, such as after Next (frontend-design.md 6). */}
-          <p aria-live="polite" className="text-sm text-slate-600">
-            {resultLine(result.page)}
-          </p>
-          {loading && <Spinner />}
+        // Stacked on phones, one row from 640 px (design reference).
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            {/* Read out when it changes, such as after Next (frontend-design.md 6). */}
+            <p aria-live="polite" className="text-sm text-slate-600">
+              {resultLine(result.page)}
+            </p>
+            {loading && <Spinner />}
+          </div>
+          <div className="flex items-center gap-2">
+            <label htmlFor="event-sort" className="text-sm font-medium text-slate-900">
+              Sort
+            </label>
+            <select
+              id="event-sort"
+              value={sort}
+              onChange={(event) => changeSort(event.target.value as EventSort)}
+              className="min-h-11 rounded-lg border border-slate-500 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring"
+            >
+              {SORTS.map(({ value, label }) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       )}
       {result?.page.total === 0 && (
