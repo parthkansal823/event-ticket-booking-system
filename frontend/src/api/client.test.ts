@@ -328,3 +328,37 @@ test('several requests that get 401 INVALID_TOKEN at once share one refresh, and
   expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/auth/refresh'))).toHaveLength(1)
   expect(getToken()).toBe('new.token')
 })
+
+test('a 401 for the old token that comes after the refresh has finished is sent again, with no second refresh', async () => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  const expired = () =>
+    Response.json({ error: { code: 'INVALID_TOKEN', message: 'The token has expired.' } }, { status: 401 })
+  // The first /events answer waits until the test sends it.
+  let answerSlow!: (response: Response) => void
+  let slowSent = false
+  const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+    const url = String(input)
+    if (url.endsWith('/auth/refresh')) return Response.json({ access_token: 'new.token' })
+    if (new Headers(init?.headers).get('Authorization') === 'Bearer new.token') return Response.json({ url })
+    if (url.endsWith('/events') && !slowSent) {
+      slowSent = true
+      return new Promise<Response>((resolve) => (answerSlow = resolve))
+    }
+    return expired()
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  setToken('old.token')
+  setUser(ASHA)
+  const onExpired = vi.fn()
+  setOnExpired(onExpired)
+
+  const slow = apiRequest('/events')
+  // Another request's 401 refreshes and is answered with the new token.
+  expect(await apiRequest('/auth/me')).toStrictEqual({ url: 'http://api.test/api/auth/me' })
+  answerSlow(expired())
+
+  expect(await slow).toStrictEqual({ url: 'http://api.test/api/events' })
+  expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/auth/refresh'))).toHaveLength(1)
+  expect(onExpired).not.toHaveBeenCalled()
+  expect(getToken()).toBe('new.token')
+})
