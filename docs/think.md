@@ -1430,6 +1430,8 @@ What each step did:
 - `test_refresh_after_logout_is_rejected`: RED in `5116ada` (test: add failing test for refresh after logout), the old cookie sent again got 200. GREEN: logout reads the cookie and `auth.logout` deletes the row with its hash (`delete_token`). The cookie is still a required parameter.
 - `test_logout_without_cookie_succeeds`: RED in `2262342` (test: add failing test for logout without a cookie), 422 `VALIDATION_ERROR`. GREEN: the logout cookie is optional, and `auth.logout` does nothing without one. Marks the last five Step 6 rows Done.
 - Refactor: both cookie parameters use `Cookie(alias=REFRESH_COOKIE)`, so the cookie name is written once.
+- Docs at the end: api.md (token table, cookie settings with `COOKIE_SECURE`, `Cache-Control`, one session in the database, the endpoint table, the login example with its headers, the refresh and logout examples, the 60 minutes after logout), the README (`COOKIE_SECURE` in both settings tables, Future work now lists only the frontend's Step 6 part, several devices). frontend-design is left to the frontend session.
+- **For Parth:** the frontend session should know three things: login now sets a cookie; `credentials: "include"` is not needed on one origin; and the Postman collection has no refresh or logout request yet.
 <!-- end of decision 139 -->
 
 ## Mistakes and corrections
