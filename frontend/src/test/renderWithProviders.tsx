@@ -17,19 +17,24 @@ interface Options {
   before?: string[]
   // Start logged in as this person, as if login had already happened.
   user?: User
+  // Run the start-up refresh, as the app does after a reload. Off unless a test is about it.
+  restore?: boolean
 }
 
 // What main.tsx gives the app, with a MemoryRouter at the given address (F-95).
 // Only tests load this file, never the dev server, so fast refresh does not apply.
 // oxlint-disable-next-line react/only-export-components
-export function renderWithProviders(ui: ReactNode, { path = '/', state, before = [], user }: Options = {}) {
+export function renderWithProviders(
+  ui: ReactNode,
+  { path = '/', state, before = [], user, restore = false }: Options = {},
+) {
   if (user) {
     setToken('test.token')
     setUser(user)
   }
   return render(
     <MemoryRouter initialEntries={[...before, { ...parsePath(path), state }]}>
-      <SessionProvider>{ui}</SessionProvider>
+      <SessionProvider restore={restore}>{ui}</SessionProvider>
     </MemoryRouter>,
   )
 }

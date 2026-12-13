@@ -1,13 +1,53 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { getMe } from '../api/auth'
+import { getMe, refresh } from '../api/auth'
 import type { User } from '../api/types'
 import { SessionContext, type EndReason, type Session } from './sessionContext'
 import { getToken, getUser, setOnExpired, setOnForbidden, setToken, setUser } from './sessionStore'
 
-export function SessionProvider({ children }: { children: ReactNode }) {
+interface Props {
+  children: ReactNode
+  // Ask the refresh cookie for a session at start, as after a reload (design 5). The app always
+  // does; tests turn it off unless they are about it, so each test sets its own session.
+  restore?: boolean
+}
+
+export function SessionProvider({ children, restore = true }: Props) {
   // The store holds the user; this state copies it so pages re-render when it changes.
   const [user, setUserState] = useState<User | null>(getUser)
   const [endReason, setEndReason] = useState<EndReason | null>(null)
+  // Until the start-up refresh is done, the routes wait, so a logged-in person is not sent to
+  // /login first.
+  const [restoring, setRestoring] = useState(() => restore && getUser() === null)
+
+  // Refresh returns only a token, so /auth/me gives the user and role (design 5). If either fails,
+  // nobody is logged in, and the routes do as for any visitor.
+  useEffect(() => {
+    if (!restoring) return
+    let current = true
+    // Only the current run writes the store: StrictMode runs this effect twice in development,
+    // and a late answer from the first run must not undo the second.
+    refresh()
+      .then(({ access_token }) => {
+        if (current) setToken(access_token)
+        return getMe()
+      })
+      .then((me) => {
+        if (!current) return
+        setUser(me)
+        setUserState(me)
+      })
+      .catch(() => {
+        if (!current) return
+        setToken(null)
+        setUser(null)
+      })
+      .finally(() => {
+        if (current) setRestoring(false)
+      })
+    return () => {
+      current = false
+    }
+  }, [restoring])
 
   // A 401 INVALID_TOKEN has already emptied the store; show that and keep why. No navigation
   // here: ProtectedRoute sends the visitor to /login with the reason, so there is one (F-110).
@@ -61,5 +101,5 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [user, endReason],
   )
 
-  return <SessionContext value={session}>{children}</SessionContext>
+  return <SessionContext value={session}>{restoring ? null : children}</SessionContext>
 }
