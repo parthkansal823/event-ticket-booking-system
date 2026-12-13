@@ -1,7 +1,8 @@
-import { useId, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { myBookings } from '../../api/bookings'
 import type { Booking } from '../../api/types'
 import { Button } from '../../components/Button'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { formatDateTime, hasStarted } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
 import { usePageLoad } from '../../lib/usePageLoad'
@@ -12,6 +13,8 @@ export function MyBookingsPage() {
   const titleId = useId()
   // The dashboard's clock: Cancel goes when an event starts while the page is open (design 4.5).
   const now = useNow()
+  // The booking whose Cancel was pressed, while the question is open (decision 61).
+  const [confirming, setConfirming] = useState<Booking | null>(null)
   const { data: page, error: loadError } = usePageLoad(() => myBookings(0), 'bookings')
 
   return (
@@ -54,10 +57,21 @@ export function MyBookingsPage() {
           </thead>
           <tbody className="block divide-y divide-slate-200 xl:table-row-group">
             {page.items.map((booking) => (
-              <BookingRow key={booking.id} booking={booking} now={now} />
+              <BookingRow key={booking.id} booking={booking} now={now} onCancel={setConfirming} />
             ))}
           </tbody>
         </table>
+      )}
+      {confirming && (
+        // Focus starts on Keep booking and goes back to the row's Cancel when it closes.
+        <ConfirmDialog
+          title="Cancel booking"
+          message={`Cancel ${confirming.tickets} ${confirming.tickets === 1 ? 'ticket' : 'tickets'} for ${confirming.event.name}? The seats go back on sale.`}
+          confirmLabel="Cancel booking"
+          cancelLabel="Keep booking"
+          onConfirm={() => undefined}
+          onCancel={() => setConfirming(null)}
+        />
       )}
     </div>
   )
@@ -71,7 +85,7 @@ function ColumnHeader({ className = '', children }: { className?: string; childr
   )
 }
 
-function BookingRow({ booking, now }: { booking: Booking; now: Date }) {
+function BookingRow({ booking, now, onCancel }: { booking: Booking; now: Date; onCancel: (booking: Booking) => void }) {
   const { event } = booking
   const confirmed = booking.status === 'confirmed'
   const started = hasStarted(event.starts_at, now)
@@ -114,7 +128,7 @@ function BookingRow({ booking, now }: { booking: Booking; now: Date }) {
             name follows the visible word, hidden, so each row's button has its own name that starts
             with what it shows (WCAG 2.5.3). The space stays outside the span. */}
         {confirmed && !started && (
-          <Button variant="secondary" type="button" className="w-full xl:w-auto">
+          <Button variant="secondary" type="button" className="w-full xl:w-auto" onClick={() => onCancel(booking)}>
             Cancel <span className="sr-only">booking for {event.name}</span>
           </Button>
         )}
