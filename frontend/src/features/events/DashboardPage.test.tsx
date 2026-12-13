@@ -1,4 +1,4 @@
-import { act, screen, waitForElementToBeRemoved, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { ApiError } from '../../api/errors'
@@ -99,5 +99,5 @@ test('Search sends the chosen filters, trimmed, with whole local days, and start
     { sort: 'starts_at', offset: 0 },
   )
   // The search's answer replaces the list.
-  await waitForElementToBeRemoved(() => screen.queryByRole('article', { name: 'Tech Talk 2027' }))
+  await waitFor(() => expect(screen.queryByRole('article', { name: 'Tech Talk 2027' })).not.toBeInTheDocument())
 })

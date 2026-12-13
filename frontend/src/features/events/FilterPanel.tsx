@@ -1,0 +1,130 @@
+import { useState, type FormEvent } from 'react'
+import type { Category, EventFilters } from '../../api/types'
+import { Button } from '../../components/Button'
+import { TextField } from '../../components/TextField'
+import { endOfLocalDay, startOfLocalDay } from '../../lib/dates'
+import { EVENT_TEXT_MAX } from '../../lib/limits'
+import { CATEGORY_LABELS } from './categories'
+
+interface Fields {
+  name: string
+  venue: string
+  category: Category | ''
+  dateFrom: string
+  dateTo: string
+  priceMin: string
+  priceMax: string
+}
+
+const EMPTY: Fields = { name: '', venue: '', category: '', dateFrom: '', dateTo: '', priceMin: '', priceMax: '' }
+
+// The filters as the API takes them. A field left empty is no filter, so it is left out; an
+// empty date never reaches the date helpers, which throw on "" (F-60).
+function toFilters(fields: Fields): EventFilters {
+  const filters: EventFilters = {}
+  const name = fields.name.trim()
+  const venue = fields.venue.trim()
+  if (name) filters.name = name
+  if (venue) filters.venue = venue
+  if (fields.category) filters.category = fields.category
+  // Whole local days: From is the start of that day, To its end (frontend-design.md 5).
+  if (fields.dateFrom) filters.date_from = startOfLocalDay(fields.dateFrom)
+  if (fields.dateTo) filters.date_to = endOfLocalDay(fields.dateTo)
+  // Prices go as typed, never through Number (NFR-DATA-04).
+  if (fields.priceMin) filters.price_min = fields.priceMin
+  if (fields.priceMax) filters.price_max = fields.priceMax
+  return filters
+}
+
+// frontend-design.md 4.3: filters apply when Search is pressed, not on each key.
+export function FilterPanel({ onSearch }: { onSearch: (filters: EventFilters) => void }) {
+  const [fields, setFields] = useState<Fields>(EMPTY)
+
+  function set<K extends keyof Fields>(key: K, value: Fields[K]) {
+    setFields((current) => ({ ...current, [key]: value }))
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    onSearch(toFilters(fields))
+  }
+
+  return (
+    <form
+      role="search"
+      aria-label="Filter events"
+      onSubmit={submit}
+      className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-6"
+    >
+      <div className="md:col-span-2">
+        <TextField
+          id="filter-name"
+          label="Name"
+          value={fields.name}
+          maxLength={EVENT_TEXT_MAX}
+          placeholder="Search by event name"
+          onChange={(event) => set('name', event.target.value)}
+        />
+      </div>
+      <div className="md:col-span-2">
+        <TextField
+          id="filter-venue"
+          label="Venue"
+          value={fields.venue}
+          maxLength={EVENT_TEXT_MAX}
+          placeholder="City or venue name"
+          onChange={(event) => set('venue', event.target.value)}
+        />
+      </div>
+      <div className="space-y-1 md:col-span-2">
+        <label htmlFor="filter-category" className="block text-sm font-medium text-slate-900">
+          Category
+        </label>
+        <select
+          id="filter-category"
+          value={fields.category}
+          onChange={(event) => set('category', event.target.value as Category | '')}
+          className="block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring"
+        >
+          <option value="">Any</option>
+          {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <TextField
+        id="filter-date-from"
+        label="From date"
+        type="date"
+        value={fields.dateFrom}
+        onChange={(event) => set('dateFrom', event.target.value)}
+      />
+      <TextField
+        id="filter-date-to"
+        label="To date"
+        type="date"
+        value={fields.dateTo}
+        onChange={(event) => set('dateTo', event.target.value)}
+      />
+      <TextField
+        id="filter-price-min"
+        label="Min price"
+        inputMode="decimal"
+        value={fields.priceMin}
+        onChange={(event) => set('priceMin', event.target.value)}
+      />
+      <TextField
+        id="filter-price-max"
+        label="Max price"
+        inputMode="decimal"
+        value={fields.priceMax}
+        onChange={(event) => set('priceMax', event.target.value)}
+      />
+      <div className="flex items-end justify-end gap-3 md:col-span-2">
+        <Button type="submit">Search</Button>
+      </div>
+    </form>
+  )
+}

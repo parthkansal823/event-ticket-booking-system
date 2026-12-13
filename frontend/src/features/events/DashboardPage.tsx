@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import type { ApiError } from '../../api/errors'
-import { listEvents } from '../../api/events'
-import type { Page, TicketEvent } from '../../api/types'
+import { listEvents, searchEvents } from '../../api/events'
+import type { EventFilters, Page, TicketEvent } from '../../api/types'
 import { Button } from '../../components/Button'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { EventCard } from './EventCard'
+import { FilterPanel } from './FilterPanel'
 
 // frontend-design.md 4.3: the upcoming events, for users and admins.
 export function DashboardPage() {
@@ -12,11 +13,16 @@ export function DashboardPage() {
   const [loadError, setLoadError] = useState<ApiError | null>(null)
   // Try again bumps it, and the effect loads the page once more.
   const [attempt, setAttempt] = useState(0)
+  // The filters of the last Search; none means the plain list.
+  const [filters, setFilters] = useState<EventFilters>({})
 
   useEffect(() => {
     // An answer that arrives after the page has gone, or after a newer request, is dropped (F-72).
     let current = true
-    listEvents({ sort: 'starts_at', offset: 0 })
+    const page = { sort: 'starts_at', offset: 0 } as const
+    // No filter: the list endpoint; any filter: search (decision 57).
+    const request = Object.keys(filters).length > 0 ? searchEvents(filters, page) : listEvents(page)
+    request
       .then((answer) => {
         if (current) setPage(answer)
       })
@@ -26,7 +32,7 @@ export function DashboardPage() {
     return () => {
       current = false
     }
-  }, [attempt])
+  }, [filters, attempt])
 
   function tryAgain() {
     setLoadError(null)
@@ -36,6 +42,7 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold md:text-3xl">Upcoming events</h1>
+      <FilterPanel onSearch={setFilters} />
       {loadError && (
         <ErrorAlert error={loadError}>
           <Button variant="secondary" type="button" onClick={tryAgain} className="mt-2">
