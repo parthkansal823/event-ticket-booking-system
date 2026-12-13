@@ -1281,6 +1281,7 @@ Each test, with its commit and how it was shown to fail:
 - **Docs:** NFR-OPS-03, a Demo seed section in the test plan. The README will say the events are 7 to 90 days ahead and that a rerun does not move them.
 
 Each test, with its commit and how it was shown to fail:
+- `test_seed_demo_creates_demo_accounts`: RED in `c5e4c4f` (test: add failing test for the demo seed accounts), `ModuleNotFoundError`. Before it, `b13b362` (chore: tell ruff which packages are our own), so the import of a module that does not exist yet sorts as first-party. GREEN: `app/seed_demo.py` registers both accounts and makes the admin with `change_role`, 370 passed.
 <!-- end of decision 131 -->
 
 ## Mistakes and corrections
