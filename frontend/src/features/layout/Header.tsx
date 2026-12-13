@@ -7,6 +7,8 @@ const MEMBER_LINKS = [
   { to: '/', label: 'Events' },
   { to: '/bookings', label: 'My Bookings' },
 ]
+// Admin and root are named in a badge; a user has none (frontend-design.md 3).
+const BADGES: Record<Role, string | null> = { user: null, admin: 'Admin', root: 'Root' }
 const LINKS: Record<Role, { to: string; label: string }[]> = {
   user: MEMBER_LINKS,
   admin: MEMBER_LINKS,
@@ -39,6 +41,11 @@ export function Header() {
               <span title={user.name} className="max-w-32 truncate text-sm text-slate-600 lg:max-w-48">
                 {user.name}
               </span>
+              {BADGES[user.role] && (
+                <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand">
+                  {BADGES[user.role]}
+                </span>
+              )}
               <button
                 type="button"
                 className="min-h-11 rounded-lg border border-slate-500 bg-white px-3 text-sm font-medium text-slate-900 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring"

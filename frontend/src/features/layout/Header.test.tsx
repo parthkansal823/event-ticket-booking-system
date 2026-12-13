@@ -31,10 +31,10 @@ test('root sees only Users and Log out', () => {
 })
 
 test.each([
-  { who: 'an admin', user: ADMIN, path: '/', badge: 'Admin' },
-  { who: 'root', user: ROOT, path: '/users', badge: 'Root' },
-  { who: 'a user', user: ASHA, path: '/', badge: null },
-])('$who sees the badge $badge', ({ user, path, badge }) => {
+  { who: 'an admin', shows: 'an Admin badge', user: ADMIN, path: '/', badge: 'Admin' },
+  { who: 'root', shows: 'a Root badge', user: ROOT, path: '/users', badge: 'Root' },
+  { who: 'a user', shows: 'no badge', user: ASHA, path: '/', badge: null },
+])('$who sees $shows', ({ user, path, badge }) => {
   renderAppAt(path, { user })
 
   // Root's name is also "Root", so the name, the element with a title, is left out.
