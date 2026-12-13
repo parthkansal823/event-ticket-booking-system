@@ -1192,6 +1192,17 @@ Each test, with its commit and how it was shown to fail:
   - The frontend job was not run here.
   - The first real run on GitHub, after Parth pushes, is the actual proof.
 
+### 125. /doctor cleanup of CLAUDE.md
+
+- **/doctor findings:** one native install at the latest version (2.1.346), all settings files parse, no broken agent or skill files, hooks are async and light. Unused MCP connections (`mcp-gateway` and the claude.ai connectors) are left for Parth to turn off with `/mcp`. Auto mode was not proposed: the sandbox image keeps `bypassPermissions` on purpose.
+- **Contradiction noted, not edited:** the sandbox's global `~/.claude/CLAUDE.md` says to push from the sandbox; this project's CLAUDE.md says never push. The project rule wins here; the global file is shared by every project and is left alone.
+- **Removed from the root CLAUDE.md (Parth agreed), because other files already say it:**
+  - `Backend: Python 3.12, FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL, PyJWT, bcrypt, uv.` (in `backend/pyproject.toml`)
+  - `Frontend: React + Vite + TypeScript + Tailwind v4 + react-router-dom.`
+  - `Frontend tests: Vitest + RTL.`
+  - `Run frontend tests: cd frontend && npm test`
+  - The last three are in `frontend/CLAUDE.md`, which loads when working in `frontend/`.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
