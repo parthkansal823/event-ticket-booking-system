@@ -118,3 +118,16 @@ test('Book is disabled and says "Sold out" when no seats are left, and so does t
   expect(card.queryByRole('button', { name: 'Book Rock Night' })).not.toBeInTheDocument()
   expect(card.getAllByText('Sold out')).toHaveLength(2)
 })
+
+test.each([
+  { seats: 11, text: '11 seats left' },
+  { seats: 10, text: 'Only 10 seats left' },
+  { seats: 5, text: 'Only 5 seats left' },
+  { seats: 1, text: 'Only 1 seat left' },
+])('with $seats seats the badge says "$text"', async ({ seats, text }) => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([{ ...ROCK_NIGHT, seats_available: seats }]))
+  renderAppAt('/', { user: ASHA })
+
+  const card = within(await screen.findByRole('article', { name: 'Rock Night' }))
+  expect(card.getByText(text)).toBeInTheDocument()
+})
