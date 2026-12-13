@@ -1,3 +1,4 @@
+import pytest
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 
@@ -18,7 +19,8 @@ def test_health_answers_head_without_body(client):
     assert response.content == b""
 
 
-def test_health_sends_no_database_query(client):
+@pytest.mark.parametrize("method", ["GET", "HEAD"])
+def test_health_sends_no_database_query(client, method):
     statements = []
 
     def count(conn, cursor, statement, *args):
@@ -27,9 +29,9 @@ def test_health_sends_no_database_query(client):
     # On the Engine class, so a statement from any engine counts.
     event.listen(Engine, "before_cursor_execute", count)
     try:
-        response = client.get(HEALTH_URL)
+        response = client.request(method, HEALTH_URL)
     finally:
         event.remove(Engine, "before_cursor_execute", count)
 
-    assert response.status_code == 200, response.json()
+    assert response.status_code == 200, response.text
     assert statements == []
