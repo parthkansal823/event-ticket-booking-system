@@ -76,3 +76,32 @@ test('the add form shows a message on each field past its limit, focuses the fir
   expect(form.getByLabelText('Name')).not.toHaveAccessibleDescription()
   expect(createEvent).not.toHaveBeenCalled()
 })
+
+test('a valid add form creates the event, closes, says "Event added." and reloads the page', async () => {
+  vi.mocked(createEvent).mockResolvedValue({ ...TECH_TALK, id: 9, code: 'JAZZ-01', name: 'Jazz Night' })
+  const form = await openAddForm()
+  vi.mocked(listEvents).mockClear()
+
+  await userEvent.type(form.getByLabelText('Code'), ' jazz-01 ')
+  await userEvent.type(form.getByLabelText('Name'), '  Jazz Night ')
+  await userEvent.type(form.getByLabelText('Venue'), 'Blue Room')
+  await userEvent.selectOptions(form.getByLabelText('Category'), 'Concert')
+  await userEvent.type(form.getByLabelText('Starts at (India Standard Time)'), '2027-02-01T19:00')
+  await userEvent.type(form.getByLabelText('Price'), '799.50')
+  await userEvent.type(form.getByLabelText('Seats available'), '120')
+  await userEvent.click(form.getByRole('button', { name: 'Add event' }))
+
+  // Trimmed, the start in UTC with its zone, the seats a number (api.md POST /events).
+  expect(createEvent).toHaveBeenCalledWith({
+    code: 'jazz-01',
+    name: 'Jazz Night',
+    venue: 'Blue Room',
+    category: 'concert',
+    starts_at: '2027-02-01T13:30:00.000Z',
+    price: '799.50',
+    seats_available: 120,
+  })
+  expect(await screen.findByRole('status')).toHaveTextContent('Event added.')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(listEvents).toHaveBeenCalledTimes(1)
+})
