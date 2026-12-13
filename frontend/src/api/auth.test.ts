@@ -61,13 +61,6 @@ test('refresh sends POST to /auth/refresh with no body and no token, even while 
 
 test('logout gives up after 5 s with no answer, so the app can log out without the server', async () => {
   vi.useFakeTimers()
-  // jsdom's AbortSignal.timeout runs on a clock fake timers do not move, so it is swapped for the
-  // same signal on setTimeout.
-  vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
-    const controller = new AbortController()
-    setTimeout(() => controller.abort(new DOMException('The operation timed out.', 'TimeoutError')), ms)
-    return controller.signal
-  })
   vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
   // A server that never answers; fetch rejects only when its signal aborts.
   vi.stubGlobal(
