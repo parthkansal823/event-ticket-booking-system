@@ -502,7 +502,7 @@ Added by think.md F-49, for large numbers in messages.
 | A logged-in person who opens /login goes to their home page (user and admin "/", root "/users") | FR-UI-01 | Done |
 | Root who opens / or /bookings, or logs in after being sent from /bookings, is sent to /users | FR-ROLE-06, FR-UI-09 | Done |
 | A user or admin who opens /users is sent to / | FR-UI-09 | Done |
-| An unknown address shows the Not found page with a link home | NFR-UX-03 | |
+| An unknown address shows the Not found page with a link home | NFR-UX-03 | Done |
 | A 401 INVALID_TOKEN reports the session as expired with the token it was sent with; INVALID_CREDENTIALS and requests without a token do not (F-90) | FR-AUTH-06 | |
 | A 401 INVALID_TOKEN clears the session and opens login with "Your session has ended. Please log in again." | FR-AUTH-06 | |
 | Several 401s at once log out only once | FR-AUTH-06 | |

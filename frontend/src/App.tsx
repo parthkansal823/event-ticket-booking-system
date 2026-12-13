@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import { LoginPage } from './features/auth/LoginPage'
 import { MyBookingsPage } from './features/bookings/MyBookingsPage'
 import { DashboardPage } from './features/events/DashboardPage'
+import { NotFoundPage } from './features/layout/NotFoundPage'
 import { UsersPage } from './features/users/UsersPage'
 import { GuestRoute } from './routes/GuestRoute'
 import { ProtectedRoute } from './routes/ProtectedRoute'
@@ -52,6 +53,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>
   )
