@@ -115,3 +115,37 @@ test('"No upcoming events yet." with no events at all, "No events match your sea
   expect(await screen.findByText('No events match your search.')).toBeInTheDocument()
   expect(screen.queryByText('No upcoming events yet.')).not.toBeInTheDocument()
 })
+
+test.each([
+  {
+    what: 'a reversed date range',
+    fill: { 'From date': '2027-01-20', 'To date': '2027-01-10' },
+    field: 'To date',
+    message: 'The start must not be after the end.',
+  },
+  {
+    what: 'a reversed price range',
+    fill: { 'Min price': '500', 'Max price': '100' },
+    field: 'Max price',
+    message: 'The start must not be after the end.',
+  },
+  {
+    // Checked before the range: comparing "abc" as money would throw (F-60).
+    what: 'a price that is not a price',
+    fill: { 'Min price': 'abc', 'Max price': '100' },
+    field: 'Min price',
+    message: 'Enter a price from ₹0 to ₹9,99,99,999.99, with at most two decimals.',
+  },
+])('$what shows a message on its field and sends nothing', async ({ fill, field, message }) => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT]))
+  vi.mocked(searchEvents).mockResolvedValue(pageOf([]))
+  renderAppAt('/', { user: ASHA })
+  await screen.findByRole('article', { name: 'Rock Night' })
+
+  for (const [label, value] of Object.entries(fill)) await userEvent.type(screen.getByLabelText(label), value)
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+
+  expect(screen.getByLabelText(field)).toHaveAccessibleDescription(message)
+  expect(searchEvents).not.toHaveBeenCalled()
+  expect(listEvents).toHaveBeenCalledTimes(1)
+})
