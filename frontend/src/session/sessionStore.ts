@@ -27,10 +27,11 @@ export function setOnExpired(listener: (() => void) | null): void {
 }
 
 // The client passes the token the failed request was sent with. A request sent without one
-// ends nothing: there was no session for its answer to end (F-90). Once a 401 has ended the
-// session, the other requests that were in flight end nothing more, so there is one logout.
+// ends nothing: there was no session for its answer to end (F-90). Nor does one sent with
+// another token than the store's: either a 401 already ended that session, so there is one
+// logout, or a new login replaced it, and the new session stays.
 export function expireSession(sentWith: string | null): void {
-  if (sentWith === null || token === null) return
+  if (sentWith === null || sentWith !== token) return
   token = null
   user = null
   onExpired?.()

@@ -520,7 +520,7 @@ Added by think.md F-49, for large numbers in messages.
 | A 401 INVALID_TOKEN clears the session and opens login with "Your session has ended. Please log in again." | FR-AUTH-06 | Done |
 | After a session ends, logging in again returns to the same page (F-109) | FR-AUTH-06 | Done |
 | Several 401s at once log out only once | FR-AUTH-06 | Done |
-| A 401 from a request sent before a new login is ignored, and the new session stays (F-90) | FR-AUTH-06 | |
+| A 401 from a request sent before a new login is ignored, and the new session stays (F-90) | FR-AUTH-06 | Done |
 | A 403 shows "You no longer have permission for this action." | FR-ROLE-05, NFR-UX-03 | |
 | A 403 reloads the user with /auth/me and hides the controls the role lost | FR-ROLE-05 | |
 
