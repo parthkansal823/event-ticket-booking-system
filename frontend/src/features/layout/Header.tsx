@@ -26,10 +26,14 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
   const navigate = useNavigate()
+  // The logout call is on its way: the button says so and ignores clicks (F-192, F-330).
+  const [loggingOut, setLoggingOut] = useState(false)
 
   // First the server deletes the refresh token and its cookie, so a reload cannot log the person
   // back in (FR-AUTH-09). If that fails, the person still leaves here: they asked to (design 3).
   async function logOut() {
+    if (loggingOut) return
+    setLoggingOut(true)
     try {
       await endServerSession()
     } catch {
@@ -39,6 +43,8 @@ export function Header() {
     // one: React renders both together, and ProtectedRoute never sees nobody on the old page and
     // adds a from. So /login opens even from the 404 page, and the next login lands at home (F-172).
     startTransition(() => {
+      // Back to normal, so the button is ready after the next login.
+      setLoggingOut(false)
       logout()
       navigate('/login', { replace: true })
     })
@@ -110,8 +116,8 @@ export function Header() {
                 </span>
                 {/* Admin and root are named in a badge; a user has none (frontend-design.md 3). */}
                 {user.role !== 'user' && <RoleBadge role={user.role} />}
-                <Button variant="secondary" type="button" onClick={logOut}>
-                  Log out
+                <Button variant="secondary" type="button" aria-disabled={loggingOut || undefined} onClick={logOut}>
+                  {loggingOut ? 'Logging out…' : 'Log out'}
                 </Button>
               </div>
             </div>

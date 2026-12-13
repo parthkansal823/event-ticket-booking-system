@@ -747,7 +747,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 
 | Test | Requirement | Status |
 |---|---|---|
-| While the logout call runs, Log out says "Logging out…" and more clicks send nothing (F-192, F-330) | FR-UI-02 | |
+| While the logout call runs, Log out says "Logging out…" and more clicks send nothing (F-192, F-330) | FR-UI-02 | Done |
 | `api/auth`: logout gives up after 5 s with no answer, so Log out still logs out here (`AbortSignal.timeout`, F-330) | FR-AUTH-09 | |
 | While an event is being deleted, Keep event and Escape do nothing (`waitWhileBusy` by default, F-330) | NFR-UX-05 | |
 | While a role is being changed, the safe button and Escape do nothing (`waitWhileBusy` by default, F-330) | NFR-UX-05 | |
