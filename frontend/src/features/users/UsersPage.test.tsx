@@ -116,3 +116,23 @@ test('"Make user" asks first, then makes the admin a user and says so in a toast
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(screen.getByText('Ravi is now a user.').closest('[role="status"]')).not.toBeNull()
 })
+
+test.each([
+  { how: 'Cancel', close: () => userEvent.click(screen.getByRole('button', { name: 'Cancel' })) },
+  { how: 'Escape', close: () => userEvent.keyboard('{Escape}') },
+])('the Make user dialog starts on Cancel; $how closes it with no request and focus goes back', async ({ close }) => {
+  vi.mocked(listUsers).mockResolvedValue([ROOT, ADMIN])
+  renderAppAt('/users', { user: ROOT })
+  await screen.findByRole('cell', { name: 'ravi@example.com' })
+  const makeUser = rowOf('ravi@example.com').getByRole('button', { name: 'Make user' })
+
+  await userEvent.click(makeUser)
+  // The safe button first, so a stray Enter changes nothing.
+  expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+
+  await close()
+
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(changeRole).not.toHaveBeenCalled()
+  expect(makeUser).toHaveFocus()
+})
