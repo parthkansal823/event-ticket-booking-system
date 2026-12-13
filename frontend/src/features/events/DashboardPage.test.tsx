@@ -279,3 +279,17 @@ test('Previous is disabled on the first page and Next on the last', async () => 
   expect(pagination.getByRole('button', { name: 'Previous' })).toBeEnabled()
   expect(pagination.getByRole('button', { name: 'Next' })).toBeDisabled()
 })
+
+test('a new search goes back to the first page', async () => {
+  vi.mocked(listEvents).mockImplementation(async ({ offset }) => pageOf(manyEvents(offset + 1, 20), 45, offset))
+  vi.mocked(searchEvents).mockImplementation(async (_, { offset }) => pageOf(manyEvents(offset + 1, 20), 45, offset))
+  renderAppAt('/', { user: ASHA })
+  await screen.findByText('Showing 1–20 of 45 events')
+  await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+  await screen.findByText('Showing 21–40 of 45 events')
+
+  await userEvent.type(screen.getByLabelText('Name'), 'event{Enter}')
+
+  expect(searchEvents).toHaveBeenCalledWith({ name: 'event' }, { sort: 'starts_at', offset: 0 })
+  expect(await screen.findByText('Showing 1–20 of 45 events')).toBeInTheDocument()
+})
