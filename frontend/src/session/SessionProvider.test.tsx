@@ -79,6 +79,19 @@ test('after a session ends, logging in again returns to the same page and query'
   expect(screen.getByRole('heading', { name: 'My bookings' })).toBeInTheDocument()
 })
 
+test('after a 401 and a new login, Log out opens login without the session-ended text', async () => {
+  stubExpiredToken()
+  renderAppAt('/bookings', { user: ASHA, extras: <LogInButton /> })
+  await act(() => apiRequest('/auth/me').catch(() => undefined))
+  await userEvent.click(screen.getByRole('button', { name: 'Test login' }))
+
+  await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
+
+  // On the login page again, and this time it says nothing about an ended session.
+  expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument()
+  expect(screen.queryByText('Your session has ended. Please log in again.')).not.toBeInTheDocument()
+})
+
 test.each([
   { id: 'with the current token', newLogin: false, meCalls: 1, role: 'user' },
   // The 403 was for the session before; it says nothing about the new one.
