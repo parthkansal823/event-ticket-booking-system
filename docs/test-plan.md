@@ -659,7 +659,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | A code that is taken shows next to the Code field | FR-EVT-02 | Done |
 | The add form fills Code from Name, such as "ROCK-NIGHT" from "Rock Night" (only A-Z, 0-9 and "-", at most 50); the admin can change it, and once they have, a new Name does not overwrite it (F-249) | FR-EVT-01 | Done |
 | The edit form opens with the current details and has no seats field | FR-UI-08, FR-EVT-10 | Done |
-| Saving an edit sends the details without seats, shows "Event updated." and reloads the page (F-240) | FR-EVT-10 | |
+| Saving an edit sends the details without seats, shows "Event updated." and reloads the page (F-240) | FR-EVT-10 | Done |
 | Edit, Add seats and Delete are disabled on a started event | FR-EVT-11, FR-EVT-20, FR-EVT-21 | |
 | Deleting asks for confirmation first | FR-UI-08 | |
 | Delete event removes it, shows "Event deleted." and reloads the page (F-240) | FR-EVT-12 | |

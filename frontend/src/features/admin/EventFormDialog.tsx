@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { ApiError } from '../../api/errors'
 import { errorLines } from '../../api/errorMessages'
-import { createEvent } from '../../api/events'
-import type { Category, TicketEvent } from '../../api/types'
+import { createEvent, updateEvent } from '../../api/events'
+import type { Category, EventChanges, TicketEvent } from '../../api/types'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { ErrorIcon } from '../../components/ErrorIcon'
@@ -62,7 +62,8 @@ function timeZoneName(now: Date): string {
 }
 
 // The API's limits (api.md), checked before sending. The browser's required check runs first.
-function check(fields: Fields, now: Date): Errors {
+// The Edit form has no seats, so they are checked only for a new event.
+function check(fields: Fields, now: Date, withSeats: boolean): Errors {
   let startsAt: string | undefined
   if (fields.startsAt === '') startsAt = 'Choose when the event starts.'
   else if (hasStarted(localInputToIso(fields.startsAt), now)) startsAt = 'Choose a start time in the future.'
@@ -73,11 +74,11 @@ function check(fields: Fields, now: Date): Errors {
     category: fields.category === '' ? 'Choose a category.' : undefined,
     startsAt,
     price: validateEventPrice(fields.price),
-    seats: validateEventSeats(fields.seats),
+    seats: withSeats ? validateEventSeats(fields.seats) : undefined,
   }
 }
 
-// frontend-design.md 4.6: the Add event form, in a dialog on the dashboard.
+// frontend-design.md 4.6: the Add and Edit event form, in a dialog on the dashboard.
 interface Props {
   // The event to edit; none means a new one.
   event?: TicketEvent
@@ -106,27 +107,29 @@ export function EventFormDialog({ event, onClose, onSaved }: Props) {
     if (field === 'code') setCodeTyped(true)
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const found = check(fields, new Date())
+  async function submit(submitted: FormEvent<HTMLFormElement>) {
+    submitted.preventDefault()
+    const found = check(fields, new Date(), !event)
     setErrors(found)
     const firstWrong = ORDER.find((field) => found[field])
     if (firstWrong) {
       document.getElementById(`event-${firstWrong}`)?.focus()
       return
     }
-    // Exactly the seven fields: the API refuses any other with 422. Text is trimmed as the API
-    // checks it; the code is sent as typed, since the server saves it in capitals.
+    // Exactly the API's fields: it refuses any other with 422. Text is trimmed as the API checks
+    // it; the code is sent as typed, since the server saves it in capitals.
+    const changes: EventChanges = {
+      code: fields.code.trim(),
+      name: fields.name.trim(),
+      venue: fields.venue.trim(),
+      category: fields.category as Category,
+      starts_at: localInputToIso(fields.startsAt),
+      price: fields.price,
+    }
     try {
-      await createEvent({
-        code: fields.code.trim(),
-        name: fields.name.trim(),
-        venue: fields.venue.trim(),
-        category: fields.category as Category,
-        starts_at: localInputToIso(fields.startsAt),
-        price: fields.price,
-        seats_available: Number(fields.seats),
-      })
+      // An edit never sends seats (FR-EVT-10); a new event adds them.
+      if (event) await updateEvent(event.id, changes)
+      else await createEvent({ ...changes, seats_available: Number(fields.seats) })
     } catch (error) {
       if (!(error instanceof ApiError)) throw error
       // The field's own problem goes on the field, which gets focus to fix it (frontend-design.md 4.6).
@@ -136,7 +139,7 @@ export function EventFormDialog({ event, onClose, onSaved }: Props) {
       }
       return
     }
-    onSaved('Event added.')
+    onSaved(event ? 'Event updated.' : 'Event added.')
   }
 
   return (
@@ -234,7 +237,7 @@ export function EventFormDialog({ event, onClose, onSaved }: Props) {
           <Button variant="secondary" type="button" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit">Add event</Button>
+          <Button type="submit">{event ? 'Save changes' : 'Add event'}</Button>
         </div>
       </form>
     </Dialog>
