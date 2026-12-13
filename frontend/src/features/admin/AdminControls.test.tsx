@@ -372,3 +372,17 @@ test.each(DIALOGS)(
     expect(call).toHaveBeenCalledTimes(1)
   },
 )
+
+test.each(DIALOGS)(
+  '$id: a 403 shows "You no longer have permission for this action." in the dialog, which stays open',
+  async ({ call, open }) => {
+    vi.mocked(call).mockRejectedValue(new ApiError(403, 'FORBIDDEN', 'Admins only.'))
+    const button = await open()
+
+    await userEvent.click(button)
+
+    const dialog = within(screen.getByRole('dialog'))
+    expect(await dialog.findByRole('alert')).toHaveTextContent('You no longer have permission for this action.')
+    expect(button).not.toHaveAttribute('aria-disabled')
+  },
+)
