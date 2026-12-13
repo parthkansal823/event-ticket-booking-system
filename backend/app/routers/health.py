@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-# Public and without a database session, so keep-alive pings stay cheap (NFR-OPS-01).
+# Public and without a database session, so keep-alive pings stay cheap.
 router = APIRouter()
 
 
