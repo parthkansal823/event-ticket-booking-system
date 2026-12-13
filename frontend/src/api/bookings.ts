@@ -11,3 +11,8 @@ export function bookEvent(eventId: number, tickets: number): Promise<Booking> {
 export function myBookings(offset: number): Promise<Page<Booking>> {
   return apiRequest<Page<Booking>>('/bookings/me', { query: { limit: BOOKINGS_PAGE_SIZE, offset } })
 }
+
+// POST /bookings/{id}/cancel (member, own booking only): no body; the answer is the cancelled booking.
+export function cancelBooking(bookingId: number): Promise<Booking> {
+  return apiRequest<Booking>(`/bookings/${bookingId}/cancel`, { method: 'POST' })
+}
