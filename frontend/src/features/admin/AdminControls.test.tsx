@@ -236,3 +236,27 @@ test('Delete asks first, with Keep event focused; keeping it sends nothing', asy
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(deleteEvent).not.toHaveBeenCalled()
 })
+
+// Opens the delete dialog for Rock Night, as Ravi.
+async function openDeleteDialog() {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT, TECH_TALK]))
+  renderAppAt('/', { user: ADMIN })
+  await screen.findByRole('article', { name: 'Rock Night' })
+  await userEvent.click(screen.getByRole('button', { name: 'Delete Rock Night' }))
+  return within(screen.getByRole('dialog', { name: 'Delete event' }))
+}
+
+test('Delete event deletes it, says "Event deleted." and reloads the page', async () => {
+  vi.mocked(deleteEvent).mockResolvedValue(undefined)
+  const dialog = await openDeleteDialog()
+  vi.mocked(listEvents).mockClear()
+  vi.mocked(listEvents).mockResolvedValue(pageOf([TECH_TALK]))
+
+  await userEvent.click(dialog.getByRole('button', { name: 'Delete event' }))
+
+  expect(deleteEvent).toHaveBeenCalledWith(7)
+  expect(await screen.findByRole('status')).toHaveTextContent('Event deleted.')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  await waitFor(() => expect(screen.queryByRole('article', { name: 'Rock Night' })).not.toBeInTheDocument())
+  expect(listEvents).toHaveBeenCalledTimes(1)
+})
