@@ -26,3 +26,36 @@ test('sends exactly the trimmed name, the email and the password', async () => {
     { name: 'Asha', email: 'asha@example.com', password: 'secret123' },
   ])
 })
+
+// Pastes each value at once, which keeps long values fast; a field left out gets a valid value.
+async function fillRegisterForm(values: { name?: string; email?: string; password?: string }) {
+  const filled = { name: 'Asha', email: 'asha@example.com', password: 'secret123', ...values }
+  for (const [label, value] of [
+    ['Name', filled.name],
+    ['Email', filled.email],
+    ['Password', filled.password],
+  ]) {
+    await userEvent.click(screen.getByLabelText(label))
+    await userEvent.paste(value)
+  }
+}
+
+test.each([
+  { id: 'a name of only spaces', field: 'Name', values: { name: '   ' }, message: 'Enter your name.' },
+  { id: 'a name over 100 characters', field: 'Name', values: { name: 'a'.repeat(101) }, message: 'Use at most 100 characters.' },
+  // A valid address, so the browser's type="email" check lets it through to the length check.
+  { id: 'an email over 254 bytes', field: 'Email', values: { email: `${'a'.repeat(243)}@example.com` }, message: 'This email is too long.' },
+  { id: 'a password under 8 characters', field: 'Password', values: { password: 'short12' }, message: 'At least 8 characters.' },
+  // 37 characters but 74 bytes: "é" takes two.
+  { id: 'a password over 72 bytes', field: 'Password', values: { password: 'é'.repeat(37) }, message: 'This password is too long.' },
+])('$id shows "$message" at its field and sends nothing', async ({ field, values, message }) => {
+  renderWithProviders(<App />, { path: '/register' })
+
+  await fillRegisterForm(values)
+  await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+
+  const input = screen.getByLabelText(field)
+  expect(input).toHaveAttribute('aria-invalid', 'true')
+  expect(input).toHaveAccessibleDescription(message)
+  expect(register).not.toHaveBeenCalled()
+})
