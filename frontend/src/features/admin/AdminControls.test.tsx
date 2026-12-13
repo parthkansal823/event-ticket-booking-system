@@ -405,3 +405,23 @@ test.each(DIALOGS.filter(({ id }) => id in STARTED_MESSAGES))(
     expect(await dialog.findByRole('alert')).toHaveTextContent(STARTED_MESSAGES[id])
   },
 )
+
+const GONE_MESSAGES = {
+  'Edit event': 'This event no longer exists.',
+  'Delete event': 'This event was already deleted.',
+} as Record<string, string>
+
+test.each(DIALOGS.filter(({ id }) => id in GONE_MESSAGES))(
+  '$id: an event that is gone (404) is said on the page, the dialog closes, and the page reloads',
+  async ({ id, call, open }) => {
+    vi.mocked(call).mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'Event not found.'))
+    const button = await open()
+    vi.mocked(listEvents).mockClear()
+
+    await userEvent.click(button)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(GONE_MESSAGES[id])
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(listEvents).toHaveBeenCalledTimes(1)
+  },
+)
