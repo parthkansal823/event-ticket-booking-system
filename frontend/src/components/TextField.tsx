@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from 'react'
+import { ErrorIcon } from './ErrorIcon'
 
 interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'aria-invalid' | 'aria-describedby'> {
   id: string
@@ -38,12 +39,14 @@ export function TextField({ id, label, hint, error, invalid = Boolean(error), ac
       </div>
       {hint && (
         // Red when the hint itself is the error.
-        <p id={hintId} className={`text-sm ${invalid && !error ? 'text-red-700' : 'text-slate-600'}`}>
+        <p id={hintId} className={`flex gap-1 text-sm ${invalid && !error ? 'text-red-700' : 'text-slate-600'}`}>
+          {invalid && !error && <ErrorIcon />}
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} className="text-sm text-red-700">
+        <p id={errorId} className="flex gap-1 text-sm text-red-700">
+          <ErrorIcon />
           {error}
         </p>
       )}

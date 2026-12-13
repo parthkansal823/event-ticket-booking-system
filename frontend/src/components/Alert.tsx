@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { ErrorIcon } from './ErrorIcon'
 
 // Errors are read out at once (role="alert"); success and info wait their turn (role="status").
 // The words carry the meaning; the colour only adds to it (frontend-design.md 7).
@@ -10,6 +11,15 @@ const KINDS = {
 
 export function Alert({ kind, children }: { kind: keyof typeof KINDS; children: ReactNode }) {
   const { role, colours } = KINDS[kind]
+  // Only errors get the icon; success and info keep their text as the role element's own children.
+  if (kind === 'error') {
+    return (
+      <div role={role} className={`flex gap-2 rounded-lg border px-3 py-2 text-sm ${colours}`}>
+        <ErrorIcon />
+        <div>{children}</div>
+      </div>
+    )
+  }
   return (
     <div role={role} className={`rounded-lg border px-3 py-2 text-sm ${colours}`}>
       {children}
