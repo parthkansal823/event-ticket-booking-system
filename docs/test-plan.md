@@ -596,7 +596,7 @@ Added after section 7 (F-141), for both auth pages:
 | Test | Requirement | Status |
 |---|---|---|
 | `api/users`: listUsers sends GET /root/users; changeRole sends PATCH /root/users/{id}/role with exactly `{ role }` (F-126) | FR-ROLE-03 | Done |
-| Lists the users with role badges, root first | FR-UI-09 | |
+| Lists the users with role badges, root first | FR-UI-09 | Done |
 | While loading, the list has `aria-busy` and the hidden text "Loading users" (design 7 Skeleton, F-178) | NFR-UX-03 | |
 | Shows "No other users yet. People appear here after they register." when only root exists | NFR-UX-03 | |
 | Shows an error with **Try again** when the users cannot be loaded; Try again loads them again (F-178) | NFR-UX-03 | |

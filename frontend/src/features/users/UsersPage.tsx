@@ -1,4 +1,78 @@
-// Only the heading for now: the table comes in the Root users page section (test plan 10).
+import { useEffect, useState } from 'react'
+import type { ApiError } from '../../api/errors'
+import type { User } from '../../api/types'
+import { listUsers } from '../../api/users'
+import { RoleBadge } from '../../components/RoleBadge'
+
+// frontend-design.md 4.7: root makes users admins and back.
 export function UsersPage() {
-  return <h1>Users</h1>
+  const [users, setUsers] = useState<User[] | null>(null)
+  // Kept so the load never fails unseen; the next row of the test plan shows it with Try again.
+  const [, setLoadError] = useState<ApiError | null>(null)
+
+  useEffect(() => {
+    // An answer that arrives after the page has gone is dropped.
+    let current = true
+    listUsers()
+      .then((list) => {
+        if (current) setUsers(list)
+      })
+      .catch((error: ApiError) => {
+        if (current) setLoadError(error)
+      })
+    return () => {
+      current = false
+    }
+  }, [])
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold md:text-3xl">Users</h1>
+        <p className="text-sm text-slate-600">Make a user an admin, or change an admin back to a user.</p>
+      </div>
+      {users && (
+        // One table at every width: on phones CSS shows each row as a card. The explicit roles keep
+        // it a table for screen readers when the display changes (F-178).
+        <table
+          role="table"
+          aria-label="Users"
+          className="block w-full overflow-hidden rounded-xl border border-slate-200 bg-white text-left md:table"
+        >
+          <thead className="hidden bg-brand-soft md:table-header-group">
+            <tr role="row">
+              <th role="columnheader" scope="col" className="px-4 py-3 text-sm font-medium">
+                Name
+              </th>
+              <th role="columnheader" scope="col" className="px-4 py-3 text-sm font-medium">
+                Email
+              </th>
+              <th role="columnheader" scope="col" className="px-4 py-3 text-sm font-medium">
+                Role
+              </th>
+              <th role="columnheader" scope="col" className="px-4 py-3 text-right text-sm font-medium">
+                Action
+              </th>
+            </tr>
+          </thead>
+          <tbody className="block divide-y divide-slate-200 md:table-row-group">
+            {users.map((user) => (
+              <tr key={user.id} role="row" className="block p-4 md:table-row md:p-0">
+                <td role="cell" className="block font-semibold md:table-cell md:px-4 md:py-4">
+                  {user.name}
+                </td>
+                <td role="cell" className="block break-all text-slate-600 md:table-cell md:px-4 md:py-4">
+                  {user.email}
+                </td>
+                <td role="cell" className="block pt-2 md:table-cell md:px-4 md:py-4">
+                  <RoleBadge role={user.role} />
+                </td>
+                <td role="cell" className="block pt-2 md:table-cell md:px-4 md:py-4 md:text-right" />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  )
 }
