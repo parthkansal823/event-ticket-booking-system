@@ -54,3 +54,10 @@ def test_seed_demo_creates_upcoming_events_in_every_category(client, demo_settin
         if not now + timedelta(days=6) < event.starts_at < now + timedelta(days=91)
     ]
     assert outside == []
+
+
+def test_seed_demo_includes_sold_out_events(client, demo_settings):
+    main()
+
+    sold_out = [event.code for event in demo_events() if event.seats_available == 0]
+    assert len(sold_out) == 2, sold_out
