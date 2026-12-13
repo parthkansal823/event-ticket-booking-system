@@ -552,6 +552,15 @@ Added by think.md F-49, for large numbers in messages.
 | Shows the "session ended" message when sent here after a 401 | FR-AUTH-06 | |
 | The button is disabled and says "Logging in…" while the request runs | NFR-UX-05 | |
 
+Added after section 7 (F-141), for both auth pages:
+
+| Test | Requirement | Status |
+|---|---|---|
+| The password field's Show button shows and hides the password, on register and login | NFR-UX-04 | |
+| Register links to login ("Already have an account? Log in") and login links to register ("New here? Create an account") | FR-UI-01 | |
+| Register shows the 422 server message and the network message in its alert | NFR-UX-03 | |
+| Register and login show "All fields are required." above their fields | NFR-UX-04 | |
+
 ### 9. Header and log out (Now)
 
 | Test | Requirement | Status |

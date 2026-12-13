@@ -131,7 +131,7 @@ Clicking **Log out** clears the token and user from memory, clears `endReason` (
 
 ### 4.1 Register (`/register`)
 
-**Shows:** a card titled "Create an account", three fields, a **Create account** button, and a link "Already have an account? Log in".
+**Shows:** a card titled "Create an account", the line "All fields are required." (F-141), three fields, a **Create account** button, and a link "Already have an account? Log in".
 
 | Field | Input | Limit (api.md) | Client check |
 |---|---|---|---|
@@ -156,7 +156,7 @@ The password hint says "At least 8 characters." It is always shown and is itself
 
 ### 4.2 Login (`/login`)
 
-**Shows:** a card titled "Log in", Email and Password fields, a **Log in** button, and a link "New here? Create an account".
+**Shows:** a card titled "Log in", the line "All fields are required." (F-141), Email and Password fields, a **Log in** button, and a link "New here? Create an account".
 
 | Field | Input | Client check |
 |---|---|---|
@@ -680,7 +680,7 @@ Inputs are always at least 16 px, so phones do not zoom in when a field gets foc
 | Component | Description |
 |---|---|
 | **Button** | Variants: **primary** (`bg-brand`, `hover:bg-brand-hover`, white text), **secondary** (white, slate border), **danger** (`red-600`, white text; only in confirm dialogs, next to a secondary Cancel and never next to a primary button, and always naming its action, such as "Delete event", because `red-600` and the brand `orange-700` are close in hue, F-140), **ghost** (no border, for small card actions). Sizes `md` (44 px high, default) and `sm` (36 px, with a 44 px touch area). A `loading` prop shows a spinner, keeps the width, and sets `disabled` and `aria-busy`. Disabled: `slate-600` text on `slate-100`, `cursor-not-allowed`, no opacity change. |
-| **TextField** | A visible `<label>` above the input, never a placeholder alone. Hint below in `slate-600`. Error below in `red-700` with an icon, linked by `aria-describedby`, and the input gets `aria-invalid="true"`. Required fields say so in the label. |
+| **TextField** | A visible `<label>` above the input, never a placeholder alone. Hint below in `slate-600`. Error below in `red-700` with an icon, linked by `aria-describedby`, and the input gets `aria-invalid="true"`. No mark on each label: a form whose fields are all required says "All fields are required." once, above its fields; our forms have either every field required or none (F-141). **PasswordField** is a TextField with a Show button that switches the input between hidden and shown text; its name is "Show password" or "Hide password", with the visible word Show or Hide. |
 | **Select** | Same frame as TextField, using a native `<select>` for keyboard and phone support. |
 | **Card** | White, `rounded-xl`, `border border-slate-200`, `shadow-sm`. |
 | **Badge** | `rounded-full px-2.5 py-0.5 text-sm font-medium`. Kinds: category, status (Confirmed, Cancelled, Started, Sold out, few seats) and role (Admin, Root). |
