@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { login, register } from '../../api/auth'
 import { renderAppAt } from '../../test/renderWithProviders'
+import { typeText } from '../../test/typing'
 
 // Rows shared by the register and login pages (test plan section 8, "Added after section 7").
 vi.mock('../../api/auth')
@@ -16,10 +17,10 @@ test.each(['/register', '/login'])(
   async (path) => {
     renderAppAt(path)
     // Every field filled, so a Show button that sent the form would get past the required checks.
-    if (path === '/register') await userEvent.type(screen.getByLabelText('Name'), 'Asha')
-    await userEvent.type(screen.getByLabelText('Email'), 'asha@example.com')
+    if (path === '/register') await typeText(screen.getByLabelText('Name'), 'Asha')
+    await typeText(screen.getByLabelText('Email'), 'asha@example.com')
     const password = screen.getByLabelText('Password')
-    await userEvent.type(password, 'secret123')
+    await typeText(password, 'secret123')
     expect(password).toHaveAttribute('type', 'password')
 
     await userEvent.click(screen.getByRole('button', { name: 'Show password' }))

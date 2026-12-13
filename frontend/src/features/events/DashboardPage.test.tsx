@@ -7,6 +7,7 @@ import type { Page, TicketEvent } from '../../api/types'
 import { ASHA, manyEvents, pageOf, ROCK_NIGHT, TECH_TALK } from '../../test/fixtures'
 import { fixDate } from '../../test/clock'
 import { renderAppAt } from '../../test/renderWithProviders'
+import { typeText } from '../../test/typing'
 
 vi.mock('../../api/events')
 
@@ -81,13 +82,13 @@ test('Search sends the chosen filters, trimmed, with whole local days, and start
   renderAppAt('/', { user: ASHA })
   await screen.findByRole('article', { name: 'Rock Night' })
 
-  await userEvent.type(screen.getByLabelText('Name'), '  rock ')
-  await userEvent.type(screen.getByLabelText('Venue'), 'arena')
+  await typeText(screen.getByLabelText('Name'), '  rock ')
+  await typeText(screen.getByLabelText('Venue'), 'arena')
   await userEvent.selectOptions(screen.getByLabelText('Category'), 'Concert')
-  await userEvent.type(screen.getByLabelText('From date'), '2027-01-10')
-  await userEvent.type(screen.getByLabelText('To date'), '2027-01-20')
-  await userEvent.type(screen.getByLabelText('Min price'), '100')
-  await userEvent.type(screen.getByLabelText('Max price'), '5000.50')
+  await typeText(screen.getByLabelText('From date'), '2027-01-10')
+  await typeText(screen.getByLabelText('To date'), '2027-01-20')
+  await typeText(screen.getByLabelText('Min price'), '100')
+  await typeText(screen.getByLabelText('Max price'), '5000.50')
   await userEvent.click(screen.getByRole('button', { name: 'Search' }))
 
   // Asia/Kolkata is 5:30 ahead of UTC: a local day starts at 18:30 UTC the day before.
@@ -114,7 +115,7 @@ test('"No upcoming events yet." with no events at all, "No events match your sea
 
   expect(await screen.findByText('No upcoming events yet.')).toBeInTheDocument()
 
-  await userEvent.type(screen.getByLabelText('Name'), 'zzz')
+  await typeText(screen.getByLabelText('Name'), 'zzz')
   await userEvent.click(screen.getByRole('button', { name: 'Search' }))
 
   expect(await screen.findByText('No events match your search.')).toBeInTheDocument()
@@ -147,7 +148,7 @@ test.each([
   renderAppAt('/', { user: ASHA })
   await screen.findByRole('article', { name: 'Rock Night' })
 
-  for (const [label, value] of Object.entries(fill)) await userEvent.type(screen.getByLabelText(label), value)
+  for (const [label, value] of Object.entries(fill)) await typeText(screen.getByLabelText(label), value)
   await userEvent.click(screen.getByRole('button', { name: 'Search' }))
 
   expect(screen.getByLabelText(field)).toHaveAccessibleDescription(message)
@@ -161,7 +162,7 @@ test('pressing Enter in a filter field searches, like the Search button', async 
   renderAppAt('/', { user: ASHA })
   await screen.findByRole('article', { name: 'Rock Night' })
 
-  await userEvent.type(screen.getByLabelText('Name'), 'rock{Enter}')
+  await typeText(screen.getByLabelText('Name'), 'rock{Enter}')
 
   expect(searchEvents).toHaveBeenCalledWith({ name: 'rock' }, { sort: 'starts_at', offset: 0 })
 })
@@ -171,7 +172,7 @@ test('Clear filters empties the fields and shows all upcoming events again', asy
   vi.mocked(searchEvents).mockResolvedValue(pageOf([ROCK_NIGHT]))
   renderAppAt('/', { user: ASHA })
   await screen.findByRole('article', { name: 'Tech Talk 2027' })
-  await userEvent.type(screen.getByLabelText('Name'), 'rock')
+  await typeText(screen.getByLabelText('Name'), 'rock')
   await userEvent.selectOptions(screen.getByLabelText('Category'), 'Concert')
   await userEvent.click(screen.getByRole('button', { name: 'Search' }))
   await waitFor(() => expect(screen.queryByRole('article', { name: 'Tech Talk 2027' })).not.toBeInTheDocument())
@@ -202,7 +203,7 @@ test('while a search loads, the old cards stay, the list is busy, and a spinner 
   renderAppAt('/', { user: ASHA })
   await screen.findByRole('article', { name: 'Tech Talk 2027' })
 
-  await userEvent.type(screen.getByLabelText('Name'), 'rock{Enter}')
+  await typeText(screen.getByLabelText('Name'), 'rock{Enter}')
 
   expect(screen.getByRole('list', { name: 'Events' })).toHaveAttribute('aria-busy', 'true')
   expect(screen.getByRole('article', { name: 'Tech Talk 2027' })).toBeInTheDocument()
@@ -225,8 +226,8 @@ test('the Filters button opens and closes the other fields, and counts the filte
   expect(filters).toHaveAttribute('aria-expanded', 'true')
 
   // Name is always shown, so it is not counted.
-  await userEvent.type(screen.getByLabelText('Name'), 'rock')
-  await userEvent.type(screen.getByLabelText('Venue'), 'arena')
+  await typeText(screen.getByLabelText('Name'), 'rock')
+  await typeText(screen.getByLabelText('Venue'), 'arena')
   await userEvent.selectOptions(screen.getByLabelText('Category'), 'Concert')
   await userEvent.click(screen.getByRole('button', { name: 'Search' }))
   expect(filters).toHaveAccessibleName('Filters (2)')
@@ -293,7 +294,7 @@ test('a new search goes back to the first page', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Next' }))
   await screen.findByText('Showing 21–40 of 45 events')
 
-  await userEvent.type(screen.getByLabelText('Name'), 'event{Enter}')
+  await typeText(screen.getByLabelText('Name'), 'event{Enter}')
 
   expect(searchEvents).toHaveBeenCalledWith({ name: 'event' }, { sort: 'starts_at', offset: 0 })
   expect(await screen.findByText('Showing 1–20 of 45 events')).toBeInTheDocument()
@@ -317,7 +318,7 @@ test('Next keeps the filters and the sort order', async () => {
   vi.mocked(searchEvents).mockImplementation(async (_, { offset }) => pageOf(manyEvents(offset + 1, 20), 45, offset))
   renderAppAt('/', { user: ASHA })
   await screen.findByText('Showing 1–20 of 45 events')
-  await userEvent.type(screen.getByLabelText('Name'), 'event{Enter}')
+  await typeText(screen.getByLabelText('Name'), 'event{Enter}')
   await userEvent.selectOptions(screen.getByLabelText('Sort'), 'Price: high to low')
 
   await userEvent.click(screen.getByRole('button', { name: 'Next' }))
@@ -353,7 +354,7 @@ test('an older answer that comes after a newer one is ignored: the newer one sta
   await screen.findByRole('article', { name: 'Tech Talk 2027' })
 
   // A slow search, then Clear filters, whose list answers at once.
-  await userEvent.type(screen.getByLabelText('Name'), 'rock{Enter}')
+  await typeText(screen.getByLabelText('Name'), 'rock{Enter}')
   await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
   await waitFor(() => expect(screen.getByRole('list', { name: 'Events' })).not.toHaveAttribute('aria-busy'))
 
@@ -369,7 +370,7 @@ test('a load error goes away when a later load succeeds, such as a new search', 
   renderAppAt('/', { user: ASHA })
   await screen.findByRole('alert')
 
-  await userEvent.type(screen.getByLabelText('Name'), 'rock{Enter}')
+  await typeText(screen.getByLabelText('Name'), 'rock{Enter}')
 
   expect(await screen.findByRole('article', { name: 'Rock Night' })).toBeInTheDocument()
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -382,7 +383,7 @@ test('on phones, a message on a field inside the closed Filters panel opens the 
   const filters = screen.getByRole('button', { name: 'Filters' })
   // Opened to type, then closed again before searching.
   await userEvent.click(filters)
-  await userEvent.type(screen.getByLabelText('Min price'), 'abc')
+  await typeText(screen.getByLabelText('Min price'), 'abc')
   await userEvent.click(filters)
   expect(filters).toHaveAttribute('aria-expanded', 'false')
 
@@ -411,7 +412,7 @@ test('"No events match your search." has a Clear filters that empties the fields
   vi.mocked(searchEvents).mockResolvedValue(pageOf([]))
   renderAppAt('/', { user: ASHA })
   await screen.findByRole('article', { name: 'Rock Night' })
-  await userEvent.type(screen.getByLabelText('Name'), 'zzz{Enter}')
+  await typeText(screen.getByLabelText('Name'), 'zzz{Enter}')
   const empty = (await screen.findByText('No events match your search.')).parentElement!
 
   await userEvent.click(within(empty).getByRole('button', { name: 'Clear filters' }))

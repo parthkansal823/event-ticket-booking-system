@@ -6,6 +6,7 @@ import { addSeats, createEvent, deleteEvent, listEvents, updateEvent } from '../
 import { ADMIN, ASHA, pageOf, ROCK_NIGHT, TECH_TALK } from '../../test/fixtures'
 import { fixDate } from '../../test/clock'
 import { renderAppAt } from '../../test/renderWithProviders'
+import { typeText } from '../../test/typing'
 
 vi.mock('../../api/events')
 
@@ -57,14 +58,14 @@ async function openAddForm() {
 test('the add form shows a message on each field past its limit, focuses the first, and sends nothing', async () => {
   const form = await openAddForm()
 
-  await userEvent.type(form.getByLabelText('Code'), 'X'.repeat(51))
-  await userEvent.type(form.getByLabelText('Name'), 'Jazz Night')
-  await userEvent.type(form.getByLabelText('Venue'), 'Blue Room')
+  await typeText(form.getByLabelText('Code'), 'X'.repeat(51))
+  await typeText(form.getByLabelText('Name'), 'Jazz Night')
+  await typeText(form.getByLabelText('Venue'), 'Blue Room')
   await userEvent.selectOptions(form.getByLabelText('Category'), 'Concert')
   // TEST_NOW is 3:30 pm on 1 December in Kolkata, so 3:00 pm that day has passed.
-  await userEvent.type(form.getByLabelText('Starts at (India Standard Time)'), '2026-12-01T15:00')
-  await userEvent.type(form.getByLabelText('Price'), '12.345')
-  await userEvent.type(form.getByLabelText('Seats available'), '100001')
+  await typeText(form.getByLabelText('Starts at (India Standard Time)'), '2026-12-01T15:00')
+  await typeText(form.getByLabelText('Price'), '12.345')
+  await typeText(form.getByLabelText('Seats available'), '100001')
   await userEvent.click(form.getByRole('button', { name: 'Add event' }))
 
   expect(form.getByLabelText('Code')).toHaveAccessibleDescription(/Use at most 50 characters\./)
@@ -83,13 +84,13 @@ test('a valid add form creates the event, closes, says "Event added." and reload
   const form = await openAddForm()
   vi.mocked(listEvents).mockClear()
 
-  await userEvent.type(form.getByLabelText('Code'), ' jazz-01 ')
-  await userEvent.type(form.getByLabelText('Name'), '  Jazz Night ')
-  await userEvent.type(form.getByLabelText('Venue'), 'Blue Room')
+  await typeText(form.getByLabelText('Code'), ' jazz-01 ')
+  await typeText(form.getByLabelText('Name'), '  Jazz Night ')
+  await typeText(form.getByLabelText('Venue'), 'Blue Room')
   await userEvent.selectOptions(form.getByLabelText('Category'), 'Concert')
-  await userEvent.type(form.getByLabelText('Starts at (India Standard Time)'), '2027-02-01T19:00')
-  await userEvent.type(form.getByLabelText('Price'), '799.50')
-  await userEvent.type(form.getByLabelText('Seats available'), '120')
+  await typeText(form.getByLabelText('Starts at (India Standard Time)'), '2027-02-01T19:00')
+  await typeText(form.getByLabelText('Price'), '799.50')
+  await typeText(form.getByLabelText('Seats available'), '120')
   await userEvent.click(form.getByRole('button', { name: 'Add event' }))
 
   // Trimmed, the start in UTC with its zone, the seats a number (api.md POST /events).
@@ -109,13 +110,13 @@ test('a valid add form creates the event, closes, says "Event added." and reload
 
 // Fills the add form with a valid Jazz Night.
 async function fillAddForm(form: ReturnType<typeof within>) {
-  await userEvent.type(form.getByLabelText('Code'), 'ROCK-01')
-  await userEvent.type(form.getByLabelText('Name'), 'Jazz Night')
-  await userEvent.type(form.getByLabelText('Venue'), 'Blue Room')
+  await typeText(form.getByLabelText('Code'), 'ROCK-01')
+  await typeText(form.getByLabelText('Name'), 'Jazz Night')
+  await typeText(form.getByLabelText('Venue'), 'Blue Room')
   await userEvent.selectOptions(form.getByLabelText('Category'), 'Concert')
-  await userEvent.type(form.getByLabelText('Starts at (India Standard Time)'), '2027-02-01T19:00')
-  await userEvent.type(form.getByLabelText('Price'), '799.50')
-  await userEvent.type(form.getByLabelText('Seats available'), '120')
+  await typeText(form.getByLabelText('Starts at (India Standard Time)'), '2027-02-01T19:00')
+  await typeText(form.getByLabelText('Price'), '799.50')
+  await typeText(form.getByLabelText('Seats available'), '120')
 }
 
 test('a code that is taken shows next to Code, which gets focus, and the form stays open', async () => {
@@ -161,17 +162,17 @@ test.each([
 ])('the add form fills Code from the name "$name" as "$code"', async ({ name, code }) => {
   const form = await openAddForm()
 
-  await userEvent.type(form.getByLabelText('Name'), name)
+  await typeText(form.getByLabelText('Name'), name)
 
   expect(form.getByLabelText('Code')).toHaveValue(code)
 })
 
 test('once the admin has changed the suggested code, a new name does not overwrite it', async () => {
   const form = await openAddForm()
-  await userEvent.type(form.getByLabelText('Name'), 'Rock Night')
-  await userEvent.type(form.getByLabelText('Code'), '-2')
+  await typeText(form.getByLabelText('Name'), 'Rock Night')
+  await typeText(form.getByLabelText('Code'), '-2')
 
-  await userEvent.type(form.getByLabelText('Name'), ' Live')
+  await typeText(form.getByLabelText('Name'), ' Live')
 
   expect(form.getByLabelText('Code')).toHaveValue('ROCK-NIGHT-2')
 })
@@ -185,7 +186,7 @@ test('saving an edit sends the details without seats, says "Event updated." and 
   const form = within(screen.getByRole('dialog', { name: 'Edit event' }))
   vi.mocked(listEvents).mockClear()
 
-  await userEvent.type(form.getByLabelText('Name'), ' Live')
+  await typeText(form.getByLabelText('Name'), ' Live')
   await userEvent.click(form.getByRole('button', { name: 'Save changes' }))
 
   // The six fields and no seats (api.md PUT /events/{id}); the code is the event's own.
@@ -288,7 +289,7 @@ test('Add seats puts the new seats on the card at once, with no reload', async (
   await userEvent.click(screen.getByRole('button', { name: 'Add seats to Rock Night' }))
   const dialog = within(screen.getByRole('dialog', { name: 'Add seats' }))
   expect(dialog.getByText('Currently 120 seats left.')).toBeInTheDocument()
-  await userEvent.type(dialog.getByLabelText('Seats to add'), '50')
+  await typeText(dialog.getByLabelText('Seats to add'), '50')
   await userEvent.click(dialog.getByRole('button', { name: 'Add seats' }))
 
   expect(addSeats).toHaveBeenCalledWith(7, 50)
@@ -304,7 +305,7 @@ test('Add seats does not allow a total over 1,00,000: a message on the field, an
   await userEvent.click(screen.getByRole('button', { name: 'Add seats to Rock Night' }))
   const dialog = within(screen.getByRole('dialog', { name: 'Add seats' }))
 
-  await userEvent.type(dialog.getByLabelText('Seats to add'), '11')
+  await typeText(dialog.getByLabelText('Seats to add'), '11')
   await userEvent.click(dialog.getByRole('button', { name: 'Add seats' }))
 
   expect(dialog.getByLabelText('Seats to add')).toHaveAccessibleDescription(
@@ -350,7 +351,7 @@ const DIALOGS = [
       renderAppAt('/', { user: ADMIN })
       await userEvent.click(await screen.findByRole('button', { name: 'Add seats to Rock Night' }))
       const dialog = within(screen.getByRole('dialog', { name: 'Add seats' }))
-      await userEvent.type(dialog.getByLabelText('Seats to add'), '5')
+      await typeText(dialog.getByLabelText('Seats to add'), '5')
       return dialog.getByRole('button', { name: 'Add seats' })
     },
     busy: 'Adding…',
@@ -433,10 +434,10 @@ test('the Add seats dialog shows the new total as the number changes', async () 
   await userEvent.click(await screen.findByRole('button', { name: 'Add seats to Rock Night' }))
   const dialog = within(screen.getByRole('dialog', { name: 'Add seats' }))
 
-  await userEvent.type(dialog.getByLabelText('Seats to add'), '50')
+  await typeText(dialog.getByLabelText('Seats to add'), '50')
   expect(dialog.getByText('New total: 170 seats.')).toBeInTheDocument()
 
-  await userEvent.type(dialog.getByLabelText('Seats to add'), '0')
+  await typeText(dialog.getByLabelText('Seats to add'), '0')
   expect(dialog.getByText('New total: 620 seats.')).toBeInTheDocument()
 })
 

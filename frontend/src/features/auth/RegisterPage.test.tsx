@@ -5,6 +5,7 @@ import { register } from '../../api/auth'
 import { ApiError } from '../../api/errors'
 import { ASHA } from '../../test/fixtures'
 import { CurrentAddress, renderAppAt } from '../../test/renderWithProviders'
+import { typeText } from '../../test/typing'
 
 vi.mock('../../api/auth')
 
@@ -16,9 +17,9 @@ test('sends exactly the trimmed name, the email and the password', async () => {
   vi.mocked(register).mockResolvedValue(ASHA)
   renderAppAt('/register')
 
-  await userEvent.type(screen.getByLabelText('Name'), '  Asha  ')
-  await userEvent.type(screen.getByLabelText('Email'), 'asha@example.com')
-  await userEvent.type(screen.getByLabelText('Password'), 'secret123')
+  await typeText(screen.getByLabelText('Name'), '  Asha  ')
+  await typeText(screen.getByLabelText('Email'), 'asha@example.com')
+  await typeText(screen.getByLabelText('Password'), 'secret123')
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
 
   expect(register).toHaveBeenCalledTimes(1)
@@ -199,7 +200,7 @@ test.each([
     expect(input).toHaveAttribute('aria-invalid', 'true')
 
     // Still wrong: nothing is checked while typing, so the error just goes.
-    await userEvent.type(input, key)
+    await typeText(input, key)
     expect(input).not.toHaveAttribute('aria-invalid')
     // The other field keeps its error.
     expect(screen.getByLabelText(other)).toHaveAttribute('aria-invalid', 'true')

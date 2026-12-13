@@ -5,6 +5,7 @@ import { login } from '../../api/auth'
 import { ApiError } from '../../api/errors'
 import { ASHA_LOGIN, ROOT_LOGIN } from '../../test/fixtures'
 import { CurrentAddress, renderAppAt } from '../../test/renderWithProviders'
+import { typeText } from '../../test/typing'
 
 vi.mock('../../api/auth')
 
@@ -12,10 +13,8 @@ afterEach(() => {
   vi.resetAllMocks()
 })
 
-// Types without a pause between keys: these tests type long strings and came near Vitest's
-// 5-second limit under load (F-283). The limit stays; the typing got faster.
 function typeInto(label: string, text: string) {
-  return userEvent.setup({ delay: null }).type(screen.getByLabelText(label), text)
+  return typeText(screen.getByLabelText(label), text)
 }
 
 async function fillLoginForm(email: string, password: string) {

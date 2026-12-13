@@ -8,6 +8,7 @@ import type { Booking } from '../../api/types'
 import { fixDate } from '../../test/clock'
 import { ASHA, pageOf, ROCK_NIGHT } from '../../test/fixtures'
 import { renderAppAt } from '../../test/renderWithProviders'
+import { typeText } from '../../test/typing'
 
 vi.mock('../../api/events')
 vi.mock('../../api/bookings')
@@ -60,7 +61,7 @@ test('the estimated total updates exactly as the tickets change, with no roundin
   expect(box).toHaveTextContent(/₹1,234\.10 × 1\s*Estimated total\s*₹1,234\.10/)
 
   await userEvent.clear(dialog.getByLabelText('Tickets'))
-  await userEvent.type(dialog.getByLabelText('Tickets'), '3')
+  await typeText(dialog.getByLabelText('Tickets'), '3')
 
   expect(box).toHaveTextContent(/₹1,234\.10 × 3\s*Estimated total\s*₹3,702\.30/)
 })
@@ -70,10 +71,10 @@ test('the dialog does not allow more tickets than seats left', async () => {
   const field = dialog.getByLabelText('Tickets')
 
   await userEvent.clear(field)
-  await userEvent.type(field, '5')
+  await typeText(field, '5')
   expect(dialog.getByRole('button', { name: 'More tickets' })).toBeDisabled()
 
-  await userEvent.type(field, '{Backspace}6')
+  await typeText(field, '{Backspace}6')
   await userEvent.click(dialog.getByRole('button', { name: 'Confirm booking' }))
 
   expect(field).toHaveAccessibleDescription('Only 5 seats are left.')
