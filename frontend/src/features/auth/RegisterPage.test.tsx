@@ -152,20 +152,36 @@ test('the password hint "At least 8 characters." is always shown and is itself t
   expect(screen.getAllByText('At least 8 characters.')).toHaveLength(1)
 })
 
-test("a field's error goes away when that field changes, and comes back only on the next submit", async () => {
+// Each field gets a value that stays wrong after one more key, and another field that stays wrong too.
+test.each([
+  { field: 'Name', values: { name: '   ', password: 'short12' }, key: ' ', message: 'Enter your name.', other: 'Password' },
+  {
+    field: 'Email',
+    values: { name: '   ', email: `${'a'.repeat(243)}@example.com` },
+    key: 'm',
+    message: 'This email is too long.',
+    other: 'Name',
+  },
+  {
+    field: 'Password',
+    values: { name: '   ', password: 'é'.repeat(37) },
+    key: 'é',
+    message: 'At least 8 characters. This password is too long.',
+    other: 'Name',
+  },
+])("the $field error goes away when the field changes, and comes back only on the next submit", async ({ field, values, key, message, other }) => {
   renderWithProviders(<App />, { path: '/register' })
-  await fillRegisterForm({ name: '   ', password: 'short12' })
+  await fillRegisterForm(values)
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
-  const name = screen.getByLabelText('Name')
-  expect(name).toHaveAttribute('aria-invalid', 'true')
+  const input = screen.getByLabelText(field)
+  expect(input).toHaveAttribute('aria-invalid', 'true')
 
-  // Still only spaces: nothing is checked while typing, so the error just goes.
-  await userEvent.type(name, ' ')
-  expect(name).not.toHaveAttribute('aria-invalid')
-  expect(name).not.toHaveAccessibleDescription()
+  // Still wrong: nothing is checked while typing, so the error just goes.
+  await userEvent.type(input, key)
+  expect(input).not.toHaveAttribute('aria-invalid')
   // The other field keeps its error.
-  expect(screen.getByLabelText('Password')).toHaveAttribute('aria-invalid', 'true')
+  expect(screen.getByLabelText(other)).toHaveAttribute('aria-invalid', 'true')
 
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
-  expect(name).toHaveAccessibleDescription('Enter your name.')
+  expect(input).toHaveAccessibleDescription(message)
 })

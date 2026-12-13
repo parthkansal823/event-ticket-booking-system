@@ -23,6 +23,11 @@ export function RegisterPage() {
   // A password message of its own, such as too long; a short password is shown by the hint.
   const passwordMessage = errors.password === PASSWORD_HINT ? undefined : errors.password
 
+  // A field's error goes once it changes; nothing is checked while typing, only on submit.
+  function clearError(field: keyof FieldErrors) {
+    setErrors((current) => ({ ...current, [field]: undefined }))
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     // The browser has checked required and the email format; these are the API's limits (api.md).
@@ -75,7 +80,10 @@ export function RegisterPage() {
           autoComplete="name"
           required
           value={name}
-          onChange={(event) => setName(event.target.value)}
+          onChange={(event) => {
+            setName(event.target.value)
+            clearError('name')
+          }}
         />
         {errors.name && <p id="register-name-error">{errors.name}</p>}
         <label htmlFor="register-email">Email</label>
@@ -87,7 +95,10 @@ export function RegisterPage() {
           autoComplete="email"
           required
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          onChange={(event) => {
+            setEmail(event.target.value)
+            clearError('email')
+          }}
         />
         {errors.email && <p id="register-email-error">{errors.email}</p>}
         <label htmlFor="register-password">Password</label>
@@ -99,7 +110,10 @@ export function RegisterPage() {
           autoComplete="new-password"
           required
           value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          onChange={(event) => {
+            setPassword(event.target.value)
+            clearError('password')
+          }}
         />
         {/* The hint is the short-password error, so only aria-invalid changes; one line, never two. */}
         <p id="register-password-hint">{PASSWORD_HINT}</p>
