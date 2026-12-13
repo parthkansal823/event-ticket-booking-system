@@ -79,3 +79,15 @@ test('the dialog does not allow more tickets than seats left', async () => {
   expect(field).toHaveFocus()
   expect(bookEvent).not.toHaveBeenCalled()
 })
+
+test('the seats shown go down after booking: the page loads again', async () => {
+  vi.mocked(bookEvent).mockResolvedValue(ROCK_BOOKING)
+  const dialog = await openBooking()
+  expect(screen.getByText('120 seats left')).toBeInTheDocument()
+  vi.mocked(listEvents).mockResolvedValue(pageOf([{ ...ROCK_NIGHT, seats_available: 118 }]))
+
+  await userEvent.click(dialog.getByRole('button', { name: 'More tickets' }))
+  await userEvent.click(dialog.getByRole('button', { name: 'Confirm booking' }))
+
+  expect(await screen.findByText('118 seats left')).toBeInTheDocument()
+})
