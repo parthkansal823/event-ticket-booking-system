@@ -618,10 +618,11 @@ Added after section 7 (F-141), for both auth pages:
 
 Done in this section (F-184). Section 9 added no alert, so this moved here (F-172): when this section adds the first alert, the section 6 test "a user or admin who opens /users is sent to the dashboard" also checks that no alert is shown (`queryByRole('alert')` is `null`), so the Users page stays hidden (decision 19, F-105).
 
-### 11. Dashboard (Later: after the backend Step 3 sections)
+### 11. Dashboard (Now)
 
 | Test | Requirement | Status |
 |---|---|---|
+| `api/events`: listEvents sends GET /events with sort, limit 20 and offset; searchEvents sends GET /events/search with the filters set, then sort, limit 20 and offset (F-126, F-205) | FR-EVT-07, FR-SRCH-01 | |
 | Shows the upcoming events, with ₹ price | FR-UI-03 | |
 | Shows the start time in the user's local time | NFR-DATA-05 | |
 | Shows a loading state | NFR-UX-03 | |
