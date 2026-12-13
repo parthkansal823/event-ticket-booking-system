@@ -63,3 +63,19 @@ test('the estimated total updates exactly as the tickets change, with no roundin
 
   expect(box).toHaveTextContent(/₹1,234\.10 × 3\s*Estimated total\s*₹3,702\.30/)
 })
+
+test('the dialog does not allow more tickets than seats left', async () => {
+  const dialog = await openBooking({ ...ROCK_NIGHT, seats_available: 5 })
+  const field = dialog.getByLabelText('Tickets')
+
+  await userEvent.clear(field)
+  await userEvent.type(field, '5')
+  expect(dialog.getByRole('button', { name: 'More tickets' })).toBeDisabled()
+
+  await userEvent.type(field, '{Backspace}6')
+  await userEvent.click(dialog.getByRole('button', { name: 'Confirm booking' }))
+
+  expect(field).toHaveAccessibleDescription('Only 5 seats are left.')
+  expect(field).toHaveFocus()
+  expect(bookEvent).not.toHaveBeenCalled()
+})
