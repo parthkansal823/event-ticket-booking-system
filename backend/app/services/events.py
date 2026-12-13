@@ -21,9 +21,9 @@ def normalize_code(code: str) -> str:
     return code.upper()
 
 
-def create_event(db: Session, details: EventCreateRequest) -> Event:
+def create_event(db: Session, request: EventCreateRequest) -> Event:
     event = events.add_event(
-        db, **details.model_dump(exclude={"code"}), code=normalize_code(details.code)
+        db, **request.model_dump(exclude={"code"}), code=normalize_code(request.code)
     )
     db.commit()
     return event
@@ -54,11 +54,11 @@ def get_event_to_change(db: Session, event_id: int) -> Event:
     return event
 
 
-def update_event(db: Session, event_id: int, details: EventUpdateRequest) -> Event:
+def update_event(db: Session, event_id: int, request: EventUpdateRequest) -> Event:
     event = get_event_to_change(db, event_id)
-    for field, value in details.model_dump(exclude={"code"}).items():
+    for field, value in request.model_dump(exclude={"code"}).items():
         setattr(event, field, value)
-    event.code = normalize_code(details.code)
+    event.code = normalize_code(request.code)
     events.save_changes(db)
     db.commit()
     return event

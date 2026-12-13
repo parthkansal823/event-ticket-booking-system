@@ -1363,6 +1363,7 @@ What each step did:
 - 6. The `get_event_to_change` docstring no longer says every change starts there: cancelling locks the event itself, to check `ALREADY_CANCELLED` before `EVENT_STARTED`.
 - 7. The `RootEmailTaken` docstring now says `create_root` raises it, and only the seed script calls `create_root`.
 - 4. `API_METHODS` in `main.py` replaces the two copies of the method list, in the CORS settings and in `allowed_methods`.
+- 8. `create_event` and `update_event` take `request`, like `add_seats` and `book_event`, instead of `details`.
 <!-- end of decision 136 -->
 
 ## Mistakes and corrections
