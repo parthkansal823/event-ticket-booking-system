@@ -79,6 +79,9 @@ let renewed: { from: string; to: string } | null = null
 function refreshOnce(from: string): Promise<string> {
   refreshing ??= send<RefreshResponse>('/auth/refresh', { method: 'POST' }, null)
     .then(({ access_token }) => {
+      // Log out or a new login came while the refresh was out: its token belongs to no session
+      // now, so it is not kept, and the requests waiting on it fail (F-322).
+      if (getToken() !== from) throw new Error('The session changed during the refresh.')
       setToken(access_token)
       renewed = { from, to: access_token }
       return access_token
