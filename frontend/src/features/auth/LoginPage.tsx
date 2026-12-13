@@ -6,6 +6,7 @@ import { errorLines } from '../../api/errorMessages'
 import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
+import { PasswordField } from '../../components/PasswordField'
 import { TextField } from '../../components/TextField'
 import { useSession } from '../../session/useSession'
 
@@ -77,11 +78,10 @@ export function LoginPage() {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
             />
-            <TextField
+            <PasswordField
               id="login-password"
               ref={passwordField}
               label="Password"
-              type="password"
               autoComplete="current-password"
               required
               value={password}

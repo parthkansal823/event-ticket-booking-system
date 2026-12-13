@@ -6,6 +6,7 @@ import { errorLines } from '../../api/errorMessages'
 import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
+import { PasswordField } from '../../components/PasswordField'
 import { TextField } from '../../components/TextField'
 import { PASSWORD_HINT, validateEmail, validateName, validatePassword } from '../../lib/validation'
 
@@ -118,14 +119,13 @@ export function RegisterPage() {
               }}
             />
             {/* The hint is the short-password error, so only aria-invalid changes; one line, never two. */}
-            <TextField
+            <PasswordField
               id="register-password"
               ref={fields.password}
               label="Password"
               hint={PASSWORD_HINT}
               error={passwordMessage}
               invalid={Boolean(errors.password)}
-              type="password"
               autoComplete="new-password"
               required
               value={password}

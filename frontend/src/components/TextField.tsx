@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, Ref } from 'react'
+import type { InputHTMLAttributes, ReactNode, Ref } from 'react'
 
 interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'aria-invalid' | 'aria-describedby'> {
   id: string
@@ -9,12 +9,14 @@ interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'aria
   error?: string
   // Wrong even without a message of its own: the password's hint is its short-password error (F-129).
   invalid?: boolean
+  // A control next to the input, such as the password's Show button.
+  action?: ReactNode
   ref?: Ref<HTMLInputElement>
 }
 
 // A visible label above the field, and the hint and error linked by aria-describedby
 // (frontend-design.md 7, TextField).
-export function TextField({ id, label, hint, error, invalid = Boolean(error), ref, className = '', ...props }: Props) {
+export function TextField({ id, label, hint, error, invalid = Boolean(error), action, ref, className = '', ...props }: Props) {
   const hintId = hint ? `${id}-hint` : undefined
   const errorId = error ? `${id}-error` : undefined
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
@@ -23,14 +25,17 @@ export function TextField({ id, label, hint, error, invalid = Boolean(error), re
       <label htmlFor={id} className="block text-sm font-medium text-slate-900">
         {label}
       </label>
-      <input
-        id={id}
-        ref={ref}
-        aria-invalid={invalid || undefined}
-        aria-describedby={describedBy}
-        className={`block w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring aria-invalid:border-red-700 ${className}`}
-        {...props}
-      />
+      <div className="flex gap-2">
+        <input
+          id={id}
+          ref={ref}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          className={`block w-full min-w-0 flex-1 rounded-lg border border-slate-500 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring aria-invalid:border-red-700 ${className}`}
+          {...props}
+        />
+        {action}
+      </div>
       {hint && (
         // Red when the hint itself is the error.
         <p id={hintId} className={`text-sm ${invalid && !error ? 'text-red-700' : 'text-slate-600'}`}>
