@@ -1,7 +1,9 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
 import { ADMIN, ASHA, ROOT } from '../../test/fixtures'
-import { renderAppAt } from '../../test/renderWithProviders'
+import { getToken, getUser } from '../../session/sessionStore'
+import { CurrentAddress, renderAppAt } from '../../test/renderWithProviders'
 
 function navLinks() {
   const nav = within(screen.getByRole('banner')).getByRole('navigation', { name: 'Main' })
@@ -43,4 +45,15 @@ test.each([
     .filter((element) => !element.hasAttribute('title'))
     .map((element) => element.textContent)
   expect(badges).toStrictEqual(badge ? [badge] : [])
+})
+
+test('Log out clears the token and user and opens /login', async () => {
+  renderAppAt('/bookings', { user: ASHA, extras: <CurrentAddress /> })
+
+  await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
+
+  expect(getToken()).toBeNull()
+  expect(getUser()).toBeNull()
+  expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument()
+  expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/login$/)
 })
