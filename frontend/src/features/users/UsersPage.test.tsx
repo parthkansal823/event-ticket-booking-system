@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { User } from '../../api/types'
 import { ApiError } from '../../api/errors'
-import { listUsers } from '../../api/users'
+import { changeRole, listUsers } from '../../api/users'
 import { ADMIN, ASHA, ROOT } from '../../test/fixtures'
 import { renderAppAt } from '../../test/renderWithProviders'
 
@@ -73,4 +73,26 @@ test('when the users cannot be loaded, an alert says why and Try again loads the
   expect(await screen.findByRole('cell', { name: 'asha@example.com' })).toBeInTheDocument()
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   expect(listUsers).toHaveBeenCalledTimes(2)
+})
+
+// The row of the user with this email.
+function rowOf(email: string) {
+  const row = screen.getByRole('cell', { name: email }).closest('[role="row"]')
+  if (!(row instanceof HTMLElement)) throw new Error(`No row for ${email}`)
+  return within(row)
+}
+
+test('"Make admin" makes the user an admin at once and says so in a toast', async () => {
+  vi.mocked(listUsers).mockResolvedValue([ROOT, ASHA])
+  vi.mocked(changeRole).mockResolvedValue({ ...ASHA, role: 'admin' })
+  renderAppAt('/users', { user: ROOT })
+  await screen.findByRole('cell', { name: 'asha@example.com' })
+
+  await userEvent.click(rowOf('asha@example.com').getByRole('button', { name: 'Make admin' }))
+
+  expect(changeRole).toHaveBeenCalledWith(2, 'admin')
+  // The returned user replaces the row.
+  expect(await rowOf('asha@example.com').findByRole('button', { name: 'Make user' })).toBeInTheDocument()
+  expect(rowOf('asha@example.com').getByText('Admin')).toBeInTheDocument()
+  expect(screen.getByText('Asha is now an admin.').closest('[role="status"]')).not.toBeNull()
 })
