@@ -1245,6 +1245,16 @@ Each test, with its commit and how it was shown to fail:
 - **Test time:** the check costs a round trip on every checkout. Whole suite, measured alternately on a clean tree: against tickets_test on Parth's machine, 60.8 s and 64.7 s with it, 50.0 s and 46.5 s without; against a `postgres:15` container in the sandbox (as in CI), 44.7 s with it, 37.1 s without.
 <!-- end of decision 128 -->
 
+### 129. README and PLAN.md
+
+- **Parth asked for** a README with the full outline: Project, Setup (backend), Running tests, Postman smoke test, Deploy, My AI Usage, Future work. The backend parts and Future work are filled in now. The frontend parts, the screenshots, the Deploy section and the reflection in My AI Usage are left as marked gaps.
+- **Facts checked before writing:**
+  - The app does not load `.env` itself; only Alembic does. So the seed and uvicorn commands use `uv run --env-file .env`.
+  - The latest test count is 368 passed, with 99% coverage. The one uncovered line is in `app/seed.py`.
+  - The collection has 38 requests, and its environment variables are `base_url`, `root_email` and `root_password`.
+- **My AI Usage:** the facts of how Claude Code was run: the `sbx` sandbox, CLAUDE.md's rules, the two sessions, and Parth's review and push. The models used and Parth's reflection are left for Parth.
+- **PLAN.md:** Parth's own file, from `5a3c01e`, had three setup steps: the sandbox command, specs and requirements, and Postgres in Docker. Claude first overwrote it without reading it, and caught that before any commit from the "updated" note of the write. Parth's lines were put back, with two heading typos fixed. Each setup step now says how it was done, and after them comes how every build step was done, with the decisions behind it.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
