@@ -1,5 +1,5 @@
-import { useRef, useState, type KeyboardEvent } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { startTransition, useRef, useState, type KeyboardEvent } from 'react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import type { Role } from '../../api/types'
 import { roleHome } from '../../routes/roleHome'
 import { useSession } from '../../session/useSession'
@@ -23,6 +23,17 @@ export function Header() {
   // The menu matters below 768 px only; from md up CSS shows its contents in the row anyway.
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
+  const navigate = useNavigate()
+
+  // The router changes the address inside a transition, so the session is cleared in the same
+  // one: React renders both together, and ProtectedRoute never sees nobody on the old page and
+  // adds a from. So /login opens even from the 404 page, and the next login lands at home (F-172).
+  function logOut() {
+    startTransition(() => {
+      logout()
+      navigate('/login', { replace: true })
+    })
+  }
 
   // Escape closes the menu from anywhere in the header, and focus goes back to the button.
   function closeOnEscape(event: KeyboardEvent) {
@@ -91,7 +102,7 @@ export function Header() {
                 )}
                 <button
                   type="button"
-                  onClick={logout}
+                  onClick={logOut}
                   className="min-h-11 rounded-lg border border-slate-500 bg-white px-3 text-sm font-medium text-slate-900 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring"
                 >
                   Log out

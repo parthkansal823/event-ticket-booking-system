@@ -575,7 +575,7 @@ Added after section 7 (F-141), for both auth pages:
 | The current page's link has `aria-current="page"` (F-162) | NFR-UX-04 | Done |
 | The Menu button: `aria-expanded` follows it, Escape closes it and focus returns to the button. What each screen width shows is CSS, checked by hand at 768 px (F-162) | NFR-UX-04 | Done |
 | "Skip to content" is the first focusable item and leads to `<main>` (F-162) | NFR-UX-04 | Done |
-| Log out opens /login itself: from the 404 page too, and a login after it lands on the home page, not on the page logged out from (F-172) | FR-UI-02 | |
+| Log out opens /login itself: from the 404 page too, and a login after it lands on the home page, not on the page logged out from (F-172) | FR-UI-02 | Done |
 | Choosing a link in the Menu closes it (F-172) | NFR-UX-04 | |
 
 ### 10. Root users page (Now)
