@@ -23,3 +23,46 @@ export interface LoginRequest {
   email: string
   password: string
 }
+
+export type Category = 'concert' | 'conference' | 'sports' | 'theatre' | 'other'
+
+// "-" before a field means largest first (api.md, Events).
+export type EventSort = 'starts_at' | '-starts_at' | 'price' | '-price'
+
+// Not "Event": that name is the DOM's own type.
+export interface TicketEvent {
+  id: number
+  code: string
+  name: string
+  venue: string
+  category: Category
+  // ISO 8601, always ending in Z.
+  starts_at: string
+  // A decimal string such as "4500.00", never a number (NFR-DATA-04).
+  price: string
+  seats_available: number
+}
+
+// The page object of the event list, event search and My Bookings (api.md, Response objects).
+export interface Page<T> {
+  items: T[]
+  total: number
+  limit: number
+  offset: number
+}
+
+// Search filters as sent: dates already ISO with a time zone, prices as typed strings.
+export interface EventFilters {
+  name?: string
+  venue?: string
+  category?: Category
+  date_from?: string
+  date_to?: string
+  price_min?: string
+  price_max?: string
+}
+
+export interface PageRequest {
+  sort: EventSort
+  offset: number
+}
