@@ -76,8 +76,7 @@ Extras (sort, the 30-second clock, filters in the URL) come last, only when aske
   `frontend-design.md` (F-68): where the two sides changed different things, keep
   both; where they say the same thing differently, stop and ask Parth.
   Show the merge commit in the summary.
-- `frontend` -> `main`: once in the middle, on 2026-12-13 after section 6 row 12 (F-114),
-  and once at the very end. Parth pushes and opens the
+- `frontend` -> `main`: only once, at the very end. Parth pushes and opens the
   GitHub pull request from the host ("Create a merge commit"). Claude never pushes
   and does not ask about it (F-25).
 - `git add` only the files you changed, by name. Never `git add .` or a whole folder.
