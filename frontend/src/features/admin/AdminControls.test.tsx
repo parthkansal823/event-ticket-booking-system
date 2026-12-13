@@ -1,6 +1,7 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { ApiError } from '../../api/errors'
 import { createEvent, listEvents } from '../../api/events'
 import { ADMIN, ASHA, pageOf, ROCK_NIGHT, TECH_TALK } from '../../test/fixtures'
 import { fixDate } from '../../test/clock'
@@ -104,4 +105,27 @@ test('a valid add form creates the event, closes, says "Event added." and reload
   expect(await screen.findByRole('status')).toHaveTextContent('Event added.')
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(listEvents).toHaveBeenCalledTimes(1)
+})
+
+// Fills the add form with a valid Jazz Night.
+async function fillAddForm(form: ReturnType<typeof within>) {
+  await userEvent.type(form.getByLabelText('Code'), 'ROCK-01')
+  await userEvent.type(form.getByLabelText('Name'), 'Jazz Night')
+  await userEvent.type(form.getByLabelText('Venue'), 'Blue Room')
+  await userEvent.selectOptions(form.getByLabelText('Category'), 'Concert')
+  await userEvent.type(form.getByLabelText('Starts at (India Standard Time)'), '2027-02-01T19:00')
+  await userEvent.type(form.getByLabelText('Price'), '799.50')
+  await userEvent.type(form.getByLabelText('Seats available'), '120')
+}
+
+test('a code that is taken shows next to Code, which gets focus, and the form stays open', async () => {
+  vi.mocked(createEvent).mockRejectedValue(new ApiError(409, 'EVENT_CODE_TAKEN', 'Another event uses this code.'))
+  const form = await openAddForm()
+  await fillAddForm(form)
+
+  await userEvent.click(form.getByRole('button', { name: 'Add event' }))
+
+  await waitFor(() => expect(form.getByLabelText('Code')).toHaveFocus())
+  expect(form.getByLabelText('Code')).toHaveAccessibleDescription(/Another event already uses this code\./)
+  expect(screen.getByRole('dialog', { name: 'Add event' })).toBeInTheDocument()
 })
