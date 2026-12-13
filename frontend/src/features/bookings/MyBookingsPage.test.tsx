@@ -80,3 +80,17 @@ test('a cancelled booking has no Cancel button', async () => {
   expect(rowOf('Rock Night').getByText('Cancelled')).toBeInTheDocument()
   expect(rowOf('Rock Night').queryByRole('button', { name: /^Cancel/ })).not.toBeInTheDocument()
 })
+
+test('a confirmed booking whose event has started has no Cancel button, and says "Event started"', async () => {
+  // An hour before TEST_NOW.
+  const started = { ...TALK_BOOKING, event: { ...TALK_BOOKING.event, starts_at: '2026-12-01T09:00:00Z' } }
+  vi.mocked(myBookings).mockResolvedValue(pageOf([started]))
+  renderAppAt('/bookings', { user: ASHA })
+
+  await screen.findByRole('table', { name: 'My bookings' })
+
+  const talk = rowOf('Tech Talk')
+  expect(talk.getByText('Confirmed')).toBeInTheDocument()
+  expect(talk.getByText('Event started')).toBeInTheDocument()
+  expect(talk.queryByRole('button', { name: /^Cancel/ })).not.toBeInTheDocument()
+})
