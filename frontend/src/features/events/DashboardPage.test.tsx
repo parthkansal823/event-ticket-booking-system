@@ -357,3 +357,15 @@ test('an older answer that comes after a newer one is ignored: the newer one sta
   expect(screen.getByRole('article', { name: 'Tech Talk 2027' })).toBeInTheDocument()
   expect(screen.getByText('Showing 1–2 of 2 events')).toBeInTheDocument()
 })
+
+test('a load error goes away when a later load succeeds, such as a new search', async () => {
+  vi.mocked(listEvents).mockRejectedValue(new ApiError(500, 'INTERNAL_ERROR', 'Boom.'))
+  vi.mocked(searchEvents).mockResolvedValue(pageOf([ROCK_NIGHT]))
+  renderAppAt('/', { user: ASHA })
+  await screen.findByRole('alert')
+
+  await userEvent.type(screen.getByLabelText('Name'), 'rock{Enter}')
+
+  expect(await screen.findByRole('article', { name: 'Rock Night' })).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
