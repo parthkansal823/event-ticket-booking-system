@@ -83,17 +83,19 @@ erDiagram
 
 ### refresh_tokens
 
-One row for each logged-in user. It lets a user stay logged in for a day while access tokens last only 15 minutes.
+One row for each logged-in user. It lets a user stay logged in for a day while access tokens last 60 minutes, 15 once the frontend refreshes (decision 139).
 
 | Column | Type | Rules |
 |---|---|---|
 | id | BIGINT | Primary key |
-| user_id | BIGINT | References `users(id)`, `ON DELETE CASCADE` |
+| user_id | BIGINT | References `users(id)`, `ON DELETE CASCADE`. Unique: one session per user (FR-AUTH-11) |
 | token_hash | CHAR(64) | Unique, SHA-256 hash of the token in hex |
 | expires_at | TIMESTAMPTZ | 1 day after login |
 | created_at | TIMESTAMPTZ | Default `now()` |
 
 - Only the hash is stored, so someone who reads the database cannot use the tokens. A fast hash is enough because the token is a long random value, unlike a password.
+- The database keeps one session per user: login replaces the row with one `INSERT ... ON CONFLICT (user_id) DO UPDATE`, so two logins at the same moment cannot leave two rows (decision 139).
+- **Several devices later:** a new migration drops the `UNIQUE` on `user_id` and adds a plain index in its place, and login then inserts a row instead of replacing it.
 - Logging in deletes the user's earlier row and adds a new one, so a user has one session at a time and the table does not keep growing. Logging out deletes the row.
 - `user_id` is not unique, so several devices can be supported later without changing the table.
 - Access tokens are not stored. The server checks their signature and expiry.
@@ -140,7 +142,7 @@ Primary keys and unique columns are indexed automatically. The others are:
 | Index | Used for |
 |---|---|
 | `uq_users_one_root`: `users(role) WHERE role = 'root'`, unique | Allowing only one root |
-| `refresh_tokens(user_id)` | Deleting a user's earlier token at login |
+| `uq_refresh_tokens_user_id`: `refresh_tokens(user_id)`, unique | Replacing a user's earlier token at login, and keeping one per user |
 | `ix_events_starts_at`: `events(starts_at, id)` | Listing upcoming events in page order and searching by date range |
 | `ix_events_name`: `events(name)`, trigram (GIN) | Searching by part of a name |
 | `ix_events_venue`: `events(venue)`, trigram (GIN) | Searching by part of a venue |

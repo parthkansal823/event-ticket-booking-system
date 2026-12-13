@@ -1237,7 +1237,7 @@ Each test, with its commit and how it was shown to fail:
 - **`pool_pre_ping=True`:** Neon suspends after 5 idle minutes and closes the connections, so a pooled connection can be dead when the next request takes it. The pool now checks each connection before use and replaces a dead one (NFR-OPS-02). The app and the tests build their engines with the same helper, so the tests run with the same setting. Cost: one tiny round trip per checkout.
 - **Neon:** Postgres 15, the version tickets_test and CI run. The URL needs the `postgresql+psycopg://` scheme and keeps `sslmode=require`. Migrations use the direct URL; the app may use the pooled one. **Changed by decision 134:** one start script runs migrations and the app with one `DATABASE_URL`, so both use Neon's direct URL.
 - **Render:** start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Free instances sleep after 15 idle minutes, so an outside monitor pings `/api/health` (decision 126) about every 10 minutes; health does not touch the database, so Neon can still sleep. Secrets go in Render's dashboard only. Auto-deploy only after CI passes. Root is seeded once, from Parth's machine, against the direct Neon URL.
-- **Future, with Step 6:** uvicorn `--proxy-headers` behind Render's proxy, so `Secure` cookies and HTTPS are seen correctly.
+- **Future, with Step 6:** uvicorn `--proxy-headers` behind Render's proxy, so `Secure` cookies and HTTPS are seen correctly. **Dropped in decision 139:** `Secure` comes from a setting, not from the request's scheme.
 - **Docs:** this entry now; the README's Deploy section when the deploy is done.
 
 Each test, with its commit and how it was shown to fail:
@@ -1395,6 +1395,20 @@ What each step did:
 - **Parth asked** to update `backend/.env.example`.
 - **Added:** each setting's format and limits (the URLs as in the README, `JWT_SECRET` 32 characters, passwords at least 8 characters and at most 72 bytes), which command reads which settings, and `SEED_DEMO=false`, which was missing. Values that are secrets stay empty.
 - **Said in the file:** Docker Compose does not read `backend/.env`. It has its own local-only defaults and reads a `.env` next to `docker-compose.yml`, so a reader does not expect a change in `backend/.env` to reach the containers.
+
+### 139. Step 6 backend: refresh token and logout
+
+- **Decided by:** Parth, from Claude's draft. All five of Claude's suggestions, plus the 14th test and `Cache-Control`.
+- **One session, kept by the database:** `UNIQUE(user_id)` on `refresh_tokens`, and login replaces the row with `INSERT ... ON CONFLICT (user_id) DO UPDATE`. DBdesign had a plain index and "delete, then insert": two logins at the same moment would both delete, then both insert, and leave two sessions. Several devices later need one migration that drops the `UNIQUE`. New test: `test_database_allows_one_refresh_token_per_user`.
+- **`COOKIE_SECURE`:** the cookie is `Secure` unless the setting is exactly `false`, so a missing or mistyped value fails safe. `.env.example`, Docker Compose, CI and the tests set `false`, because they run over HTTP; Render sets nothing. The tests need it: httpx never sends a `Secure` cookie back over `http://testserver`.
+- **No `--proxy-headers`:** `Secure` comes from the setting, not the request's scheme. Decision 128's future note is dropped.
+- **Access token stays 60 minutes:** until the frontend refreshes on a 401. Then it goes back to 15 as its own small change. NFR-SEC-02 says so.
+- **No CORS credentials (decision 128):** the browser sees one origin through the Vercel rewrite and the Vite proxy, and a same-origin `fetch` sends cookies by default. api.md says so. frontend-design (Q9, C3, its point 7 about `credentials: "include"`) belongs to the frontend session; Parth tells it.
+- **`Cache-Control: no-store` (Parth):** login and refresh answers carry a token, and in production they pass through Vercel's CDN. New test: `test_token_responses_are_not_cached`.
+- **Small choices (Claude):** the cookie is set and cleared in the router, since it is HTTP; the service returns the token. `InvalidRefreshToken` has no `WWW-Authenticate` header, as a cookie is not Bearer. An expired row is not deleted on refresh; the next login replaces it. A refresh racing a logout can still give one access token, which lives no longer than any other.
+
+What each step did:
+<!-- end of decision 139 -->
 
 ## Mistakes and corrections
 

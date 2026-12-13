@@ -23,7 +23,7 @@ Anyone else who is logged in gets 403.
 - The API accepts browser requests only from the frontend address set in `FRONTEND_ORIGIN` (NFR-SEC-05). The app does not start without it.
 - A preflight `OPTIONS` request from that address gets 200, for the methods `GET`, `POST`, `PUT`, `PATCH` and `DELETE` and the headers `Authorization` and `Content-Type`. It never gets the 405 error body.
 - Other addresses get no `Access-Control-Allow-Origin` header, so the browser blocks the response.
-- Credentials (the refresh cookie) are not allowed yet. Step 6 adds them (frontend-design C3).
+- Credentials are not allowed, and the refresh cookie does not need them: the frontend reaches the API on its own origin (next point), and a same-origin `fetch` sends cookies by default (decision 139).
 - In the deployed app and in local development the frontend calls the API as `/api` on its own address: Vercel rewrites `/api/*` to Render, and the Vite dev server proxies it (decision 128). The browser then sees one origin, so these CORS rules do not come into play there.
 
 ## Tokens
