@@ -474,6 +474,13 @@ The role that decides which pages and controls are shown is `user.role` from log
 
 Only `INVALID_TOKEN` starts this. `INVALID_CREDENTIALS` from login and `INVALID_REFRESH_TOKEN` from refresh never do.
 
+**How, before Step 6 (F-90):**
+
+- `session/sessionStore.ts` holds the token and one listener, set with `setOnExpired(listener)`. `expireSession(sentWith)` does nothing when `sentWith` is `null` or is not the token the store holds now. Otherwise it clears the token at once and then calls the listener.
+- `api/client.ts` remembers the token each request was sent with. On 401 `INVALID_TOKEN` it calls `expireSession` with that token, then throws the `ApiError` as usual, so the page stops loading and needs no 401 code of its own. A request sent without a token, such as login, never calls it, so a wrong password stays "The email or password is wrong."
+- `session/SessionProvider.tsx` sets the listener in a `useEffect` and removes it in the cleanup. The listener clears the user and opens `/login` with `replace` and `location.state` `{ from, reason: 'INVALID_TOKEN' }`. `from` is the path and query of the latest location, which the Provider keeps in a ref from `useLocation`. The login page shows `errorLines({ code: reason })`, so the text lives only in `errorMessages`.
+- **Only one logout:** the first 401 clears the token before anything else runs, so every other 401 compares its own token with `null` and does nothing. For the same reason, a 401 from a request sent before a new login is ignored, and the new session stays.
+
 ### 403 `FORBIDDEN`
 
 A 403 on a page the person could open usually means their role changed while they were logged in (FR-ROLE-05), such as an admin that root made a user. **Agreed (Q8, decision 57; decision 68):** the app shows "You no longer have permission for this action.", the one `FORBIDDEN` text in `errorMessages` (F-64), and calls `GET /auth/me` to get the current role. The page then shows the right controls, or sends the person to their home page if the page is no longer allowed.
