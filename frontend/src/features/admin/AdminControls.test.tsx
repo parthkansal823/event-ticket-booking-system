@@ -311,3 +311,64 @@ test('Add seats does not allow a total over 1,00,000: a message on the field, an
   )
   expect(addSeats).not.toHaveBeenCalled()
 })
+
+// Each admin dialog, opened and ready to send, with the call it makes and its busy text.
+const DIALOGS = [
+  {
+    id: 'Add event',
+    call: createEvent,
+    open: async () => {
+      const form = await openAddForm()
+      await fillAddForm(form)
+      return form.getByRole('button', { name: 'Add event' })
+    },
+    busy: 'Adding…',
+  },
+  {
+    id: 'Edit event',
+    call: updateEvent,
+    open: async () => {
+      vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT]))
+      renderAppAt('/', { user: ADMIN })
+      await userEvent.click(await screen.findByRole('button', { name: 'Edit Rock Night' }))
+      return within(screen.getByRole('dialog', { name: 'Edit event' })).getByRole('button', { name: 'Save changes' })
+    },
+    busy: 'Saving…',
+  },
+  {
+    id: 'Delete event',
+    call: deleteEvent,
+    open: async () => (await openDeleteDialog()).getByRole('button', { name: 'Delete event' }),
+    busy: 'Deleting…',
+  },
+  {
+    id: 'Add seats',
+    call: addSeats,
+    open: async () => {
+      vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT]))
+      renderAppAt('/', { user: ADMIN })
+      await userEvent.click(await screen.findByRole('button', { name: 'Add seats to Rock Night' }))
+      const dialog = within(screen.getByRole('dialog', { name: 'Add seats' }))
+      await userEvent.type(dialog.getByLabelText('Seats to add'), '5')
+      return dialog.getByRole('button', { name: 'Add seats' })
+    },
+    busy: 'Adding…',
+  },
+]
+
+test.each(DIALOGS)(
+  '$id: while its request runs, the button keeps focus, is aria-disabled and says "$busy"; a second click sends nothing',
+  async ({ call, open, busy }) => {
+    // A request that never answers, so the dialog stays busy.
+    vi.mocked(call).mockReturnValue(new Promise<never>(() => {}))
+    const button = await open()
+
+    await userEvent.click(button)
+    await userEvent.click(button)
+
+    expect(button).toHaveTextContent(busy)
+    expect(button).toHaveAttribute('aria-disabled', 'true')
+    expect(button).toHaveFocus()
+    expect(call).toHaveBeenCalledTimes(1)
+  },
+)
