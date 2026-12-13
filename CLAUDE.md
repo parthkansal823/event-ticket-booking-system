@@ -44,6 +44,7 @@ The frontend runs in parallel with Steps 3 and 4, on the `frontend` branch in it
 - A test that passes as soon as it is written must be checked on a temporary copy of the code that breaks the rule. It must fail there for that reason. Restore the code afterwards.
 - One behaviour per test. Several inputs that break the same rule are one parametrized test.
 - No requirement IDs in test code. They are only in docs/test-plan.md.
+- Tests never import from conftest. Pytest loads it as `conftest`, so `from tests.conftest import ...` runs it again and makes a second copy of its objects, such as a second engine. Anything shared comes from a fixture.
 - After every step, commit only that step's files, with a message that describes that step and ends with the AI co-author trailer (required by the spec). Always use exactly: `Co-authored-by: Claude <noreply@anthropic.com>`. Show me the commit in the reply.
 
 ## Code rules
