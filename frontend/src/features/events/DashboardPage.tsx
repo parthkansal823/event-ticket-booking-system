@@ -125,9 +125,13 @@ export function DashboardPage() {
     tryAgain()
   }
 
-  // Booked: close the dialog (focus goes back to Book) and say what was booked (frontend-design.md 4.4).
+  // Booked: close the dialog (focus goes back to Book), say what was booked, and reload
+  // (frontend-design.md 4.4).
   function booked({ tickets, event }: Booking) {
     setBooking(null)
+    // The answer has no seats, so the page loads again for the real number, other people's
+    // bookings included (decision 57).
+    tryAgain()
     toastCount.current += 1
     setToast({
       id: toastCount.current,
