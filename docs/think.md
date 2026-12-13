@@ -1385,6 +1385,7 @@ What each step did:
 - GREEN: the health route is `api_route` with `GET` and `HEAD`. The test client and uvicorn both drop the body of a HEAD answer.
 - `test_health_sends_no_database_query` is parametrized over `GET` and `HEAD`. The HEAD case passed at once, because the GREEN routes both methods to the same function; the copy check is below. Also marks the HEAD test Done in the plan.
 - `test_wrong_method_on_health_lists_head`: RED `assert {'GET'} == {'GET', 'HEAD'}` in `e87d1ee` (test: add failing test for HEAD in the Allow header of health). GREEN: `HEAD` added to `API_METHODS`. `test_wrong_method_lists_allowed_methods` still passes: `DELETE /api/events` gets exactly `GET` and `POST`.
+- `test_every_operation_has_its_own_id`: RED `assert ['health_api_health_head'] == []` in `6d327e9` (test: add failing test for a unique operation ID on every route). GREEN: the health route uses `@router.get` and `@router.head` instead of one `api_route`, so the IDs are `health_api_health_get` and `health_api_health_head`.
 <!-- end of decision 137 -->
 
 ## Mistakes and corrections

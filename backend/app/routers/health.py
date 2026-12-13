@@ -5,6 +5,8 @@ router = APIRouter()
 
 
 # HEAD too: uptime monitors such as UptimeRobot send HEAD, and FastAPI does not add it to GET.
-@router.api_route("/health", methods=["GET", "HEAD"])
+# Two routes, not one api_route with both methods, so each gets its own OpenAPI operation ID.
+@router.get("/health")
+@router.head("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
