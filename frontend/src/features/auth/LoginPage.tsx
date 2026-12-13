@@ -1,7 +1,7 @@
 import { useLocation } from 'react-router-dom'
 import { errorLines } from '../../api/errorMessages'
 
-// Set by SessionProvider when a 401 ended the session (frontend-design.md 5).
+// Set by ProtectedRoute when a 401 ended the session there (frontend-design.md 5, F-110).
 interface LoginState {
   reason?: unknown
 }
