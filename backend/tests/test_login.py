@@ -51,10 +51,11 @@ def test_login_ignores_email_case(client):
     assert response.status_code == 200
 
 
-def test_access_token_expires_after_60_minutes(client):
+def test_access_token_expires_after_15_minutes(client):
     assert register(client).status_code == 201
 
     token = login(client).json()["access_token"]
 
     claims = jwt.decode(token, options={"verify_signature": False})
-    assert claims["exp"] - claims["iat"] == 3600
+    lifetime = claims["exp"] - claims["iat"]
+    assert lifetime == 900

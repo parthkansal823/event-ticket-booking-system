@@ -1435,6 +1435,16 @@ What each step did:
 - Postman (Parth asked): three requests after "11. Log in as the second user", whose cookie the collection run holds: "12. Refresh gives a new access token" (200, only `access_token`, `Cache-Control: no-store`, no new cookie; it stores the new `member_token`), "13. Log out" (204, cookie cleared with `Max-Age=0` and `Path=/api/auth`), "14. Refresh after logout is refused" (401 `INVALID_REFRESH_TOKEN`). The later requests are renumbered 15 to 41. Run as CI does, in the sandbox: `docker compose up` with the CI values, health after 10 s, Newman 6 (Docker image) 41 requests and 95 checks, none failed. The stack, its volume and image were removed afterwards.
 <!-- end of decision 139 -->
 
+### 140. Access token back to 15 minutes
+
+- **Decided by:** Parth, after the frontend's refresh section (refresh once on a 401, and at start). This keeps decision 127's promise: 60 minutes only while nothing refreshed.
+- **Why now:** a stolen access token works for at most 15 minutes again. The user notices nothing: on a 401 the frontend refreshes with the cookie, which lasts a day (decision 139).
+- **Order of deploys (Claude):** the backend must not reach Render before the frontend's refresh reaches Vercel, or every user is sent to login every 15 minutes. When this was written, `origin/frontend` had no `auth/refresh` call in `frontend/src` and section 16 of the test plan was not Done there.
+- **Tests:** `test_access_token_expires_after_60_minutes` becomes `test_access_token_expires_after_15_minutes` (900 s). `test_me_rejects_expired_token` moves from 61 back to 16 minutes ago, so it sits just past the new limit.
+
+What each step did:
+<!-- end of decision 140 -->
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
