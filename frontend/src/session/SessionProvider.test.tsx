@@ -261,3 +261,37 @@ test('reloading the page keeps the user logged in: start-up refreshes, then asks
   expect(getToken()).toBe('restored.token')
   expect(getUser()).toEqual(ASHA)
 })
+
+test('on start a full-page spinner shows until refresh is done; when it fails, login opens with no message', async () => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  // The refresh answer waits until the test sends it.
+  let answerRefresh!: (response: Response) => void
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<typeof fetch>(() => new Promise<Response>((resolve) => (answerRefresh = resolve))),
+  )
+  setToken(null)
+  setUser(null)
+  render(
+    <MemoryRouter initialEntries={['/bookings']}>
+      <SessionProvider>
+        <App />
+        <CurrentAddress />
+      </SessionProvider>
+    </MemoryRouter>,
+  )
+
+  expect(screen.getByText('Loading').closest('[aria-busy="true"]')).not.toBeNull()
+  expect(screen.queryByRole('heading', { name: 'Log in' })).not.toBeInTheDocument()
+
+  await act(async () =>
+    answerRefresh(
+      Response.json({ error: { code: 'INVALID_REFRESH_TOKEN', message: 'Please log in again.' } }, { status: 401 }),
+    ),
+  )
+
+  expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
+  expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/login$/)
+  expect(screen.queryByText('Your session has ended. Please log in again.')).not.toBeInTheDocument()
+  expect(screen.queryByText('Loading')).not.toBeInTheDocument()
+})
