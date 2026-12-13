@@ -494,7 +494,7 @@ Added by think.md F-49, for large numbers in messages.
 
 | Test | Requirement | Status |
 |---|---|---|
-| After login, localStorage and sessionStorage stay empty | NFR-SEC-07 | |
+| After login, localStorage and sessionStorage stay empty | NFR-SEC-07 | Done |
 | A visitor on a protected page is sent to /login | FR-UI-01 | |
 | After login the visitor returns to the page they were sent from, with its query | FR-UI-01 | |
 | A return address that is not a plain relative path ("//evil.com") is ignored | FR-UI-01 | |
