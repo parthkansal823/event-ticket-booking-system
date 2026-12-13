@@ -718,13 +718,13 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | With no bookings the page says "You have no bookings yet." with a Browse events link, and shows no table, result line or pagination (design 4.5, F-305) | FR-UI-07 | Done |
 | Cancel goes and "Event started" shows when the event starts while the page is open (30-second clock) (design 4.5, F-305) | FR-UI-07, FR-CANC-03 | Done |
 
-### 15. Extras (only if time is left)
+### 15. Extras (Closed, F-343)
 
 | Test | Requirement | Status |
 |---|---|---|
-| Cancel disappears when an event starts while My Bookings is open | FR-UI-07 | |
-| Filters, sort and page are read from the URL when the page opens | FR-UI-11 | |
-| A dialog returns focus to the button that opened it, and Escape closes it | NFR-UX-04 | |
+| Cancel disappears when an event starts while My Bookings is open | FR-UI-07 | Covered (F-343): section 14's 'Cancel goes and "Event started" shows when the event starts while the page is open, within 30 seconds' |
+| Filters, sort and page are read from the URL when the page opens | FR-UI-11 | Not built: moved to the README's Future work (F-343) |
+| A dialog returns focus to the button that opened it, and Escape closes it | NFR-UX-04 | Covered (F-343): 'the Make user dialog starts on Cancel; $how closes it with no request and focus goes back' (its Escape case) and 'Cancel asks first; Keep booking closes the question, sends nothing and returns focus to Cancel', both on the shared Dialog |
 
 ### 16. Refresh token (Done)
 

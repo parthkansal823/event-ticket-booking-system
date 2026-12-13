@@ -595,6 +595,8 @@ Error alerts use `role="alert"`, so screen readers read them out (NFR-UX-04).
 
 ### Recommendation: keep filters, sort and offset in the URL
 
+**Not built (F-343):** this was an extra (test plan section 15) and is now in the README's Future work. The dashboard keeps filters, sort and offset in React state (option B), so a reload or a link starts from the first page with no filters. The table below stays as the plan for when it is built.
+
 | Option | For | Against |
 |---|---|---|
 | **A. URL query string** (recommended), such as `/?name=rock&category=concert&sort=price&offset=20` | Back and Forward work. A link, or a reload after Step 6, gives the same results. Login can return the user to the same search. The URL is the one source of truth for the request. Easy to test by starting a memory router at a given address. | Values must be checked when read, since anyone can type a URL |
@@ -603,7 +605,7 @@ Error alerts use `role="alert"`, so screen readers read them out (NFR-UX-04).
 
 **Why A:** people expect the Back button to work, and the "return after login" flow in [section 2](#2-pages-and-routes) can bring back the whole search, because the address it keeps in `location.state` includes the query. It helps even more after Step 6, when a reload keeps the user logged in.
 
-**How:** `src/features/events/useEventQuery.ts` reads the URL into a typed query and writes changes back. Values that are not valid (an unknown category or sort, a negative or broken offset, an offset that is not a multiple of 20, a reversed range, a price with three decimals) are dropped, so the API never gets a bad value from the URL. `limit` is not in the URL, because it is fixed. My Bookings keeps only `offset` in its URL, the same way.
+**How, when built:** `src/features/events/useEventQuery.ts` would read the URL into a typed query and writes changes back. Values that are not valid (an unknown category or sort, a negative or broken offset, an offset that is not a multiple of 20, a reversed range, a price with three decimals) are dropped, so the API never gets a bad value from the URL. `limit` is not in the URL, because it is fixed. My Bookings keeps only `offset` in its URL, the same way.
 
 ## 7. Visual design
 
@@ -877,7 +879,6 @@ frontend/
         categories.ts         category labels and badge colours
         EventCard.tsx
         BookingDialog.tsx
-        useEventQuery.ts      filters, sort and offset in the URL (extra, test plan 15)
       admin/
         EventFormDialog.tsx   add and edit (edit has no seats field)
         DeleteEventDialog.tsx
@@ -956,13 +957,13 @@ Frontend tests use Vitest and React Testing Library, with the API modules mocked
 | Shows a loading state | `DashboardPage`, `components/Skeleton` |
 | Shows a message when there are no events | `DashboardPage`, `components/EmptyState` |
 | Shows an error when events cannot be loaded | `DashboardPage`, `components/Alert` |
-| Searching sends the chosen filters | `EventFilters`, `useEventQuery`, `api/events.searchEvents` |
-| Clearing the filters shows all upcoming events | `EventFilters`, `DashboardPage` (calls `listEvents`) |
+| Searching sends the chosen filters | `FilterPanel`, `DashboardPage`, `api/events.searchEvents` |
+| Clearing the filters shows all upcoming events | `FilterPanel`, `DashboardPage` (calls `listEvents`) |
 | Next and Previous load the right page | `components/Pagination`, `DashboardPage` |
 | Previous is disabled on the first page and Next on the last | `components/Pagination`, `DashboardPage` |
-| Changing the filters goes back to the first page | `useEventQuery`, `DashboardPage` |
-| Moving to the next page keeps the filters and sort order | `useEventQuery`, `DashboardPage` |
-| Choosing a sort order sends it and goes back to the first page | `SortSelect`, `useEventQuery` |
+| Changing the filters goes back to the first page | `DashboardPage` |
+| Moving to the next page keeps the filters and sort order | `DashboardPage` |
+| Choosing a sort order sends it and goes back to the first page | `DashboardPage` |
 | An older page that answers after a newer one is ignored | `useEventsPage`, `DashboardPage` |
 
 **Booking**
@@ -1033,7 +1034,7 @@ Parth kept these nine of the suggested tests (decisions 87 and 88). Each is one 
 | A network failure shows "We could not reach the server" | `api/client` | NFR-UX-03 |
 | Money: ₹ with Indian grouping, "Free" for an event price of 0, price × tickets, min price after max, at most two decimals (test-plan Step 5, section 1) | `lib/money`: `formatMoney`, `formatEventPrice`, `multiplyMoney`, `isMinPriceAfterMax`, `isValidPrice`, all on `BigInt` cents or the string, never `Number` | NFR-DATA-04, FR-SRCH-04, FR-SRCH-05, FR-EVT-23 |
 | A local date-time is sent with a time zone, and date filters cover the whole local day | `lib/dates` | NFR-DATA-05, FR-SRCH-04 |
-| A reversed date or price range shows an error and is not sent | `EventFilters` | FR-SRCH-05 |
+| A reversed date or price range shows an error and is not sent | `FilterPanel` | FR-SRCH-05 |
 | A 403 sent with the current token reloads the current user, so the controls follow the new role (F-117) | `SessionProvider`, `api/client`, `sessionStore` | FR-ROLE-05, decision 68 |
 
 ## 11. Open questions and conflicts

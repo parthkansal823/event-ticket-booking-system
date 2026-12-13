@@ -175,7 +175,7 @@ Sections of the frontend test plan (test-plan Step 5); counts are test-plan rows
 | 12 | Admin controls | 21 | Done |
 | 13 | Booking | 16 | Done |
 | 14 | My Bookings | 18 | Done |
-| 15 | Extras | 3 | Only if time is left |
+| 15 | Extras | 3 | Closed: 2 covered, 1 in Future work (F-343) |
 | 16 | Refresh token | 12 | Done |
 | 17 | Section-end fixes | 5 | Done (4, and 1 Not needed, F-334) |
 | 18 | Lighthouse CI | 1 | Done (F-338) |

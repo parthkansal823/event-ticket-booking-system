@@ -372,6 +372,29 @@ AI wrote most of the code, but I made the decisions, reviewed every step and the
 
 ## Future work
 
+**Product**
+
+- **Filters, sort and page in the URL.** A search could then be shared as a link, and Back, a reload or the return after login would bring it back. The plan is ready in [docs/frontend-design.md](docs/frontend-design.md) (option A, `useEventQuery`).
 - **Pagination for root's user list.**
-- **Staying logged in on several devices at once.** The database keeps one session per user (`UNIQUE(user_id)` on `refresh_tokens`). Several devices need one migration that drops it, and a login that inserts instead of replacing.
 - **Payments**, for example Razorpay in test mode, with seats held until payment succeeds and refunds on cancel.
+- **A waiting list for sold-out events.** When someone cancels, the next person in line gets a short time to book the freed seats.
+- **E-tickets with a QR code, and check-in at the door.** An admin scans the code, and each code works once.
+- **Live seat counts.** The server pushes seat changes (server-sent events), so the "seats left" badges stay right without a reload.
+- **Email:** verify the address at register, and reset a forgotten password.
+
+**Security**
+
+- **Rate limits on login and register.** Per IP and per email, with a short lockout after repeated failures. bcrypt makes each guess slow, but nothing limits how many guesses come in.
+- **Security headers on Vercel.** A Content Security Policy that allows only the app's own scripts, HSTS, `frame-ancestors 'none'` against clickjacking, and a `Referrer-Policy`, set in `frontend/vercel.json`. Lighthouse lists them as missing.
+- **Refresh token rotation with reuse detection.** Each refresh gives a new token, and an old one used again ends every session of that user, as it means the token was stolen. A few seconds' grace for the token just replaced keeps two tabs refreshing together from logging the user out, the reason rotation was left out (decision 16).
+- **Access tokens that end at logout.** A token version per user, carried in the JWT and checked on each request, goes up at logout, so a copied access token stops at once instead of working for up to 15 minutes.
+- **Breached passwords refused at register.** Checked against Have I Been Pwned's range API, which receives only the first five characters of the password's SHA-1 hash.
+- **An audit log** of root's role changes and admins' event changes and deletes: who, what and when.
+- **Dependency and code scanning in CI:** Dependabot for npm, uv and GitHub Actions, `npm audit` and `pip-audit`, and CodeQL.
+- **Staying logged in on several devices at once.** The database keeps one session per user (`UNIQUE(user_id)` on `refresh_tokens`). Several devices need one migration that drops it, and a login that inserts instead of replacing.
+
+**Reliability**
+
+- **Safe retries for booking.** An `Idempotency-Key` header, so a booking sent again after a timeout never books twice.
+- **End-to-end tests** with Playwright against the Docker Compose stack in CI: register, log in, book and cancel in a real browser.
+- **Error tracking and request IDs,** for example with Sentry, so a failed request in production can be traced from the browser to the API log.
