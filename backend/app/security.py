@@ -9,7 +9,7 @@ from app.config import settings
 from app.errors import InvalidToken
 from app.limits import BCRYPT_ROUNDS, PASSWORD_MAX_BYTES
 
-ACCESS_TOKEN_LIFETIME = timedelta(minutes=60)  # 15 once the frontend refreshes (decision 139).
+ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)  # The frontend refreshes on a 401 (decision 140).
 REFRESH_TOKEN_LIFETIME = timedelta(days=1)
 
 
