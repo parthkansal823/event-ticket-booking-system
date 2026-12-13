@@ -27,7 +27,8 @@ A web app for browsing, searching and booking event tickets, built test-first as
 |---|---|
 | Backend | Python 3.12, FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL 15, PyJWT, bcrypt, uv |
 | Backend tests | pytest, pytest-cov, a real PostgreSQL test database |
-| Frontend | _To be filled in with the frontend._ |
+| Frontend | React 19, TypeScript (strict), Vite, Tailwind CSS v4, React Router 7 |
+| Frontend tests | Vitest, React Testing Library, user-event, jsdom; oxlint and Prettier |
 | CI | GitHub Actions: backend tests and lint, frontend checks, and a Postman smoke test against the app started with `docker compose up` |
 
 ### Documents
@@ -126,7 +127,17 @@ uv run --env-file .env python -m app.seed_demo
 
 ## Setup (frontend)
 
-_To be filled in with the frontend._
+The frontend needs Node.js 24 and the API running (see the backend setup above). From `frontend/`:
+
+```
+npm ci
+cp .env.example .env
+npm run dev
+```
+
+- The app opens at `http://localhost:5173`.
+- `VITE_API_BASE_URL` in `.env` is `/api`: the dev server proxies `/api` to `API_PROXY_TARGET`, `http://localhost:8000` when it is not set. So the app and the API share one origin, and the refresh cookie needs no CORS credentials (decision 128). On Vercel, a rewrite in `frontend/vercel.json` does the same.
+- The access token and the user are kept only in memory, never in `localStorage`. A reload stays logged in through the refresh cookie: the app calls `/auth/refresh` when it starts, with a full-page spinner until it knows who is logged in.
 
 ## Running tests
 
@@ -146,13 +157,26 @@ uv run ruff format --check .
 
 ### Frontend
 
-_To be filled in with the frontend._
+From `frontend/`:
+
+```
+npm test
+npx tsc -b
+npm run lint
+npm run format:check
+npm run build
+```
+
+- Component tests mock the `api/` modules; only the API client's tests, and the session's 401 and 403 tests, stub `fetch`.
+- The time zone is fixed (`Asia/Kolkata`) and tests that need the clock pass it in or use fake timers, so no test depends on the real time.
+- Elements are found by role and label, as a person or a screen reader finds them; there are no snapshot tests.
+- Vitest runs on half the cores (`maxWorkers: '50%'`), so a busy machine does not push tests past their 5-second limit.
 
 ### Test report
 
 Backend, latest run: **400 passed, 99% coverage**. The two lines not covered are the `main()` calls under `if __name__ == "__main__":` in `app/seed.py` and `app/seed_demo.py`, which run only when a script is started from the command line. The tests call `main()` directly.
 
-_Frontend results to be added with the frontend._
+Frontend, latest run: **351 passed**, with `tsc -b`, oxlint, Prettier and the production build all clean.
 
 ## Postman smoke test
 
