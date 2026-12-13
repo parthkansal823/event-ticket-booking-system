@@ -308,3 +308,23 @@ test('a retried request that gets 401 again ends the session, with no second ref
   expect(getToken()).toBeNull()
   expect(getUser()).toBeNull()
 })
+
+test('several requests that get 401 INVALID_TOKEN at once share one refresh, and each is sent again', async () => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+    if (String(input).endsWith('/auth/refresh')) return Response.json({ access_token: 'new.token' })
+    return new Headers(init?.headers).get('Authorization') === 'Bearer new.token'
+      ? Response.json({ path: new URL(String(input)).pathname })
+      : Response.json({ error: { code: 'INVALID_TOKEN', message: 'The token has expired.' } }, { status: 401 })
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  setToken('old.token')
+  setUser(ASHA)
+
+  // Sent together with the old token, as one page does.
+  const answers = await Promise.all([apiRequest('/auth/me'), apiRequest('/events'), apiRequest('/bookings/me')])
+
+  expect(answers).toStrictEqual([{ path: '/api/auth/me' }, { path: '/api/events' }, { path: '/api/bookings/me' }])
+  expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/auth/refresh'))).toHaveLength(1)
+  expect(getToken()).toBe('new.token')
+})
