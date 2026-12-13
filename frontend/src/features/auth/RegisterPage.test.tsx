@@ -96,10 +96,12 @@ test('on success opens /login with the email filled in and "Your account is read
   await fillRegisterForm({})
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
 
+  // The note appears only on the login page, so waiting for it waits for the navigation. The
+  // address is on screen from the start, so it cannot be what the test waits for (F-148).
+  expect(await screen.findByText('Your account is ready. Please log in.')).toHaveAttribute('role', 'status')
   // Exactly /login: the email travels in location.state, never in the URL (decision 60).
-  expect(await screen.findByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/login$/)
+  expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/login$/)
   expect(screen.getByLabelText('Email')).toHaveValue('asha@example.com')
-  expect(screen.getByText('Your account is ready. Please log in.')).toHaveAttribute('role', 'status')
 })
 
 test("the 409 alert's Log in link opens /login with the email filled in", async () => {
