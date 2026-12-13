@@ -108,3 +108,13 @@ test("shows the server's error in the dialog, such as not enough seats, and relo
   expect(await screen.findByText('3 seats left')).toBeInTheDocument()
   expect(listEvents).toHaveBeenCalledTimes(1)
 })
+
+test('Book is disabled and says "Sold out" when no seats are left, and so does the seats badge', async () => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([{ ...ROCK_NIGHT, seats_available: 0 }]))
+  renderAppAt('/', { user: ASHA })
+  const card = within(await screen.findByRole('article', { name: 'Rock Night' }))
+
+  expect(card.getByRole('button', { name: 'Sold out Rock Night' })).toBeDisabled()
+  expect(card.queryByRole('button', { name: 'Book Rock Night' })).not.toBeInTheDocument()
+  expect(card.getAllByText('Sold out')).toHaveLength(2)
+})
