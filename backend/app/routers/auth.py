@@ -63,7 +63,7 @@ def refresh(
     response: Response,
     db: Annotated[Session, Depends(get_db)],
     # Optional, so a missing cookie gets INVALID_REFRESH_TOKEN, not a 422.
-    refresh_token: Annotated[str | None, Cookie()] = None,
+    refresh_token: Annotated[str | None, Cookie(alias=REFRESH_COOKIE)] = None,
 ) -> RefreshResponse:
     access_token = auth.refresh(db, refresh_token)
     no_store(response)
@@ -75,7 +75,7 @@ def logout(
     response: Response,
     db: Annotated[Session, Depends(get_db)],
     # Optional: logging out without a cookie, or twice, still succeeds.
-    refresh_token: Annotated[str | None, Cookie()] = None,
+    refresh_token: Annotated[str | None, Cookie(alias=REFRESH_COOKIE)] = None,
 ) -> None:
     auth.logout(db, refresh_token)
     # The same path and flags as at login, so the browser drops that very cookie.
