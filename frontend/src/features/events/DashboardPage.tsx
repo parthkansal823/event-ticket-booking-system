@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import type { ApiError } from '../../api/errors'
+import { useState } from 'react'
 import { listEvents, searchEvents } from '../../api/events'
 import type { EventFilters, EventSort, Page, TicketEvent } from '../../api/types'
 import { Button } from '../../components/Button'
@@ -9,12 +8,13 @@ import { ErrorAlert } from '../../components/ErrorAlert'
 import { Pagination } from '../../components/Pagination'
 import { Spinner } from '../../components/Spinner'
 import { formatCount } from '../../lib/numbers'
+import { usePageLoad } from '../../lib/usePageLoad'
 import { EventCard } from './EventCard'
 import { FilterPanel } from './FilterPanel'
 
 // One text per request the page can make, to tell whether the answer on screen is the current one.
-function requestKey(filters: EventFilters, sort: EventSort, offset: number, attempt: number): string {
-  return `${JSON.stringify(filters)} ${sort} ${offset} ${attempt}`
+function requestKey(filters: EventFilters, sort: EventSort, offset: number): string {
+  return `${JSON.stringify(filters)} ${sort} ${offset}`
 }
 
 // frontend-design.md 4.3, Sort select. The first is the API's default.
@@ -38,48 +38,34 @@ function resultLine({ items, total, offset }: Page<TicketEvent>): string {
 
 // frontend-design.md 4.3: the upcoming events, for users and admins.
 export function DashboardPage() {
-  // The last answer, with whether it came from a search: an empty answer says which it was, even
-  // while a newer request is still on its way.
-  const [result, setResult] = useState<{ page: Page<TicketEvent>; searched: boolean; key: string } | null>(null)
-  const [loadError, setLoadError] = useState<ApiError | null>(null)
-  // Try again bumps it, and the effect loads the page once more.
-  const [attempt, setAttempt] = useState(0)
   // The filters of the last Search; none means the plain list.
   const [filters, setFilters] = useState<EventFilters>({})
   // Where the page starts; Previous and Next move it by 20 (frontend-design.md 6).
   const [offset, setOffset] = useState(0)
   const [sort, setSort] = useState<EventSort>('starts_at')
 
-  // What the page asks for now. While the answer on screen is for an older key, a request is on
-  // its way, so the old cards stay, faded and busy (frontend-design.md 4.3).
-  const loading = result !== null && result.key !== requestKey(filters, sort, offset, attempt) && !loadError
-
-  useEffect(() => {
-    // An answer that arrives after the page has gone, or after a newer request, is dropped (F-72).
-    let current = true
-    const page = { sort, offset }
-    // No filter: the list endpoint; any filter: search (decision 57).
-    const searched = Object.keys(filters).length > 0
-    const request = searched ? searchEvents(filters, page) : listEvents(page)
-    request
-      .then((answer) => {
-        if (!current) return
-        // Past the end, such as after events were deleted: load the last page that has events
-        // (FR-EVT-18). Only ever a smaller offset, so it cannot loop.
-        const last = lastPageOffset(answer)
-        if (answer.items.length === 0 && answer.total > 0 && offset > last) {
-          setOffset(last)
-          return
-        }
-        setResult({ page: answer, searched, key: requestKey(filters, sort, offset, attempt) })
-      })
-      .catch((error: ApiError) => {
-        if (current) setLoadError(error)
-      })
-    return () => {
-      current = false
-    }
-  }, [filters, sort, offset, attempt])
+  // Each answer keeps whether it came from a search: an empty answer says which it was, even
+  // while a newer request is still on its way.
+  const {
+    data: result,
+    error: loadError,
+    loading,
+    tryAgain,
+  } = usePageLoad(
+    async () => {
+      // No filter: the list endpoint; any filter: search (decision 57).
+      const searched = Object.keys(filters).length > 0
+      const request = (at: number) =>
+        searched ? searchEvents(filters, { sort, offset: at }) : listEvents({ sort, offset: at })
+      const page = await request(offset)
+      // Past the end, such as after events were deleted: load the last page that has events
+      // (FR-EVT-18). Paging moves from the offset on screen, so the asked offset may stay behind.
+      const last = lastPageOffset(page)
+      if (page.items.length === 0 && page.total > 0 && offset > last) return { page: await request(last), searched }
+      return { page, searched }
+    },
+    requestKey(filters, sort, offset),
+  )
 
   // New filters start from the first page (frontend-design.md 6).
   function search(next: EventFilters) {
@@ -91,11 +77,6 @@ export function DashboardPage() {
   function changeSort(next: EventSort) {
     setSort(next)
     setOffset(0)
-  }
-
-  function tryAgain() {
-    setLoadError(null)
-    setAttempt((count) => count + 1)
   }
 
   return (

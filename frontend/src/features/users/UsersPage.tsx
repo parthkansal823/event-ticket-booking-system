@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ApiError } from '../../api/errors'
 import type { User } from '../../api/types'
 import { changeRole, listUsers } from '../../api/users'
@@ -8,13 +8,11 @@ import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { RoleBadge } from '../../components/RoleBadge'
 import { Toast } from '../../components/Toast'
+import { usePageLoad } from '../../lib/usePageLoad'
 
 // frontend-design.md 4.7: root makes users admins and back.
 export function UsersPage() {
-  const [users, setUsers] = useState<User[] | null>(null)
-  const [loadError, setLoadError] = useState<ApiError | null>(null)
-  // Try again bumps it, and the effect loads the list once more.
-  const [attempt, setAttempt] = useState(0)
+  const { data: users, error: loadError, tryAgain, update: updateUsers } = usePageLoad(listUsers, 'users')
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null)
   const toastCount = useRef(0)
   // The admin whose rights root is about to remove (decision 61: only this direction asks).
@@ -24,28 +22,13 @@ export function UsersPage() {
   // The last role change that failed. Errors show in an alert, never only in a toast (F-178).
   const [roleError, setRoleError] = useState<ApiError | null>(null)
 
-  useEffect(() => {
-    // An answer that arrives after the page has gone, or after a newer try, is dropped.
-    let current = true
-    listUsers()
-      .then((list) => {
-        if (current) setUsers(list)
-      })
-      .catch((error: ApiError) => {
-        if (current) setLoadError(error)
-      })
-    return () => {
-      current = false
-    }
-  }, [attempt])
-
   async function setRole(user: User, role: 'admin' | 'user') {
     setSaving((ids) => new Set(ids).add(user.id))
     setRoleError(null)
     try {
       const updated = await changeRole(user.id, role)
       // The API's answer replaces the row, so the page shows what the server saved.
-      setUsers((list) => list?.map((each) => (each.id === updated.id ? updated : each)) ?? null)
+      updateUsers((list) => list.map((each) => (each.id === updated.id ? updated : each)))
       toastCount.current += 1
       setToast({
         id: toastCount.current,
@@ -54,7 +37,7 @@ export function UsersPage() {
     } catch (error) {
       setRoleError(error as ApiError)
       // The user was deleted, so the list is stale: load it again (frontend-design.md 4.7).
-      if ((error as ApiError).code === 'NOT_FOUND') setAttempt((count) => count + 1)
+      if ((error as ApiError).code === 'NOT_FOUND') tryAgain()
     } finally {
       setSaving((ids) => {
         const rest = new Set(ids)
@@ -67,11 +50,6 @@ export function UsersPage() {
   function confirmMakeUser(user: User) {
     setConfirming(null)
     void setRole(user, 'user')
-  }
-
-  function tryAgain() {
-    setLoadError(null)
-    setAttempt((count) => count + 1)
   }
 
   return (

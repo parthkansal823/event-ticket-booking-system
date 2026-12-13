@@ -568,7 +568,7 @@ Error alerts use `role="alert"`, so screen readers read them out (NFR-UX-04).
 - The control also shows "Page 2 of 3": the page is `offset / limit + 1` and the count is `ceil(total / limit)`. With no results the control is hidden.
 - After a new page loads, focus stays on the button pressed. If that button became disabled, focus moves to the result line, which is read out because it has `aria-live="polite"`.
 - If a page comes back empty but `total` is above 0 (FR-EVT-18), the app loads the last page that has items.
-- Only the newest request's answer is shown. When filters, sort or the page change before an older request has answered, that older answer is ignored, even if it arrives last. `useEventsPage` and My Bookings' page load do this with an `ignore` flag that the `useEffect` cleanup sets (F-72). Requests are not aborted. Tests: "An older page that answers after a newer one is ignored" in the Dashboard and My Bookings sections of the test plan.
+- Only the newest request's answer is shown. When filters, sort or the page change before an older request has answered, that older answer is ignored, even if it arrives last. ``usePageLoad` does this for the Dashboard, the Users page and My Bookings, with a flag that the `useEffect` cleanup sets (F-72, F-233). Requests are not aborted. Tests: "An older page that answers after a newer one is ignored" in the Dashboard and My Bookings sections of the test plan.
 
 ### Filters and sort across pages
 
@@ -852,13 +852,12 @@ frontend/
         LoginPage.tsx
         RegisterPage.tsx
       events/
-        DashboardPage.tsx
-        EventFilters.tsx
-        SortSelect.tsx
+        DashboardPage.tsx     filters, sort and offset in state; the Sort select is here (F-205)
+        FilterPanel.tsx       the search and filter form
+        categories.ts         category labels and badge colours
         EventCard.tsx
         BookingDialog.tsx
-        useEventQuery.ts      filters, sort and offset in the URL
-        useEventsPage.ts      loads one page of events
+        useEventQuery.ts      filters, sort and offset in the URL (extra, test plan 15)
       admin/
         EventFormDialog.tsx   add and edit (edit has no seats field)
         DeleteEventDialog.tsx
@@ -885,6 +884,8 @@ frontend/
       limits.ts               every input limit from api.md, in one place
       validation.ts           form checks built on limits.ts
       useNow.ts               a clock that ticks every 30 seconds (decision 65)
+      usePageLoad.ts          a page's load: last answer, error, Try again, loading, stale
+                              answers dropped (F-72, F-233); the page passes its load function
     test/
       setup.ts                RTL matchers, fixed TZ, cleanup; stubs HTMLDialogElement
                               .prototype.showModal and .close, which jsdom does not have.
