@@ -136,3 +136,19 @@ test.each([
   expect(changeRole).not.toHaveBeenCalled()
   expect(makeUser).toHaveFocus()
 })
+
+test('while a role change runs, that row says "Saving…" and is disabled; other rows stay usable', async () => {
+  let answer!: (user: User) => void
+  vi.mocked(listUsers).mockResolvedValue([ROOT, ASHA, ADMIN])
+  vi.mocked(changeRole).mockReturnValue(new Promise((resolve) => (answer = resolve)))
+  renderAppAt('/users', { user: ROOT })
+  await screen.findByRole('cell', { name: 'asha@example.com' })
+
+  await userEvent.click(rowOf('asha@example.com').getByRole('button', { name: 'Make admin' }))
+
+  expect(rowOf('asha@example.com').getByRole('button', { name: 'Saving…' })).toBeDisabled()
+  expect(rowOf('ravi@example.com').getByRole('button', { name: 'Make user' })).toBeEnabled()
+
+  await act(async () => answer({ ...ASHA, role: 'admin' }))
+  expect(rowOf('asha@example.com').getByRole('button', { name: 'Make user' })).toBeEnabled()
+})
