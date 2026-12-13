@@ -105,6 +105,8 @@ test.each([
 
   expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/$/)
   expect(screen.getByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument()
+  // Nothing from the Users page, such as its load error, shows (decision 19, F-105).
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })
 
 test.each([

@@ -610,7 +610,7 @@ Added after section 7 (F-141), for both auth pages:
 | The toast's Close button closes it at once (F-178) | NFR-UX-04 | |
 | The toast stays while hovered or focused (F-178) | NFR-UX-04 | |
 
-Section 9 added no alert, so this moved here (F-172): when this section adds the first alert, the section 6 test "a user or admin who opens /users is sent to the dashboard" also checks that no alert is shown (`queryByRole('alert')` is `null`), so the Users page stays hidden (decision 19, F-105).
+Done in this section (F-184). Section 9 added no alert, so this moved here (F-172): when this section adds the first alert, the section 6 test "a user or admin who opens /users is sent to the dashboard" also checks that no alert is shown (`queryByRole('alert')` is `null`), so the Users page stays hidden (decision 19, F-105).
 
 ### 11. Dashboard (Later: after the backend Step 3 sections)
 
