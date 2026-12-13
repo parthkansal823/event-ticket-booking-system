@@ -7,8 +7,7 @@ import { EventCard } from './EventCard'
 // frontend-design.md 4.3: the upcoming events, for users and admins.
 export function DashboardPage() {
   const [page, setPage] = useState<Page<TicketEvent> | null>(null)
-  // Kept so the load never fails unseen; the load error row shows it with Try again.
-  const [, setLoadError] = useState<ApiError | null>(null)
+  const [loadError, setLoadError] = useState<ApiError | null>(null)
 
   useEffect(() => {
     // An answer that arrives after the page has gone is dropped.
@@ -28,6 +27,20 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold md:text-3xl">Upcoming events</h1>
+      {page === null && !loadError && (
+        // Six grey cards in the cards' shape; screen readers hear the hidden text instead
+        // (frontend-design.md 4.3 and 7, Skeleton).
+        <div aria-busy="true" className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <span className="sr-only">Loading events</span>
+          {[1, 2, 3, 4, 5, 6].map((card) => (
+            <div
+              key={card}
+              aria-hidden="true"
+              className="h-56 animate-pulse rounded-xl border border-slate-200 bg-slate-100 motion-reduce:animate-none"
+            />
+          ))}
+        </div>
+      )}
       {page && (
         // 1 column on phones, 2 from 768 px, 3 from 1280 px (frontend-design.md 4.3).
         <ul aria-label="Events" className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
