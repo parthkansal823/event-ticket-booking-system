@@ -1349,6 +1349,16 @@ Each test, with its commit and how it was shown to fail:
 - **Added by Claude:** an always-awake service needs about 744 hours in a 31-day month, just under Render's 750, so it must be the only free service in the workspace.
 - **Gaps left:** the frontend's Vercel address, Vercel's limits, and the demo user's deployed password.
 
+### 136. Fixes from the backend review
+
+- **Parth chose** from Claude's read-only review of the whole backend. Each fix gets its own commit and a full test run.
+- **Order:** 1, 2, 5, 6 and 7, then 4, 8, 9, 10 and 12, then 3 last. Then 14, only the requirement-ID comments; the decision numbers stay.
+- **Not done (Parth):** 11 (services return response schemas), 13 (shared page helper) and 15 (register hashes before the email check).
+- **Rule for 3:** no API response or error message may change. Where an enum would change Pydantic's message, the schema keeps a `Literal` that takes its values from `vocab.py`.
+
+What each step did:
+<!-- end of decision 136 -->
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
