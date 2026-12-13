@@ -12,6 +12,8 @@ interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'aria
   invalid?: boolean
   // A control next to the input, such as the password's Show button.
   action?: ReactNode
+  // A sign inside the field on the left, such as ₹ for a price. Decorative: the label says it.
+  prefix?: string
   ref?: Ref<HTMLInputElement>
 }
 
@@ -24,6 +26,7 @@ export function TextField({
   error,
   invalid = Boolean(error),
   action,
+  prefix,
   ref,
   className = '',
   ...props
@@ -43,9 +46,17 @@ export function TextField({
           ref={ref}
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
-          className={`block min-h-11 w-full rounded-lg border border-slate-500 bg-white py-2 pl-3 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring aria-invalid:border-red-700 ${action ? 'pr-20' : 'pr-3'} ${className}`}
+          className={`block min-h-11 w-full rounded-lg border border-slate-500 bg-white py-2 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring aria-invalid:border-red-700 ${action ? 'pr-20' : 'pr-3'} ${prefix ? 'pl-8' : 'pl-3'} ${className}`}
           {...props}
         />
+        {prefix && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-600"
+          >
+            {prefix}
+          </span>
+        )}
         {action && <div className="absolute inset-y-0 right-0 flex items-center">{action}</div>}
       </div>
       {hint && (

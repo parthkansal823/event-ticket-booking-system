@@ -5,7 +5,7 @@ import { Select } from '../../components/Select'
 import { TextField } from '../../components/TextField'
 import { endOfLocalDay, startOfLocalDay } from '../../lib/dates'
 import { EVENT_TEXT_MAX } from '../../lib/limits'
-import { isMinPriceAfterMax } from '../../lib/money'
+import { CURRENCY_SYMBOL, isMinPriceAfterMax } from '../../lib/money'
 import { validateEventPrice } from '../../lib/validation'
 import { CATEGORY_LABELS } from './categories'
 
@@ -173,6 +173,7 @@ export function FilterPanel({ onSearch }: { onSearch: (filters: EventFilters) =>
           id="filter-price-min"
           label="Min price"
           inputMode="decimal"
+          prefix={CURRENCY_SYMBOL}
           value={fields.priceMin}
           error={errors.priceMin}
           onChange={(event) => set('priceMin', event.target.value)}
@@ -181,6 +182,7 @@ export function FilterPanel({ onSearch }: { onSearch: (filters: EventFilters) =>
           id="filter-price-max"
           label="Max price"
           inputMode="decimal"
+          prefix={CURRENCY_SYMBOL}
           value={fields.priceMax}
           error={errors.priceMax}
           onChange={(event) => set('priceMax', event.target.value)}
