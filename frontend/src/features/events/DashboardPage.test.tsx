@@ -400,3 +400,18 @@ test('when the pressed Previous or Next becomes disabled, focus moves to the res
   await userEvent.click(screen.getByRole('button', { name: 'Previous' }))
   expect(await screen.findByText('Showing 1–20 of 25 events')).toHaveFocus()
 })
+
+test('"No events match your search." has a Clear filters that empties the fields and shows all upcoming events', async () => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT, TECH_TALK]))
+  vi.mocked(searchEvents).mockResolvedValue(pageOf([]))
+  renderAppAt('/', { user: ASHA })
+  await screen.findByRole('article', { name: 'Rock Night' })
+  await userEvent.type(screen.getByLabelText('Name'), 'zzz{Enter}')
+  const empty = (await screen.findByText('No events match your search.')).parentElement!
+
+  await userEvent.click(within(empty).getByRole('button', { name: 'Clear filters' }))
+
+  expect(await screen.findByRole('article', { name: 'Tech Talk 2027' })).toBeInTheDocument()
+  expect(screen.getByLabelText('Name')).toHaveValue('')
+  expect(listEvents).toHaveBeenLastCalledWith({ sort: 'starts_at', offset: 0 })
+})
