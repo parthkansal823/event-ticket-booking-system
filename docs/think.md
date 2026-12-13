@@ -1278,7 +1278,7 @@ Each test, with its commit and how it was shown to fail:
   - An event whose code exists is skipped, so dates are never moved. Old events may have bookings.
   - An account whose email exists is never changed: no new role, no new password (as decision 70 does for root).
   - Bookings are made only in the run that creates the demo user. So they are never doubled, and an account someone else registered with that email gets none (Claude's choice).
-- **Docs:** NFR-OPS-03, a Demo seed section in the test plan. The README will say the events are 7 to 90 days ahead and that a rerun does not move them.
+- **Docs:** NFR-OPS-03, a Demo seed section in the test plan, and the README's Demo data section, which says the events are 7 to 90 days ahead and that a rerun does not move them.
 
 Each test, with its commit and how it was shown to fail:
 - `test_seed_demo_creates_demo_accounts`: RED in `c5e4c4f` (test: add failing test for the demo seed accounts), `ModuleNotFoundError`. Before it, `b13b362` (chore: tell ruff which packages are our own), so the import of a module that does not exist yet sorts as first-party. GREEN: `app/seed_demo.py` registers both accounts and makes the admin with `change_role`, 370 passed.
@@ -1352,6 +1352,7 @@ What each of us got wrong, how it was found and what we changed.
 | Parth | api.md examples showed six error messages the API does not send, copied from the frontend's texts, and one booking 422 message for five different inputs | Claude sent the examples to the app with a script and compared (decision 120) | The examples show what the API sends; the frontend keeps its own texts |
 | Claude | Restored a copy check with `git checkout` on `repositories/bookings.py` while the file held the uncommitted GREEN, so the new `confirmed_tickets` function was lost too | `git status` after the copy showed the file unchanged, though the GREEN had not been committed | Wrote the function again and reran all tests (342 passed). A copy of a file with uncommitted changes is now made from a backup in the scratchpad, and restored from it |
 | Claude | Stopped the sandbox uvicorn with `pkill -f` and a pattern that was also in the running shell's own command line, so the shell killed itself (exit 144) before the cleanup lines ran | The exit code, and the cleanup messages missing from the output | Cleaned up in a separate call: the container and copy removed, no uvicorn left. Next time stop a background server by its PID (`$!`) |
+| Claude | Wrote in the README (`093a13b`, docs: add the README and explain each step in PLAN.md) that the one uncovered line was the "root already exists" message in `app/seed.py`. It is the `main()` call under `if __name__ == "__main__":` | A coverage report with `term-missing` while building the demo seed | The test report now names both uncovered lines, in `app/seed.py` and `app/seed_demo.py`. A claim about coverage is checked with `term-missing` before it is written |
 
 ## Still open
 

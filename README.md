@@ -47,6 +47,19 @@ A web app for browsing, searching and booking event tickets, built test-first as
 
 _To be added with the frontend._
 
+## Quick start with Docker
+
+With Docker installed, from the repository root:
+
+```
+docker compose up --build
+```
+
+- This starts PostgreSQL 15 and the API. The API migrates the database, creates root and adds the demo data (see [Demo data](#demo-data)), then serves at `http://localhost:8000/api`.
+- Root is `root@example.com`. The demo user is `demo.user@example.com` with the password `local-only-demo-user`.
+- Every value in `docker-compose.yml` is a local-only default for a laptop, not a secret. To change one, such as `ROOT_PASSWORD` or `DEMO_ADMIN_PASSWORD`, put it in a `.env` file next to `docker-compose.yml`, which git ignores.
+- The database keeps its data in a Docker volume between runs. `docker compose down -v` deletes it.
+
 ## Setup (backend)
 
 You need [uv](https://docs.astral.sh/uv/) and PostgreSQL 15. uv installs Python 3.12 itself if needed.
@@ -71,6 +84,7 @@ Copy `backend/.env.example` to `backend/.env` and fill it in. Never commit `.env
 | `JWT_SECRET` | At least 32 characters. The app does not start with a shorter one |
 | `ROOT_NAME`, `ROOT_EMAIL`, `ROOT_PASSWORD` | The root account the seed creates |
 | `FRONTEND_ORIGIN` | The frontend's address for CORS, `http://localhost:5173` |
+| `DEMO_USER_PASSWORD`, `DEMO_ADMIN_PASSWORD` | Only for the demo seed: the demo accounts' passwords. There are no defaults in the code |
 
 ### 3. Install, migrate, seed and run
 
@@ -85,6 +99,26 @@ uv run --env-file .env uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 - Alembic reads `.env` itself. The seed and the server need `--env-file .env`.
 - Running the seed again changes nothing: there is still one root, with the same password.
+
+### Demo data
+
+A new database is empty, and a new user cannot add events. For demos and screenshots, from `backend/`:
+
+```
+uv run --env-file .env python -m app.seed_demo
+```
+
+- **Events:** 35 made-up events, 7 in each category (concert, conference, sports, theatre, other). Two are sold out.
+- **Dates:** each event starts 7 to 90 days after the day you run it, at 19:00 India time, so they are upcoming.
+- **Accounts:**
+  - The demo user `demo.user@example.com` gets 3 bookings, 1 of them cancelled.
+  - The demo admin is `demo.admin@example.com`.
+  - Their passwords come from `DEMO_USER_PASSWORD` and `DEMO_ADMIN_PASSWORD`, which the register rules check. The script stops, naming the setting but never the value, if one is missing or too weak.
+- **Running it again** adds only what is missing:
+  - Events whose code already exists are skipped, so **their dates do not change**. After about 90 days the oldest demo events have passed; they are not moved, because they may have bookings.
+  - An account whose email already exists is left as it is: no new role, no new password.
+  - Bookings are made only in the run that creates the demo user.
+- It is separate from the root seed (`app.seed`), and needs no root.
 - The API is at `http://localhost:8000/api`, with interactive docs at `http://localhost:8000/docs`. `GET /api/health` answers `{"status": "ok"}`.
 
 ## Setup (frontend)
@@ -113,7 +147,7 @@ _To be filled in with the frontend._
 
 ### Test report
 
-Backend, latest run: **368 passed, 99% coverage**. The one line not covered is in `app/seed.py`, the message printed when root already exists.
+Backend, latest run: **379 passed, 99% coverage**. The two lines not covered are the `main()` calls under `if __name__ == "__main__":` in `app/seed.py` and `app/seed_demo.py`, which run only when a script is started from the command line. The tests call `main()` directly.
 
 _Frontend results to be added with the frontend._
 
