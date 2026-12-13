@@ -618,7 +618,7 @@ Added after section 7 (F-141), for both auth pages:
 
 Done in this section (F-184). Section 9 added no alert, so this moved here (F-172): when this section adds the first alert, the section 6 test "a user or admin who opens /users is sent to the dashboard" also checks that no alert is shown (`queryByRole('alert')` is `null`), so the Users page stays hidden (decision 19, F-105).
 
-### 11. Dashboard (Now)
+### 11. Dashboard (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
