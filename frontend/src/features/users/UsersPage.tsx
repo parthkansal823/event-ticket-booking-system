@@ -142,6 +142,7 @@ export function UsersPage() {
           message={`Remove admin rights from ${confirming.name}? They can still book events.`}
           confirmLabel="Make user"
           onConfirm={() => confirmMakeUser(confirming)}
+          onCancel={() => setConfirming(null)}
         />
       )}
       <Toast message={toast} />
