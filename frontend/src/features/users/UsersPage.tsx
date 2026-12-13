@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { ApiError } from '../../api/errors'
 import type { User } from '../../api/types'
 import { changeRole, listUsers } from '../../api/users'
+import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ErrorAlert } from '../../components/ErrorAlert'
@@ -19,6 +20,8 @@ export function UsersPage() {
   const [confirming, setConfirming] = useState<User | null>(null)
   // Ids of the rows whose change is running. Several can run at once (frontend-design.md 4.7).
   const [saving, setSaving] = useState<ReadonlySet<number>>(new Set())
+  // The last role change that failed. Errors show in an alert, never only in a toast (F-178).
+  const [roleError, setRoleError] = useState<ApiError | null>(null)
 
   useEffect(() => {
     // An answer that arrives after the page has gone, or after a newer try, is dropped.
@@ -37,11 +40,16 @@ export function UsersPage() {
 
   async function setRole(user: User, role: 'admin' | 'user') {
     setSaving((ids) => new Set(ids).add(user.id))
+    setRoleError(null)
     try {
       const updated = await changeRole(user.id, role)
       // The API's answer replaces the row, so the page shows what the server saved.
       setUsers((list) => list?.map((each) => (each.id === updated.id ? updated : each)) ?? null)
       setToast(`${updated.name} is now ${role === 'admin' ? 'an admin' : 'a user'}.`)
+    } catch (error) {
+      setRoleError(error as ApiError)
+      // The user was deleted, so the list is stale: load it again (frontend-design.md 4.7).
+      if ((error as ApiError).code === 'NOT_FOUND') setAttempt((count) => count + 1)
     } finally {
       setSaving((ids) => {
         const rest = new Set(ids)
@@ -74,6 +82,15 @@ export function UsersPage() {
           </Button>
         </ErrorAlert>
       )}
+      {roleError &&
+        (roleError.code === 'NOT_FOUND' ? (
+          // On this page a 404 can only mean the user, so it says so (frontend-design.md 4.7).
+          <Alert kind="error">
+            <p>This user no longer exists.</p>
+          </Alert>
+        ) : (
+          <ErrorAlert error={roleError} />
+        ))}
       {users === null && !loadError && (
         // Five grey rows in the table's shape; screen readers hear the hidden text instead
         // (frontend-design.md 7, Skeleton).
