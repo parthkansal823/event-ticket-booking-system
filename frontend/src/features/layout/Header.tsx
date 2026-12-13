@@ -1,0 +1,48 @@
+import { Link } from 'react-router-dom'
+import { useSession } from '../../session/useSession'
+
+// Events and bookings for users and admins (frontend-design.md 3).
+const MEMBER_LINKS = [
+  { to: '/', label: 'Events' },
+  { to: '/bookings', label: 'My Bookings' },
+]
+
+// White, with the decorative accent strip on top (frontend-design.md 3 and 7).
+export function Header() {
+  const { user } = useSession()
+  return (
+    <header className="border-b border-slate-200 bg-white">
+      {/* Decorative only, with no text on it: its colours are too light for text. */}
+      <div aria-hidden="true" className="h-[3px] bg-linear-to-r from-accent-start to-accent-end" />
+      <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 md:px-6">
+        <div className="flex items-center gap-2">
+          <span aria-hidden="true" className="size-6 rounded-md bg-linear-to-br from-accent-start to-accent-end" />
+          <p className="text-lg font-semibold">Event Ticket Booking</p>
+        </div>
+        {user && (
+          <>
+            <nav aria-label="Main" className="flex gap-4">
+              {MEMBER_LINKS.map(({ to, label }) => (
+                <Link key={to} to={to} className="text-sm font-medium text-slate-900 hover:text-brand">
+                  {label}
+                </Link>
+              ))}
+            </nav>
+            <div className="ml-auto flex items-center gap-3">
+              {/* Cut with an ellipsis when long, so the full name is in the title. */}
+              <span title={user.name} className="max-w-32 truncate text-sm text-slate-600 lg:max-w-48">
+                {user.name}
+              </span>
+              <button
+                type="button"
+                className="min-h-11 rounded-lg border border-slate-500 bg-white px-3 text-sm font-medium text-slate-900 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring"
+              >
+                Log out
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </header>
+  )
+}
