@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { cancelBooking, myBookings } from '../../api/bookings'
 import { ApiError } from '../../api/errors'
 import type { Booking, Page } from '../../api/types'
 import { Button } from '../../components/Button'
+import { buttonClass } from '../../components/buttonClass'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { EmptyState } from '../../components/EmptyState'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { Pagination } from '../../components/Pagination'
 import { formatDateTime, hasStarted } from '../../lib/dates'
@@ -110,13 +113,20 @@ export function MyBookingsPage() {
           <ErrorAlert error={cancelError} messages={CANCEL_MESSAGES} />
         </div>
       )}
-      {page && (
+      {page && page.items.length === 0 && (
+        <EmptyState message="You have no bookings yet.">
+          <Link to="/" className={buttonClass('secondary')}>
+            Browse events
+          </Link>
+        </EmptyState>
+      )}
+      {page && page.items.length > 0 && (
         // Read out when it changes, such as after Next (frontend-design.md 6).
         <p ref={resultLineRef} tabIndex={-1} aria-live="polite" className="text-sm text-slate-600">
           {resultLine(page)}
         </p>
       )}
-      {page && (
+      {page && page.items.length > 0 && (
         // One table at every width: below 1280 px CSS shows each row as a card. The explicit roles
         // keep it a table for screen readers when the display changes (F-178, F-293).
         <table
@@ -147,7 +157,7 @@ export function MyBookingsPage() {
           </tbody>
         </table>
       )}
-      {page && (
+      {page && page.items.length > 0 && (
         <Pagination
           offset={page.offset}
           count={page.items.length}

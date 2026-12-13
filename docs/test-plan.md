@@ -715,7 +715,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | While a cancel runs, Cancel booking says "Cancelling…", both dialog buttons wait, and Escape does nothing (design 4.5, F-305) | NFR-UX-05 | Done |
 | A cancel that fails closes the dialog, shows the alert above the table with focus on it, and reloads the list: `ALREADY_CANCELLED` "This booking was already cancelled.", `EVENT_STARTED` "This event has started, so the booking can no longer be cancelled.", 404 "This booking could not be found." (design 4.5, F-305) | FR-CANC-02, FR-CANC-03, FR-CANC-04, NFR-UX-03 | Done |
 | A list that fails to load shows an alert with Try again, which loads it again (design 4.5, F-305) | NFR-UX-03 | Done |
-| With no bookings the page says "You have no bookings yet." with a Browse events link, and shows no table, result line or pagination (design 4.5, F-305) | FR-UI-07 | |
+| With no bookings the page says "You have no bookings yet." with a Browse events link, and shows no table, result line or pagination (design 4.5, F-305) | FR-UI-07 | Done |
 | Cancel goes and "Event started" shows when the event starts while the page is open (30-second clock) (design 4.5, F-305) | FR-UI-07, FR-CANC-03 | |
 
 ### 15. Extras (only if time is left)

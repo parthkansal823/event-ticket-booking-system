@@ -880,6 +880,7 @@ frontend/
         NotFoundPage.tsx
     components/               shared parts, with no API calls
       Button.tsx  TextField.tsx  Select.tsx  Card.tsx  Badge.tsx
+      buttonClass.ts          a button's classes, also for a link styled as one (F-309)
       Dialog.tsx  ConfirmDialog.tsx  Alert.tsx  Toast.tsx
       Pagination.tsx  EmptyState.tsx  Skeleton.tsx  Spinner.tsx
     lib/                      plain functions, easy to unit test
