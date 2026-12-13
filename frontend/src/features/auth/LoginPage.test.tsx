@@ -119,3 +119,19 @@ test("the last answer's alert goes as soon as the form is sent again", async () 
   expect(screen.getByRole('button', { name: 'Logging in…' })).toBeDisabled()
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })
+
+test.each([
+  { id: 'session ended', state: { reason: 'INVALID_TOKEN' } },
+  { id: 'account is ready', state: { email: 'asha@example.com', registered: true } },
+])('the "$id" note goes once the form is sent, so only the answer shows', async ({ state }) => {
+  vi.mocked(login).mockRejectedValue(new ApiError(401, 'INVALID_CREDENTIALS', 'Wrong.'))
+  renderWithProviders(<App />, { path: '/login', state })
+  expect(screen.getByRole('status')).toBeInTheDocument()
+
+  if (!('email' in state)) await userEvent.type(screen.getByLabelText('Email'), 'asha@example.com')
+  await userEvent.type(screen.getByLabelText('Password'), 'wrong-password')
+  await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(/^The email or password is wrong\.$/)
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+})
