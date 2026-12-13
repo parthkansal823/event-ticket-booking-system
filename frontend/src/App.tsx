@@ -20,8 +20,17 @@ export default function App() {
   return (
     // A light orange tint at the top fading to white (frontend-design.md 7, F-140).
     <div className="min-h-screen bg-linear-to-b from-brand-soft to-white text-slate-900">
+      {/* The first focusable item, hidden until focused, so keyboard users can pass the header
+          (frontend-design.md 3). */}
+      <a
+        href="#main-content"
+        className="sr-only rounded-lg bg-white px-3 py-2 text-sm font-medium text-brand focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus-visible:outline-2 focus-visible:outline-brand-ring"
+      >
+        Skip to content
+      </a>
       <Header />
-      <main className="mx-auto max-w-6xl px-4 py-6 md:px-6">
+      {/* tabIndex -1, so the skip link moves focus here as well as the scroll position. */}
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 md:px-6">
         <Routes>
           <Route
             path="/login"
