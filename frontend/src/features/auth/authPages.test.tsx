@@ -43,3 +43,13 @@ test.each([
 
   expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument()
 })
+
+test.each([
+  { path: '/register', first: 'Name' },
+  { path: '/login', first: 'Email' },
+])('$path says "All fields are required." once, above its first field', ({ path, first }) => {
+  renderWithProviders(<App />, { path })
+
+  const line = screen.getByText('All fields are required.')
+  expect(line.compareDocumentPosition(screen.getByLabelText(first)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
