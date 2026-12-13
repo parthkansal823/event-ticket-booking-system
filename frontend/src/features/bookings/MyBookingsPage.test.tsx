@@ -249,3 +249,18 @@ test.each([
     await waitFor(() => expect(myBookings).toHaveBeenCalledTimes(2))
   },
 )
+
+test('when the bookings cannot be loaded, an alert says why and Try again loads them again', async () => {
+  vi.mocked(myBookings)
+    .mockRejectedValueOnce(new ApiError(0, 'NETWORK_ERROR', 'The server could not be reached.'))
+    .mockResolvedValueOnce(pageOf([TALK_BOOKING]))
+  renderAppAt('/bookings', { user: ASHA })
+
+  const alert = await screen.findByRole('alert')
+  expect(alert).toHaveTextContent('We could not reach the server. Check your connection and try again.')
+  await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }))
+
+  expect(await screen.findByRole('heading', { name: 'Tech Talk' })).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  expect(myBookings).toHaveBeenCalledTimes(2)
+})
