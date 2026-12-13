@@ -37,7 +37,7 @@ function CurrentName() {
 test('after login the token is only in memory: localStorage, sessionStorage and cookies stay empty', async () => {
   renderWithProviders(<LogInButton />)
 
-  await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Test login' }))
 
   // First that login really happened, so the empty storage below means something.
   expect(getToken()).toBe('abc.def.ghi')
@@ -76,7 +76,7 @@ test('after a session ends, logging in again returns to the same page and query'
   )
   await act(() => apiRequest('/auth/me').catch(() => undefined))
 
-  await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Test login' }))
 
   expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/bookings\?offset=20$/)
   expect(screen.getByRole('heading', { name: 'My bookings' })).toBeInTheDocument()
@@ -149,7 +149,7 @@ test.each([
   },
   {
     id: 'Asha logged in',
-    change: () => userEvent.click(screen.getByRole('button', { name: 'Log in' })),
+    change: () => userEvent.click(screen.getByRole('button', { name: 'Test login' })),
     user: ASHA,
     name: /^Asha$/,
   },

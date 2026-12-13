@@ -1,9 +1,12 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useLocation } from 'react-router-dom'
+import { login } from '../../api/auth'
 import { errorLines } from '../../api/errorMessages'
 import { Alert } from '../../components/Alert'
+import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { TextField } from '../../components/TextField'
+import { useSession } from '../../session/useSession'
 
 // location.state can hold anything, so each value is checked before use.
 interface LoginState {
@@ -14,11 +17,20 @@ interface LoginState {
   registered?: unknown
 }
 
-// The heading, the notes and the email field for now: the rest of the form comes in the Login
-// page section (test plan 8).
+// frontend-design.md 4.2. Only the browser's required checks: login never hints at the
+// register rules (decision 52).
 export function LoginPage() {
   const state = useLocation().state as LoginState | null
+  const session = useSession()
   const [email, setEmail] = useState(typeof state?.email === 'string' ? state.email : '')
+  const [password, setPassword] = useState('')
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    // Only the session changes here; GuestRoute then opens the next page (F-101).
+    session.login(await login({ email, password }))
+  }
+
   return (
     <div className="mx-auto max-w-md">
       <Card>
@@ -29,15 +41,29 @@ export function LoginPage() {
             <Alert kind="info">{errorLines({ code: state.reason, message: '' })[0]}</Alert>
           )}
           {state?.registered === true && <Alert kind="success">Your account is ready. Please log in.</Alert>}
-          <TextField
-            id="login-email"
-            label="Email"
-            type="email"
-            autoComplete="username"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
+          <form onSubmit={submit} className="space-y-4">
+            <TextField
+              id="login-email"
+              label="Email"
+              type="email"
+              autoComplete="username"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+            <TextField
+              id="login-password"
+              label="Password"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+            <Button type="submit" className="w-full">
+              Log in
+            </Button>
+          </form>
         </div>
       </Card>
     </div>

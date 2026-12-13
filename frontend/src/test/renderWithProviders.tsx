@@ -33,10 +33,11 @@ export function renderWithProviders(ui: ReactNode, { path = '/', state, before =
   )
 }
 
-// Stands in for the login form until the Login page section: logs in with the API's answer.
+// Logs in with the API's answer straight away, for route and session tests that are not about the
+// login form. Its own name, so it never clashes with the form's "Log in" button.
 export function LogInButton({ response = ASHA_LOGIN }: { response?: LoginResponse }) {
   const { login } = useSession()
-  return <button onClick={() => login(response)}>Log in</button>
+  return <button onClick={() => login(response)}>Test login</button>
 }
 
 // Shows where the app is, path and query, so a test can check it.

@@ -22,7 +22,7 @@ test('after login the visitor returns to the page they were sent from, with its 
   )
   expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument()
 
-  await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Test login' }))
 
   expect(screen.getByRole('heading', { name: 'My bookings' })).toBeInTheDocument()
   // The whole address: a text match alone would also pass "/bookings?offset=20&x=1".
@@ -42,7 +42,7 @@ test.each(['//evil.com', 'https://evil.com', 'evil.com', '/\\evil.com'])(
       { path: '/login', state: { from } },
     )
 
-    await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Test login' }))
 
     expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/$/)
   },
@@ -58,7 +58,7 @@ test('after login, Back does not return to the login page', async () => {
     </>,
     { before: ['/'], path: '/bookings?offset=20' },
   )
-  await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Test login' }))
 
   await userEvent.click(screen.getByRole('button', { name: 'Back' }))
 
@@ -96,7 +96,7 @@ test.each([
     </>,
     { path, user: logIn ? undefined : ROOT },
   )
-  if (logIn) await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+  if (logIn) await userEvent.click(screen.getByRole('button', { name: 'Test login' }))
 
   expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/users$/)
 })
