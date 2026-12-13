@@ -217,3 +217,12 @@ test('Confirm turns "Started" and waits when the event starts while the booking 
   expect(started).toHaveAttribute('aria-disabled', 'true')
   expect(bookEvent).not.toHaveBeenCalled()
 })
+
+test('Fewer tickets is disabled at 1', async () => {
+  const dialog = await openBooking()
+  const fewer = dialog.getByRole('button', { name: 'Fewer tickets' })
+  expect(fewer).toBeDisabled()
+
+  await userEvent.click(dialog.getByRole('button', { name: 'More tickets' }))
+  expect(fewer).toBeEnabled()
+})
