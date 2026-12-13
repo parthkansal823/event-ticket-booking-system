@@ -1371,6 +1371,15 @@ What each step did:
 - 14. The requirement IDs `FR-ROLE-06` and `NFR-OPS-01` were taken out of two app comments; the sentences stay. The decision number in `security.py` stays, as Parth chose.
 <!-- end of decision 136 -->
 
+### 137. Health answers HEAD too
+
+- **Found by Parth:** UptimeRobot sends `HEAD /api/health` and got 405, because FastAPI routes, unlike plain Starlette routes, do not add `HEAD` to a `GET` route.
+- **Parth asked for:** a short TDD cycle. `HEAD /api/health` gets 200 with an empty body, the no-SQL test also runs on `HEAD`, and the 405 `Allow` test is checked again.
+- **Only health:** the other `GET` routes still refuse `HEAD`. Nothing else is pinged.
+
+What each step did:
+<!-- end of decision 137 -->
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
