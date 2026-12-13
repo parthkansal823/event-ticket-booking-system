@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { register } from '../../api/auth'
 import { ApiError } from '../../api/errors'
@@ -20,6 +20,12 @@ export function RegisterPage() {
   const [serverError, setServerError] = useState<ApiError | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const navigate = useNavigate()
+  // In form order, so focus goes to the first field with an error (NFR-UX-04).
+  const fields = {
+    name: useRef<HTMLInputElement>(null),
+    email: useRef<HTMLInputElement>(null),
+    password: useRef<HTMLInputElement>(null),
+  }
   // A password message of its own, such as too long; a short password is shown by the hint.
   const passwordMessage = errors.password === PASSWORD_HINT ? undefined : errors.password
 
@@ -39,7 +45,11 @@ export function RegisterPage() {
       password: validatePassword(password),
     }
     setErrors(found)
-    if (found.name || found.email || found.password) return
+    const firstWrong = (['name', 'email', 'password'] as const).find((field) => found[field])
+    if (firstWrong) {
+      fields[firstWrong].current?.focus()
+      return
+    }
     // Exactly these three fields: the API refuses any other with 422 (decision 34).
     // Disabled while the request runs, so a double click cannot send it twice (NFR-UX-05).
     setSubmitting(true)
@@ -77,6 +87,7 @@ export function RegisterPage() {
         <label htmlFor="register-name">Name</label>
         <input
           id="register-name"
+          ref={fields.name}
           aria-invalid={errors.name ? true : undefined}
           aria-describedby={errors.name ? 'register-name-error' : undefined}
           autoComplete="name"
@@ -91,6 +102,7 @@ export function RegisterPage() {
         <label htmlFor="register-email">Email</label>
         <input
           id="register-email"
+          ref={fields.email}
           aria-invalid={errors.email ? true : undefined}
           aria-describedby={errors.email ? 'register-email-error' : undefined}
           type="email"
@@ -106,6 +118,7 @@ export function RegisterPage() {
         <label htmlFor="register-password">Password</label>
         <input
           id="register-password"
+          ref={fields.password}
           aria-invalid={errors.password ? true : undefined}
           aria-describedby={passwordMessage ? 'register-password-hint register-password-error' : 'register-password-hint'}
           type="password"
