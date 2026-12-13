@@ -49,9 +49,9 @@ EventVenue = Annotated[
 ]
 
 
-# Lowercase only, the same five as the ck_events_category_valid check.
 # An event's price, and a price to search by.
 EventPrice = Annotated[Decimal, Field(ge=0, le=EVENT_PRICE_MAX, decimal_places=2)]
+# Lowercase only, the same five as the ck_events_category_valid check.
 EventCategory = Literal["concert", "conference", "sports", "theatre", "other"]
 
 
