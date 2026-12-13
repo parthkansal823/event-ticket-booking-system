@@ -25,3 +25,9 @@ def test_refresh_after_logout_is_rejected(client):
 
     assert response.status_code == 401, response.json()
     assert response.json()["error"]["code"] == "INVALID_REFRESH_TOKEN"
+
+
+def test_logout_without_cookie_succeeds(client):
+    response = client.post(LOGOUT_URL)
+
+    assert response.status_code == 204, response.text
