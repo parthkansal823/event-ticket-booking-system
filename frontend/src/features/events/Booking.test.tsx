@@ -227,3 +227,20 @@ test('Fewer tickets is disabled at 1', async () => {
   await userEvent.click(dialog.getByRole('button', { name: 'More tickets' }))
   expect(fewer).toBeEnabled()
 })
+
+test('the dialog shows the seats left, and after a reload uses the fresh number for them and for its check', async () => {
+  vi.mocked(bookEvent).mockRejectedValue(new ApiError(409, 'NOT_ENOUGH_SEATS', 'Only 3 seats are available.'))
+  const dialog = await openBooking()
+  expect(dialog.getByText('120 seats left')).toBeInTheDocument()
+  vi.mocked(listEvents).mockResolvedValue(pageOf([{ ...ROCK_NIGHT, seats_available: 3 }]))
+
+  await userEvent.click(dialog.getByRole('button', { name: 'Confirm booking' }))
+  expect(await dialog.findByText('3 seats left')).toBeInTheDocument()
+  const field = dialog.getByLabelText('Tickets')
+  await userEvent.clear(field)
+  await typeText(field, '4')
+  await userEvent.click(dialog.getByRole('button', { name: 'Confirm booking' }))
+
+  expect(field).toHaveAccessibleDescription('Only 3 seats are left.')
+  expect(bookEvent).toHaveBeenCalledTimes(1)
+})
