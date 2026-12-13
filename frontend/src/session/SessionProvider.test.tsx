@@ -1,11 +1,12 @@
-import { act, screen } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from '../App'
 import { apiRequest } from '../api/client'
-import { ASHA } from '../test/fixtures'
+import { ADMIN, ASHA } from '../test/fixtures'
 import { CurrentAddress, LogInButton, renderWithProviders } from '../test/renderWithProviders'
-import { getToken, getUser } from './sessionStore'
+import { getToken, getUser, setToken } from './sessionStore'
+import { useSession } from './useSession'
 
 afterEach(() => {
   localStorage.clear()
@@ -19,6 +20,12 @@ function stubExpiredToken() {
   vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
   const body = { error: { code: 'INVALID_TOKEN', message: 'The token has expired.' } }
   vi.stubGlobal('fetch', vi.fn(async () => Response.json(body, { status: 401 })))
+}
+
+// Shows the role the session holds now, so a test can see it change.
+function CurrentRole() {
+  const { user } = useSession()
+  return <output aria-label="Current role">{user?.role}</output>
 }
 
 test('after login the token is only in memory: localStorage, sessionStorage and cookies stay empty', async () => {
@@ -67,4 +74,31 @@ test('after a session ends, logging in again returns to the same page and query'
 
   expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/bookings\?offset=20$/)
   expect(screen.getByRole('heading', { name: 'My bookings' })).toBeInTheDocument()
+})
+
+test.each([
+  { id: 'with the current token', newLogin: false, meCalls: 1, role: 'user' },
+  // The 403 was for the session before; it says nothing about the new one.
+  { id: 'with an older token, after a new login', newLogin: true, meCalls: 0, role: 'admin' },
+])('a 403 FORBIDDEN sent $id calls /auth/me $meCalls times and leaves the role $role', async ({ newLogin, meCalls, role }) => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  // Root has made Ravi a user. The 403 waits until the test sends it, so a new login can happen first.
+  let answer!: (response: Response) => void
+  const fetchMock = vi.fn<typeof fetch>((input) => {
+    if (String(input).endsWith('/auth/me')) return Promise.resolve(Response.json({ ...ADMIN, role: 'user' }))
+    return new Promise<Response>((resolve) => (answer = resolve))
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  renderWithProviders(<CurrentRole />, { user: ADMIN })
+
+  const request = apiRequest('/events', { method: 'POST', body: {} })
+  if (newLogin) setToken('new.token')
+  await act(async () => {
+    answer(Response.json({ error: { code: 'FORBIDDEN', message: 'Not allowed.' } }, { status: 403 }))
+    await request.catch(() => undefined)
+  })
+
+  const meRequests = () => fetchMock.mock.calls.filter(([input]) => String(input).endsWith('/auth/me')).length
+  await waitFor(() => expect(meRequests()).toBe(meCalls))
+  await waitFor(() => expect(screen.getByRole('status', { name: 'Current role' })).toHaveTextContent(role))
 })
