@@ -1366,6 +1366,7 @@ What each step did:
 - 8. `create_event` and `update_event` take `request`, like `add_seats` and `book_event`, instead of `details`.
 - 9. `count_search_upcoming_events` in the events repository is now `count_upcoming_events`.
 - 10. `seed_demo.py` names each demo account once, in `DEMO_USER` and `DEMO_ADMIN` (`DemoAccount`: name, email, password setting, role), instead of writing the name and email twice each.
+- 12. `read_setting` moved from `app/seed.py` to `app/config.py`, so `seed_demo.py` no longer imports one script from another. Both seeds already loaded `app.config` through `security.py`, so no new setting is needed.
 <!-- end of decision 136 -->
 
 ## Mistakes and corrections

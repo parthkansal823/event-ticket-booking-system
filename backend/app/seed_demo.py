@@ -11,11 +11,11 @@ from typing import NamedTuple
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
+from app.config import read_setting
 from app.database import SessionLocal
 from app.errors import EmailAlreadyRegistered, EventCodeTaken
 from app.models import Event, User
 from app.schemas import BookingRequest, EventCreateRequest, RegisterRequest
-from app.seed import read_setting
 from app.services import auth, bookings, events, users
 
 # India has no daylight saving, so a fixed offset is exact and needs no time-zone database.

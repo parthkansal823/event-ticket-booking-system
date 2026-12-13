@@ -3,23 +3,13 @@
 Run from backend/ with: uv run --env-file .env python -m app.seed
 """
 
-import os
-
 from pydantic import ValidationError
 
+from app.config import read_setting
 from app.database import SessionLocal
 from app.errors import RootEmailTaken
 from app.schemas import RegisterRequest
 from app.services import auth
-
-
-def read_setting(name: str) -> str:
-    """The value of a setting. Stops the script if it is missing or empty."""
-    value = os.environ.get(name, "")
-    if not value:
-        # The message names the setting but never shows a value.
-        raise SystemExit(f"{name} must be set.")
-    return value
 
 
 def check_settings(name: str, email: str, password: str) -> RegisterRequest:
