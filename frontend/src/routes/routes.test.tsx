@@ -100,3 +100,19 @@ test.each([
 
   expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/users$/)
 })
+
+test.each([
+  { who: 'a user', user: ASHA },
+  { who: 'an admin', user: ADMIN },
+])('$who who opens /users is sent to the dashboard', ({ user }) => {
+  renderWithProviders(
+    <>
+      <App />
+      <CurrentAddress />
+    </>,
+    { path: '/users', user },
+  )
+
+  expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/$/)
+  expect(screen.getByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument()
+})
