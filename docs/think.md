@@ -1364,6 +1364,7 @@ What each step did:
 - 7. The `RootEmailTaken` docstring now says `create_root` raises it, and only the seed script calls `create_root`.
 - 4. `API_METHODS` in `main.py` replaces the two copies of the method list, in the CORS settings and in `allowed_methods`.
 - 8. `create_event` and `update_event` take `request`, like `add_seats` and `book_event`, instead of `details`.
+- 9. `count_search_upcoming_events` in the events repository is now `count_upcoming_events`.
 <!-- end of decision 136 -->
 
 ## Mistakes and corrections

@@ -103,7 +103,7 @@ def search_upcoming_events(db: Session, filters: EventSearchQuery) -> EventPage:
 def upcoming_page(db: Session, search: events.SearchFilters, page: EventPageQuery) -> EventPage:
     """One page of upcoming events that match the filters, and how many match in all."""
     now = datetime.now(UTC)
-    total = events.count_search_upcoming_events(db, now, search)
+    total = events.count_upcoming_events(db, now, search)
     sort = events.SortOrder(
         column=page.sort.removeprefix("-"), descending=page.sort.startswith("-")
     )
