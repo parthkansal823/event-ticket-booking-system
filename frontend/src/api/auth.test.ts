@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { getMe, login, refresh, register } from './auth'
+import { getMe, login, logout, refresh, register } from './auth'
 import { setToken } from '../session/sessionStore'
 import { ASHA } from '../test/fixtures'
 
@@ -25,6 +25,7 @@ test.each([
     body: { email: 'asha@example.com', password: 'secret123' },
   },
   { id: 'getMe', call: () => getMe(), method: 'GET', url: 'http://api.test/api/auth/me', body: undefined },
+  { id: 'logout', call: () => logout(), method: 'POST', url: 'http://api.test/api/auth/logout', body: undefined },
 ])('$id sends $method to its path with exactly its body', async ({ call, method, url, body }) => {
   vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
   const fetchMock = vi.fn<typeof fetch>(async () => Response.json(ASHA))
