@@ -142,3 +142,16 @@ test.each([
 
   expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(new RegExp(`^${address}$`))
 })
+
+test('choosing a link in the Menu closes it', async () => {
+  renderAppAt('/', { user: ASHA })
+  const menu = screen.getByRole('button', { name: 'Menu' })
+  await userEvent.click(menu)
+  expect(menu).toHaveAttribute('aria-expanded', 'true')
+
+  await userEvent.click(screen.getByRole('link', { name: 'My Bookings' }))
+
+  // The new page shows, and the menu is out of its way.
+  expect(await screen.findByRole('heading', { name: 'My bookings' })).toBeInTheDocument()
+  expect(menu).toHaveAttribute('aria-expanded', 'false')
+})
