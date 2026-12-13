@@ -121,7 +121,7 @@ The status codes, error codes and response format are in [api.md](api.md#errors)
 ### Security
 
 - **NFR-SEC-01:** Passwords are stored only as bcrypt hashes. Passwords and hashes never appear in responses or logs.
-- **NFR-SEC-02:** Access tokens expire after 15 minutes. Refresh tokens expire 1 day after login, and refreshing does not extend this.
+- **NFR-SEC-02:** Access tokens expire after 60 minutes while there is no refresh token (decision 127). Step 6, if it is built, brings them back to 15 minutes, and refresh tokens expire 1 day after login, which refreshing does not extend.
 - **NFR-SEC-03:** The JWT secret, database URL and root credentials come from environment variables and are never committed. The application refuses to start if the JWT secret is missing or shorter than 32 characters.
 - **NFR-SEC-05:** The API accepts browser requests only from the configured frontend address (CORS).
 - **NFR-SEC-06:** The refresh token is sent only in an `HttpOnly`, `SameSite=Strict` cookie, which is also `Secure` in production. The database stores only its hash.
@@ -162,6 +162,7 @@ The status codes, error codes and response format are in [api.md](api.md#errors)
 ### Operations
 
 - **NFR-OPS-01:** `GET /api/health` answers 200 with `{"status": "ok"}` to anyone, without a token, and without touching the database, so a keep-alive ping after deploy and the CI smoke test can call it often and cheaply. It says the server is running, not that the database is reachable.
+- **NFR-OPS-02:** A pooled database connection that the database has closed (Neon closes idle connections when it suspends) is replaced before use, so the next request still succeeds (decision 128).
 
 ## Deliverables
 

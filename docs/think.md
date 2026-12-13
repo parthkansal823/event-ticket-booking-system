@@ -1216,6 +1216,30 @@ Each test, with its commit and how it was shown to fail:
 - **Postman (Parth agreed):** the collection now starts with "1. The server is up", `GET /health` expecting 200 and exactly `{"status": "ok"}`. 38 requests in all; the other names moved down by one. Run twice on tickets_test: 174 of 174 `pm.test`s passed.
 <!-- end of decision 126 -->
 
+### 127. Access token lasts 60 minutes, Step 6 is future work
+
+- **Decided by:** Parth. Step 6 (refresh token and logout) moves to future work, so decision 20's fallback applies now: the access token lasts 60 minutes instead of 15.
+- **Why:** without a refresh token, a 15-minute token logs the user out four times an hour and loses any open form. 60 minutes is the trade decision 20 accepted: a stolen token works for longer, but it still expires, and nothing else changes.
+- **What stays:** the token is in memory only (NFR-SEC-07), so a reload still means logging in again. Step 6 would fix that and bring the token back to 15 minutes.
+- **Docs:** NFR-SEC-02, the api.md token table, frontend-design (the before-Step-6 table and the 401 notes), two test-plan rows. The README's Future work section will list Step 6 and the reload; the README does not exist yet.
+- **Tests:** `test_access_token_expires_after_60_minutes` (3600 s) and `test_me_rejects_expired_token` with a token made 61 minutes ago.
+
+Each test, with its commit and how it was shown to fail:
+<!-- end of decision 127 -->
+
+### 128. Deploy: Vercel, Render, Neon
+
+- **Decided by:** Parth, after Claude's list of what the three services need.
+- **One origin through a rewrite:** Vercel rewrites `/api/*` to the Render URL, and the Vite dev server proxies `/api` locally, so the frontend calls `/api` in both places. The browser sees one origin: the planned `SameSite=Strict` refresh cookie of Step 6 keeps working, and Vercel preview URLs need no CORS entry. Cost: each API call passes through Vercel, a little slower. The rewrite and the proxy are frontend files (`vercel.json`, `vite.config.ts`), for the frontend session.
+- **`pool_pre_ping=True`:** Neon suspends after 5 idle minutes and closes the connections, so a pooled connection can be dead when the next request takes it. The pool now checks each connection before use and replaces a dead one (NFR-OPS-02). The app and the tests build their engines with the same helper, so the tests run with the same setting. Cost: one tiny round trip per checkout.
+- **Neon:** Postgres 15, the version tickets_test and CI run. The URL needs the `postgresql+psycopg://` scheme and keeps `sslmode=require`. Migrations use the direct URL; the app may use the pooled one.
+- **Render:** start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Free instances sleep after 15 idle minutes, so an outside monitor pings `/api/health` (decision 126) about every 10 minutes; health does not touch the database, so Neon can still sleep. Secrets go in Render's dashboard only. Auto-deploy only after CI passes. Root is seeded once, from Parth's machine, against the direct Neon URL.
+- **Future, with Step 6:** uvicorn `--proxy-headers` behind Render's proxy, so `Secure` cookies and HTTPS are seen correctly.
+- **Docs:** this entry now; the README's Deploy section when the deploy is done.
+
+Each test, with its commit and how it was shown to fail:
+<!-- end of decision 128 -->
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
