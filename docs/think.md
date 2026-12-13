@@ -1408,6 +1408,7 @@ What each step did:
 - **Small choices (Claude):** the cookie is set and cleared in the router, since it is HTTP; the service returns the token. `InvalidRefreshToken` has no `WWW-Authenticate` header, as a cookie is not Bearer. An expired row is not deleted on refresh; the next login replaces it. A refresh racing a logout can still give one access token, which lives no longer than any other.
 
 What each step did:
+- `test_login_sets_refresh_cookie`: RED in `747e677` (test: add failing test for the refresh cookie at login), the login answer had no `set-cookie` header. GREEN: `new_refresh_token` (256 bits) and `REFRESH_TOKEN_LIFETIME` in `security.py`; the login service returns the refresh token too; the router sets the cookie (`HttpOnly`, `SameSite=Strict`, `Path=/api/auth`, `Max-Age=86400`). Nothing is stored yet.
 <!-- end of decision 139 -->
 
 ## Mistakes and corrections

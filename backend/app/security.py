@@ -8,7 +8,8 @@ from app.config import settings
 from app.errors import InvalidToken
 from app.limits import BCRYPT_ROUNDS, PASSWORD_MAX_BYTES
 
-ACCESS_TOKEN_LIFETIME = timedelta(minutes=60)  # 15 once a refresh token exists (decision 127).
+ACCESS_TOKEN_LIFETIME = timedelta(minutes=60)  # 15 once the frontend refreshes (decision 139).
+REFRESH_TOKEN_LIFETIME = timedelta(days=1)
 
 
 def hash_password(password: str) -> str:
@@ -47,3 +48,8 @@ def read_access_token(token: str) -> int:
         return int(claims["sub"])
     except (jwt.InvalidTokenError, ValueError) as error:  # ValueError: a sub that is not a number.
         raise InvalidToken from error
+
+
+def new_refresh_token() -> str:
+    """A random refresh token of 256 bits, safe to put in a cookie."""
+    return secrets.token_urlsafe(32)

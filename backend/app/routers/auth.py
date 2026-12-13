@@ -1,15 +1,31 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import CurrentUser
 from app.models import User
 from app.schemas import LoginRequest, LoginResponse, RegisterRequest, UserResponse
+from app.security import REFRESH_TOKEN_LIFETIME
 from app.services import auth
 
 router = APIRouter(prefix="/auth")
+
+# The browser sends the refresh cookie only to the auth routes, and never to JavaScript.
+REFRESH_COOKIE = "refresh_token"
+REFRESH_COOKIE_PATH = "/api/auth"
+
+
+def set_refresh_cookie(response: Response, token: str) -> None:
+    response.set_cookie(
+        REFRESH_COOKIE,
+        token,
+        max_age=int(REFRESH_TOKEN_LIFETIME.total_seconds()),
+        path=REFRESH_COOKIE_PATH,
+        httponly=True,
+        samesite="strict",
+    )
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED, response_model=UserResponse)
@@ -18,8 +34,11 @@ def register(body: RegisterRequest, db: Annotated[Session, Depends(get_db)]) -> 
 
 
 @router.post("/login", response_model=LoginResponse)
-def login(body: LoginRequest, db: Annotated[Session, Depends(get_db)]) -> LoginResponse:
-    access_token, user = auth.login(db, email=body.email, password=body.password)
+def login(
+    body: LoginRequest, response: Response, db: Annotated[Session, Depends(get_db)]
+) -> LoginResponse:
+    access_token, refresh_token, user = auth.login(db, email=body.email, password=body.password)
+    set_refresh_cookie(response, refresh_token)
     return LoginResponse(access_token=access_token, user=UserResponse.model_validate(user))
 
 

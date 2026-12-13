@@ -7,6 +7,7 @@ from app.security import (
     DUMMY_PASSWORD_HASH,
     create_access_token,
     hash_password,
+    new_refresh_token,
     read_access_token,
     verify_password,
 )
@@ -48,14 +49,15 @@ def create_root(db: Session, name: str, email: str, password: str) -> User | Non
     return user
 
 
-def login(db: Session, email: str, password: str) -> tuple[str, User]:
+def login(db: Session, email: str, password: str) -> tuple[str, str, User]:
+    """The access token, the refresh token and the user."""
     user = users.get_user_by_email(db, normalize_email(email))
     if user is None:
         verify_password(password, DUMMY_PASSWORD_HASH)
         raise InvalidCredentials
     if not verify_password(password, user.password_hash):
         raise InvalidCredentials
-    return create_access_token(user.id), user
+    return create_access_token(user.id), new_refresh_token(), user
 
 
 def get_current_user(db: Session, token: str) -> User:
