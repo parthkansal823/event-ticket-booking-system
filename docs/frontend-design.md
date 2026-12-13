@@ -374,7 +374,7 @@ Opened by **Add event**.
 
 Opened by **Edit** on a card. The same form as Add, filled in with the card's details, **without a Seats field** (FR-EVT-10, think.md decision 10). A note says: "Seats change only through bookings and Add seats."
 
-**API call:** `PUT /events/{id}` with `{ code, name, venue, category, starts_at, price }`. Seats are never sent.
+**API call:** `PUT /events/{id}` with `{ code, name, venue, category, starts_at, price }`. Seats are never sent. On success: close, toast "Event updated.", reload the dashboard page (F-240).
 
 The server checks `EVENT_STARTED` before `EVENT_CODE_TAKEN` (api.md error order).
 

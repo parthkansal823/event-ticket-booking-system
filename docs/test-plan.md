@@ -648,17 +648,20 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | When the pressed Previous or Next becomes disabled, focus moves to the result line (design 6, F-234) | NFR-UX-04 | Done |
 | "No events match your search." has a Clear filters button that empties the fields and shows all upcoming events (design 4.3, F-234) | FR-UI-04 | Done |
 
-### 12. Admin controls (Later: after the backend Step 3 sections)
+### 12. Admin controls (Now)
 
 | Test | Requirement | Status |
 |---|---|---|
+| `api/events`: createEvent sends POST /events with the seven fields; updateEvent sends PUT /events/{id} with the six fields and no seats; deleteEvent sends DELETE /events/{id}; addSeats sends POST /events/{id}/add-seats with `{ seats }` (F-126, F-240) | FR-EVT-01, FR-EVT-10, FR-EVT-12, FR-EVT-13 | |
 | An admin sees Add event, Edit, Add seats and Delete | FR-UI-08 | |
 | A user does not see them | FR-UI-08 | |
 | The add form checks the limits, then creates an event | FR-UI-08, FR-EVT-23 | |
 | A code that is taken shows next to the Code field | FR-EVT-02 | |
 | The edit form opens with the current details and has no seats field | FR-UI-08, FR-EVT-10 | |
+| Saving an edit sends the details without seats, shows "Event updated." and reloads the page (F-240) | FR-EVT-10 | |
 | Edit, Add seats and Delete are disabled on a started event | FR-EVT-11, FR-EVT-20, FR-EVT-21 | |
 | Deleting asks for confirmation first | FR-UI-08 | |
+| Delete event removes it, shows "Event deleted." and reloads the page (F-240) | FR-EVT-12 | |
 | Shows why an event with bookings cannot be deleted | FR-EVT-12, NFR-UX-03 | |
 | Add seats updates the seats shown on the card | FR-EVT-13 | |
 | Add seats does not allow a total over 100000 | FR-EVT-22 | |
