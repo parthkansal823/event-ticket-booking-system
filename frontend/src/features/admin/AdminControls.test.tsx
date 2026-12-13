@@ -248,6 +248,20 @@ async function openDeleteDialog() {
   return within(screen.getByRole('dialog', { name: 'Delete event' }))
 }
 
+test('while an event is being deleted, Keep event and Escape do nothing', async () => {
+  // A delete that never answers, so the dialog stays busy.
+  vi.mocked(deleteEvent).mockReturnValue(new Promise<never>(() => {}))
+  const dialog = await openDeleteDialog()
+
+  await userEvent.click(dialog.getByRole('button', { name: 'Delete event' }))
+  await userEvent.keyboard('{Escape}')
+  await userEvent.click(dialog.getByRole('button', { name: 'Keep event' }))
+
+  // The delete may still succeed, so the question stays until it answers.
+  expect(screen.getByRole('dialog', { name: 'Delete event' })).toBeInTheDocument()
+  expect(dialog.getByRole('button', { name: 'Keep event' })).toHaveAttribute('aria-disabled', 'true')
+})
+
 test('Delete event deletes it, says "Event deleted." and reloads the page', async () => {
   vi.mocked(deleteEvent).mockResolvedValue(undefined)
   const dialog = await openDeleteDialog()
