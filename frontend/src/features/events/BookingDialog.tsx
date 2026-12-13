@@ -101,6 +101,7 @@ export function BookingDialog({ event, now, onClose, onBooked, onStale }: Props)
               type="button"
               aria-label="Fewer tickets"
               className={STEP}
+              disabled={count <= 1}
               onClick={() => setTickets(String(Math.max(1, count - 1)))}
             >
               −

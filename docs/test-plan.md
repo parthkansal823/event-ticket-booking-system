@@ -691,7 +691,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Confirm is disabled and says "Booking…" while the request runs | NFR-UX-05 | Done |
 | The booking dialog gives its own message for 409 `EVENT_STARTED` ("This event has already started, so it can no longer be booked.", Confirm stays disabled) and for 404 ("This event no longer exists.", the page reloads) (design 4.4, F-283) | FR-BOOK-04, NFR-UX-03 | Done |
 | Confirm turns "Started" and is disabled when the event starts while the booking dialog is open (design 4.3, F-283) | FR-UI-06 | Done |
-| Fewer tickets is disabled at 1 (design 7, F-283) | FR-BOOK-02 | |
+| Fewer tickets is disabled at 1 (design 7, F-283) | FR-BOOK-02 | Done |
 | The booking dialog shows the seats left, and after a reload uses the page's fresh event for them and for the most tickets (design 7, F-283) | FR-BOOK-03 | |
 
 ### 14. My Bookings (Next)
