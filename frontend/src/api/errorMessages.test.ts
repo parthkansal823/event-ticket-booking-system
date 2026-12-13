@@ -68,3 +68,9 @@ test('NETWORK_ERROR tells people the server could not be reached', () => {
 test.each(['METHOD_NOT_ALLOWED', 'HTTP_ERROR'])('%s gets only the general message, without the server text', (code) => {
   expect(errorLines({ code, message: 'Method Not Allowed' })).toEqual(['Something went wrong. Please try again.'])
 })
+
+test('INTERNAL_ERROR says the problem is on our side', () => {
+  expect(errorLines({ code: 'INTERNAL_ERROR', message: 'Internal Server Error' })).toEqual([
+    'Something went wrong on our side. Please try again.',
+  ])
+})
