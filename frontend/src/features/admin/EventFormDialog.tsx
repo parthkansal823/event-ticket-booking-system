@@ -52,6 +52,11 @@ function codeFromName(name: string): string {
     .replace(/-+$/, '')
 }
 
+// Edit's own words for its errors (frontend-design.md 4.6); any other code gets the usual text.
+const EDIT_MESSAGES = {
+  EVENT_STARTED: 'This event has started, so it can no longer be changed.',
+}
+
 // In form order, so focus goes to the first field with a message (NFR-UX-04).
 const ORDER: (keyof Fields)[] = ['code', 'name', 'venue', 'category', 'startsAt', 'price', 'seats']
 
@@ -158,7 +163,7 @@ export function EventFormDialog({ event, onClose, onSaved }: Props) {
   return (
     <Dialog title={event ? 'Edit event' : 'Add event'} onClose={onClose}>
       <form onSubmit={submit} className="mt-4 space-y-4">
-        {serverError && <ErrorAlert error={serverError} />}
+        {serverError && <ErrorAlert error={serverError} messages={event ? EDIT_MESSAGES : undefined} />}
         <p className="text-sm text-slate-600">All fields are required.</p>
         <TextField
           id="event-code"

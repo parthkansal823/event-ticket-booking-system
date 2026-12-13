@@ -16,6 +16,11 @@ interface Props {
   onAdded: (event: TicketEvent) => void
 }
 
+// Add seats' own words for its errors (frontend-design.md 4.6); any other code gets the usual text.
+const ADD_SEATS_MESSAGES = {
+  EVENT_STARTED: 'This event has started, so seats can no longer be added.',
+}
+
 // frontend-design.md 4.6, Add seats: a small dialog with the seats now and the number to add.
 export function AddSeatsDialog({ event, onClose, onAdded }: Props) {
   const [seats, setSeats] = useState('')
@@ -51,7 +56,7 @@ export function AddSeatsDialog({ event, onClose, onAdded }: Props) {
   return (
     <Dialog title="Add seats" onClose={onClose}>
       <form onSubmit={submit} className="mt-4 space-y-4">
-        {serverError && <ErrorAlert error={serverError} />}
+        {serverError && <ErrorAlert error={serverError} messages={ADD_SEATS_MESSAGES} />}
         <p>Currently {formatCount(event.seats_available)} seats left.</p>
         <TextField
           id="add-seats"

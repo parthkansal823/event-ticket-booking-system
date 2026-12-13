@@ -15,6 +15,7 @@ interface Props {
 // Delete's own words for its errors (frontend-design.md 4.6); any other code gets the usual text.
 const DELETE_MESSAGES: Partial<Record<string, string>> = {
   EVENT_HAS_BOOKINGS: 'This event has bookings, so it cannot be deleted. Bookings are kept, even cancelled ones.',
+  EVENT_STARTED: 'This event has started, so it can no longer be deleted.',
 }
 
 // frontend-design.md 4.6, Delete event: asks first, with the safe choice focused.
