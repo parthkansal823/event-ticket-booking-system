@@ -688,7 +688,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | The seats badge says "Only 5 seats left" at 10 or fewer, and "Only 1 seat left" for one (design 4.3, F-264) | FR-UI-06 | Done |
 | Book is disabled and says "Started" when the event has started | FR-UI-06 | Done |
 | Book becomes disabled when the event starts while the page is open (30-second clock) | FR-UI-06 | Done |
-| Confirm is disabled and says "Booking…" while the request runs | NFR-UX-05 | |
+| Confirm is disabled and says "Booking…" while the request runs | NFR-UX-05 | Done |
 
 ### 14. My Bookings (Later: after backend Step 4)
 
