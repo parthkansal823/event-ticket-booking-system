@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import { logout } from '../../api/auth'
@@ -182,4 +182,20 @@ test.each([
   expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/login$/)
   expect(getToken()).toBeNull()
   expect(getUser()).toBeNull()
+})
+
+test('while the logout call runs, Log out says "Logging out…" and more clicks send nothing', async () => {
+  // The server's answer waits until the test sends it.
+  let answer!: () => void
+  vi.mocked(logout).mockImplementation(() => new Promise<void>((resolve) => (answer = resolve)))
+  renderAppAt('/bookings', { user: ASHA })
+
+  await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
+  const busy = screen.getByRole('button', { name: 'Logging out…' })
+  expect(busy).toHaveAttribute('aria-disabled', 'true')
+  await userEvent.click(busy)
+
+  expect(logout).toHaveBeenCalledTimes(1)
+  await act(async () => answer())
+  expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
 })
