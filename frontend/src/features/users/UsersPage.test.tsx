@@ -96,3 +96,23 @@ test('"Make admin" makes the user an admin at once and says so in a toast', asyn
   expect(rowOf('asha@example.com').getByText('Admin')).toBeInTheDocument()
   expect(screen.getByText('Asha is now an admin.').closest('[role="status"]')).not.toBeNull()
 })
+
+test('"Make user" asks first, then makes the admin a user and says so in a toast', async () => {
+  vi.mocked(listUsers).mockResolvedValue([ROOT, ADMIN])
+  vi.mocked(changeRole).mockResolvedValue({ ...ADMIN, role: 'user' })
+  renderAppAt('/users', { user: ROOT })
+  await screen.findByRole('cell', { name: 'ravi@example.com' })
+
+  await userEvent.click(rowOf('ravi@example.com').getByRole('button', { name: 'Make user' }))
+
+  const dialog = screen.getByRole('dialog', { name: 'Make user' })
+  expect(dialog).toHaveTextContent('Remove admin rights from Ravi? They can still book events.')
+  expect(changeRole).not.toHaveBeenCalled()
+
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Make user' }))
+
+  expect(changeRole).toHaveBeenCalledWith(3, 'user')
+  expect(await rowOf('ravi@example.com').findByRole('button', { name: 'Make admin' })).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.getByText('Ravi is now a user.').closest('[role="status"]')).not.toBeNull()
+})
