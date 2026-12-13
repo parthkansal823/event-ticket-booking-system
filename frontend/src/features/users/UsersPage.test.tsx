@@ -137,7 +137,7 @@ test.each([
   expect(makeUser).toHaveFocus()
 })
 
-test('while a role change runs, that row says "Saving…" and is disabled; other rows stay usable', async () => {
+test('while a role change runs, that row says "Saving…", is aria-disabled and keeps focus; other rows stay usable', async () => {
   let answer!: (user: User) => void
   vi.mocked(listUsers).mockResolvedValue([ROOT, ASHA, ADMIN])
   vi.mocked(changeRole).mockReturnValue(new Promise((resolve) => (answer = resolve)))
@@ -146,7 +146,10 @@ test('while a role change runs, that row says "Saving…" and is disabled; other
 
   await userEvent.click(rowOf('asha@example.com').getByRole('button', { name: 'Make admin' }))
 
-  expect(rowOf('asha@example.com').getByRole('button', { name: 'Saving…' })).toBeDisabled()
+  const saving = rowOf('asha@example.com').getByRole('button', { name: 'Saving…' })
+  // aria-disabled, not disabled: a disabled button drops keyboard focus (F-192).
+  expect(saving).toHaveAttribute('aria-disabled', 'true')
+  expect(saving).toHaveFocus()
   expect(rowOf('ravi@example.com').getByRole('button', { name: 'Make user' })).toBeEnabled()
 
   await act(async () => answer({ ...ASHA, role: 'admin' }))
