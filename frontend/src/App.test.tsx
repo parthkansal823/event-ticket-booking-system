@@ -1,15 +1,10 @@
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import App from './App'
+import { renderWithProviders } from './test/renderWithProviders'
 
 test('the app starts and shows its name in the header', () => {
-  // main.tsx gives the app its router; tests give it a MemoryRouter.
-  render(
-    <MemoryRouter>
-      <App />
-    </MemoryRouter>,
-  )
+  renderWithProviders(<App />)
 
   expect(screen.getByRole('banner')).toHaveTextContent('Event Ticket Booking')
 })
