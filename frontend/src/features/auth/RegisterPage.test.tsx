@@ -48,8 +48,8 @@ test.each([
   { id: 'an email over 254 bytes', field: 'Email', values: { email: `${'a'.repeat(243)}@example.com` }, message: 'This email is too long.' },
   { id: 'a password under 8 characters', field: 'Password', values: { password: 'short12' }, message: 'At least 8 characters.' },
   // 37 characters but 74 bytes: "é" takes two.
-  { id: 'a password over 72 bytes', field: 'Password', values: { password: 'é'.repeat(37) }, message: 'This password is too long.' },
-])('$id shows "$message" at its field and sends nothing', async ({ field, values, message }) => {
+  { id: 'a password over 72 bytes', field: 'Password', values: { password: 'é'.repeat(37) }, message: 'This password is too long.', description: 'At least 8 characters. This password is too long.' },
+])('$id shows "$message" at its field and sends nothing', async ({ field, values, message, description }) => {
   renderWithProviders(<App />, { path: '/register' })
 
   await fillRegisterForm(values)
@@ -57,7 +57,8 @@ test.each([
 
   const input = screen.getByLabelText(field)
   expect(input).toHaveAttribute('aria-invalid', 'true')
-  expect(input).toHaveAccessibleDescription(message)
+  // The password's hint stays in its description next to a message of its own.
+  expect(input).toHaveAccessibleDescription(description ?? message)
   expect(register).not.toHaveBeenCalled()
 })
 
@@ -135,4 +136,18 @@ test('the button is disabled and says "Creating account…" only while the reque
 
   await act(async () => fail())
   expect(screen.getByRole('button', { name: 'Create account' })).toBeEnabled()
+})
+
+test('the password hint "At least 8 characters." is always shown and is itself the error for a short password', async () => {
+  renderWithProviders(<App />, { path: '/register' })
+  const password = screen.getByLabelText('Password')
+  expect(password).toHaveAccessibleDescription('At least 8 characters.')
+  expect(password).not.toHaveAttribute('aria-invalid')
+
+  await fillRegisterForm({ password: 'short12' })
+  await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+
+  expect(password).toHaveAttribute('aria-invalid', 'true')
+  expect(password).toHaveAccessibleDescription('At least 8 characters.')
+  expect(screen.getAllByText('At least 8 characters.')).toHaveLength(1)
 })
