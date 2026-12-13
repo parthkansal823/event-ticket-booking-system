@@ -1222,6 +1222,7 @@ Each test, with its commit and how it was shown to fail:
 - **Decided by:** Parth. Step 6 (refresh token and logout) moves to future work, so decision 20's fallback applies now: the access token lasts 60 minutes instead of 15.
 - **Why:** without a refresh token, a 15-minute token logs the user out four times an hour and loses any open form. 60 minutes is the trade decision 20 accepted: a stolen token works for longer, but it still expires, and nothing else changes.
 - **What stays:** the token is in memory only (NFR-SEC-07), so a reload still means logging in again. Step 6 would fix that and bring the token back to 15 minutes.
+- **Done in decision 140:** after the frontend's refresh section, the token lasts 15 minutes again.
 - **Docs:** NFR-SEC-02, the api.md token table, frontend-design (the before-Step-6 table and the 401 notes), two test-plan rows. The README's Future work section will list Step 6 and the reload; the README does not exist yet.
 - **Tests:** `test_access_token_expires_after_60_minutes` (3600 s) and `test_me_rejects_expired_token` with a token made 61 minutes ago.
 
@@ -1434,6 +1435,22 @@ What each step did:
 - **For Parth:** the frontend session should know three things: login now sets a cookie; `credentials: "include"` is not needed on one origin; and the Postman collection has no refresh or logout request yet.
 - Postman (Parth asked): three requests after "11. Log in as the second user", whose cookie the collection run holds: "12. Refresh gives a new access token" (200, only `access_token`, `Cache-Control: no-store`, no new cookie; it stores the new `member_token`), "13. Log out" (204, cookie cleared with `Max-Age=0` and `Path=/api/auth`), "14. Refresh after logout is refused" (401 `INVALID_REFRESH_TOKEN`). The later requests are renumbered 15 to 41. Run as CI does, in the sandbox: `docker compose up` with the CI values, health after 10 s, Newman 6 (Docker image) 41 requests and 95 checks, none failed. The stack, its volume and image were removed afterwards.
 <!-- end of decision 139 -->
+
+### 140. Access token back to 15 minutes
+
+- **Decided by:** Parth, after the frontend's refresh section (refresh once on a 401, and at start). This keeps decision 127's promise: 60 minutes only while nothing refreshed.
+- **Why now:** a stolen access token works for at most 15 minutes again. The user notices nothing: on a 401 the frontend refreshes with the cookie, which lasts a day (decision 139).
+- **Order of deploys (Claude):** the backend must not reach Render before the frontend's refresh reaches Vercel, or every user is sent to login every 15 minutes. When this was written, `origin/frontend` had no `auth/refresh` call in `frontend/src` and section 16 of the test plan was not Done there.
+- **Tests:** `test_access_token_expires_after_60_minutes` becomes `test_access_token_expires_after_15_minutes` (900 s). `test_me_rejects_expired_token` moves from 61 back to 16 minutes ago, so it sits just past the new limit.
+
+What each step did:
+- `test_access_token_expires_after_15_minutes`: RED in `0e9cde0` (test: add failing test for a 15-minute access token), `assert 3600 == 900`. The first run showed only `(exp - iat) == 900` with raw timestamps, so the guard did not commit; the test now names `lifetime` first, so the failure reads `3600 == 900`. GREEN: `ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)`.
+- `test_me_rejects_expired_token`: moved from 61 to 16 minutes ago, just past the new limit. It passed at once; copy check below. Also marks the 15-minute test Done.
+- Copy check of `test_me_rejects_expired_token`, on a clean tree after `9321ae1` (docs: describe the 15-minute access token): with a 60-minute lifetime it failed `assert 200 == 401`. Restored with `git checkout`.
+- Docs in `9321ae1`: the api.md token table and the logout note, NFR-SEC-02, DBdesign, and the README (the security line, and two Future work items removed: the frontend refresh and staying logged in after a reload). frontend-design still says 60 minutes in its before-Step-6 notes; it belongs to the frontend session.
+- The full suite took 15 min 42 s for this step instead of about 2 min: the host's PostgreSQL was slow. All 400 passed.
+- PLAN.md brought up to date (Parth asked): the Step 6 paragraph ("Designed but not built") now says what was built and how; the build table has Step 6 Done with 15 tests, Step 3 at 112 rows, After 4 at 12, and 400 pytest cases; After Step 4 lists the 41 Postman requests, `HEAD` on health and decisions 135, 136 and 138; the 60-minute line says Step 6 brought it back to 15. The README's test report says 400 passed. frontend-design and PLAN.md's Step 5 paragraph are left to the frontend session.
+<!-- end of decision 140 -->
 
 ## Mistakes and corrections
 

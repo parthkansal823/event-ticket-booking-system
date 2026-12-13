@@ -39,7 +39,7 @@ def test_me_rejects_missing_token(client):
 def test_me_rejects_expired_token(client):
     assert register(client).status_code == 201
     user_id = login(client).json()["user"]["id"]
-    token = create_access_token(user_id, now=datetime.now(UTC) - timedelta(minutes=61))
+    token = create_access_token(user_id, now=datetime.now(UTC) - timedelta(minutes=16))
 
     response = client.get("/api/auth/me", headers=auth_header(token))
 
