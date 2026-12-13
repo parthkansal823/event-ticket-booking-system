@@ -47,7 +47,8 @@ test('every error code in api.md maps to its message', () => {
   const codes = apiErrorCodes()
 
   // Exactly the same codes: a new code in api.md, or a parse that finds nothing, fails here.
-  expect(new Set(codes)).toEqual(new Set(Object.keys(API_CODE_TEXTS)))
+  // Sorted lists, not Sets, so the failure's diff names the code that differs.
+  expect([...new Set(codes)].sort()).toEqual(Object.keys(API_CODE_TEXTS).sort())
   for (const code of codes) {
     expect(errorLines({ code, message: 'Server text.' })[0], code).toBe(API_CODE_TEXTS[code])
   }
