@@ -1362,6 +1362,7 @@ What each step did:
 - 5. The comment about the five lowercase categories moved from above `EventPrice` to above `EventCategory`, which it describes.
 - 6. The `get_event_to_change` docstring no longer says every change starts there: cancelling locks the event itself, to check `ALREADY_CANCELLED` before `EVENT_STARTED`.
 - 7. The `RootEmailTaken` docstring now says `create_root` raises it, and only the seed script calls `create_root`.
+- 4. `API_METHODS` in `main.py` replaces the two copies of the method list, in the CORS settings and in `allowed_methods`.
 <!-- end of decision 136 -->
 
 ## Mistakes and corrections

@@ -16,12 +16,15 @@ from app.errors import (
 )
 from app.routers import auth, bookings, events, health, root
 
+# Every method the API uses: CORS allows them, and a 405 lists those a path accepts.
+API_METHODS = ("GET", "POST", "PUT", "PATCH", "DELETE")
+
 app = FastAPI(title="Event Ticket Booking System")
 # The middleware answers a preflight OPTIONS itself, before routing, so our 405 never sees it.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_origin],
-    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_methods=list(API_METHODS),
     allow_headers=["Authorization", "Content-Type"],
 )
 app.include_router(auth.router, prefix="/api")
@@ -68,7 +71,7 @@ def allowed_methods(request: Request) -> str:
     """
     allowed = [
         method
-        for method in ("GET", "POST", "PUT", "PATCH", "DELETE")
+        for method in API_METHODS
         if any(
             route.matches({**request.scope, "method": method})[0] == Match.FULL
             for route in request.app.router.routes
