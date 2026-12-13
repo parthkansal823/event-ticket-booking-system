@@ -2,6 +2,7 @@ import { useId } from 'react'
 import type { TicketEvent } from '../../api/types'
 import { formatDateTime } from '../../lib/dates'
 import { formatEventPrice } from '../../lib/money'
+import { CATEGORY_COLOURS, CATEGORY_LABELS } from './categories'
 
 // One event on the dashboard (frontend-design.md 4.3 and 7, Event card look). The card is not a
 // link; it is an article named by its heading, so each card can be found by the event's name.
@@ -12,6 +13,14 @@ export function EventCard({ event }: { event: TicketEvent }) {
       aria-labelledby={headingId}
       className="flex flex-1 flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
     >
+      <div className="flex items-center justify-between gap-2">
+        <span
+          className={`inline-flex rounded-full px-2.5 py-0.5 text-sm font-medium ${CATEGORY_COLOURS[event.category]}`}
+        >
+          {CATEGORY_LABELS[event.category]}
+        </span>
+        <span className="text-xs tracking-wide text-slate-600">{event.code}</span>
+      </div>
       <h2 id={headingId} title={event.name} className="line-clamp-2 text-lg font-semibold">
         {event.name}
       </h2>
