@@ -1,0 +1,1438 @@
+{
+  "info": {
+    "name": "Event Ticket Booking - smoke test",
+    "description": "One happy path through the real server, plus the main refusals. Run it with the Collection Runner, in order. The pytest suite is the real test suite; this only checks that the running app works end to end. Fill root_email and root_password in the environment from ROOT_EMAIL and ROOT_PASSWORD in backend/.env, and never export the environment with them filled in. Each run leaves two users and one event with a cancelled booking in the database, because an event with bookings cannot be deleted. Rules about started events cannot be checked here: the API refuses to add an event in the past.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "1. Log in as root",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{root_email}}\",\n  \"password\": \"{{root_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// New names for every run, so the run can be repeated on the same database.",
+              "const run = Date.now();",
+              "pm.collectionVariables.set(\"user_email\", `postman.user.${run}@example.com`);",
+              "pm.collectionVariables.set(\"user_email_upper\", `POSTMAN.USER.${run}@EXAMPLE.COM`);",
+              "pm.collectionVariables.set(\"member_email\", `postman.member.${run}@example.com`);",
+              "pm.collectionVariables.set(\"user_password\", \"secret123\");",
+              "pm.collectionVariables.set(\"event_code\", `pm-${run}`);",
+              "pm.collectionVariables.set(\"event_name\", `Postman Rock ${run}`);",
+              "pm.collectionVariables.set(\"spare_code\", `pm-spare-${run}`);",
+              "// Events 30 days from now, so they are always upcoming.",
+              "pm.collectionVariables.set(\"starts_at\", new Date(run + 30 * 24 * 60 * 60 * 1000).toISOString());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test(\"user is root\", () => pm.expect(body.user.role).to.eql(\"root\"));",
+              "pm.collectionVariables.set(\"root_token\", body.access_token);",
+              "pm.collectionVariables.set(\"root_id\", body.user.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Register a user",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"  Postman User  \",\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{user_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "const user = pm.response.json();",
+              "pm.test(\"role is user\", () => pm.expect(user.role).to.eql(\"user\"));",
+              "pm.test(\"name is trimmed\", () => pm.expect(user.name).to.eql(\"Postman User\"));",
+              "pm.test(\"no password or hash in the response\", () => pm.expect(Object.keys(user).sort()).to.eql([\"email\", \"id\", \"name\", \"role\"]));",
+              "pm.collectionVariables.set(\"user_id\", user.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. The same email in capitals is refused",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman User\",\n  \"email\": \"{{user_email_upper}}\",\n  \"password\": \"{{user_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"error code is EMAIL_ALREADY_REGISTERED\", () => pm.expect(pm.response.json().error.code).to.eql(\"EMAIL_ALREADY_REGISTERED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. A wrong password is refused",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"wrong-password\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"error code is INVALID_CREDENTIALS\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_CREDENTIALS\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Root lists the users",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/root/users",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{root_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "const users = pm.response.json();",
+              "pm.test(\"root is first\", () => pm.expect(users[0].role).to.eql(\"root\"));",
+              "pm.test(\"the new user is listed\", () => pm.expect(users.map((u) => u.id)).to.include(Number(pm.collectionVariables.get(\"user_id\"))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Root makes the user an admin",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/root/users/{{user_id}}/role",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"admin\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{root_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"role is admin\", () => pm.expect(pm.response.json().role).to.eql(\"admin\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Root's own role cannot be changed",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/root/users/{{root_id}}/role",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"user\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{root_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"error code is ROOT_ROLE_LOCKED\", () => pm.expect(pm.response.json().error.code).to.eql(\"ROOT_ROLE_LOCKED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Log in as the new admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{user_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test(\"user is admin\", () => pm.expect(body.user.role).to.eql(\"admin\"));",
+              "pm.collectionVariables.set(\"admin_token\", body.access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Register a second user, who stays a user",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Member\",\n  \"email\": \"{{member_email}}\",\n  \"password\": \"{{user_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Log in as the second user",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{member_email}}\",\n  \"password\": \"{{user_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"member_token\", pm.response.json().access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. A user cannot add an event",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"{{event_code}}\",\n  \"name\": \"{{event_name}}\",\n  \"venue\": \"City Arena\",\n  \"category\": \"concert\",\n  \"starts_at\": \"{{starts_at}}\",\n  \"price\": \"4500.00\",\n  \"seats_available\": 120\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{member_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"error code is FORBIDDEN\", () => pm.expect(pm.response.json().error.code).to.eql(\"FORBIDDEN\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Admin adds an event",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"{{event_code}}\",\n  \"name\": \"{{event_name}}\",\n  \"venue\": \"City Arena\",\n  \"category\": \"concert\",\n  \"starts_at\": \"{{starts_at}}\",\n  \"price\": \"4500.00\",\n  \"seats_available\": 120\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "const event = pm.response.json();",
+              "pm.test(\"code is saved in capitals\", () => pm.expect(event.code).to.eql(pm.collectionVariables.get(\"event_code\").toUpperCase()));",
+              "pm.test(\"starts_at is in UTC\", () => pm.expect(event.starts_at).to.match(/Z$/));",
+              "pm.test(\"price is a two-decimal string\", () => pm.expect(event.price).to.eql(\"4500.00\"));",
+              "pm.test(\"120 seats\", () => pm.expect(event.seats_available).to.eql(120));",
+              "pm.collectionVariables.set(\"event_id\", event.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. The same code again is refused",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"{{event_code}}\",\n  \"name\": \"{{event_name}}\",\n  \"venue\": \"City Arena\",\n  \"category\": \"concert\",\n  \"starts_at\": \"{{starts_at}}\",\n  \"price\": \"4500.00\",\n  \"seats_available\": 120\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"error code is EVENT_CODE_TAKEN\", () => pm.expect(pm.response.json().error.code).to.eql(\"EVENT_CODE_TAKEN\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. A start in the past is refused",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"{{spare_code}}\",\n  \"name\": \"Too Late\",\n  \"venue\": \"City Arena\",\n  \"category\": \"concert\",\n  \"starts_at\": \"2020-01-01T00:00:00Z\",\n  \"price\": \"100.00\",\n  \"seats_available\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"error code is VALIDATION_ERROR\", () => pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_ERROR\"));",
+              "pm.test(\"the message names the field\", () => pm.expect(pm.response.json().error.message).to.match(/^starts_at: /));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. List events, one per page",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/events?limit=1&offset=0",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{member_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "const page = pm.response.json();",
+              "pm.test(\"page has exactly items, total, limit, offset\", () => pm.expect(Object.keys(page).sort()).to.eql([\"items\", \"limit\", \"offset\", \"total\"]));",
+              "pm.test(\"one item\", () => pm.expect(page.items).to.have.lengthOf(1));",
+              "pm.test(\"limit and offset come back\", () => pm.expect([page.limit, page.offset]).to.eql([1, 0]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16. Search finds the event",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/events/search?name={{event_name}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "const page = pm.response.json();",
+              "pm.test(\"exactly one match\", () => pm.expect(page.total).to.eql(1));",
+              "pm.test(\"it is our event\", () => pm.expect(page.items[0].id).to.eql(Number(pm.collectionVariables.get(\"event_id\"))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17. Book 2 tickets",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/events/{{event_id}}/book",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tickets\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "const booking = pm.response.json();",
+              "pm.test(\"confirmed\", () => pm.expect(booking.status).to.eql(\"confirmed\"));",
+              "pm.test(\"total is 2 x 4500.00\", () => pm.expect(booking.total_price).to.eql(\"9000.00\"));",
+              "pm.collectionVariables.set(\"booking_id\", booking.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18. Seats went down by 2",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/events/search?name={{event_name}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"118 seats left\", () => pm.expect(pm.response.json().items[0].seats_available).to.eql(118));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19. Zero tickets are refused",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/events/{{event_id}}/book",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tickets\": 0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"error code is VALIDATION_ERROR\", () => pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_ERROR\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20. Too many tickets are refused",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/events/{{event_id}}/book",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tickets\": 1000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"error code is NOT_ENOUGH_SEATS\", () => pm.expect(pm.response.json().error.code).to.eql(\"NOT_ENOUGH_SEATS\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21. Another user cannot cancel the booking",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/bookings/{{booking_id}}/cancel",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{member_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"error code is NOT_FOUND\", () => pm.expect(pm.response.json().error.code).to.eql(\"NOT_FOUND\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22. My Bookings shows the booking",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/bookings/me",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "const page = pm.response.json();",
+              "pm.test(\"one booking\", () => pm.expect(page.total).to.eql(1));",
+              "pm.test(\"it is our booking\", () => pm.expect(page.items[0].id).to.eql(Number(pm.collectionVariables.get(\"booking_id\"))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23. Another user's My Bookings is empty",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/bookings/me",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{member_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"no bookings\", () => pm.expect(pm.response.json().total).to.eql(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24. Admin raises the price",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/events/{{event_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"{{event_code}}\",\n  \"name\": \"{{event_name}}\",\n  \"venue\": \"City Arena\",\n  \"category\": \"concert\",\n  \"starts_at\": \"{{starts_at}}\",\n  \"price\": \"5000.00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"new price\", () => pm.expect(pm.response.json().price).to.eql(\"5000.00\"));",
+              "pm.test(\"seats unchanged\", () => pm.expect(pm.response.json().seats_available).to.eql(118));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25. The booking keeps its old price",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/bookings/me",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"still 9000.00\", () => pm.expect(pm.response.json().items[0].total_price).to.eql(\"9000.00\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26. Admin adds 30 seats",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/events/{{event_id}}/add-seats",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"seats\": 30\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"148 seats\", () => pm.expect(pm.response.json().seats_available).to.eql(148));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27. Cancel the booking",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/bookings/{{booking_id}}/cancel",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"cancelled\", () => pm.expect(pm.response.json().status).to.eql(\"cancelled\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28. Cancelling again is refused",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/bookings/{{booking_id}}/cancel",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"error code is ALREADY_CANCELLED\", () => pm.expect(pm.response.json().error.code).to.eql(\"ALREADY_CANCELLED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29. Seats are back",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/events/search?name={{event_name}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"150 seats\", () => pm.expect(pm.response.json().items[0].seats_available).to.eql(150));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30. An event with bookings cannot be deleted",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/events/{{event_id}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"error code is EVENT_HAS_BOOKINGS\", () => pm.expect(pm.response.json().error.code).to.eql(\"EVENT_HAS_BOOKINGS\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "31. Admin adds a spare event",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"{{spare_code}}\",\n  \"name\": \"Postman Spare\",\n  \"venue\": \"Town Hall\",\n  \"category\": \"other\",\n  \"starts_at\": \"{{starts_at}}\",\n  \"price\": \"0.00\",\n  \"seats_available\": 0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"spare_id\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "32. An event without bookings is deleted",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/events/{{spare_id}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "33. A deleted event is not found",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/events/{{spare_id}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"error code is NOT_FOUND\", () => pm.expect(pm.response.json().error.code).to.eql(\"NOT_FOUND\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "34. Root cannot list events",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/events",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{root_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"error code is FORBIDDEN\", () => pm.expect(pm.response.json().error.code).to.eql(\"FORBIDDEN\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "35. No token gets 401",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/auth/me",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"error code is INVALID_TOKEN\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_TOKEN\"));",
+              "pm.test(\"WWW-Authenticate: Bearer\", () => pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.eql(\"Bearer\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "36. A wrong method gets 405",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/events",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 405\", () => pm.response.to.have.status(405));",
+              "pm.test(\"error code is METHOD_NOT_ALLOWED\", () => pm.expect(pm.response.json().error.code).to.eql(\"METHOD_NOT_ALLOWED\"));",
+              "pm.test(\"Allow lists the methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.eql(\"GET, POST\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "37. An unknown path gets 404",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/nothing-here",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"error code is NOT_FOUND\", () => pm.expect(pm.response.json().error.code).to.eql(\"NOT_FOUND\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "user_email",
+      "value": ""
+    },
+    {
+      "key": "user_email_upper",
+      "value": ""
+    },
+    {
+      "key": "member_email",
+      "value": ""
+    },
+    {
+      "key": "user_password",
+      "value": ""
+    },
+    {
+      "key": "event_code",
+      "value": ""
+    },
+    {
+      "key": "event_name",
+      "value": ""
+    },
+    {
+      "key": "spare_code",
+      "value": ""
+    },
+    {
+      "key": "starts_at",
+      "value": ""
+    },
+    {
+      "key": "root_token",
+      "value": ""
+    },
+    {
+      "key": "root_id",
+      "value": ""
+    },
+    {
+      "key": "admin_token",
+      "value": ""
+    },
+    {
+      "key": "member_token",
+      "value": ""
+    },
+    {
+      "key": "user_id",
+      "value": ""
+    },
+    {
+      "key": "event_id",
+      "value": ""
+    },
+    {
+      "key": "booking_id",
+      "value": ""
+    },
+    {
+      "key": "spare_id",
+      "value": ""
+    }
+  ]
+}

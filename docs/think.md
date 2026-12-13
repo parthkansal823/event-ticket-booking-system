@@ -1168,6 +1168,15 @@ Each test, with its commit and how it was shown to fail:
 - **api.md after Step 4:** the cancel and delete-with-bookings examples lost their "planned" labels, now that both are built. Their messages were compared with `app/errors.py` and match (`This booking is already cancelled.`, `This event has bookings and cannot be deleted.`). Only refresh and logout stay planned.
 <!-- end of decision 122 -->
 
+### 123. Postman smoke test
+
+- **Parth** wrote a Postman collection (16 requests: root login, register, promote to admin, add an event, search, book, refuse too many tickets, My Bookings, cancel, cancel again, seats back, delete refused, root refused, no token) and a local environment, and asked Claude to check them and add what was missing.
+- **Check:** Claude replayed the 16 requests on tickets_test with every `pm.test` condition in Python: 40 of 40 passed, including the space in the searched name (`%20`), JavaScript's `toISOString()` with milliseconds, and a second run's event not matching the first run's search. No mistakes found.
+- **Notes for Parth, not mistakes:** `base_url` is `127.0.0.1:8000`, which reaches a server in the sandbox only once port 8000 is published to the host. Each run leaves users and one event with a cancelled booking, which cannot be deleted. Running one request alone reuses the last run's names, so a lone register gets 409.
+- **Added by Claude (Parth asked to add whatever was missing), 21 requests, 37 in all:** a duplicate email in capitals (409), a wrong password (401), root's user list, root's own role locked (409), a second plain user who cannot add an event (403) and cannot cancel someone else's booking (404, the IDOR rule), a duplicate event code (409), a start in the past (422 with the field in the message), the page shape with `limit=1`, zero tickets (422), the other user's empty My Bookings, a price change that leaves the booking's total at 9000.00, adding 30 seats, deleting an event without bookings (204) and again (404), a wrong method (405 with `Allow: GET, POST`) and an unknown path (404). Started-event rules cannot be reached: the API refuses an event in the past.
+- **How it was run:** `newman` needed npm from the registry, which was not allowed. Instead a small runner sent each request through the app on tickets_test and ran each `pm` script in Node with a minimal `pm` shim. Two runs on the same database: 170 of 170 `pm.test`s passed. The runner was checked on a broken copy (one wrong number, one JavaScript syntax error); it reported both.
+- **Files:** `postman/event-ticket-booking.postman_collection.json` and `postman/local.postman_environment.json`, with `root_email` and `root_password` empty. They must never be committed filled in.
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
