@@ -54,6 +54,7 @@ test('every error code in api.md maps to its message', () => {
   }
 })
 
-test.each(['SOMETHING_NEW', 'UNKNOWN_ERROR'])('%s gets only the general message', (code) => {
+// toString and __proto__ are names that a plain object already has.
+test.each(['SOMETHING_NEW', 'UNKNOWN_ERROR', 'toString', '__proto__'])('%s gets only the general message', (code) => {
   expect(errorLines({ code, message: 'Server text.' })).toEqual(['Something went wrong. Please try again.'])
 })
