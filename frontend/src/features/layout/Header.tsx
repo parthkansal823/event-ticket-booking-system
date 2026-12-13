@@ -1,6 +1,7 @@
 import { startTransition, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import type { Role } from '../../api/types'
+import { Button } from '../../components/Button'
 import { roleHome } from '../../routes/roleHome'
 import { useSession } from '../../session/useSession'
 
@@ -60,16 +61,17 @@ export function Header() {
         </Link>
         {user && (
           <>
-            <button
+            <Button
+              variant="secondary"
               ref={menuButton}
               type="button"
               aria-expanded={menuOpen}
               aria-controls="header-menu"
               onClick={() => setMenuOpen((open) => !open)}
-              className="ml-auto min-h-11 rounded-lg border border-slate-500 bg-white px-3 text-sm font-medium text-slate-900 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring md:hidden"
+              className="ml-auto md:hidden"
             >
               Menu
-            </button>
+            </Button>
             {/* One copy of the links: below md the Menu shows it as a column, from md it is the row. */}
             <div
               id="header-menu"
@@ -102,13 +104,9 @@ export function Header() {
                     {BADGES[user.role]}
                   </span>
                 )}
-                <button
-                  type="button"
-                  onClick={logOut}
-                  className="min-h-11 rounded-lg border border-slate-500 bg-white px-3 text-sm font-medium text-slate-900 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring"
-                >
+                <Button variant="secondary" type="button" onClick={logOut}>
                   Log out
-                </button>
+                </Button>
               </div>
             </div>
           </>
