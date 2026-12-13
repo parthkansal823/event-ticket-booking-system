@@ -174,7 +174,7 @@ export function UsersPage() {
           onCancel={() => setConfirming(null)}
         />
       )}
-      <Toast message={toast} />
+      <Toast message={toast} onClose={() => setToast(null)} />
     </div>
   )
 }
