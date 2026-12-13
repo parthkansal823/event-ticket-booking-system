@@ -176,7 +176,6 @@ export function MyBookingsPage() {
           cancelLabel="Keep booking"
           busy={cancelling}
           busyLabel="Cancelling…"
-          waitWhileBusy
           onConfirm={() => void cancel(confirming)}
           onCancel={() => setConfirming(null)}
         />
