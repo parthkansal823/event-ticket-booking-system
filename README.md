@@ -267,7 +267,8 @@ Set these in Render's dashboard, never in the repository. Render sets `PORT` its
 
 - **`true`** on the first deploy, or whenever the demo data should be added. Each start then adds whatever demo data is missing (see [Demo data](#demo-data)). `DEMO_USER_PASSWORD` and `DEMO_ADMIN_PASSWORD` must be set, or the start stops.
 - **`false`** once the demo data exists, or for a deploy without demo accounts. The data already added stays. Not setting it at all also means `false`.
-- Demo user: `demo.user@example.com`, password _to be added_. The demo admin's login is shared with reviewers separately.
+- Demo user: `demo.user@example.com`, password `HelloUser@123`. It can browse, search, book and cancel.
+- Demo admin: `demo.admin@example.com`, password `HelloAdmin@123`. It can also add, edit and delete events and add seats.
 
 ### Keep-alive with UptimeRobot
 
