@@ -50,7 +50,14 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
       throw error
     }
     setToken(fresh)
-    return send<T>(path, options, fresh)
+    try {
+      return await send<T>(path, options, fresh)
+    } catch (again) {
+      // Once only: a new token that is refused too ends the session, with no second refresh, so
+      // there is no loop (design 5).
+      if (again instanceof ApiError && again.code === 'INVALID_TOKEN') expireSession(fresh)
+      throw again
+    }
   }
 }
 
