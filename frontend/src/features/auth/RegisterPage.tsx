@@ -18,6 +18,7 @@ export function RegisterPage() {
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<FieldErrors>({})
   const [serverError, setServerError] = useState<ApiError | null>(null)
+  const [submitting, setSubmitting] = useState(false)
   const navigate = useNavigate()
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -31,6 +32,8 @@ export function RegisterPage() {
     setErrors(found)
     if (found.name || found.email || found.password) return
     // Exactly these three fields: the API refuses any other with 422 (decision 34).
+    // Disabled while the request runs, so a double click cannot send it twice (NFR-UX-05).
+    setSubmitting(true)
     try {
       await register({ name: name.trim(), email, password })
       // The email goes in location.state, never in the URL, so it stays out of history and
@@ -39,6 +42,8 @@ export function RegisterPage() {
     } catch (error) {
       if (!(error instanceof ApiError)) throw error
       setServerError(error)
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -95,7 +100,9 @@ export function RegisterPage() {
           onChange={(event) => setPassword(event.target.value)}
         />
         {errors.password && <p id="register-password-error">{errors.password}</p>}
-        <button type="submit">Create account</button>
+        <button type="submit" disabled={submitting}>
+          {submitting ? 'Creating account…' : 'Create account'}
+        </button>
       </form>
     </>
   )
