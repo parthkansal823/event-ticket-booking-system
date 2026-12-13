@@ -2,6 +2,7 @@ import hashlib
 from datetime import UTC, datetime, timedelta
 from http.cookies import Morsel, SimpleCookie
 
+import pytest
 from sqlalchemy import text, update
 
 from app import config
@@ -124,3 +125,15 @@ def test_refresh_does_not_extend_expiry(client):
     assert after["expires_at"] == before["expires_at"]
     # A new cookie would extend the day in the browser.
     assert "set-cookie" not in response.headers
+
+
+@pytest.mark.parametrize("endpoint", ["login", "refresh"])
+def test_token_responses_are_not_cached(client, endpoint):
+    assert register(client).status_code == 201
+    response = login(client)
+    if endpoint == "refresh":
+        response = client.post(REFRESH_URL)
+
+    assert response.status_code == 200, response.json()
+    # In production these pass through Vercel's CDN, which must never keep a token.
+    assert response.headers.get("cache-control") == "no-store"
