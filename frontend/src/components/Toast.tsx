@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState, type FocusEvent } from 'react'
 
 const SHOWN_FOR_MS = 5000
 
@@ -18,16 +18,33 @@ export function Toast({ id, message, onClose }: Props) {
     onCloseRef.current = onClose
   })
 
+  // The toast waits while the pointer is on it or focus is in it, so it can be read and its
+  // Close reached (frontend-design.md 7). Two flags, so leaving one while the other holds still waits.
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const paused = hovered || focused
+
   useEffect(() => {
-    if (!message) return
+    if (!message || paused) return
     const timer = setTimeout(() => onCloseRef.current(), SHOWN_FOR_MS)
     return () => clearTimeout(timer)
-  }, [id, message])
+  }, [id, message, paused])
+
+  function onBlur(event: FocusEvent) {
+    // Focus moving between elements inside the toast is not leaving it.
+    if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
+  }
 
   return (
     <div role="status" className="fixed inset-x-4 bottom-4 z-20 md:inset-x-auto md:right-6 md:bottom-6 md:w-96">
       {message && (
-        <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-900 shadow-xl">
+        <div
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          onFocus={() => setFocused(true)}
+          onBlur={onBlur}
+          className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-900 shadow-xl"
+        >
           {/* A green check in a soft green circle (design reference); the text carries the meaning. */}
           <span
             aria-hidden="true"
