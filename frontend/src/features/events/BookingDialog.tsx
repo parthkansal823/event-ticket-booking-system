@@ -58,6 +58,13 @@ export function BookingDialog({ event, now, onClose, onBooked, onStale }: Props)
     ticketsRef.current?.focus()
   }, [])
 
+  // A step button that becomes disabled would drop focus to the page, so at 1 or at the most
+  // focus moves to Tickets, which the buttons change (F-305).
+  function step(next: number) {
+    setTickets(String(next))
+    if (next <= 1 || next >= most) ticketsRef.current?.focus()
+  }
+
   async function submit(submitted: FormEvent<HTMLFormElement>) {
     submitted.preventDefault()
     // The button stays focusable while busy, so a second press reaches here and stops (F-247).
@@ -103,7 +110,7 @@ export function BookingDialog({ event, now, onClose, onBooked, onStale }: Props)
               aria-label="Fewer tickets"
               className={STEP}
               disabled={count <= 1}
-              onClick={() => setTickets(String(Math.max(1, count - 1)))}
+              onClick={() => step(Math.max(1, count - 1))}
             >
               −
             </Button>
@@ -127,7 +134,7 @@ export function BookingDialog({ event, now, onClose, onBooked, onStale }: Props)
               aria-label="More tickets"
               className={STEP}
               disabled={count >= most}
-              onClick={() => setTickets(String(count + 1))}
+              onClick={() => step(count + 1)}
             >
               +
             </Button>

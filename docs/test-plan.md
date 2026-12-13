@@ -693,7 +693,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Confirm turns "Started" and is disabled when the event starts while the booking dialog is open (design 4.3, F-283) | FR-UI-06 | Done |
 | Fewer tickets is disabled at 1 (design 7, F-283) | FR-BOOK-02 | Done |
 | The booking dialog shows the seats left, and after a reload uses the page's fresh event for them and for the most tickets (design 7, F-283) | FR-BOOK-03 | Done |
-| When the step button just pressed becomes disabled (Fewer tickets at 1, More tickets at the most), focus moves to Tickets (F-305) | NFR-UX-05 | |
+| When the step button just pressed becomes disabled (Fewer tickets at 1, More tickets at the most), focus moves to Tickets (F-305) | NFR-UX-05 | Done |
 
 ### 14. My Bookings (Now: five follow-up rows, F-305)
 
