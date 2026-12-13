@@ -270,3 +270,4 @@ _To be written._
 - **Staying logged in after a reload.** The access token is kept only in memory, never in `localStorage`, so reloading the page or opening a new tab means logging in again. Step 6 fixes this by calling `/auth/refresh` when the app starts.
 - **Pagination for root's user list.**
 - **Staying logged in on several devices at once.** Step 6 is designed with one session per user.
+- **Payments**, for example Razorpay in test mode, with seats held until payment succeeds and refunds on cancel.
