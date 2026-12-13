@@ -194,3 +194,25 @@ test('an older page of bookings that answers after a newer one is ignored: the n
   expect(screen.getByText('Showing 1–20 of 45 bookings')).toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Event 41' })).not.toBeInTheDocument()
 })
+
+test('while a cancel runs, Cancel booking says "Cancelling…", both buttons wait, and Escape does nothing', async () => {
+  vi.mocked(myBookings).mockResolvedValue(pageOf([TALK_BOOKING]))
+  // A cancel that never answers, so the dialog stays busy.
+  vi.mocked(cancelBooking).mockReturnValue(new Promise<never>(() => {}))
+  renderAppAt('/bookings', { user: ASHA })
+  await screen.findByRole('table', { name: 'My bookings' })
+  await userEvent.click(rowOf('Tech Talk').getByRole('button', { name: 'Cancel booking for Tech Talk' }))
+  const dialog = within(screen.getByRole('dialog', { name: 'Cancel booking' }))
+  const confirm = dialog.getByRole('button', { name: 'Cancel booking' })
+
+  await userEvent.click(confirm)
+  await userEvent.click(confirm)
+  await userEvent.keyboard('{Escape}')
+  await userEvent.click(dialog.getByRole('button', { name: 'Keep booking' }))
+
+  expect(confirm).toHaveTextContent('Cancelling…')
+  expect(confirm).toHaveAttribute('aria-disabled', 'true')
+  expect(dialog.getByRole('button', { name: 'Keep booking' })).toHaveAttribute('aria-disabled', 'true')
+  expect(screen.getByRole('dialog', { name: 'Cancel booking' })).toBeInTheDocument()
+  expect(cancelBooking).toHaveBeenCalledTimes(1)
+})
