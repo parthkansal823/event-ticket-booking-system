@@ -38,3 +38,13 @@ export const TECH_TALK: TicketEvent = {
 export function pageOf(items: TicketEvent[], total = items.length, offset = 0): Page<TicketEvent> {
   return { items, total, limit: 20, offset }
 }
+
+// count events named "Event <id>", from firstId on, for paging tests.
+export function manyEvents(firstId: number, count: number): TicketEvent[] {
+  return Array.from({ length: count }, (_, index) => ({
+    ...ROCK_NIGHT,
+    id: firstId + index,
+    code: `EV-${firstId + index}`,
+    name: `Event ${firstId + index}`,
+  }))
+}

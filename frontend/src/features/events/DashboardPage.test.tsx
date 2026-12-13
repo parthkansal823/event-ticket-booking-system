@@ -4,7 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { ApiError } from '../../api/errors'
 import { listEvents, searchEvents } from '../../api/events'
 import type { Page, TicketEvent } from '../../api/types'
-import { ASHA, pageOf, ROCK_NIGHT, TECH_TALK } from '../../test/fixtures'
+import { ASHA, manyEvents, pageOf, ROCK_NIGHT, TECH_TALK } from '../../test/fixtures'
 import { renderAppAt } from '../../test/renderWithProviders'
 
 vi.mock('../../api/events')
@@ -239,4 +239,26 @@ test('choosing a category searches at once, with no Search press', async () => {
   await userEvent.selectOptions(screen.getByLabelText('Category'), 'Conference')
 
   expect(searchEvents).toHaveBeenCalledWith({ category: 'conference' }, { sort: 'starts_at', offset: 0 })
+})
+
+test('Next and Previous load the right page, and the result line says which events are shown', async () => {
+  vi.mocked(listEvents).mockImplementation(async ({ offset }) => pageOf(manyEvents(offset + 1, 20), 45, offset))
+  renderAppAt('/', { user: ASHA })
+  const resultLine = await screen.findByText('Showing 1–20 of 45 events')
+  // Read out when it changes, such as after Next (frontend-design.md 6).
+  expect(resultLine).toHaveAttribute('aria-live', 'polite')
+  const pagination = within(screen.getByRole('navigation', { name: 'Pagination' }))
+  expect(pagination.getByText('Page 1 of 3')).toBeInTheDocument()
+
+  await userEvent.click(pagination.getByRole('button', { name: 'Next' }))
+
+  expect(await screen.findByText('Showing 21–40 of 45 events')).toBeInTheDocument()
+  expect(listEvents).toHaveBeenLastCalledWith({ sort: 'starts_at', offset: 20 })
+  expect(screen.getByRole('article', { name: 'Event 21' })).toBeInTheDocument()
+  expect(pagination.getByText('Page 2 of 3')).toBeInTheDocument()
+
+  await userEvent.click(pagination.getByRole('button', { name: 'Previous' }))
+
+  expect(await screen.findByText('Showing 1–20 of 45 events')).toBeInTheDocument()
+  expect(listEvents).toHaveBeenLastCalledWith({ sort: 'starts_at', offset: 0 })
 })
