@@ -127,4 +127,5 @@ class RootRoleLocked(AppError):
 
 
 class RootEmailTaken(Exception):
-    """The root email already belongs to another account. Only the seed script raises it."""
+    """The root email already belongs to another account. Raised by create_root, which only the
+    seed script calls."""
