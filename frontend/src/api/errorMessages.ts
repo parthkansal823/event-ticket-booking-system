@@ -5,8 +5,9 @@ import type { ApiError } from './errors'
 const GENERAL = 'Something went wrong. Please try again.'
 const SESSION_ENDED = 'Your session has ended. Please log in again.'
 
-// One text per code (F-64), from frontend-design.md section 5.
-const MESSAGES: Record<string, string> = {
+// One text per code (F-64), from frontend-design.md section 5. A Map, not a plain object, so a
+// code such as "toString" or "__proto__" finds nothing instead of an Object property.
+const MESSAGES = new Map<string, string>(Object.entries({
   INVALID_CREDENTIALS: 'The email or password is wrong.',
   INVALID_TOKEN: SESSION_ENDED,
   INVALID_REFRESH_TOKEN: SESSION_ENDED,
@@ -25,10 +26,10 @@ const MESSAGES: Record<string, string> = {
   VALIDATION_ERROR: 'Some details are not valid:',
   HTTP_ERROR: GENERAL,
   INTERNAL_ERROR: 'Something went wrong on our side. Please try again.',
-}
+}))
 
 // The lines people see for an error, one per element. Decided by code, never by message (F-80).
 export function errorLines(error: Pick<ApiError, 'code' | 'message'>): string[] {
   // A code the app does not know, such as a new one from the API, still gets a message.
-  return [MESSAGES[error.code] ?? GENERAL]
+  return [MESSAGES.get(error.code) ?? GENERAL]
 }
