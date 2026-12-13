@@ -1,14 +1,26 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { cancelBooking, myBookings } from '../../api/bookings'
+import { ApiError } from '../../api/errors'
 import type { Booking, Page } from '../../api/types'
 import { Button } from '../../components/Button'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { ErrorAlert } from '../../components/ErrorAlert'
 import { Pagination } from '../../components/Pagination'
 import { formatDateTime, hasStarted } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
 import { formatCount } from '../../lib/numbers'
 import { usePageLoad } from '../../lib/usePageLoad'
 import { useNow } from '../../lib/useNow'
+
+// This page's own words for a cancel that failed (frontend-design.md 4.5).
+const CANCEL_MESSAGES = {
+  ALREADY_CANCELLED: 'This booking was already cancelled.',
+  EVENT_STARTED: 'This event has started, so the booking can no longer be cancelled.',
+  NOT_FOUND: 'This booking could not be found.',
+}
+
+// After these the row is out of date, so the list loads again.
+const STALE_CODES = Object.keys(CANCEL_MESSAGES)
 
 // frontend-design.md 4.5: the person's own bookings, newest first, as the API orders them.
 export function MyBookingsPage() {
@@ -22,8 +34,17 @@ export function MyBookingsPage() {
   // The cancel request is running (design 4.5: Cancel running).
   const [cancelling, setCancelling] = useState(false)
 
+  // Why the last cancel failed, above the table (F-305). It takes focus, as the row's Cancel, where
+  // focus would go back, may be gone after the reload.
+  const [cancelError, setCancelError] = useState<ApiError | null>(null)
+  const cancelErrorRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (cancelError) cancelErrorRef.current?.focus()
+  }, [cancelError])
+
   async function cancel(booking: Booking) {
     setCancelling(true)
+    setCancelError(null)
     try {
       const changed = await cancelBooking(booking.id)
       // The answer replaces the row, so the page shows what the server saved.
@@ -33,6 +54,12 @@ export function MyBookingsPage() {
       }))
       setConfirming(null)
       setCancelledId(changed.id)
+    } catch (failure) {
+      if (!(failure instanceof ApiError)) throw failure
+      setConfirming(null)
+      setCancelError(failure)
+      // The booking cannot be cancelled now, and the row is out of date (frontend-design.md 4.5).
+      if (STALE_CODES.includes(failure.code)) tryAgain()
     } finally {
       setCancelling(false)
     }
@@ -40,7 +67,7 @@ export function MyBookingsPage() {
 
   // Where the shown page starts; Next and Previous change it (FR-UI-12).
   const [offset, setOffset] = useState(0)
-  const { data: page, error: loadError, update } = usePageLoad(() => myBookings(offset), `bookings ${offset}`)
+  const { data: page, error: loadError, update, tryAgain } = usePageLoad(() => myBookings(offset), `bookings ${offset}`)
   const resultLineRef = useRef<HTMLParagraphElement>(null)
   // A disabled Previous or Next drops focus, so it goes to the result line (frontend-design.md 6).
   const focusResultLine = useCallback(() => resultLineRef.current?.focus(), [])
@@ -63,6 +90,11 @@ export function MyBookingsPage() {
               className="h-24 animate-pulse rounded bg-slate-100 motion-reduce:animate-none xl:h-16"
             />
           ))}
+        </div>
+      )}
+      {cancelError && (
+        <div ref={cancelErrorRef} tabIndex={-1}>
+          <ErrorAlert error={cancelError} messages={CANCEL_MESSAGES} />
         </div>
       )}
       {page && (
