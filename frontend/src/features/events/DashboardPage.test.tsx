@@ -1,5 +1,7 @@
 import { act, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
+import { ApiError } from '../../api/errors'
 import { listEvents } from '../../api/events'
 import type { Page, TicketEvent } from '../../api/types'
 import { ASHA, pageOf, ROCK_NIGHT, TECH_TALK } from '../../test/fixtures'
@@ -51,4 +53,19 @@ test('while the first page loads, the list is busy and says "Loading events" to 
   await act(async () => answer(pageOf([ROCK_NIGHT])))
   expect(screen.queryByText('Loading events')).not.toBeInTheDocument()
   expect(document.querySelector('[aria-busy="true"]')).toBeNull()
+})
+
+test('when the events cannot be loaded, an alert says why and Try again loads them again', async () => {
+  vi.mocked(listEvents)
+    .mockRejectedValueOnce(new ApiError(500, 'INTERNAL_ERROR', 'Boom.'))
+    .mockResolvedValueOnce(pageOf([ROCK_NIGHT]))
+  renderAppAt('/', { user: ASHA })
+
+  const alert = await screen.findByRole('alert')
+  expect(alert).toHaveTextContent('Something went wrong on our side. Please try again.')
+  await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }))
+
+  expect(await screen.findByRole('article', { name: 'Rock Night' })).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  expect(listEvents).toHaveBeenCalledTimes(2)
 })
