@@ -46,16 +46,15 @@ Extras (sort, the 30-second clock, filters in the URL) come last, only when aske
   file you are working on is enough. Run lint and the build at the end of each section.
 - A test that passes at once: for auth, session, money and dates, break the code
   in a copy to prove the test can fail, then restore it. Say so in the commit.
-- Step by step, with Parth's "go" (F-1). This replaces the root CLAUDE.md rule
-  "do not stop between tests" for the frontend:
-  - After every RED (test written, failure shown, committed): stop and wait for "go".
-  - After every GREEN (code written, tests pass, committed): stop and wait for "go".
-  - After a REFACTOR, if there is one: stop and wait for "go".
-  - Never start the next step without Parth's "go".
-- Always look for improvements (F-42): after every step, check the code, the tests,
-  the docs and the way we work, and list each improvement found in the reply,
-  with a recommendation. Never apply one without Parth's decision. If none is
-  found, say so in one line.
+- Work through the whole section without stopping between tests (F-131, which replaces
+  F-1 and F-124). Stop only for a flaw: a bug, docs that disagree, a gap in the design,
+  or an unexpected failure. Collect UX and refactor suggestions as you go and list them
+  with the section-end summary. Improvements Parth already agreed get rows in the plan
+  and are built in order.
+- Always look for improvements (F-42): at every step, check the code, the tests, the
+  docs and the way we work. A flaw stops the work at once; other improvements wait for
+  the section-end list, each with a recommendation (F-131). Never apply one without
+  Parth's decision.
 - Also stop and ask for: a design question, docs that disagree, a change that alters
   behaviour or docs, or an unexpected failure.
 - When Parth is wrong (a fact, a doc, or a request built on a wrong assumption), say
