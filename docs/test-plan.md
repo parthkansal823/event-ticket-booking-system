@@ -638,7 +638,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | On phones a **Filters (n)** button shows and hides the fields other than Name, with `aria-expanded`; n counts the filters in use among them (F-212) | FR-UI-04, NFR-UX-01 | Done |
 | Next and Previous load the right page; the result line says which events are shown, such as "Showing 21–40 of 45 events", and is `aria-live` (F-212) | FR-UI-11 | Done |
 | Previous is disabled on the first page and Next on the last | FR-UI-11 | Done |
-| Changing the filters goes back to the first page | FR-UI-11 | |
+| Changing the filters goes back to the first page | FR-UI-11 | Done |
 | Moving to the next page keeps the filters and sort order | FR-UI-11, FR-SRCH-08 | |
 | Choosing a sort order sends it and goes back to the first page | FR-UI-11, FR-UI-13 | |
 | A page past the end loads the last page with events | FR-EVT-18 | |

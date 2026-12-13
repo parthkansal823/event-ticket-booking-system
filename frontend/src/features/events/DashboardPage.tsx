@@ -58,6 +58,12 @@ export function DashboardPage() {
     }
   }, [filters, offset, attempt])
 
+  // New filters start from the first page (frontend-design.md 6).
+  function search(next: EventFilters) {
+    setFilters(next)
+    setOffset(0)
+  }
+
   function tryAgain() {
     setLoadError(null)
     setAttempt((count) => count + 1)
@@ -66,7 +72,7 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold md:text-3xl">Upcoming events</h1>
-      <FilterPanel onSearch={setFilters} />
+      <FilterPanel onSearch={search} />
       {loadError && (
         <ErrorAlert error={loadError}>
           <Button variant="secondary" type="button" onClick={tryAgain} className="mt-2">
