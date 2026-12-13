@@ -780,8 +780,8 @@ frontend/
   vite.config.ts              dev server on 0.0.0.0:5173; Vitest config (jsdom, setup file)
   .env.example                VITE_API_BASE_URL=http://localhost:8000/api
   src/
-    main.tsx                  mounts the app
-    App.tsx                   providers and routes
+    main.tsx                  mounts the app inside BrowserRouter and SessionProvider (F-95)
+    App.tsx                   header and routes; no router or provider of its own
     routes/
       ProtectedRoute.tsx      sends visitors to login and checks the role
       roleHome.ts             the home path for each role
