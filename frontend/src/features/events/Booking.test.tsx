@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { ApiError } from '../../api/errors'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -172,4 +172,34 @@ test('while the booking runs, Confirm says "Booking…", both buttons wait, and 
   expect(dialog.getByRole('button', { name: 'Cancel' })).toHaveAttribute('aria-disabled', 'true')
   expect(screen.getByRole('dialog', { name: 'Book tickets' })).toBeInTheDocument()
   expect(bookEvent).toHaveBeenCalledTimes(1)
+})
+
+test.each([
+  {
+    error: new ApiError(409, 'EVENT_STARTED', 'The event has already started.'),
+    text: 'This event has already started, so it can no longer be booked.',
+    confirmWaits: true,
+    reloads: false,
+  },
+  {
+    error: new ApiError(404, 'NOT_FOUND', 'Event not found.'),
+    text: 'This event no longer exists.',
+    confirmWaits: false,
+    reloads: true,
+  },
+])('booking answers $error.code: the dialog says "$text"', async ({ error, text, confirmWaits, reloads }) => {
+  vi.mocked(bookEvent).mockRejectedValue(error)
+  const dialog = await openBooking()
+  vi.mocked(listEvents).mockClear()
+  const confirm = dialog.getByRole('button', { name: 'Confirm booking' })
+
+  await userEvent.click(confirm)
+
+  expect(await dialog.findByRole('alert')).toHaveTextContent(text)
+  if (confirmWaits) {
+    expect(confirm).toHaveAttribute('aria-disabled', 'true')
+    await userEvent.click(confirm)
+    expect(bookEvent).toHaveBeenCalledTimes(1)
+  }
+  await waitFor(() => expect(listEvents).toHaveBeenCalledTimes(reloads ? 1 : 0))
 })
