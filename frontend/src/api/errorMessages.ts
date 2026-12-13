@@ -36,5 +36,7 @@ export function errorLines(error: Pick<ApiError, 'code' | 'message'>): string[] 
   const text = MESSAGES.get(error.code) ?? GENERAL
   // Only the server says which field failed. The API joins several problems with "; " (api.md).
   if (error.code === 'VALIDATION_ERROR') return [text, ...error.message.split('; ')]
+  // Only the server knows how many seats are left, such as "Only 3 seats are available."
+  if (error.code === 'NOT_ENOUGH_SEATS') return [text, error.message]
   return [text]
 }
