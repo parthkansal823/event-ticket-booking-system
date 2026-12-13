@@ -674,7 +674,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Add seats is disabled on an event that already has 1,00,000 seats (design 4.6, F-264) | FR-EVT-22 | Done |
 | A page that fails while drawing shows "Something went wrong. Reload the page." with a Reload page button, and the header stays (F-269) | NFR-UX-03 | Done |
 
-### 13. Booking (Now)
+### 13. Booking (Done)
 
 | Test | Requirement | Status |
 |---|---|---|
