@@ -102,3 +102,20 @@ test('the button is disabled and says "Logging in…" only while the request run
   await act(async () => fail())
   expect(screen.getByRole('button', { name: 'Log in' })).toBeEnabled()
 })
+
+test("the last answer's alert goes as soon as the form is sent again", async () => {
+  vi.mocked(login)
+    .mockRejectedValueOnce(new ApiError(401, 'INVALID_CREDENTIALS', 'Wrong.'))
+    .mockReturnValueOnce(new Promise(() => {}))
+  renderWithProviders(<App />, { path: '/login' })
+  await fillLoginForm('asha@example.com', 'wrong-password')
+  await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+  expect(await screen.findByRole('alert')).toBeInTheDocument()
+
+  // The password was cleared, so it is typed again; the second request never answers.
+  await userEvent.type(screen.getByLabelText('Password'), 'secret123')
+  await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+
+  expect(screen.getByRole('button', { name: 'Logging in…' })).toBeDisabled()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
