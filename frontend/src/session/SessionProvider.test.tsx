@@ -1,10 +1,13 @@
-import { act, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import App from '../App'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { apiRequest } from '../api/client'
 import { ADMIN, ASHA } from '../test/fixtures'
 import { CurrentAddress, LogInButton, renderAppAt, renderWithProviders } from '../test/renderWithProviders'
-import { getToken, getUser, setToken } from './sessionStore'
+import { SessionProvider } from './SessionProvider'
+import { getToken, getUser, setToken, setUser } from './sessionStore'
 import { useSession } from './useSession'
 
 afterEach(() => {
@@ -223,4 +226,38 @@ test('when refresh fails too, the user is sent to the login page with the sessio
   expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/login$/)
   expect(screen.getByText('Your session has ended. Please log in again.')).toBeInTheDocument()
   expect(getUser()).toBeNull()
+})
+
+test('reloading the page keeps the user logged in: start-up refreshes, then asks /auth/me', async () => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<typeof fetch>(async (input, init) => {
+      const url = String(input)
+      if (url.endsWith('/auth/refresh')) return Response.json({ access_token: 'restored.token' })
+      if (new Headers(init?.headers).get('Authorization') !== 'Bearer restored.token') {
+        return Response.json({ error: { code: 'INVALID_TOKEN', message: 'Log in again.' } }, { status: 401 })
+      }
+      if (url.endsWith('/auth/me')) return Response.json(ASHA)
+      return Response.json({ items: [], total: 0, limit: 20, offset: 0 })
+    }),
+  )
+  // A reload: nothing in memory, only the refresh cookie in the browser.
+  setToken(null)
+  setUser(null)
+
+  // As main.tsx renders the app.
+  render(
+    <MemoryRouter initialEntries={['/bookings']}>
+      <SessionProvider>
+        <App />
+        <CurrentAddress />
+      </SessionProvider>
+    </MemoryRouter>,
+  )
+
+  expect(await screen.findByRole('heading', { name: 'My bookings' })).toBeInTheDocument()
+  expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/bookings$/)
+  expect(getToken()).toBe('restored.token')
+  expect(getUser()).toEqual(ASHA)
 })
