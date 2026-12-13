@@ -2,7 +2,8 @@ import { format } from 'node:util'
 import { afterEach, expect, test, vi } from 'vitest'
 import { apiRequest } from './client'
 import { ApiError } from './errors'
-import { getToken, setOnExpired, setToken } from '../session/sessionStore'
+import { getToken, getUser, setOnExpired, setToken, setUser } from '../session/sessionStore'
+import { ASHA } from '../test/fixtures'
 
 // A real Response, cloned on each call, because a body can be read only once.
 function stubFetch(response: Response = Response.json({})) {
@@ -208,4 +209,24 @@ test('two requests that both get a 401 INVALID_TOKEN end the session only once',
 
   expect(results.map((result) => result.status)).toEqual(['rejected', 'rejected'])
   expect(onExpired).toHaveBeenCalledTimes(1)
+})
+
+test('a 401 INVALID_TOKEN for a request sent before a new login is ignored, and the new session stays', async () => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  // The answer waits until the test sends it, so a new login can happen in between.
+  let answer!: (response: Response) => void
+  vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>((resolve) => (answer = resolve))))
+  setToken('old.token')
+  const onExpired = vi.fn()
+  setOnExpired(onExpired)
+
+  const request = apiRequest('/auth/me')
+  setToken('new.token')
+  setUser(ASHA)
+  answer(Response.json({ error: { code: 'INVALID_TOKEN', message: 'The token has expired.' } }, { status: 401 }))
+
+  await expect(request).rejects.toMatchObject({ status: 401, code: 'INVALID_TOKEN' })
+  expect(onExpired).not.toHaveBeenCalled()
+  expect(getToken()).toBe('new.token')
+  expect(getUser()).toEqual(ASHA)
 })
