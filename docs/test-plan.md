@@ -557,7 +557,7 @@ Added after section 7 (F-141), for both auth pages:
 | Test | Requirement | Status |
 |---|---|---|
 | The password field's Show button shows and hides the password, on register and login | NFR-UX-04 | Done |
-| Register links to login ("Already have an account? Log in") and login links to register ("New here? Create an account") | FR-UI-01 | |
+| Register links to login ("Already have an account? Log in") and login links to register ("New here? Create an account") | FR-UI-01 | Done |
 | Register shows the 422 server message and the network message in its alert | NFR-UX-03 | |
 | Register and login show "All fields are required." above their fields | NFR-UX-04 | |
 | Login: the last answer's alert goes when the form is sent again (F-151) | NFR-UX-03 | |

@@ -138,6 +138,12 @@ export function RegisterPage() {
               {submitting ? 'Creating account…' : 'Create account'}
             </Button>
           </form>
+          <p className="text-sm text-slate-600">
+            Already have an account?{' '}
+            <Link to="/login" className="font-medium text-brand underline hover:text-brand-hover">
+              Log in
+            </Link>
+          </p>
         </div>
       </Card>
     </div>

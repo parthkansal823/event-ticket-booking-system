@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { login } from '../../api/auth'
 import { ApiError } from '../../api/errors'
 import { errorLines } from '../../api/errorMessages'
@@ -91,6 +91,12 @@ export function LoginPage() {
               {submitting ? 'Logging in…' : 'Log in'}
             </Button>
           </form>
+          <p className="text-sm text-slate-600">
+            New here?{' '}
+            <Link to="/register" className="font-medium text-brand underline hover:text-brand-hover">
+              Create an account
+            </Link>
+          </p>
         </div>
       </Card>
     </div>
