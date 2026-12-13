@@ -70,3 +70,13 @@ test('a confirmed booking for an upcoming event has a Cancel button named for it
 
   expect(rowOf('Tech Talk').getByRole('button', { name: 'Cancel booking for Tech Talk' })).toBeEnabled()
 })
+
+test('a cancelled booking has no Cancel button', async () => {
+  vi.mocked(myBookings).mockResolvedValue(pageOf([ROCK_CANCELLED]))
+  renderAppAt('/bookings', { user: ASHA })
+
+  await screen.findByRole('table', { name: 'My bookings' })
+
+  expect(rowOf('Rock Night').getByText('Cancelled')).toBeInTheDocument()
+  expect(rowOf('Rock Night').queryByRole('button', { name: /^Cancel/ })).not.toBeInTheDocument()
+})
