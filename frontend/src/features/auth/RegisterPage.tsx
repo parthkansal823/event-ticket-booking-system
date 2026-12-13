@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { register } from '../../api/auth'
 import { ApiError } from '../../api/errors'
 import { errorLines } from '../../api/errorMessages'
@@ -18,6 +18,7 @@ export function RegisterPage() {
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<FieldErrors>({})
   const [serverError, setServerError] = useState<ApiError | null>(null)
+  const navigate = useNavigate()
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -32,6 +33,9 @@ export function RegisterPage() {
     // Exactly these three fields: the API refuses any other with 422 (decision 34).
     try {
       await register({ name: name.trim(), email, password })
+      // The email goes in location.state, never in the URL, so it stays out of history and
+      // server logs (decision 60).
+      navigate('/login', { state: { email, registered: true } })
     } catch (error) {
       if (!(error instanceof ApiError)) throw error
       setServerError(error)

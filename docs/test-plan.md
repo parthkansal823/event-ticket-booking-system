@@ -534,7 +534,7 @@ Added by think.md F-49, for large numbers in messages.
 | Shows field errors and sends nothing when the form is not valid | FR-AUTH-03 | Done |
 | Row above, one more case: an empty email is stopped by the browser and nothing is sent; if jsdom does not stop it, the email field is checked with `toBeRequired()` and the form for no `noValidate` instead (F-60, F-129) | FR-AUTH-03 | Done |
 | Shows "An account with this email already exists." on 409 | FR-AUTH-02, NFR-UX-03 | Done |
-| On success opens /login with the email filled in and "Your account is ready. Please log in." | FR-UI-01 | |
+| On success opens /login with the email filled in and "Your account is ready. Please log in." | FR-UI-01 | Done |
 | The 409 alert's "Log in" link opens /login with the email filled in (F-131) | FR-UI-01 | |
 | The button is disabled and says "Creating account…" while the request runs | NFR-UX-05 | |
 | The password hint "At least 8 characters." is always shown and becomes the error when the password is too short; one line, never two (F-129) | FR-AUTH-03, NFR-UX-04 | |
