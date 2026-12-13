@@ -151,3 +151,21 @@ test('the password hint "At least 8 characters." is always shown and is itself t
   expect(password).toHaveAccessibleDescription('At least 8 characters.')
   expect(screen.getAllByText('At least 8 characters.')).toHaveLength(1)
 })
+
+test("a field's error goes away when that field changes, and comes back only on the next submit", async () => {
+  renderWithProviders(<App />, { path: '/register' })
+  await fillRegisterForm({ name: '   ', password: 'short12' })
+  await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+  const name = screen.getByLabelText('Name')
+  expect(name).toHaveAttribute('aria-invalid', 'true')
+
+  // Still only spaces: nothing is checked while typing, so the error just goes.
+  await userEvent.type(name, ' ')
+  expect(name).not.toHaveAttribute('aria-invalid')
+  expect(name).not.toHaveAccessibleDescription()
+  // The other field keeps its error.
+  expect(screen.getByLabelText('Password')).toHaveAttribute('aria-invalid', 'true')
+
+  await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+  expect(name).toHaveAccessibleDescription('Enter your name.')
+})
