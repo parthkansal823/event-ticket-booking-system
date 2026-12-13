@@ -887,6 +887,7 @@ frontend/
       money.ts                format and multiply decimal strings, no floats
       dates.ts                local display, ISO with zone, start and end of day
       numbers.ts              counts with Indian grouping (1,00,000), for messages
+      resultLine.ts           "Showing 21–40 of 45 events", for any list (F-312)
       limits.ts               every input limit from api.md, in one place
       validation.ts           form checks built on limits.ts
       useNow.ts               a clock that ticks every 30 seconds (decision 65)

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { Link } from 'react-router-dom'
 import { cancelBooking, myBookings } from '../../api/bookings'
 import { ApiError } from '../../api/errors'
-import type { Booking, Page } from '../../api/types'
+import type { Booking } from '../../api/types'
 import { Button } from '../../components/Button'
 import { buttonClass } from '../../components/buttonClass'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
@@ -11,7 +11,7 @@ import { ErrorAlert } from '../../components/ErrorAlert'
 import { Pagination } from '../../components/Pagination'
 import { formatDateTime, hasStarted } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
-import { formatCount } from '../../lib/numbers'
+import { resultLine } from '../../lib/resultLine'
 import { usePageLoad } from '../../lib/usePageLoad'
 import { useNow } from '../../lib/useNow'
 
@@ -123,7 +123,7 @@ export function MyBookingsPage() {
       {page && page.items.length > 0 && (
         // Read out when it changes, such as after Next (frontend-design.md 6).
         <p ref={resultLineRef} tabIndex={-1} aria-live="polite" className="text-sm text-slate-600">
-          {resultLine(page)}
+          {resultLine(page, { one: 'booking', many: 'bookings' })}
         </p>
       )}
       {page && page.items.length > 0 && (
@@ -183,12 +183,6 @@ export function MyBookingsPage() {
       )}
     </div>
   )
-}
-
-// "Showing 21–40 of 45 bookings": which bookings are on screen (frontend-design.md 4.5 and 6).
-function resultLine({ items, total, offset }: Page<Booking>): string {
-  const noun = total === 1 ? 'booking' : 'bookings'
-  return `Showing ${formatCount(offset + 1)}–${formatCount(offset + items.length)} of ${formatCount(total)} ${noun}`
 }
 
 function ColumnHeader({ className = '', children }: { className?: string; children: ReactNode }) {

@@ -9,7 +9,7 @@ import { ErrorAlert } from '../../components/ErrorAlert'
 import { Pagination } from '../../components/Pagination'
 import { Spinner } from '../../components/Spinner'
 import { Toast, type ToastLink } from '../../components/Toast'
-import { formatCount } from '../../lib/numbers'
+import { resultLine } from '../../lib/resultLine'
 import { usePageLoad } from '../../lib/usePageLoad'
 import { useNow } from '../../lib/useNow'
 import { useSession } from '../../session/useSession'
@@ -36,12 +36,6 @@ const SORTS: { value: EventSort; label: string }[] = [
 // Where the last page with items starts, such as 40 for 45 events in pages of 20.
 function lastPageOffset({ total, limit }: Page<TicketEvent>): number {
   return Math.floor((total - 1) / limit) * limit
-}
-
-// "Showing 21–40 of 45 events": which events are on screen (frontend-design.md 4.3).
-function resultLine({ items, total, offset }: Page<TicketEvent>): string {
-  const noun = total === 1 ? 'event' : 'events'
-  return `Showing ${formatCount(offset + 1)}–${formatCount(offset + items.length)} of ${formatCount(total)} ${noun}`
 }
 
 // frontend-design.md 4.3: the upcoming events, for users and admins.
@@ -196,7 +190,7 @@ export function DashboardPage() {
           <div className="flex items-center gap-2">
             {/* Read out when it changes, such as after Next (frontend-design.md 6). */}
             <p ref={resultLineRef} tabIndex={-1} aria-live="polite" className="text-sm text-slate-600">
-              {resultLine(result.page)}
+              {resultLine(result.page, { one: 'event', many: 'events' })}
             </p>
             {loading && <Spinner />}
           </div>
