@@ -1255,6 +1255,16 @@ Each test, with its commit and how it was shown to fail:
 - **My AI Usage:** the facts of how Claude Code was run: the `sbx` sandbox, CLAUDE.md's rules, the two sessions, and Parth's review and push. The models used and Parth's reflection are left for Parth.
 - **PLAN.md:** Parth's own file, from `5a3c01e`, had three setup steps: the sandbox command, specs and requirements, and Postgres in Docker. Claude first overwrote it without reading it, and caught that before any commit from the "updated" note of the write. Parth's lines were put back, with two heading typos fixed. Each setup step now says how it was done, and after them comes how every build step was done, with the decisions behind it.
 
+### 130. Audit of the test plan against NFR-TEST-02
+
+- **Parth asked:** does every FR and NFR ID, and every error code in api.md, have at least one Done row in the test plan?
+- **How:** a script read every ID in requirements.md (100) and every code in api.md's error table (16), then compared them with the Done rows. It counted ranges such as "FR-EVT-01 to FR-EVT-23", and kept the "Checked without automated tests" section apart.
+- **Result:**
+  - Every backend ID has a Done row or a manual check.
+  - Not Done: Step 6 (FR-AUTH-07, 08, 09, 11, NFR-SEC-06, FR-UI-10), which is future work, and the frontend rows (FR-UI-01 to 09, 11 to 13, NFR-SEC-07, NFR-UX-05). These were not Done on `origin/frontend` either (last push `c34154e`), so the frontend session is to be asked.
+  - Manual checks: NFR-DATA-03, PERF-01, UX-01, 02, 04, TEST-01, 02, 04, MAINT-01 to 03.
+  - Error codes: `INVALID_REFRESH_TOKEN` belongs to Step 6. `FORBIDDEN` was checked by 13 tests, but their rows said only "403". Each of the 13 was confirmed to assert the code, and the rows now say "403 `FORBIDDEN`" (Parth agreed).
+
 ## Mistakes and corrections
 
 What each of us got wrong, how it was found and what we changed.
