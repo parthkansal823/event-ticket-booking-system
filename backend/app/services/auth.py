@@ -1,12 +1,16 @@
+from datetime import UTC, datetime
+
 from sqlalchemy.orm import Session
 
 from app.errors import InvalidCredentials, InvalidToken, RootEmailTaken
 from app.models import User
-from app.repositories import users
+from app.repositories import refresh_tokens, users
 from app.security import (
     DUMMY_PASSWORD_HASH,
+    REFRESH_TOKEN_LIFETIME,
     create_access_token,
     hash_password,
+    hash_refresh_token,
     new_refresh_token,
     read_access_token,
     verify_password,
@@ -57,7 +61,12 @@ def login(db: Session, email: str, password: str) -> tuple[str, str, User]:
         raise InvalidCredentials
     if not verify_password(password, user.password_hash):
         raise InvalidCredentials
-    return create_access_token(user.id), new_refresh_token(), user
+    refresh_token = new_refresh_token()
+    refresh_tokens.replace_user_token(
+        db, user.id, hash_refresh_token(refresh_token), datetime.now(UTC) + REFRESH_TOKEN_LIFETIME
+    )
+    db.commit()
+    return create_access_token(user.id), refresh_token, user
 
 
 def get_current_user(db: Session, token: str) -> User:

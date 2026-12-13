@@ -1,3 +1,4 @@
+import hashlib
 import secrets
 from datetime import UTC, datetime, timedelta
 
@@ -53,3 +54,8 @@ def read_access_token(token: str) -> int:
 def new_refresh_token() -> str:
     """A random refresh token of 256 bits, safe to put in a cookie."""
     return secrets.token_urlsafe(32)
+
+
+def hash_refresh_token(token: str) -> str:
+    """SHA-256 in hex. Fast is enough: the token is 256 random bits, not a guessable password."""
+    return hashlib.sha256(token.encode()).hexdigest()
