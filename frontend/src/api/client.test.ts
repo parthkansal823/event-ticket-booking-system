@@ -255,3 +255,30 @@ test('a 401 INVALID_TOKEN for a request sent before a new login is ignored, and 
   expect(getToken()).toBe('new.token')
   expect(getUser()).toEqual(ASHA)
 })
+
+test('a 401 INVALID_TOKEN refreshes once and sends the request again with the new token', async () => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  // The old token gets 401; refresh gives a new one, which works.
+  const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+    if (String(input).endsWith('/auth/refresh')) return Response.json({ access_token: 'new.token' })
+    return new Headers(init?.headers).get('Authorization') === 'Bearer new.token'
+      ? Response.json(ASHA)
+      : Response.json({ error: { code: 'INVALID_TOKEN', message: 'The token has expired.' } }, { status: 401 })
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  setToken('old.token')
+  setUser(ASHA)
+  const onExpired = vi.fn()
+  setOnExpired(onExpired)
+
+  expect(await apiRequest('/auth/me')).toStrictEqual(ASHA)
+
+  expect(fetchMock.mock.calls.map(([url]) => String(url))).toStrictEqual([
+    'http://api.test/api/auth/me',
+    'http://api.test/api/auth/refresh',
+    'http://api.test/api/auth/me',
+  ])
+  expect(getToken()).toBe('new.token')
+  expect(getUser()).toEqual(ASHA)
+  expect(onExpired).not.toHaveBeenCalled()
+})
