@@ -26,10 +26,13 @@ export function LoginPage() {
   const [email, setEmail] = useState(typeof state?.email === 'string' ? state.email : '')
   const [password, setPassword] = useState('')
   const [serverError, setServerError] = useState<ApiError | null>(null)
+  const [submitting, setSubmitting] = useState(false)
   const passwordField = useRef<HTMLInputElement>(null)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    // Disabled while the request runs, so a double click cannot send it twice (NFR-UX-05).
+    setSubmitting(true)
     try {
       // Only the session changes here; GuestRoute then opens the next page (F-101).
       session.login(await login({ email, password }))
@@ -41,6 +44,8 @@ export function LoginPage() {
         setPassword('')
         passwordField.current?.focus()
       }
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -82,8 +87,8 @@ export function LoginPage() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
-            <Button type="submit" className="w-full">
-              Log in
+            <Button type="submit" disabled={submitting} className="w-full">
+              {submitting ? 'Logging in…' : 'Log in'}
             </Button>
           </form>
         </div>

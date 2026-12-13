@@ -550,7 +550,7 @@ Added by think.md F-49, for large numbers in messages.
 | Root logs in and lands on /users | FR-UI-09 | Done |
 | Wrong details show "The email or password is wrong.", clear and focus the password | FR-AUTH-05, NFR-UX-03 | Done |
 | Shows the "session ended" message when sent here after a 401 | FR-AUTH-06 | Done |
-| The button is disabled and says "Logging in…" while the request runs | NFR-UX-05 | |
+| The button is disabled and says "Logging in…" only while the request runs | NFR-UX-05 | Done |
 
 Added after section 7 (F-141), for both auth pages:
 
