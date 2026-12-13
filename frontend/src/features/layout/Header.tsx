@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import type { Role } from '../../api/types'
 import { roleHome } from '../../routes/roleHome'
 import { useSession } from '../../session/useSession'
@@ -36,9 +36,17 @@ export function Header() {
           <>
             <nav aria-label="Main" className="flex gap-4">
               {LINKS[user.role].map(({ to, label }) => (
-                <Link key={to} to={to} className="text-sm font-medium text-slate-900 hover:text-brand">
+                // NavLink sets aria-current="page" ("/" only on "/" itself, by react-router's rule). The
+                // current link is underlined, not only coloured (frontend-design.md 3).
+                <NavLink
+                  key={to}
+                  to={to}
+                  className={({ isActive }) =>
+                    `text-sm font-medium hover:text-brand ${isActive ? 'text-brand underline decoration-2 underline-offset-8' : 'text-slate-900'}`
+                  }
+                >
                   {label}
-                </Link>
+                </NavLink>
               ))}
             </nav>
             <div className="ml-auto flex items-center gap-3">
