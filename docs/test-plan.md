@@ -185,7 +185,7 @@ Done after the update event tests (decisions 99 and 101).
 | `test_unknown_path_uses_standard_error_format` | 404 `NOT_FOUND` in the standard error format | NFR-UX-03 | Done |
 | `test_wrong_method_uses_standard_error_format` | 405 `METHOD_NOT_ALLOWED` in the standard error format | NFR-UX-03 | Done |
 | `test_wrong_method_lists_allowed_methods` | `DELETE /api/events` gets an `Allow` header with exactly `GET` and `POST` | NFR-UX-03 | Done |
-| `test_wrong_method_on_health_lists_head` | `POST /api/health` gets 405 with an `Allow` header of exactly `GET` and `HEAD` (decision 137) | NFR-UX-03, NFR-OPS-01 | |
+| `test_wrong_method_on_health_lists_head` | `POST /api/health` gets 405 with an `Allow` header of exactly `GET` and `HEAD` (decision 137) | NFR-UX-03, NFR-OPS-01 || Done |
 | `test_other_http_error_uses_standard_error_format` | A framework error with another status, such as 400, keeps its status and gets `HTTP_ERROR` | NFR-UX-03 | Done |
 | `test_unexpected_error_gives_internal_error_without_details` | A `RuntimeError` in a service gives 500 `INTERNAL_ERROR`, and the body has no traceback or exception text | NFR-UX-03 | Done |
 
@@ -394,7 +394,7 @@ These write to the database directly, to prove it protects the data even if the 
 | `test_health_returns_ok_without_token` | 200 with exactly `{"status": "ok"}`, without a token | NFR-OPS-01 | Done |
 | `test_health_answers_head_without_body` | `HEAD` gets 200 with an empty body, as UptimeRobot sends `HEAD` (decision 137) | NFR-OPS-01 || Done |
 | `test_health_sends_no_database_query` | No SQL statement during the request, counted with `before_cursor_execute` on the `Engine` class (decision 126). Parametrized: `GET` and `HEAD` (decision 137) | NFR-OPS-01 | Done |
-| `test_every_operation_has_its_own_id` | Every operation in `/openapi.json` has a different `operationId`, as the OpenAPI spec requires (decision 137) | NFR-OPS-01 | |
+| `test_every_operation_has_its_own_id` | Every operation in `/openapi.json` has a different `operationId`, as the OpenAPI spec requires (decision 137) | NFR-OPS-01 || Done |
 
 ### Database connection: `tests/test_database_connection.py`
 

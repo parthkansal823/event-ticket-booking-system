@@ -216,7 +216,7 @@ Set these in Render's dashboard, never in the repository. Render sets `PORT` its
 ### Keep-alive with UptimeRobot
 
 - Render's free service spins down after 15 minutes without traffic, and the next request waits up to a minute while it starts again.
-- An UptimeRobot HTTP monitor calls `https://event-ticket-booking-system-n72x.onrender.com/api/health` every 5 minutes, so the service stays awake.
+- An UptimeRobot HTTP monitor calls `https://event-ticket-booking-system-n72x.onrender.com/api/health` every 5 minutes, so the service stays awake. UptimeRobot sends `HEAD`, which the health route takes as well as `GET`.
 - **Why health does not touch the database:** the pings come all day. If each one ran a query, Neon would never reach its 5 idle minutes and would never suspend, spending compute hours for nothing. So health only says the server runs. Neon suspends when nobody uses the app; the first real request after that waits a moment while Neon wakes, and `pool_pre_ping` replaces the connection Neon closed.
 - An always-awake service uses about 744 instance hours in a 31-day month, just under Render's 750 free hours, so it must be the only free service in the Render workspace.
 

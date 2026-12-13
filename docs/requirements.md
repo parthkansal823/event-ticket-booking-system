@@ -161,7 +161,7 @@ The status codes, error codes and response format are in [api.md](api.md#errors)
 
 ### Operations
 
-- **NFR-OPS-01:** `GET /api/health` answers 200 with `{"status": "ok"}` to anyone, without a token, and without touching the database, so a keep-alive ping after deploy and the CI smoke test can call it often and cheaply. It says the server is running, not that the database is reachable.
+- **NFR-OPS-01:** `GET /api/health` answers 200 with `{"status": "ok"}`, and `HEAD /api/health` answers 200 with no body, to anyone, without a token, and without touching the database, so a keep-alive ping after deploy and the CI smoke test can call it often and cheaply. It says the server is running, not that the database is reachable.
 - **NFR-OPS-02:** A pooled database connection that the database has closed (Neon closes idle connections when it suspends) is replaced before use, so the next request still succeeds (decision 128).
 - **NFR-OPS-03:** `python -m app.seed_demo`, separate from the root seed, fills an empty database for demos and screenshots: upcoming events in every category, two of them sold out, a demo user with a few bookings, and a demo admin. Running it again changes nothing (decision 131).
 

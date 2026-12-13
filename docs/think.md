@@ -823,6 +823,7 @@ Each test, with its commit and how it was shown to fail:
 - **Choice:** `allowed_methods(request)` tries `GET`, `POST`, `PUT`, `PATCH` and `DELETE` on the request's path with each route's `matches()`, and lists those that fully match. The function is 14 lines with its docstring, so the header is kept and the RFC is followed.
 - **First try:** Claude's first version looped over the routes and joined the `methods` of each partial match. It failed with `AttributeError: '_IncludedRouter' object has no attribute 'methods'`: in FastAPI 0.167, `include_router` wraps a router's routes in a private `_IncludedRouter`. Reading its private attributes would break on a FastAPI update, so the second version uses only the public `matches()`.
 - **Limit:** Only these five methods are tried. No API route offers `HEAD` or `OPTIONS`, so they are never listed.
+- **Changed in decision 137:** the health route takes `HEAD`, so `HEAD` is tried too and listed on `/api/health`. `OPTIONS` is still never listed.
 
 ### 103. The delete event tests, and one function for the checks before any change
 
@@ -1386,6 +1387,7 @@ What each step did:
 - `test_health_sends_no_database_query` is parametrized over `GET` and `HEAD`. The HEAD case passed at once, because the GREEN routes both methods to the same function; the copy check is below. Also marks the HEAD test Done in the plan.
 - `test_wrong_method_on_health_lists_head`: RED `assert {'GET'} == {'GET', 'HEAD'}` in `e87d1ee` (test: add failing test for HEAD in the Allow header of health). GREEN: `HEAD` added to `API_METHODS`. `test_wrong_method_lists_allowed_methods` still passes: `DELETE /api/events` gets exactly `GET` and `POST`.
 - `test_every_operation_has_its_own_id`: RED `assert ['health_api_health_head'] == []` in `6d327e9` (test: add failing test for a unique operation ID on every route). GREEN: the health route uses `@router.get` and `@router.head` instead of one `api_route`, so the IDs are `health_api_health_get` and `health_api_health_head`.
+- Docs: NFR-OPS-01, the api.md Health table and note, the README UptimeRobot line and decision 102 name `HEAD`; the last two plan rows are Done. Checked by hand: `POST /api/health` gets `Allow: GET, HEAD`, other paths keep theirs (`DELETE /api/events` `GET, POST`, `GET /api/events/1` `PUT, DELETE`, `HEAD /api/events` 405 `GET, POST`), and uvicorn sends 0 body bytes for HEAD and 15 for GET.
 <!-- end of decision 137 -->
 
 ## Mistakes and corrections
