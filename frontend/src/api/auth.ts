@@ -22,3 +22,8 @@ export function login({ email, password }: LoginRequest): Promise<LoginResponse>
 export function refresh(): Promise<RefreshResponse> {
   return apiRequest<RefreshResponse>('/auth/refresh', { method: 'POST', sendToken: false })
 }
+
+// POST /auth/logout (public): the server deletes the refresh token and clears its cookie; 204.
+export function logout(): Promise<void> {
+  return apiRequest<void>('/auth/logout', { method: 'POST' })
+}
