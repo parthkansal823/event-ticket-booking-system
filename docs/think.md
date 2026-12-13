@@ -1427,6 +1427,7 @@ What each step did:
 - Refactor: `refresh_cookie` and `REFRESH_URL` moved from `test_refresh.py` to `tests/helpers.py`, for the logout tests.
 - Refactor in its own commit; the suite stays green.
 - `test_logout_clears_cookie`: RED in `8aa4b5d` (test: add failing test for logout clearing the refresh cookie), 404. GREEN: `POST /auth/logout` gives 204 and deletes the cookie with the login path and flags (empty value, `Max-Age=0`). The row stays for now.
+- `test_refresh_after_logout_is_rejected`: RED in `5116ada` (test: add failing test for refresh after logout), the old cookie sent again got 200. GREEN: logout reads the cookie and `auth.logout` deletes the row with its hash (`delete_token`). The cookie is still a required parameter.
 <!-- end of decision 139 -->
 
 ## Mistakes and corrections

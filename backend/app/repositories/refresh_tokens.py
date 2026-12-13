@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -32,3 +32,7 @@ def find_valid_token(db: Session, token_hash: str, now: datetime) -> RefreshToke
         RefreshToken.token_hash == token_hash, RefreshToken.expires_at > now
     )
     return db.scalar(query)
+
+
+def delete_token(db: Session, token_hash: str) -> None:
+    db.execute(delete(RefreshToken).where(RefreshToken.token_hash == token_hash))

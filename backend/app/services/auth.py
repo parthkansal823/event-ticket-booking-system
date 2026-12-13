@@ -84,3 +84,9 @@ def refresh(db: Session, token: str | None) -> str:
     if stored is None:
         raise InvalidRefreshToken
     return create_access_token(stored.user_id)
+
+
+def logout(db: Session, token: str) -> None:
+    """Delete the refresh token, so it can never be used again."""
+    refresh_tokens.delete_token(db, hash_refresh_token(token))
+    db.commit()
