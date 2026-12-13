@@ -1,13 +1,8 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, expect, test } from 'vitest'
+import { expect, test } from 'vitest'
 import App from '../App'
-import { setToken } from '../session/sessionStore'
 import { BackButton, CurrentAddress, LogInButton, renderWithProviders } from '../test/renderWithProviders'
-
-afterEach(() => {
-  setToken(null)
-})
 
 test('a visitor on a protected page is sent to the login page', () => {
   renderWithProviders(<App />, { path: '/bookings?offset=20' })

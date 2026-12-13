@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { User } from '../api/types'
 import { SessionContext, type Session } from './sessionContext'
-import { setToken } from './sessionStore'
+import { getUser, setToken, setUser } from './sessionStore'
 
 // Where ProtectedRoute sent the visitor from, path and query (frontend-design.md 2).
 interface LoginState {
@@ -16,7 +16,8 @@ function isPlainPath(from: unknown): from is string {
 }
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
+  // The store holds the user; this state copies it so pages re-render when it changes.
+  const [user, setUserState] = useState<User | null>(getUser)
   const navigate = useNavigate()
   const from = (useLocation().state as LoginState | null)?.from
 
@@ -24,9 +25,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       login: (response) => {
-        // The token goes only into the in-memory store (NFR-SEC-07).
+        // The token and user go only into the in-memory store (NFR-SEC-07).
         setToken(response.access_token)
         setUser(response.user)
+        setUserState(response.user)
         // Any other return address is ignored, and the person goes home. replace: Back must not
         // lead to /login again (F-97).
         if (from !== undefined) navigate(isPlainPath(from) ? from : '/', { replace: true })

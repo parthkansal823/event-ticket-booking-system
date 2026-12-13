@@ -2,10 +2,9 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test } from 'vitest'
 import { LogInButton, renderWithProviders } from '../test/renderWithProviders'
-import { getToken, setToken } from './sessionStore'
+import { getToken } from './sessionStore'
 
 afterEach(() => {
-  setToken(null)
   localStorage.clear()
   sessionStorage.clear()
 })

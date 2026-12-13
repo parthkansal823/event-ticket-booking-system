@@ -12,7 +12,6 @@ function stubFetch(response: Response = Response.json({})) {
 }
 
 afterEach(() => {
-  setToken(null)
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
   // Puts back console and any other spied method, so a spy never leaks into the next test.
