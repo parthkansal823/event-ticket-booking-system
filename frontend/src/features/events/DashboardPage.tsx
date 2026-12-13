@@ -85,10 +85,11 @@ export function DashboardPage() {
     requestKey(filters, sort, offset),
   )
 
-  // An admin's change is saved: close the dialog, say so, and load the page again, so the list
+  // An admin's change is saved: close its dialog, say so, and load the page again, so the list
   // shows what the server now has (frontend-design.md 4.6).
   function saved(message: string) {
     setForm(null)
+    setDeleting(null)
     toastCount.current += 1
     setToast({ id: toastCount.current, message })
     tryAgain()
@@ -212,7 +213,7 @@ export function DashboardPage() {
         />
       )}
       {form && <EventFormDialog event={form.event} onClose={() => setForm(null)} onSaved={saved} />}
-      {deleting && <DeleteEventDialog event={deleting} onClose={() => setDeleting(null)} />}
+      {deleting && <DeleteEventDialog event={deleting} onClose={() => setDeleting(null)} onDeleted={saved} />}
       <Toast id={toast?.id ?? 0} message={toast?.message ?? null} onClose={() => setToast(null)} />
     </div>
   )

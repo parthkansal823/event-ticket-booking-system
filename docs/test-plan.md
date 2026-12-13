@@ -662,7 +662,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Saving an edit sends the details without seats, shows "Event updated." and reloads the page (F-240) | FR-EVT-10 | Done |
 | Edit, Add seats and Delete are disabled on a started event | FR-EVT-11, FR-EVT-20, FR-EVT-21 | Done |
 | Deleting asks for confirmation first | FR-UI-08 | Done |
-| Delete event removes it, shows "Event deleted." and reloads the page (F-240) | FR-EVT-12 | |
+| Delete event removes it, shows "Event deleted." and reloads the page (F-240) | FR-EVT-12 | Done |
 | Shows why an event with bookings cannot be deleted | FR-EVT-12, NFR-UX-03 | |
 | Add seats updates the seats shown on the card | FR-EVT-13 | |
 | Add seats does not allow a total over 100000 | FR-EVT-22 | |
