@@ -1378,6 +1378,7 @@ What each step did:
 - **Only health:** the other `GET` routes still refuse `HEAD`. Nothing else is pinged.
 
 What each step did:
+- `test_health_answers_head_without_body`: committed in `68723c9` (test: add failing test for HEAD on the health route), but that run failed on the database connection (both host Postgres ports closed every connection at once), not on 405. Waiting for the databases to show the real RED. See Mistakes.
 <!-- end of decision 137 -->
 
 ## Mistakes and corrections
@@ -1426,6 +1427,7 @@ What each of us got wrong, how it was found and what we changed.
 | Claude | Restored a copy check with `git checkout` on `repositories/bookings.py` while the file held the uncommitted GREEN, so the new `confirmed_tickets` function was lost too | `git status` after the copy showed the file unchanged, though the GREEN had not been committed | Wrote the function again and reran all tests (342 passed). A copy of a file with uncommitted changes is now made from a backup in the scratchpad, and restored from it |
 | Claude | Stopped the sandbox uvicorn with `pkill -f` and a pattern that was also in the running shell's own command line, so the shell killed itself (exit 144) before the cleanup lines ran | The exit code, and the cleanup messages missing from the output | Cleaned up in a separate call: the container and copy removed, no uvicorn left. Next time stop a background server by its PID (`$!`) |
 | Claude | Wrote in the README (`093a13b`, docs: add the README and explain each step in PLAN.md) that the one uncovered line was the "root already exists" message in `app/seed.py`. It is the `main()` call under `if __name__ == "__main__":` | A coverage report with `term-missing` while building the demo seed | The test report now names both uncovered lines, in `app/seed.py` and `app/seed_demo.py`. A claim about coverage is checked with `term-missing` before it is written |
+| Claude | Committed the RED of `test_health_answers_head_without_body` in `68723c9` (test: add failing test for HEAD on the health route) although the run failed on the database connection, not on the expected 405: the command committed whenever its last `grep` matched, and the host's Postgres containers had stopped. | Claude read the output after the commit. | The commit stays; its test code is right. The RED is shown again once the databases are back, and only then the GREEN. Commands that commit a RED now check the expected failure text first. |
 
 ## Still open
 
