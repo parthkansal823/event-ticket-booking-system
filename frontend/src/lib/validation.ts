@@ -34,9 +34,13 @@ export function validateEmail(email: string): string | undefined {
   return undefined
 }
 
+// Shown under the register password at all times, and the message for one that is too short
+// (frontend-design.md 4.1), so the two can never differ.
+export const PASSWORD_HINT = `At least ${PASSWORD_MIN} characters.`
+
 // Not trimmed: a space can be part of a password.
 export function validatePassword(password: string): string | undefined {
-  if (charCount(password) < PASSWORD_MIN) return `At least ${PASSWORD_MIN} characters.`
+  if (charCount(password) < PASSWORD_MIN) return PASSWORD_HINT
   // bcrypt on the server uses only 72 bytes, and one character can take several.
   if (byteCount(password) > PASSWORD_MAX_BYTES) return 'This password is too long.'
   return undefined

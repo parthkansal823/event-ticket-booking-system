@@ -537,7 +537,7 @@ Added by think.md F-49, for large numbers in messages.
 | On success opens /login with the email filled in and "Your account is ready. Please log in." | FR-UI-01 | Done |
 | The 409 alert's "Log in" link opens /login with the email filled in (F-131) | FR-UI-01 | Done |
 | The button is disabled and says "Creating account…" only while the request runs | NFR-UX-05 | Done |
-| The password hint "At least 8 characters." is always shown and becomes the error when the password is too short; one line, never two (F-129) | FR-AUTH-03, NFR-UX-04 | |
+| The password hint "At least 8 characters." is always shown and becomes the error when the password is too short; one line, never two (F-129) | FR-AUTH-03, NFR-UX-04 | Done |
 | A field's error goes away when that field changes; new errors show on the next submit (F-129) | NFR-UX-03 | |
 | The server's alert goes away when the form is sent again (F-131) | NFR-UX-03 | |
 | After a submit with errors, focus moves to the first field with an error (F-129) | NFR-UX-04 | |

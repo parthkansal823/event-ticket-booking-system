@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { register } from '../../api/auth'
 import { ApiError } from '../../api/errors'
 import { errorLines } from '../../api/errorMessages'
-import { validateEmail, validateName, validatePassword } from '../../lib/validation'
+import { PASSWORD_HINT, validateEmail, validateName, validatePassword } from '../../lib/validation'
 
 interface FieldErrors {
   name?: string
@@ -20,6 +20,8 @@ export function RegisterPage() {
   const [serverError, setServerError] = useState<ApiError | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const navigate = useNavigate()
+  // A password message of its own, such as too long; a short password is shown by the hint.
+  const passwordMessage = errors.password === PASSWORD_HINT ? undefined : errors.password
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -92,14 +94,16 @@ export function RegisterPage() {
         <input
           id="register-password"
           aria-invalid={errors.password ? true : undefined}
-          aria-describedby={errors.password ? 'register-password-error' : undefined}
+          aria-describedby={passwordMessage ? 'register-password-hint register-password-error' : 'register-password-hint'}
           type="password"
           autoComplete="new-password"
           required
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
-        {errors.password && <p id="register-password-error">{errors.password}</p>}
+        {/* The hint is the short-password error, so only aria-invalid changes; one line, never two. */}
+        <p id="register-password-hint">{PASSWORD_HINT}</p>
+        {passwordMessage && <p id="register-password-error">{passwordMessage}</p>}
         <button type="submit" disabled={submitting}>
           {submitting ? 'Creating account…' : 'Create account'}
         </button>

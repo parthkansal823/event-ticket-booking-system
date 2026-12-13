@@ -139,7 +139,7 @@ Clicking **Log out** clears the token and user from memory, clears `endReason` (
 | Email | email, `autocomplete="email"` | A valid address, at most 254 characters | Browser email check, and length |
 | Password | password, `autocomplete="new-password"`, with a Show button | 8 characters to 72 bytes | At least 8 characters. At most 72 bytes, counted with `TextEncoder`, because one character can take several bytes |
 
-The password hint says "At least 8 characters." The 72 byte rule is shown only when broken: "This password is too long."
+The password hint says "At least 8 characters." It is always shown and is itself the error for a short password: the field only gets `aria-invalid`, so the line never shows twice (F-129). The 72 byte rule is shown only when broken: "This password is too long.", next to the hint.
 
 **Empty email (F-60), for when this form is built:** `validateEmail("")` gives no message, because the email field relies on the browser's `required` and `type="email"` checks. So the form must not use `noValidate`; if it does, it needs its own "Enter your email." for an empty field, with a test. The same goes for Email and Password on the login form (4.2, "Required").
 
