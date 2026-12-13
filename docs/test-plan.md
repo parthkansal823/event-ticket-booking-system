@@ -681,7 +681,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | `api/bookings`: bookEvent sends POST /events/{id}/book with exactly `{ tickets }` as a number (F-126) | FR-BOOK-01 | Done |
 | The user chooses the number of tickets and books | FR-UI-05 | Done |
 | The estimated total updates exactly as tickets change | NFR-DATA-04, FR-BOOK-06 | Done |
-| The dialog does not allow more tickets than seats left | FR-BOOK-03 | |
+| The dialog does not allow more tickets than seats left | FR-BOOK-03 | Done |
 | The seats shown go down after booking | FR-UI-05 | |
 | Shows the server's error, such as not enough seats | NFR-UX-03 | |
 | Book is disabled and says "Sold out" when no seats are left | FR-UI-06 | |

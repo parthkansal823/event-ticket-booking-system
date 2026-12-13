@@ -3,8 +3,11 @@ import { bookEvent } from '../../api/bookings'
 import type { Booking, TicketEvent } from '../../api/types'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
+import { ErrorIcon } from '../../components/ErrorIcon'
 import { formatDateTime } from '../../lib/dates'
+import { TICKETS_MAX } from '../../lib/limits'
 import { formatMoney, multiplyMoney } from '../../lib/money'
+import { validateTickets } from '../../lib/validation'
 
 interface Props {
   event: TicketEvent
@@ -22,6 +25,9 @@ export function BookingDialog({ event, onClose, onBooked }: Props) {
   const [tickets, setTickets] = useState('1')
   const count = /^\d+$/.test(tickets) ? Number(tickets) : 0
   const ticketsRef = useRef<HTMLInputElement>(null)
+  const [error, setError] = useState<string>()
+  // No more than the seats left, and never past the API's own cap (FR-BOOK-02, FR-BOOK-03).
+  const most = Math.min(event.seats_available, TICKETS_MAX)
 
   // Focus starts in Tickets (frontend-design.md 7). Not autoFocus: React runs it before Dialog's
   // showModal(), when the field cannot take focus yet; a parent's effect runs after Dialog's.
@@ -31,6 +37,12 @@ export function BookingDialog({ event, onClose, onBooked }: Props) {
 
   async function submit(submitted: FormEvent<HTMLFormElement>) {
     submitted.preventDefault()
+    const found = validateTickets(tickets, event.seats_available)
+    setError(found)
+    if (found) {
+      ticketsRef.current?.focus()
+      return
+    }
     // A JSON number, never a string (api.md).
     onBooked(await bookEvent(event.id, count))
   }
@@ -65,7 +77,12 @@ export function BookingDialog({ event, onClose, onBooked }: Props) {
               ref={ticketsRef}
               inputMode="numeric"
               value={tickets}
-              onChange={(change) => setTickets(change.target.value)}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? 'booking-tickets-error' : undefined}
+              onChange={(change) => {
+                setTickets(change.target.value)
+                setError(undefined)
+              }}
               className="block min-h-11 w-24 rounded-lg border border-slate-500 bg-white px-3 py-2 text-center text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring"
             />
             <Button
@@ -73,11 +90,18 @@ export function BookingDialog({ event, onClose, onBooked }: Props) {
               type="button"
               aria-label="More tickets"
               className={STEP}
+              disabled={count >= most}
               onClick={() => setTickets(String(count + 1))}
             >
               +
             </Button>
           </div>
+          {error && (
+            <p id="booking-tickets-error" className="flex gap-1 text-sm text-red-700">
+              <ErrorIcon />
+              {error}
+            </p>
+          )}
         </div>
         {count >= 1 && (
           // Worked out in whole cents with BigInt, never floats (NFR-DATA-04). "Estimated", because
