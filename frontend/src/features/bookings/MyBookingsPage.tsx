@@ -91,12 +91,19 @@ function BookingRow({ booking }: { booking: Booking }) {
       <Cell label="Status">
         <StatusBadge status={booking.status} />
       </Cell>
-      <td role="cell" className="col-span-2 xl:table-cell xl:px-4 xl:py-4 xl:text-right xl:align-top">
-        {/* The event's name follows the visible word, hidden, so each row's button has its own name
-            that starts with what it shows (WCAG 2.5.3). The space stays outside the span. */}
-        <Button variant="secondary" type="button" className="w-full xl:w-auto">
-          Cancel <span className="sr-only">booking for {event.name}</span>
-        </Button>
+      {/* The cell stays, empty, so the table's columns line up; on a card an empty one takes no room. */}
+      <td
+        role="cell"
+        className="col-span-2 empty:hidden xl:table-cell xl:px-4 xl:py-4 xl:text-right xl:align-top xl:empty:table-cell"
+      >
+        {/* Only a confirmed booking can be cancelled (frontend-design.md 4.5, FR-CANC-02). The event's
+            name follows the visible word, hidden, so each row's button has its own name that starts
+            with what it shows (WCAG 2.5.3). The space stays outside the span. */}
+        {booking.status === 'confirmed' && (
+          <Button variant="secondary" type="button" className="w-full xl:w-auto">
+            Cancel <span className="sr-only">booking for {event.name}</span>
+          </Button>
+        )}
       </td>
     </tr>
   )
