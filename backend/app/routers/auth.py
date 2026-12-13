@@ -70,6 +70,18 @@ def refresh(
     return RefreshResponse(access_token=access_token)
 
 
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT, response_class=Response)
+def logout(response: Response) -> None:
+    # The same path and flags as at login, so the browser drops that very cookie.
+    response.delete_cookie(
+        REFRESH_COOKIE,
+        path=REFRESH_COOKIE_PATH,
+        httponly=True,
+        samesite="strict",
+        secure=config.settings.cookie_secure,
+    )
+
+
 @router.get("/me", response_model=UserResponse)
 def me(user: CurrentUser) -> User:
     return user

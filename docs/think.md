@@ -1426,6 +1426,7 @@ What each step did:
 - Copy check of `test_login_keeps_refresh_tokens_of_other_users`, on a clean tree after `fd612d1` (test: check that a login keeps the refresh tokens of other users): with login deleting every row first, it failed `assert 401 == 200`. Restored with `git checkout`.
 - Refactor: `refresh_cookie` and `REFRESH_URL` moved from `test_refresh.py` to `tests/helpers.py`, for the logout tests.
 - Refactor in its own commit; the suite stays green.
+- `test_logout_clears_cookie`: RED in `8aa4b5d` (test: add failing test for logout clearing the refresh cookie), 404. GREEN: `POST /auth/logout` gives 204 and deletes the cookie with the login path and flags (empty value, `Max-Age=0`). The row stays for now.
 <!-- end of decision 139 -->
 
 ## Mistakes and corrections
