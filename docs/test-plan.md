@@ -624,7 +624,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 |---|---|---|
 | `api/events`: listEvents sends GET /events with sort, limit 20 and offset; searchEvents sends GET /events/search with the filters set, then sort, limit 20 and offset (F-126, F-205) | FR-EVT-07, FR-SRCH-01 | Done |
 | Shows the upcoming events, with ₹ price | FR-UI-03 | Done |
-| Shows the start time in the user's local time | NFR-DATA-05 | |
+| Shows the start time in the user's local time | NFR-DATA-05 | Done |
 | Shows a loading state | NFR-UX-03 | |
 | "No upcoming events yet." and "No events match your search." are different messages | NFR-UX-03 | |
 | Shows an error with Try again when events cannot load | NFR-UX-03 | |
