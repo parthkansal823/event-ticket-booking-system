@@ -8,6 +8,7 @@ export interface Session {
   user: User | null
   endReason: EndReason | null
   login: (response: LoginResponse) => void
+  logout: () => void
 }
 
 // null outside a SessionProvider, so useSession can say what is missing.

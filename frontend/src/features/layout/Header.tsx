@@ -17,7 +17,7 @@ const LINKS: Record<Role, { to: string; label: string }[]> = {
 
 // White, with the decorative accent strip on top (frontend-design.md 3 and 7).
 export function Header() {
-  const { user } = useSession()
+  const { user, logout } = useSession()
   return (
     <header className="border-b border-slate-200 bg-white">
       {/* Decorative only, with no text on it: its colours are too light for text. */}
@@ -48,6 +48,7 @@ export function Header() {
               )}
               <button
                 type="button"
+                onClick={logout}
                 className="min-h-11 rounded-lg border border-slate-500 bg-white px-3 text-sm font-medium text-slate-900 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring"
               >
                 Log out

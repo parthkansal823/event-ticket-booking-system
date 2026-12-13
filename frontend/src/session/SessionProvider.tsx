@@ -48,6 +48,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setUser(response.user)
         setUserState(response.user)
       },
+      // No server call in Step 5 (frontend-design.md 3). With nobody logged in, ProtectedRoute
+      // opens /login, so the redirect stays in one place (F-101, F-110).
+      logout: () => {
+        setToken(null)
+        setUser(null)
+        setUserState(null)
+      },
     }),
     [user, endReason],
   )
