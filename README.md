@@ -198,7 +198,11 @@ npm run lhci
 
 Backend, latest run: **400 passed, 99% coverage**. The two lines not covered are the `main()` calls under `if __name__ == "__main__":` in `app/seed.py` and `app/seed_demo.py`, which run only when a script is started from the command line. The tests call `main()` directly.
 
-Frontend, latest run: **351 passed**, with `tsc -b`, oxlint, Prettier and the production build all clean. Lighthouse (as a phone, with no API behind the preview): accessibility **100** and SEO **100** on both pages; performance 92 and 99, best practices 96 (with no API, the start-up refresh fails and logs a console error).
+Frontend, latest run: **351 passed**, with `tsc -b`, oxlint, Prettier and the production build all clean. **Lighthouse** (as a phone), latest run in the sandbox: performance, accessibility and SEO **100** on both pages, best practices 96. The one miss is a console error from the start-up refresh: the API behind the preview there was older than Step 6 and answered 404. In CI no API runs at all, so the same refresh fails there too. Performance moves with the machine's load (89 to 100 across runs).
+
+![Lighthouse report for the login page: performance 100, accessibility 100, best practices 96, SEO 100](docs/screenshots/lighthouse-login.png)
+
+![Lighthouse report for the register page: performance 100, accessibility 100, best practices 96, SEO 100](docs/screenshots/lighthouse-register.png)
 
 **Postman smoke run**: the [Postman smoke test](#postman-smoke-test) collection on the local API, all 85 checks passed. This run is from before Step 6, which added refresh and logout; the collection now has 41 requests and 95 checks.
 
