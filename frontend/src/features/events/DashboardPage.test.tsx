@@ -101,3 +101,17 @@ test('Search sends the chosen filters, trimmed, with whole local days, and start
   // The search's answer replaces the list.
   await waitFor(() => expect(screen.queryByRole('article', { name: 'Tech Talk 2027' })).not.toBeInTheDocument())
 })
+
+test('"No upcoming events yet." with no events at all, "No events match your search." after a search', async () => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([]))
+  vi.mocked(searchEvents).mockResolvedValue(pageOf([]))
+  renderAppAt('/', { user: ASHA })
+
+  expect(await screen.findByText('No upcoming events yet.')).toBeInTheDocument()
+
+  await userEvent.type(screen.getByLabelText('Name'), 'zzz')
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+
+  expect(await screen.findByText('No events match your search.')).toBeInTheDocument()
+  expect(screen.queryByText('No upcoming events yet.')).not.toBeInTheDocument()
+})
