@@ -3,6 +3,7 @@ import type { ApiError } from '../../api/errors'
 import { listEvents, searchEvents } from '../../api/events'
 import type { EventFilters, EventSort, Page, TicketEvent } from '../../api/types'
 import { Button } from '../../components/Button'
+import { Select } from '../../components/Select'
 import { EmptyState } from '../../components/EmptyState'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { Pagination } from '../../components/Pagination'
@@ -123,18 +124,13 @@ export function DashboardPage() {
             <label htmlFor="event-sort" className="text-sm font-medium text-slate-900">
               Sort
             </label>
-            <select
-              id="event-sort"
-              value={sort}
-              onChange={(event) => changeSort(event.target.value as EventSort)}
-              className="min-h-11 rounded-lg border border-slate-500 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring"
-            >
+            <Select id="event-sort" value={sort} onChange={(event) => changeSort(event.target.value as EventSort)}>
               {SORTS.map(({ value, label }) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
       )}

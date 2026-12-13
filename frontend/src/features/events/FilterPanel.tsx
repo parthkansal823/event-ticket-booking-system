@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import type { Category, EventFilters } from '../../api/types'
 import { Button } from '../../components/Button'
+import { Select } from '../../components/Select'
 import { TextField } from '../../components/TextField'
 import { endOfLocalDay, startOfLocalDay } from '../../lib/dates'
 import { EVENT_TEXT_MAX } from '../../lib/limits'
@@ -135,7 +136,7 @@ export function FilterPanel({ onSearch }: { onSearch: (filters: EventFilters) =>
           <label htmlFor="filter-category" className="block text-sm font-medium text-slate-900">
             Category
           </label>
-          <select
+          <Select
             id="filter-category"
             value={fields.category}
             onChange={(event) => {
@@ -144,7 +145,6 @@ export function FilterPanel({ onSearch }: { onSearch: (filters: EventFilters) =>
               setFields(next)
               search(next)
             }}
-            className="block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring"
           >
             <option value="">Any</option>
             {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
@@ -152,7 +152,7 @@ export function FilterPanel({ onSearch }: { onSearch: (filters: EventFilters) =>
                 {label}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <TextField
           id="filter-date-from"
