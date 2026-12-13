@@ -29,5 +29,6 @@ test('after login the visitor returns to the page they were sent from, with its 
   await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
 
   expect(screen.getByRole('heading', { name: 'My bookings' })).toBeInTheDocument()
-  expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent('/bookings?offset=20')
+  // The whole address: a text match alone would also pass "/bookings?offset=20&x=1".
+  expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/bookings\?offset=20$/)
 })
