@@ -1,11 +1,10 @@
 import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
-import App from '../../App'
 import { login } from '../../api/auth'
 import { ApiError } from '../../api/errors'
 import { ASHA_LOGIN, ROOT_LOGIN } from '../../test/fixtures'
-import { CurrentAddress, renderWithProviders } from '../../test/renderWithProviders'
+import { CurrentAddress, renderAppAt } from '../../test/renderWithProviders'
 
 vi.mock('../../api/auth')
 
@@ -20,13 +19,7 @@ async function fillLoginForm(email: string, password: string) {
 
 test('a user logs in with exactly the email and password and lands on the dashboard', async () => {
   vi.mocked(login).mockResolvedValue(ASHA_LOGIN)
-  renderWithProviders(
-    <>
-      <App />
-      <CurrentAddress />
-    </>,
-    { path: '/login' },
-  )
+  renderAppAt('/login', { extras: <CurrentAddress /> })
 
   await fillLoginForm('asha@example.com', 'secret123')
   await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
@@ -38,13 +31,7 @@ test('a user logs in with exactly the email and password and lands on the dashbo
 
 test('root logs in and lands on /users', async () => {
   vi.mocked(login).mockResolvedValue(ROOT_LOGIN)
-  renderWithProviders(
-    <>
-      <App />
-      <CurrentAddress />
-    </>,
-    { path: '/login' },
-  )
+  renderAppAt('/login', { extras: <CurrentAddress /> })
 
   await fillLoginForm('root@example.com', 'root-password')
   await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
@@ -55,13 +42,7 @@ test('root logs in and lands on /users', async () => {
 
 test('wrong details show "The email or password is wrong.", and clear and focus the password', async () => {
   vi.mocked(login).mockRejectedValue(new ApiError(401, 'INVALID_CREDENTIALS', 'Invalid email or password.'))
-  renderWithProviders(
-    <>
-      <App />
-      <CurrentAddress />
-    </>,
-    { path: '/login' },
-  )
+  renderAppAt('/login', { extras: <CurrentAddress /> })
 
   await fillLoginForm('asha@example.com', 'wrong-password')
   await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
@@ -80,7 +61,7 @@ test.each([
   { id: 'with no reason', state: undefined, shown: false },
   { id: 'with any other reason', state: { reason: 'FORBIDDEN' }, shown: false },
 ])('the "session ended" note shows only $id: $shown', ({ state, shown }) => {
-  renderWithProviders(<App />, { path: '/login', state })
+  renderAppAt('/login', { state })
 
   // Otherwise no note at all: not this text, and not another reason's text either.
   if (shown) expect(screen.getByRole('status')).toHaveTextContent(/^Your session has ended\. Please log in again\.$/)
@@ -93,7 +74,7 @@ test('the button is disabled and says "Logging in…" only while the request run
   vi.mocked(login).mockReturnValue(
     new Promise((_, reject) => (fail = () => reject(new ApiError(401, 'INVALID_CREDENTIALS', 'Wrong.')))),
   )
-  renderWithProviders(<App />, { path: '/login' })
+  renderAppAt('/login')
 
   await fillLoginForm('asha@example.com', 'secret123')
   await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
@@ -107,7 +88,7 @@ test("the last answer's alert goes as soon as the form is sent again", async () 
   vi.mocked(login)
     .mockRejectedValueOnce(new ApiError(401, 'INVALID_CREDENTIALS', 'Wrong.'))
     .mockReturnValueOnce(new Promise(() => {}))
-  renderWithProviders(<App />, { path: '/login' })
+  renderAppAt('/login')
   await fillLoginForm('asha@example.com', 'wrong-password')
   await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
   expect(await screen.findByRole('alert')).toBeInTheDocument()
@@ -125,7 +106,7 @@ test.each([
   { id: 'account is ready', state: { email: 'asha@example.com', registered: true } },
 ])('the "$id" note goes once the form is sent, so only the answer shows', async ({ state }) => {
   vi.mocked(login).mockRejectedValue(new ApiError(401, 'INVALID_CREDENTIALS', 'Wrong.'))
-  renderWithProviders(<App />, { path: '/login', state })
+  renderAppAt('/login', { state })
   expect(screen.getByRole('status')).toBeInTheDocument()
 
   if (!('email' in state)) await userEvent.type(screen.getByLabelText('Email'), 'asha@example.com')

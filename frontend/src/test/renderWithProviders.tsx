@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MemoryRouter, parsePath, useLocation, useNavigate } from 'react-router-dom'
+import App from '../App'
 import type { LoginResponse, User } from '../api/types'
 import { SessionProvider } from '../session/SessionProvider'
 import { setToken, setUser } from '../session/sessionStore'
@@ -30,6 +31,18 @@ export function renderWithProviders(ui: ReactNode, { path = '/', state, before =
     <MemoryRouter initialEntries={[...before, { ...parsePath(path), state }]}>
       <SessionProvider>{ui}</SessionProvider>
     </MemoryRouter>,
+  )
+}
+
+// The whole app at an address, with test helpers such as <CurrentAddress /> beside it.
+// oxlint-disable-next-line react/only-export-components
+export function renderAppAt(path: string, { extras, ...options }: Omit<Options, 'path'> & { extras?: ReactNode } = {}) {
+  return renderWithProviders(
+    <>
+      <App />
+      {extras}
+    </>,
+    { ...options, path },
   )
 }
 

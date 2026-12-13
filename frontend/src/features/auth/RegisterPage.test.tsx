@@ -1,11 +1,10 @@
 import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
-import App from '../../App'
 import { register } from '../../api/auth'
 import { ApiError } from '../../api/errors'
 import { ASHA } from '../../test/fixtures'
-import { CurrentAddress, renderWithProviders } from '../../test/renderWithProviders'
+import { CurrentAddress, renderAppAt } from '../../test/renderWithProviders'
 
 vi.mock('../../api/auth')
 
@@ -15,7 +14,7 @@ afterEach(() => {
 
 test('sends exactly the trimmed name, the email and the password', async () => {
   vi.mocked(register).mockResolvedValue(ASHA)
-  renderWithProviders(<App />, { path: '/register' })
+  renderAppAt('/register')
 
   await userEvent.type(screen.getByLabelText('Name'), '  Asha  ')
   await userEvent.type(screen.getByLabelText('Email'), 'asha@example.com')
@@ -50,7 +49,7 @@ test.each([
   // 37 characters but 74 bytes: "é" takes two.
   { id: 'a password over 72 bytes', field: 'Password', values: { password: 'é'.repeat(37) }, message: 'This password is too long.', description: 'At least 8 characters. This password is too long.' },
 ])('$id shows "$message" at its field and sends nothing', async ({ field, values, message, description }) => {
-  renderWithProviders(<App />, { path: '/register' })
+  renderAppAt('/register')
 
   await fillRegisterForm(values)
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
@@ -64,7 +63,7 @@ test.each([
 
 test('a 409 shows "An account with this email already exists." with a link to log in', async () => {
   vi.mocked(register).mockRejectedValue(new ApiError(409, 'EMAIL_ALREADY_REGISTERED', 'This email is already registered.'))
-  renderWithProviders(<App />, { path: '/register' })
+  renderAppAt('/register')
 
   await fillRegisterForm({})
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
@@ -75,7 +74,7 @@ test('a 409 shows "An account with this email already exists." with a link to lo
 })
 
 test('an empty email is stopped by the browser and nothing is sent', async () => {
-  renderWithProviders(<App />, { path: '/register' })
+  renderAppAt('/register')
 
   await fillRegisterForm({ email: '' })
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
@@ -85,13 +84,7 @@ test('an empty email is stopped by the browser and nothing is sent', async () =>
 
 test('on success opens /login with the email filled in and "Your account is ready. Please log in."', async () => {
   vi.mocked(register).mockResolvedValue(ASHA)
-  renderWithProviders(
-    <>
-      <App />
-      <CurrentAddress />
-    </>,
-    { path: '/register' },
-  )
+  renderAppAt('/register', { extras: <CurrentAddress /> })
 
   await fillRegisterForm({})
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
@@ -106,13 +99,7 @@ test('on success opens /login with the email filled in and "Your account is read
 
 test("the 409 alert's Log in link opens /login with the email filled in", async () => {
   vi.mocked(register).mockRejectedValue(new ApiError(409, 'EMAIL_ALREADY_REGISTERED', 'This email is already registered.'))
-  renderWithProviders(
-    <>
-      <App />
-      <CurrentAddress />
-    </>,
-    { path: '/register' },
-  )
+  renderAppAt('/register', { extras: <CurrentAddress /> })
 
   await fillRegisterForm({})
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
@@ -130,7 +117,7 @@ test('the button is disabled and says "Creating account…" only while the reque
   vi.mocked(register).mockReturnValue(
     new Promise((_, reject) => (fail = () => reject(new ApiError(409, 'EMAIL_ALREADY_REGISTERED', 'Taken.')))),
   )
-  renderWithProviders(<App />, { path: '/register' })
+  renderAppAt('/register')
 
   await fillRegisterForm({})
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
@@ -141,7 +128,7 @@ test('the button is disabled and says "Creating account…" only while the reque
 })
 
 test('the password hint "At least 8 characters." is always shown and is itself the error for a short password', async () => {
-  renderWithProviders(<App />, { path: '/register' })
+  renderAppAt('/register')
   const password = screen.getByLabelText('Password')
   expect(password).toHaveAccessibleDescription('At least 8 characters.')
   expect(password).not.toHaveAttribute('aria-invalid')
@@ -172,7 +159,7 @@ test.each([
     other: 'Name',
   },
 ])("the $field error goes away when the field changes, and comes back only on the next submit", async ({ field, values, key, message, other }) => {
-  renderWithProviders(<App />, { path: '/register' })
+  renderAppAt('/register')
   await fillRegisterForm(values)
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
   const input = screen.getByLabelText(field)
@@ -193,7 +180,7 @@ test("the server's alert goes away when the form is sent again", async () => {
   vi.mocked(register)
     .mockRejectedValueOnce(new ApiError(409, 'EMAIL_ALREADY_REGISTERED', 'Taken.'))
     .mockReturnValueOnce(new Promise((_, reject) => (fail = () => reject(new ApiError(0, 'NETWORK_ERROR', 'Down.')))))
-  renderWithProviders(<App />, { path: '/register' })
+  renderAppAt('/register')
   await fillRegisterForm({})
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
   expect(await screen.findByRole('alert')).toBeInTheDocument()
@@ -210,7 +197,7 @@ test.each([
   { id: 'Email, when Email and Password are wrong', values: { email: `${'a'.repeat(243)}@example.com`, password: 'short12' }, first: 'Email' },
   { id: 'Password, when only Password is wrong', values: { password: 'short12' }, first: 'Password' },
 ])('after a submit with errors, focus moves to $id', async ({ values, first }) => {
-  renderWithProviders(<App />, { path: '/register' })
+  renderAppAt('/register')
 
   await fillRegisterForm(values)
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
@@ -231,7 +218,7 @@ test.each([
   },
 ])('on $id the alert shows exactly its lines', async ({ error, lines }) => {
   vi.mocked(register).mockRejectedValue(error)
-  renderWithProviders(<App />, { path: '/register' })
+  renderAppAt('/register')
 
   await fillRegisterForm({})
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }))

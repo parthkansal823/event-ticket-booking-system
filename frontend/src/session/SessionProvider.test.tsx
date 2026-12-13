@@ -1,10 +1,9 @@
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
-import App from '../App'
 import { apiRequest } from '../api/client'
 import { ADMIN, ASHA } from '../test/fixtures'
-import { CurrentAddress, LogInButton, renderWithProviders } from '../test/renderWithProviders'
+import { CurrentAddress, LogInButton, renderAppAt, renderWithProviders } from '../test/renderWithProviders'
 import { getToken, getUser, setToken } from './sessionStore'
 import { useSession } from './useSession'
 
@@ -48,13 +47,7 @@ test('after login the token is only in memory: localStorage, sessionStorage and 
 
 test('a 401 INVALID_TOKEN clears the session and opens login with the session-ended text', async () => {
   stubExpiredToken()
-  renderWithProviders(
-    <>
-      <App />
-      <CurrentAddress />
-    </>,
-    { path: '/bookings', user: ASHA },
-  )
+  renderAppAt('/bookings', { user: ASHA, extras: <CurrentAddress /> })
 
   // Any page's request; the page itself needs no 401 code.
   await act(() => apiRequest('/auth/me').catch(() => undefined))
@@ -66,14 +59,7 @@ test('a 401 INVALID_TOKEN clears the session and opens login with the session-en
 
 test('after a session ends, logging in again returns to the same page and query', async () => {
   stubExpiredToken()
-  renderWithProviders(
-    <>
-      <App />
-      <LogInButton />
-      <CurrentAddress />
-    </>,
-    { path: '/bookings?offset=20', user: ASHA },
-  )
+  renderAppAt('/bookings?offset=20', { user: ASHA, extras: <><LogInButton /><CurrentAddress /></> })
   await act(() => apiRequest('/auth/me').catch(() => undefined))
 
   await userEvent.click(screen.getByRole('button', { name: 'Test login' }))
