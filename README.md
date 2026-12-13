@@ -156,7 +156,7 @@ _Frontend results to be added with the frontend._
 
 ## Postman smoke test
 
-`postman/` holds a collection of 38 requests that walk through the whole API on a running server: health, root, register and login, events, search, booking, My Bookings, cancel and the error cases. Each request has its own checks.
+`postman/` holds a collection of 41 requests that walk through the whole API on a running server: health, root, register and login, refresh and logout, events, search, booking, My Bookings, cancel and the error cases. Each request has its own checks.
 
 1. Start the server and seed root (see Setup).
 2. In Postman, import `postman/event-ticket-booking.postman_collection.json` and `postman/local.postman_environment.json`.

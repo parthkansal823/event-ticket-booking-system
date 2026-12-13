@@ -1432,6 +1432,7 @@ What each step did:
 - Refactor: both cookie parameters use `Cookie(alias=REFRESH_COOKIE)`, so the cookie name is written once.
 - Docs at the end: api.md (token table, cookie settings with `COOKIE_SECURE`, `Cache-Control`, one session in the database, the endpoint table, the login example with its headers, the refresh and logout examples, the 60 minutes after logout), the README (`COOKIE_SECURE` in both settings tables, Future work now lists only the frontend's Step 6 part, several devices). frontend-design is left to the frontend session.
 - **For Parth:** the frontend session should know three things: login now sets a cookie; `credentials: "include"` is not needed on one origin; and the Postman collection has no refresh or logout request yet.
+- Postman (Parth asked): three requests after "11. Log in as the second user", whose cookie the collection run holds: "12. Refresh gives a new access token" (200, only `access_token`, `Cache-Control: no-store`, no new cookie; it stores the new `member_token`), "13. Log out" (204, cookie cleared with `Max-Age=0` and `Path=/api/auth`), "14. Refresh after logout is refused" (401 `INVALID_REFRESH_TOKEN`). The later requests are renumbered 15 to 41. Run as CI does, in the sandbox: `docker compose up` with the CI values, health after 10 s, Newman 6 (Docker image) 41 requests and 95 checks, none failed. The stack, its volume and image were removed afterwards.
 <!-- end of decision 139 -->
 
 ## Mistakes and corrections

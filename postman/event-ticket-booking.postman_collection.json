@@ -438,7 +438,84 @@
       ]
     },
     {
-      "name": "12. A user cannot add an event",
+      "name": "12. Refresh gives a new access token",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/auth/refresh",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"only an access token comes back\", () => pm.expect(Object.keys(pm.response.json())).to.eql([\"access_token\"]));",
+              "pm.test(\"Cache-Control: no-store\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+              "pm.test(\"no new cookie, so the day is not extended\", () => pm.expect(pm.response.headers.has(\"Set-Cookie\")).to.be.false);",
+              "pm.collectionVariables.set(\"member_token\", pm.response.json().access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. Log out",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/auth/logout",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"the refresh cookie is cleared\", () => {",
+              "    const cookie = pm.response.headers.get(\"Set-Cookie\");",
+              "    pm.expect(cookie).to.include(\"refresh_token=\");",
+              "    pm.expect(cookie).to.include(\"Max-Age=0\");",
+              "    pm.expect(cookie).to.include(\"Path=/api/auth\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Refresh after logout is refused",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/auth/refresh",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"error code is INVALID_REFRESH_TOKEN\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_REFRESH_TOKEN\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. A user cannot add an event",
       "request": {
         "method": "POST",
         "header": [
@@ -482,7 +559,7 @@
       ]
     },
     {
-      "name": "13. Admin adds an event",
+      "name": "16. Admin adds an event",
       "request": {
         "method": "POST",
         "header": [
@@ -531,7 +608,7 @@
       ]
     },
     {
-      "name": "14. The same code again is refused",
+      "name": "17. The same code again is refused",
       "request": {
         "method": "POST",
         "header": [
@@ -575,7 +652,7 @@
       ]
     },
     {
-      "name": "15. A start in the past is refused",
+      "name": "18. A start in the past is refused",
       "request": {
         "method": "POST",
         "header": [
@@ -620,7 +697,7 @@
       ]
     },
     {
-      "name": "16. List events, one per page",
+      "name": "19. List events, one per page",
       "request": {
         "method": "GET",
         "header": [],
@@ -653,7 +730,7 @@
       ]
     },
     {
-      "name": "17. Search finds the event",
+      "name": "20. Search finds the event",
       "request": {
         "method": "GET",
         "header": [],
@@ -685,7 +762,7 @@
       ]
     },
     {
-      "name": "18. Book 2 tickets",
+      "name": "21. Book 2 tickets",
       "request": {
         "method": "POST",
         "header": [
@@ -732,7 +809,7 @@
       ]
     },
     {
-      "name": "19. Seats went down by 2",
+      "name": "22. Seats went down by 2",
       "request": {
         "method": "GET",
         "header": [],
@@ -762,7 +839,7 @@
       ]
     },
     {
-      "name": "20. Zero tickets are refused",
+      "name": "23. Zero tickets are refused",
       "request": {
         "method": "POST",
         "header": [
@@ -806,7 +883,7 @@
       ]
     },
     {
-      "name": "21. Too many tickets are refused",
+      "name": "24. Too many tickets are refused",
       "request": {
         "method": "POST",
         "header": [
@@ -850,7 +927,7 @@
       ]
     },
     {
-      "name": "22. Another user cannot cancel the booking",
+      "name": "25. Another user cannot cancel the booking",
       "request": {
         "method": "POST",
         "header": [],
@@ -880,7 +957,7 @@
       ]
     },
     {
-      "name": "23. My Bookings shows the booking",
+      "name": "26. My Bookings shows the booking",
       "request": {
         "method": "GET",
         "header": [],
@@ -912,7 +989,7 @@
       ]
     },
     {
-      "name": "24. Another user's My Bookings is empty",
+      "name": "27. Another user's My Bookings is empty",
       "request": {
         "method": "GET",
         "header": [],
@@ -942,7 +1019,7 @@
       ]
     },
     {
-      "name": "25. Admin raises the price",
+      "name": "28. Admin raises the price",
       "request": {
         "method": "PUT",
         "header": [
@@ -987,7 +1064,7 @@
       ]
     },
     {
-      "name": "26. The booking keeps its old price",
+      "name": "29. The booking keeps its old price",
       "request": {
         "method": "GET",
         "header": [],
@@ -1017,7 +1094,7 @@
       ]
     },
     {
-      "name": "27. Admin adds 30 seats",
+      "name": "30. Admin adds 30 seats",
       "request": {
         "method": "POST",
         "header": [
@@ -1061,7 +1138,7 @@
       ]
     },
     {
-      "name": "28. Cancel the booking",
+      "name": "31. Cancel the booking",
       "request": {
         "method": "POST",
         "header": [],
@@ -1091,7 +1168,7 @@
       ]
     },
     {
-      "name": "29. Cancelling again is refused",
+      "name": "32. Cancelling again is refused",
       "request": {
         "method": "POST",
         "header": [],
@@ -1121,7 +1198,7 @@
       ]
     },
     {
-      "name": "30. Seats are back",
+      "name": "33. Seats are back",
       "request": {
         "method": "GET",
         "header": [],
@@ -1151,7 +1228,7 @@
       ]
     },
     {
-      "name": "31. An event with bookings cannot be deleted",
+      "name": "34. An event with bookings cannot be deleted",
       "request": {
         "method": "DELETE",
         "header": [],
@@ -1181,7 +1258,7 @@
       ]
     },
     {
-      "name": "32. Admin adds a spare event",
+      "name": "35. Admin adds a spare event",
       "request": {
         "method": "POST",
         "header": [
@@ -1225,7 +1302,7 @@
       ]
     },
     {
-      "name": "33. An event without bookings is deleted",
+      "name": "36. An event without bookings is deleted",
       "request": {
         "method": "DELETE",
         "header": [],
@@ -1254,7 +1331,7 @@
       ]
     },
     {
-      "name": "34. A deleted event is not found",
+      "name": "37. A deleted event is not found",
       "request": {
         "method": "DELETE",
         "header": [],
@@ -1284,7 +1361,7 @@
       ]
     },
     {
-      "name": "35. Root cannot list events",
+      "name": "38. Root cannot list events",
       "request": {
         "method": "GET",
         "header": [],
@@ -1314,7 +1391,7 @@
       ]
     },
     {
-      "name": "36. No token gets 401",
+      "name": "39. No token gets 401",
       "request": {
         "method": "GET",
         "header": [],
@@ -1338,7 +1415,7 @@
       ]
     },
     {
-      "name": "37. A wrong method gets 405",
+      "name": "40. A wrong method gets 405",
       "request": {
         "method": "DELETE",
         "header": [],
@@ -1369,7 +1446,7 @@
       ]
     },
     {
-      "name": "38. An unknown path gets 404",
+      "name": "41. An unknown path gets 404",
       "request": {
         "method": "GET",
         "header": [],
