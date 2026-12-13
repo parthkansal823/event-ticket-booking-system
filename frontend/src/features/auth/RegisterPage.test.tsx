@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from '../../App'
@@ -119,4 +119,20 @@ test("the 409 alert's Log in link opens /login with the email filled in", async 
   expect(screen.getByLabelText('Email')).toHaveValue('asha@example.com')
   // No new account was made, so no "account is ready" note.
   expect(screen.queryByText('Your account is ready. Please log in.')).not.toBeInTheDocument()
+})
+
+test('the button is disabled and says "Creating account…" only while the request runs', async () => {
+  // The request ends with a 409, so the page stays and the button can be checked again after it.
+  let fail!: () => void
+  vi.mocked(register).mockReturnValue(
+    new Promise((_, reject) => (fail = () => reject(new ApiError(409, 'EMAIL_ALREADY_REGISTERED', 'Taken.')))),
+  )
+  renderWithProviders(<App />, { path: '/register' })
+
+  await fillRegisterForm({})
+  await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+  expect(screen.getByRole('button', { name: 'Creating account…' })).toBeDisabled()
+
+  await act(async () => fail())
+  expect(screen.getByRole('button', { name: 'Create account' })).toBeEnabled()
 })
