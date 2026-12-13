@@ -9,7 +9,30 @@
   },
   "item": [
     {
-      "name": "1. Log in as root",
+      "name": "1. The server is up",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/health",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"status is ok\", () => pm.expect(pm.response.json()).to.eql({ status: \"ok\" }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Log in as root",
       "request": {
         "method": "POST",
         "header": [
@@ -68,7 +91,7 @@
       ]
     },
     {
-      "name": "2. Register a user",
+      "name": "3. Register a user",
       "request": {
         "method": "POST",
         "header": [
@@ -109,7 +132,7 @@
       ]
     },
     {
-      "name": "3. The same email in capitals is refused",
+      "name": "4. The same email in capitals is refused",
       "request": {
         "method": "POST",
         "header": [
@@ -146,7 +169,7 @@
       ]
     },
     {
-      "name": "4. A wrong password is refused",
+      "name": "5. A wrong password is refused",
       "request": {
         "method": "POST",
         "header": [
@@ -183,7 +206,7 @@
       ]
     },
     {
-      "name": "5. Root lists the users",
+      "name": "6. Root lists the users",
       "request": {
         "method": "GET",
         "header": [],
@@ -215,7 +238,7 @@
       ]
     },
     {
-      "name": "6. Root makes the user an admin",
+      "name": "7. Root makes the user an admin",
       "request": {
         "method": "PATCH",
         "header": [
@@ -259,7 +282,7 @@
       ]
     },
     {
-      "name": "7. Root's own role cannot be changed",
+      "name": "8. Root's own role cannot be changed",
       "request": {
         "method": "PATCH",
         "header": [
@@ -303,7 +326,7 @@
       ]
     },
     {
-      "name": "8. Log in as the new admin",
+      "name": "9. Log in as the new admin",
       "request": {
         "method": "POST",
         "header": [
@@ -342,7 +365,7 @@
       ]
     },
     {
-      "name": "9. Register a second user, who stays a user",
+      "name": "10. Register a second user, who stays a user",
       "request": {
         "method": "POST",
         "header": [
@@ -378,7 +401,7 @@
       ]
     },
     {
-      "name": "10. Log in as the second user",
+      "name": "11. Log in as the second user",
       "request": {
         "method": "POST",
         "header": [
@@ -415,7 +438,7 @@
       ]
     },
     {
-      "name": "11. A user cannot add an event",
+      "name": "12. A user cannot add an event",
       "request": {
         "method": "POST",
         "header": [
@@ -459,7 +482,7 @@
       ]
     },
     {
-      "name": "12. Admin adds an event",
+      "name": "13. Admin adds an event",
       "request": {
         "method": "POST",
         "header": [
@@ -508,7 +531,7 @@
       ]
     },
     {
-      "name": "13. The same code again is refused",
+      "name": "14. The same code again is refused",
       "request": {
         "method": "POST",
         "header": [
@@ -552,7 +575,7 @@
       ]
     },
     {
-      "name": "14. A start in the past is refused",
+      "name": "15. A start in the past is refused",
       "request": {
         "method": "POST",
         "header": [
@@ -597,7 +620,7 @@
       ]
     },
     {
-      "name": "15. List events, one per page",
+      "name": "16. List events, one per page",
       "request": {
         "method": "GET",
         "header": [],
@@ -630,7 +653,7 @@
       ]
     },
     {
-      "name": "16. Search finds the event",
+      "name": "17. Search finds the event",
       "request": {
         "method": "GET",
         "header": [],
@@ -662,7 +685,7 @@
       ]
     },
     {
-      "name": "17. Book 2 tickets",
+      "name": "18. Book 2 tickets",
       "request": {
         "method": "POST",
         "header": [
@@ -709,7 +732,7 @@
       ]
     },
     {
-      "name": "18. Seats went down by 2",
+      "name": "19. Seats went down by 2",
       "request": {
         "method": "GET",
         "header": [],
@@ -739,7 +762,7 @@
       ]
     },
     {
-      "name": "19. Zero tickets are refused",
+      "name": "20. Zero tickets are refused",
       "request": {
         "method": "POST",
         "header": [
@@ -783,7 +806,7 @@
       ]
     },
     {
-      "name": "20. Too many tickets are refused",
+      "name": "21. Too many tickets are refused",
       "request": {
         "method": "POST",
         "header": [
@@ -827,7 +850,7 @@
       ]
     },
     {
-      "name": "21. Another user cannot cancel the booking",
+      "name": "22. Another user cannot cancel the booking",
       "request": {
         "method": "POST",
         "header": [],
@@ -857,7 +880,7 @@
       ]
     },
     {
-      "name": "22. My Bookings shows the booking",
+      "name": "23. My Bookings shows the booking",
       "request": {
         "method": "GET",
         "header": [],
@@ -889,7 +912,7 @@
       ]
     },
     {
-      "name": "23. Another user's My Bookings is empty",
+      "name": "24. Another user's My Bookings is empty",
       "request": {
         "method": "GET",
         "header": [],
@@ -919,7 +942,7 @@
       ]
     },
     {
-      "name": "24. Admin raises the price",
+      "name": "25. Admin raises the price",
       "request": {
         "method": "PUT",
         "header": [
@@ -964,7 +987,7 @@
       ]
     },
     {
-      "name": "25. The booking keeps its old price",
+      "name": "26. The booking keeps its old price",
       "request": {
         "method": "GET",
         "header": [],
@@ -994,7 +1017,7 @@
       ]
     },
     {
-      "name": "26. Admin adds 30 seats",
+      "name": "27. Admin adds 30 seats",
       "request": {
         "method": "POST",
         "header": [
@@ -1038,7 +1061,7 @@
       ]
     },
     {
-      "name": "27. Cancel the booking",
+      "name": "28. Cancel the booking",
       "request": {
         "method": "POST",
         "header": [],
@@ -1068,7 +1091,7 @@
       ]
     },
     {
-      "name": "28. Cancelling again is refused",
+      "name": "29. Cancelling again is refused",
       "request": {
         "method": "POST",
         "header": [],
@@ -1098,7 +1121,7 @@
       ]
     },
     {
-      "name": "29. Seats are back",
+      "name": "30. Seats are back",
       "request": {
         "method": "GET",
         "header": [],
@@ -1128,7 +1151,7 @@
       ]
     },
     {
-      "name": "30. An event with bookings cannot be deleted",
+      "name": "31. An event with bookings cannot be deleted",
       "request": {
         "method": "DELETE",
         "header": [],
@@ -1158,7 +1181,7 @@
       ]
     },
     {
-      "name": "31. Admin adds a spare event",
+      "name": "32. Admin adds a spare event",
       "request": {
         "method": "POST",
         "header": [
@@ -1202,7 +1225,7 @@
       ]
     },
     {
-      "name": "32. An event without bookings is deleted",
+      "name": "33. An event without bookings is deleted",
       "request": {
         "method": "DELETE",
         "header": [],
@@ -1231,7 +1254,7 @@
       ]
     },
     {
-      "name": "33. A deleted event is not found",
+      "name": "34. A deleted event is not found",
       "request": {
         "method": "DELETE",
         "header": [],
@@ -1261,7 +1284,7 @@
       ]
     },
     {
-      "name": "34. Root cannot list events",
+      "name": "35. Root cannot list events",
       "request": {
         "method": "GET",
         "header": [],
@@ -1291,7 +1314,7 @@
       ]
     },
     {
-      "name": "35. No token gets 401",
+      "name": "36. No token gets 401",
       "request": {
         "method": "GET",
         "header": [],
@@ -1315,7 +1338,7 @@
       ]
     },
     {
-      "name": "36. A wrong method gets 405",
+      "name": "37. A wrong method gets 405",
       "request": {
         "method": "DELETE",
         "header": [],
@@ -1346,7 +1369,7 @@
       ]
     },
     {
-      "name": "37. An unknown path gets 404",
+      "name": "38. An unknown path gets 404",
       "request": {
         "method": "GET",
         "header": [],
