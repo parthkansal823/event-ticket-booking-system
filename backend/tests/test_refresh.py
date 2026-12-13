@@ -137,3 +137,16 @@ def test_token_responses_are_not_cached(client, endpoint):
     assert response.status_code == 200, response.json()
     # In production these pass through Vercel's CDN, which must never keep a token.
     assert response.headers.get("cache-control") == "no-store"
+
+
+def test_login_replaces_earlier_refresh_token(client):
+    assert register(client).status_code == 201
+    earlier = refresh_cookie(login(client)).value
+    assert refresh_cookie(login(client)).value != earlier
+    client.cookies.clear()
+    client.cookies.set("refresh_token", earlier)
+
+    response = client.post(REFRESH_URL)
+
+    assert response.status_code == 401, response.json()
+    assert response.json()["error"]["code"] == "INVALID_REFRESH_TOKEN"
