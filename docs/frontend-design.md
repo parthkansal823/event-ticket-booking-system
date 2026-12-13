@@ -35,10 +35,10 @@ The sources are [spec.md](spec.md), [requirements.md](requirements.md), [api.md]
 | Situation | Before Step 6 | After Step 6 |
 |---|---|---|
 | Reload, or open a new tab | The access token was only in memory, so it is gone. The user sees the login page. | The app calls `/auth/refresh` on start and the user stays logged in. |
-| Access token expires (60 minutes before Step 6, 15 after; NFR-SEC-02, decision 127) | The next request gets 401 `INVALID_TOKEN`. The app clears the session and shows the login page with "Your session has ended. Please log in again." | The app refreshes once and retries the request. The user does not notice. |
+| Access token expires (15 minutes; it lasted 60 while Step 6 was waiting; NFR-SEC-02, decisions 127 and 140) | The next request gets 401 `INVALID_TOKEN`. The app clears the session and shows the login page with "Your session has ended. Please log in again." | The app refreshes once and retries the request. The user does not notice. |
 | Log out | The app forgets the token and user. No server call. | The app calls `POST /auth/logout`, then forgets the token and user. |
 
-After login, the app returns the user to the page they were on, with the same filters, if their role may open it (see [section 2](#2-pages-and-routes)). Step 6 was future work for a while, so the access token lasted 60 minutes, as decision 20 said it should (decision 127). Now that it is built, a reload keeps the person logged in (F-327).
+After login, the app returns the user to the page they were on, with the same filters, if their role may open it (see [section 2](#2-pages-and-routes)). Step 6 was future work for a while, so the access token lasted 60 minutes, as decision 20 said it should (decision 127). Now that it is built, the token lasts 15 minutes again (decision 140): when it runs out, the app refreshes and the person does not notice, and a reload keeps them logged in (F-327).
 
 ## 2. Pages and routes
 
@@ -1022,7 +1022,7 @@ Parth kept these nine of the suggested tests (decisions 87 and 88). Each is one 
 
 | Test | Module | Why |
 |---|---|---|
-| Before Step 6, a 401 `INVALID_TOKEN` clears the session and opens login with "Your session has ended" | `api/client`, `SessionProvider` | Happens every 60 minutes before Step 6 (decision 127) |
+| Before Step 6, a 401 `INVALID_TOKEN` clears the session and opens login with "Your session has ended" | `api/client`, `SessionProvider` | Happened every 60 minutes before Step 6 (decision 127). Since Step 6 the token lasts 15 minutes (decision 140), and this happens only when the refresh fails too |
 | After login, the user returns to the page they were sent from | `LoginPage`, `ProtectedRoute` | Section 2 |
 | Root who opens `/` is sent to `/users` | `ProtectedRoute` | FR-ROLE-06 |
 | Every error code gets its message, and an unknown code gets the general one | `api/errorMessages` | Section 5 |
@@ -1069,7 +1069,7 @@ Parth answered every question on 2026-12-12, so none is open. The owner question
 | C4 | FR-UI-06 and the Step 5 test "Book becomes disabled when the event starts while the page is open" | After an event starts it is no longer upcoming, so the next load removes it. The docs do not say whether the card should stay (disabled) or go at once. | Keep it, disabled, until the next load (as designed). Removing it would shift the page under the user. |
 | C5 | FR-AUTH-04 against api.md "Tokens" | FR-AUTH-04 says login returns a refresh token. api.md says login returns only the access token until Step 6. requirements.md explains this under Authentication, so it is only a wording issue. | None needed. The Step 5 frontend reads only `access_token` and `user` |
 | C6 | api.md Auth table | `POST /auth/logout` is listed as available, but it is built in Step 6. | The Step 5 frontend must not call it (section 3). **Done:** Log out calls it since section 16 (F-329) |
-| C7 | think.md decision 20 | Before Step 6, users log in again every 15 minutes, and any open form is lost. Decision 20 says the token should last 60 minutes if the project stops before Step 6. | Nothing to change now. Worth a reminder if Step 6 slips |
+| C7 | think.md decision 20 | Before Step 6, users log in again every 15 minutes, and any open form is lost. Decision 20 says the token should last 60 minutes if the project stops before Step 6. | **Settled:** Step 6 is built, and the token is back to 15 minutes (decision 140). A 401 now refreshes, so no form is lost |
 | C8 | test-plan Step 5 "Login form logs in and opens the dashboard" | True for user and admin. Root goes to `/users` instead; a separate root test covers that. | None needed. The test should log in as a user |
 | C9 | think.md decision 21 | The root user list will change from a list to a page object later, which breaks this page. | Build `UsersPage` so the list and pages can be added in one change |
 
