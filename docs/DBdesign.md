@@ -83,7 +83,7 @@ erDiagram
 
 ### refresh_tokens
 
-One row for each logged-in user. It lets a user stay logged in for a day while access tokens last 60 minutes, 15 once the frontend refreshes (decision 139).
+One row for each logged-in user. It lets a user stay logged in for a day while access tokens last only 15 minutes (decision 140).
 
 | Column | Type | Rules |
 |---|---|---|

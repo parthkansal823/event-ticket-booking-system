@@ -19,7 +19,7 @@ A web app for browsing, searching and booking event tickets, built test-first as
 - **Money and time:** money is `Decimal`, never a float, and every date-time has a time zone.
 - **Errors:** every error has the same shape, `{"error": {"code", "message"}}`.
 - **Lists:** event lists, search and My Bookings are pages with `items`, `total`, `limit` and `offset`.
-- **Security:** passwords are bcrypt hashes (cost 12), and access tokens are JWTs that last 60 minutes.
+- **Security:** passwords are bcrypt hashes (cost 12), and access tokens are JWTs that last 15 minutes, renewed with a refresh cookie that lasts a day.
 
 ### Stack
 
@@ -264,9 +264,5 @@ _To be written._
 
 ## Future work
 
-- **Refresh token in the frontend (Step 6).** The backend is built: a refresh token in an `HttpOnly`, `SameSite=Strict` cookie, valid for a day from login, with `POST /auth/refresh` and `POST /auth/logout` ([docs/api.md](docs/api.md)). Still to come:
-  - The frontend calls `/auth/refresh` on a 401 and when it starts ([docs/frontend-design.md](docs/frontend-design.md)).
-  - Then the access token goes back from 60 to 15 minutes.
-- **Staying logged in after a reload.** The access token is kept only in memory, never in `localStorage`, so reloading the page or opening a new tab means logging in again. The frontend's Step 6 work fixes this by calling `/auth/refresh` when the app starts.
 - **Pagination for root's user list.**
 - **Staying logged in on several devices at once.** The database keeps one session per user (`UNIQUE(user_id)` on `refresh_tokens`). Several devices need one migration that drops it, and a login that inserts instead of replacing.

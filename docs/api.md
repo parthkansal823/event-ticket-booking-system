@@ -31,13 +31,13 @@ Anyone else who is logged in gets 403.
 | | Access token | Refresh token |
 |---|---|---|
 | Purpose | Sent with each API request | Gets a new access token without logging in again |
-| Lasts | 60 minutes; 15 once the frontend refreshes on a 401 (decisions 127, 139) | 1 day from login |
+| Lasts | 15 minutes (decision 140; 60 while nothing refreshed, decision 127) | 1 day from login |
 | Format | JWT signed with HS256, containing `sub` (user ID), `iat` and `exp` | Random value, 256 bits |
 | Sent as | `Authorization: Bearer <token>` header | `refresh_token` cookie |
 | Frontend storage | Memory only, never `localStorage` | Browser cookie that JavaScript cannot read |
 | Database storage | Not stored | SHA-256 hash only |
 
-The refresh token is an extra that the spec does not ask for, so it was built last, in Step 6 (decision 139). The backend part is done; the frontend's use of it (refresh on a 401 and at start) is still to come.
+The refresh token is an extra that the spec does not ask for, so it was built last, in Step 6 (decisions 139, 140).
 
 How it works:
 
@@ -91,7 +91,7 @@ GET /api/health
 - Login checks only the email and password, not the register rules. A wrong password, an unknown email, or a value that register would reject (such as a password over 72 bytes) all get the same 401 `INVALID_CREDENTIALS`. A missing field or a body that is not JSON gets 422, as on every endpoint.
 - Logout returns 204 even if the cookie is missing or expired.
 - A user has one session at a time. Logging in on another device replaces the refresh token, so the first device has to log in again once its access token expires.
-- After logout, an access token that was already issued still works until it expires, at most 60 minutes later (15 once the frontend refreshes on a 401). The frontend discards it immediately.
+- After logout, an access token that was already issued still works until it expires, at most 15 minutes later. The frontend discards it immediately.
 
 ### Examples
 
