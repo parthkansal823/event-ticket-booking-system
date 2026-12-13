@@ -753,6 +753,12 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | While a role is being changed, the safe button and Escape do nothing (`waitWhileBusy` by default, F-330) | NFR-UX-05 | Not needed (F-334): the Make user dialog closes on confirm, and the row's "Saving…" waits instead, already tested |
 | Fewer and More clear "Only N seats are left." as typing does (F-330) | FR-UI-05 | Done |
 
+### 18. Lighthouse CI (Done, F-338)
+
+| Test | Requirement | Status |
+|---|---|---|
+| Lighthouse CI on the built app's `/login` and `/register` (mobile) fails below 90 in accessibility; performance, best practices and SEO only warn | NFR-UX-04 | Done |
+
 ## Step 6: Refresh token and logout (extra)
 
 ### Backend: `tests/test_refresh.py`, `tests/test_logout.py` and `tests/test_database_rules.py`

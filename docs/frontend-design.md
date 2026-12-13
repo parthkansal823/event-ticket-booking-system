@@ -831,6 +831,10 @@ Tailwind is mobile-first. Every page is checked at three widths, and none scroll
 - Text can be enlarged to 200% without losing content.
 - Disabled Book buttons keep their reason as text ("Sold out", "Started").
 
+**Checked in CI (F-338)**
+
+- Lighthouse CI (`frontend/lighthouserc.json`) runs on the built app for `/login` and `/register`, as a phone. An accessibility score under 90 fails the frontend job; performance, best practices and SEO under 90 only warn. The other pages need a logged-in person, so the tests above cover them.
+
 ## 9. Folder structure
 
 ```
