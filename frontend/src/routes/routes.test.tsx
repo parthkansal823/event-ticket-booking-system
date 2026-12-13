@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
 import App from '../App'
+import { ADMIN, ASHA, ROOT } from '../test/fixtures'
 import { BackButton, CurrentAddress, LogInButton, renderWithProviders } from '../test/renderWithProviders'
 
 test('a visitor on a protected page is sent to the login page', () => {
@@ -63,4 +64,20 @@ test('after login, Back does not return to the login page', async () => {
 
   // The page before the protected one, not /login.
   expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/$/)
+})
+
+test.each([
+  { role: 'user', user: ASHA, home: /^\/$/ },
+  { role: 'admin', user: ADMIN, home: /^\/$/ },
+  { role: 'root', user: ROOT, home: /^\/users$/ },
+])('a logged-in $role who opens /login goes to their home page', ({ user, home }) => {
+  renderWithProviders(
+    <>
+      <App />
+      <CurrentAddress />
+    </>,
+    { path: '/login', user },
+  )
+
+  expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(home)
 })

@@ -1,8 +1,9 @@
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MemoryRouter, parsePath, useLocation, useNavigate } from 'react-router-dom'
-import type { LoginResponse } from '../api/types'
+import type { LoginResponse, User } from '../api/types'
 import { SessionProvider } from '../session/SessionProvider'
+import { setToken, setUser } from '../session/sessionStore'
 import { useSession } from '../session/useSession'
 import { ASHA_LOGIN } from './fixtures'
 
@@ -13,12 +14,18 @@ interface Options {
   state?: unknown
   // Addresses visited before path, so Back has somewhere to go.
   before?: string[]
+  // Start logged in as this person, as if login had already happened.
+  user?: User
 }
 
 // What main.tsx gives the app, with a MemoryRouter at the given address (F-95).
 // Only tests load this file, never the dev server, so fast refresh does not apply.
 // oxlint-disable-next-line react/only-export-components
-export function renderWithProviders(ui: ReactNode, { path = '/', state, before = [] }: Options = {}) {
+export function renderWithProviders(ui: ReactNode, { path = '/', state, before = [], user }: Options = {}) {
+  if (user) {
+    setToken('test.token')
+    setUser(user)
+  }
   return render(
     <MemoryRouter initialEntries={[...before, { ...parsePath(path), state }]}>
       <SessionProvider>{ui}</SessionProvider>
