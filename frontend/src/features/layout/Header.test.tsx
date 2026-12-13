@@ -1,9 +1,14 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 import { ADMIN, ASHA, ROOT } from '../../test/fixtures'
 import { getToken, getUser } from '../../session/sessionStore'
 import { CurrentAddress, LogInButton, renderAppAt } from '../../test/renderWithProviders'
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
+})
 
 function navLinks() {
   const nav = within(screen.getByRole('banner')).getByRole('navigation', { name: 'Main' })
@@ -154,4 +159,28 @@ test('choosing a link in the Menu closes it', async () => {
   // The new page shows, and the menu is out of its way.
   expect(await screen.findByRole('heading', { name: 'My bookings' })).toBeInTheDocument()
   expect(menu).toHaveAttribute('aria-expanded', 'false')
+})
+
+test.each([
+  { id: 'answers 204', logoutAnswer: () => Promise.resolve(new Response(null, { status: 204 })) },
+  { id: 'cannot be reached', logoutAnswer: () => Promise.reject(new TypeError('Failed to fetch')) },
+])('Log out first sends POST /auth/logout, and logs out here when the server $id', async ({ logoutAnswer }) => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  const fetchMock = vi.fn<typeof fetch>((input) =>
+    String(input).endsWith('/auth/logout')
+      ? logoutAnswer()
+      : Promise.resolve(Response.json({ items: [], total: 0, limit: 20, offset: 0 })),
+  )
+  vi.stubGlobal('fetch', fetchMock)
+  renderAppAt('/bookings', { user: ASHA, extras: <CurrentAddress /> })
+
+  await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
+
+  const logoutCalls = fetchMock.mock.calls.filter(([input]) => String(input).endsWith('/auth/logout'))
+  expect(logoutCalls).toHaveLength(1)
+  expect(logoutCalls[0][1]?.method).toBe('POST')
+  expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
+  expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/login$/)
+  expect(getToken()).toBeNull()
+  expect(getUser()).toBeNull()
 })
