@@ -30,3 +30,16 @@ test.each(['/register', '/login'])("on %s the password field's Show button shows
   expect(register).not.toHaveBeenCalled()
   expect(login).not.toHaveBeenCalled()
 })
+
+test.each([
+  { from: '/register', line: 'Already have an account? Log in', link: 'Log in', heading: 'Log in' },
+  { from: '/login', line: 'New here? Create an account', link: 'Create an account', heading: 'Create an account' },
+])('$from says "$line" and its link opens the other page', async ({ from, line, link, heading }) => {
+  renderWithProviders(<App />, { path: from })
+
+  const anchor = screen.getByRole('link', { name: link })
+  expect(anchor.closest('p')).toHaveTextContent(new RegExp(`^${line.replace('?', '\\?')}$`))
+  await userEvent.click(anchor)
+
+  expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument()
+})
