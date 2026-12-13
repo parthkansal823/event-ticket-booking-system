@@ -751,7 +751,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | `api/auth`: logout gives up after 5 s with no answer, so Log out still logs out here (`AbortSignal.timeout`, F-330) | FR-AUTH-09 | Done |
 | While an event is being deleted, Keep event and Escape do nothing (`waitWhileBusy` by default, F-330) | NFR-UX-05 | Done |
 | While a role is being changed, the safe button and Escape do nothing (`waitWhileBusy` by default, F-330) | NFR-UX-05 | Not needed (F-334): the Make user dialog closes on confirm, and the row's "Saving…" waits instead, already tested |
-| Fewer and More clear "Only N seats are left." as typing does (F-330) | FR-UI-05 | |
+| Fewer and More clear "Only N seats are left." as typing does (F-330) | FR-UI-05 | Done |
 
 ## Step 6: Refresh token and logout (extra)
 

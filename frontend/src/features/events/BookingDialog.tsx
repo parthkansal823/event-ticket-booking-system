@@ -59,9 +59,11 @@ export function BookingDialog({ event, now, onClose, onBooked, onStale }: Props)
   }, [])
 
   // A step button that becomes disabled would drop focus to the page, so at 1 or at the most
-  // focus moves to Tickets, which the buttons change (F-305).
+  // focus moves to Tickets, which the buttons change (F-305). A new number clears the message, as
+  // typing does (F-330).
   function step(next: number) {
     setTickets(String(next))
+    setError(undefined)
     if (next <= 1 || next >= most) ticketsRef.current?.focus()
   }
 
