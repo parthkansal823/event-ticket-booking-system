@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
 import App from '../App'
-import { ADMIN, ASHA, ROOT } from '../test/fixtures'
+import { ADMIN, ASHA, ROOT, ROOT_LOGIN } from '../test/fixtures'
 import { BackButton, CurrentAddress, LogInButton, renderWithProviders } from '../test/renderWithProviders'
 
 test('a visitor on a protected page is sent to the login page', () => {
@@ -80,4 +80,23 @@ test.each([
   )
 
   expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(home)
+})
+
+test.each([
+  { how: 'opens /', path: '/', logIn: false },
+  { how: 'opens /bookings', path: '/bookings', logIn: false },
+  // Sent to login from /bookings, then back there after login (F-101): still not root's page.
+  { how: 'logs in from /bookings', path: '/bookings', logIn: true },
+])('root who $how is sent to /users', async ({ path, logIn }) => {
+  renderWithProviders(
+    <>
+      <App />
+      <LogInButton response={ROOT_LOGIN} />
+      <CurrentAddress />
+    </>,
+    { path, user: logIn ? undefined : ROOT },
+  )
+  if (logIn) await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+
+  expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/users$/)
 })
