@@ -51,7 +51,7 @@ jobs:
 
   frontend:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: frontend
@@ -87,6 +87,20 @@ jobs:
       - if: steps.present.outputs.yes == 'true'
         name: Type check and build
         run: npm run build # tsc -b && vite build
+      # Lighthouse on the built app (vite preview), for the public pages: an accessibility score
+      # under 90 fails the job, the other scores only warn (lighthouserc.json, F-338).
+      - if: steps.present.outputs.yes == 'true'
+        name: Lighthouse
+        run: npm run lhci # lhci autorun
+      - if: always() && steps.present.outputs.yes == 'true'
+        name: Keep the Lighthouse reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: frontend/.lighthouseci/
+          # .lighthouseci starts with a dot, and upload-artifact leaves hidden files out by default.
+          include-hidden-files: true
+          if-no-files-found: ignore
 
   smoke:
     needs: backend
