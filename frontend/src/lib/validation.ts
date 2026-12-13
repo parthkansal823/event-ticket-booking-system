@@ -89,7 +89,8 @@ export function validateEventSeats(seats: string): string | undefined {
 export function validateTickets(tickets: string, seatsLeft: number): string | undefined {
   const count = wholeNumber(tickets)
   if (count === undefined || count < 1) return 'Enter a whole number of tickets, at least 1.'
-  if (count > seatsLeft) return seatsLeft === 1 ? 'Only 1 seat is left.' : `Only ${formatCount(seatsLeft)} seats are left.`
+  if (count > seatsLeft)
+    return seatsLeft === 1 ? 'Only 1 seat is left.' : `Only ${formatCount(seatsLeft)} seats are left.`
   // Seats left never pass 100000 today, but the API also caps tickets on their own.
   if (count > TICKETS_MAX) return `Book at most ${formatCount(TICKETS_MAX)} tickets.`
   return undefined

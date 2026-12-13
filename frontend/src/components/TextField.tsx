@@ -17,7 +17,17 @@ interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'aria
 
 // A visible label above the field, and the hint and error linked by aria-describedby
 // (frontend-design.md 7, TextField).
-export function TextField({ id, label, hint, error, invalid = Boolean(error), action, ref, className = '', ...props }: Props) {
+export function TextField({
+  id,
+  label,
+  hint,
+  error,
+  invalid = Boolean(error),
+  action,
+  ref,
+  className = '',
+  ...props
+}: Props) {
   const hintId = hint ? `${id}-hint` : undefined
   const errorId = error ? `${id}-error` : undefined
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined

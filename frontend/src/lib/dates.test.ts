@@ -1,11 +1,5 @@
 import { expect, test } from 'vitest'
-import {
-  endOfLocalDay,
-  formatDateTime,
-  hasStarted,
-  localInputToIso,
-  startOfLocalDay,
-} from './dates'
+import { endOfLocalDay, formatDateTime, hasStarted, localInputToIso, startOfLocalDay } from './dates'
 
 test('formatDateTime shows an API time in local time', () => {
   // Commas and spaces differ between ICU versions, so only the parts and their order are checked.

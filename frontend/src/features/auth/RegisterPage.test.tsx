@@ -42,12 +42,33 @@ async function fillRegisterForm(values: { name?: string; email?: string; passwor
 
 test.each([
   { id: 'a name of only spaces', field: 'Name', values: { name: '   ' }, message: 'Enter your name.' },
-  { id: 'a name over 100 characters', field: 'Name', values: { name: 'a'.repeat(101) }, message: 'Use at most 100 characters.' },
+  {
+    id: 'a name over 100 characters',
+    field: 'Name',
+    values: { name: 'a'.repeat(101) },
+    message: 'Use at most 100 characters.',
+  },
   // A valid address, so the browser's type="email" check lets it through to the length check.
-  { id: 'an email over 254 bytes', field: 'Email', values: { email: `${'a'.repeat(243)}@example.com` }, message: 'This email is too long.' },
-  { id: 'a password under 8 characters', field: 'Password', values: { password: 'short12' }, message: 'At least 8 characters.' },
+  {
+    id: 'an email over 254 bytes',
+    field: 'Email',
+    values: { email: `${'a'.repeat(243)}@example.com` },
+    message: 'This email is too long.',
+  },
+  {
+    id: 'a password under 8 characters',
+    field: 'Password',
+    values: { password: 'short12' },
+    message: 'At least 8 characters.',
+  },
   // 37 characters but 74 bytes: "é" takes two.
-  { id: 'a password over 72 bytes', field: 'Password', values: { password: 'é'.repeat(37) }, message: 'This password is too long.', description: 'At least 8 characters. This password is too long.' },
+  {
+    id: 'a password over 72 bytes',
+    field: 'Password',
+    values: { password: 'é'.repeat(37) },
+    message: 'This password is too long.',
+    description: 'At least 8 characters. This password is too long.',
+  },
 ])('$id shows "$message" at its field and sends nothing', async ({ field, values, message, description }) => {
   renderAppAt('/register')
 
@@ -62,7 +83,9 @@ test.each([
 })
 
 test('a 409 shows "An account with this email already exists." with a link to log in', async () => {
-  vi.mocked(register).mockRejectedValue(new ApiError(409, 'EMAIL_ALREADY_REGISTERED', 'This email is already registered.'))
+  vi.mocked(register).mockRejectedValue(
+    new ApiError(409, 'EMAIL_ALREADY_REGISTERED', 'This email is already registered.'),
+  )
   renderAppAt('/register')
 
   await fillRegisterForm({})
@@ -98,7 +121,9 @@ test('on success opens /login with the email filled in and "Your account is read
 })
 
 test("the 409 alert's Log in link opens /login with the email filled in", async () => {
-  vi.mocked(register).mockRejectedValue(new ApiError(409, 'EMAIL_ALREADY_REGISTERED', 'This email is already registered.'))
+  vi.mocked(register).mockRejectedValue(
+    new ApiError(409, 'EMAIL_ALREADY_REGISTERED', 'This email is already registered.'),
+  )
   renderAppAt('/register', { extras: <CurrentAddress /> })
 
   await fillRegisterForm({})
@@ -143,7 +168,13 @@ test('the password hint "At least 8 characters." is always shown and is itself t
 
 // Each field gets a value that stays wrong after one more key, and another field that stays wrong too.
 test.each([
-  { field: 'Name', values: { name: '   ', password: 'short12' }, key: ' ', message: 'Enter your name.', other: 'Password' },
+  {
+    field: 'Name',
+    values: { name: '   ', password: 'short12' },
+    key: ' ',
+    message: 'Enter your name.',
+    other: 'Password',
+  },
   {
     field: 'Email',
     values: { name: '   ', email: `${'a'.repeat(243)}@example.com` },
@@ -158,22 +189,25 @@ test.each([
     message: 'At least 8 characters. This password is too long.',
     other: 'Name',
   },
-])("the $field error goes away when the field changes, and comes back only on the next submit", async ({ field, values, key, message, other }) => {
-  renderAppAt('/register')
-  await fillRegisterForm(values)
-  await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
-  const input = screen.getByLabelText(field)
-  expect(input).toHaveAttribute('aria-invalid', 'true')
+])(
+  'the $field error goes away when the field changes, and comes back only on the next submit',
+  async ({ field, values, key, message, other }) => {
+    renderAppAt('/register')
+    await fillRegisterForm(values)
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+    const input = screen.getByLabelText(field)
+    expect(input).toHaveAttribute('aria-invalid', 'true')
 
-  // Still wrong: nothing is checked while typing, so the error just goes.
-  await userEvent.type(input, key)
-  expect(input).not.toHaveAttribute('aria-invalid')
-  // The other field keeps its error.
-  expect(screen.getByLabelText(other)).toHaveAttribute('aria-invalid', 'true')
+    // Still wrong: nothing is checked while typing, so the error just goes.
+    await userEvent.type(input, key)
+    expect(input).not.toHaveAttribute('aria-invalid')
+    // The other field keeps its error.
+    expect(screen.getByLabelText(other)).toHaveAttribute('aria-invalid', 'true')
 
-  await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
-  expect(input).toHaveAccessibleDescription(message)
-})
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+    expect(input).toHaveAccessibleDescription(message)
+  },
+)
 
 test("the server's alert goes away when the form is sent again", async () => {
   let fail!: () => void
@@ -194,7 +228,11 @@ test("the server's alert goes away when the form is sent again", async () => {
 
 test.each([
   { id: 'Name, when Name and Password are wrong', values: { name: '   ', password: 'short12' }, first: 'Name' },
-  { id: 'Email, when Email and Password are wrong', values: { email: `${'a'.repeat(243)}@example.com`, password: 'short12' }, first: 'Email' },
+  {
+    id: 'Email, when Email and Password are wrong',
+    values: { email: `${'a'.repeat(243)}@example.com`, password: 'short12' },
+    first: 'Email',
+  },
   { id: 'Password, when only Password is wrong', values: { password: 'short12' }, first: 'Password' },
 ])('after a submit with errors, focus moves to $id', async ({ values, first }) => {
   renderAppAt('/register')
@@ -224,5 +262,9 @@ test.each([
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
 
   const alert = await screen.findByRole('alert')
-  expect(within(alert).getAllByRole('paragraph').map((line) => line.textContent)).toStrictEqual(lines)
+  expect(
+    within(alert)
+      .getAllByRole('paragraph')
+      .map((line) => line.textContent),
+  ).toStrictEqual(lines)
 })

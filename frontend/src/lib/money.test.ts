@@ -1,11 +1,5 @@
 import { expect, test } from 'vitest'
-import {
-  formatEventPrice,
-  formatMoney,
-  isMinPriceAfterMax,
-  isValidPrice,
-  multiplyMoney,
-} from './money'
+import { formatEventPrice, formatMoney, isMinPriceAfterMax, isValidPrice, multiplyMoney } from './money'
 
 test.each([
   { id: 'price with ₹ and two decimals', amount: '4500.00', shown: '₹4,500.00' },

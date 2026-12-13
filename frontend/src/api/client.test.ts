@@ -133,7 +133,8 @@ test.each([
   { id: 'JSON of another shape', response: () => Response.json({ detail: 'Bad Gateway' }, { status: 502 }) },
   {
     id: 'text that is not JSON',
-    response: () => new Response('<html>502 Bad Gateway</html>', { status: 502, headers: { 'Content-Type': 'text/html' } }),
+    response: () =>
+      new Response('<html>502 Bad Gateway</html>', { status: 502, headers: { 'Content-Type': 'text/html' } }),
   },
 ])('apiRequest with an error body of $id throws UNKNOWN_ERROR and keeps the status', async ({ response }) => {
   vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
@@ -179,11 +180,32 @@ test.each([
 })
 
 test.each([
-  { id: 'INVALID_TOKEN with a token', outcome: 'ends', token: 'abc.def.ghi', code: 'INVALID_TOKEN', calls: 1, tokenAfter: null },
+  {
+    id: 'INVALID_TOKEN with a token',
+    outcome: 'ends',
+    token: 'abc.def.ghi',
+    code: 'INVALID_TOKEN',
+    calls: 1,
+    tokenAfter: null,
+  },
   // A wrong password at login: the old token, if any, is still good.
-  { id: 'INVALID_CREDENTIALS with a token', outcome: 'keeps', token: 'abc.def.ghi', code: 'INVALID_CREDENTIALS', calls: 0, tokenAfter: 'abc.def.ghi' },
+  {
+    id: 'INVALID_CREDENTIALS with a token',
+    outcome: 'keeps',
+    token: 'abc.def.ghi',
+    code: 'INVALID_CREDENTIALS',
+    calls: 0,
+    tokenAfter: 'abc.def.ghi',
+  },
   // No token was sent, so there is no session for this answer to end.
-  { id: 'INVALID_TOKEN without a token', outcome: 'does not end', token: null, code: 'INVALID_TOKEN', calls: 0, tokenAfter: null },
+  {
+    id: 'INVALID_TOKEN without a token',
+    outcome: 'does not end',
+    token: null,
+    code: 'INVALID_TOKEN',
+    calls: 0,
+    tokenAfter: null,
+  },
 ])('a 401 $id $outcome the session', async ({ token, code, calls, tokenAfter }) => {
   vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
   stubFetch(Response.json({ error: { code, message: 'Not allowed.' } }, { status: 401 }))
@@ -215,7 +237,10 @@ test('a 401 INVALID_TOKEN for a request sent before a new login is ignored, and 
   vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
   // The answer waits until the test sends it, so a new login can happen in between.
   let answer!: (response: Response) => void
-  vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>((resolve) => (answer = resolve))))
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => new Promise<Response>((resolve) => (answer = resolve))),
+  )
   setToken('old.token')
   const onExpired = vi.fn()
   setOnExpired(onExpired)

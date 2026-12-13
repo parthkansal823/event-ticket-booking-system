@@ -11,7 +11,14 @@ test('a visitor on a protected page is sent to the login page', () => {
 })
 
 test('after login the visitor returns to the page they were sent from, with its query', async () => {
-  renderAppAt('/bookings?offset=20', { extras: <><LogInButton /><CurrentAddress /></> })
+  renderAppAt('/bookings?offset=20', {
+    extras: (
+      <>
+        <LogInButton />
+        <CurrentAddress />
+      </>
+    ),
+  })
   expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument()
 
   await userEvent.click(screen.getByRole('button', { name: 'Test login' }))
@@ -25,7 +32,15 @@ test('after login the visitor returns to the page they were sent from, with its 
 test.each(['//evil.com', 'https://evil.com', 'evil.com', '/\\evil.com'])(
   'a return address of %s is ignored, and login opens the home page',
   async (from) => {
-    renderAppAt('/login', { state: { from }, extras: <><LogInButton /><CurrentAddress /></> })
+    renderAppAt('/login', {
+      state: { from },
+      extras: (
+        <>
+          <LogInButton />
+          <CurrentAddress />
+        </>
+      ),
+    })
 
     await userEvent.click(screen.getByRole('button', { name: 'Test login' }))
 

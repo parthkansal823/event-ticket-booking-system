@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* Colours by name, so the brand changes in one place (frontend-design.md 7, F-140). */
 @theme {
