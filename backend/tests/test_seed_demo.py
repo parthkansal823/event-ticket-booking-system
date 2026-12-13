@@ -18,6 +18,17 @@ def demo_events() -> list[Event]:
         return list(db.scalars(select(Event).where(Event.code.startswith("DEMO-"))))
 
 
+def everything() -> tuple[list, list, list]:
+    """Every user, event and booking, to compare before and after a run."""
+    with SessionLocal() as db:
+        users = sorted((u.email, u.role, u.password_hash) for u in db.scalars(select(User)))
+        events = sorted((e.code, e.starts_at, e.seats_available) for e in db.scalars(select(Event)))
+        bookings = sorted(
+            (b.user_id, b.event_id, b.tickets, b.status) for b in db.scalars(select(Booking))
+        )
+    return users, events, bookings
+
+
 @pytest.fixture
 def demo_settings(monkeypatch):
     """Valid DEMO_ settings. A test changes one with monkeypatch."""
@@ -83,3 +94,15 @@ def test_seed_demo_books_for_the_demo_user(client, demo_settings):
                 )
             )
             assert event.seats_available + confirmed == seats_in_seed[event.code], event.code
+
+
+def test_seed_demo_twice_changes_nothing(client, demo_settings, monkeypatch):
+    main()
+    before = everything()
+    assert all(before), "the first run should have saved users, events and bookings"
+
+    monkeypatch.setenv("DEMO_USER_PASSWORD", "another-user-secret-2")
+    monkeypatch.setenv("DEMO_ADMIN_PASSWORD", "another-admin-secret-2")
+    main()
+
+    assert everything() == before
