@@ -155,3 +155,21 @@ test('Book becomes disabled when the event starts while the page is open, within
 
   expect(card.getByRole('button', { name: 'Started Rock Night' })).toBeDisabled()
 })
+
+test('while the booking runs, Confirm says "Booking…", both buttons wait, and neither a second click nor Escape acts', async () => {
+  // A booking that never answers, so the dialog stays busy.
+  vi.mocked(bookEvent).mockReturnValue(new Promise<never>(() => {}))
+  const dialog = await openBooking()
+  const confirm = dialog.getByRole('button', { name: 'Confirm booking' })
+
+  await userEvent.click(confirm)
+  await userEvent.click(confirm)
+  await userEvent.keyboard('{Escape}')
+
+  expect(confirm).toHaveTextContent('Booking…')
+  expect(confirm).toHaveAttribute('aria-disabled', 'true')
+  expect(confirm).toHaveFocus()
+  expect(dialog.getByRole('button', { name: 'Cancel' })).toHaveAttribute('aria-disabled', 'true')
+  expect(screen.getByRole('dialog', { name: 'Book tickets' })).toBeInTheDocument()
+  expect(bookEvent).toHaveBeenCalledTimes(1)
+})
