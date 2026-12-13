@@ -5,6 +5,7 @@ import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { TextField } from '../../components/TextField'
 import { formatCount } from '../../lib/numbers'
+import { validateSeatsToAdd } from '../../lib/validation'
 
 interface Props {
   event: TicketEvent
@@ -16,9 +17,18 @@ interface Props {
 // frontend-design.md 4.6, Add seats: a small dialog with the seats now and the number to add.
 export function AddSeatsDialog({ event, onClose, onAdded }: Props) {
   const [seats, setSeats] = useState('')
+  const [error, setError] = useState<string>()
 
   async function submit(submitted: FormEvent<HTMLFormElement>) {
     submitted.preventDefault()
+    // At least 1, and the total at most 100000 (FR-EVT-22). The server also counts booked tickets,
+    // which the page cannot see, so it may still refuse (decision 121).
+    const found = validateSeatsToAdd(seats, event.seats_available)
+    setError(found)
+    if (found) {
+      document.getElementById('add-seats')?.focus()
+      return
+    }
     onAdded(await addSeats(event.id, Number(seats)))
   }
 
@@ -32,8 +42,12 @@ export function AddSeatsDialog({ event, onClose, onAdded }: Props) {
           type="number"
           min={1}
           required
+          error={error}
           value={seats}
-          onChange={(change) => setSeats(change.target.value)}
+          onChange={(change) => {
+            setSeats(change.target.value)
+            setError(undefined)
+          }}
         />
         <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
           <Button variant="secondary" type="button" onClick={onClose}>

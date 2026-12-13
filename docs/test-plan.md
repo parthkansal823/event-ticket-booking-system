@@ -665,7 +665,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Delete event removes it, shows "Event deleted." and reloads the page (F-240) | FR-EVT-12 | Done |
 | Shows why an event with bookings cannot be deleted | FR-EVT-12, NFR-UX-03 | Done |
 | Add seats updates the seats shown on the card | FR-EVT-13 | Done |
-| Add seats does not allow a total over 100000 | FR-EVT-22 | |
+| Add seats does not allow a total over 100000 | FR-EVT-22 | Done |
 | While an admin dialog's request runs, its submit button stays focused, is `aria-disabled` with text such as "Adding…", and a second click sends nothing (F-247) | NFR-UX-05 | |
 | A 403 in an admin dialog shows "You no longer have permission for this action." in the dialog (moved from section 6, F-117) | FR-ROLE-05, NFR-UX-03 | |
 
