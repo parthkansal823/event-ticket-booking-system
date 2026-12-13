@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { cancelBooking, myBookings } from '../../api/bookings'
+import { ApiError } from '../../api/errors'
 import type { Booking, Page } from '../../api/types'
 import { fixDate } from '../../test/clock'
 import { ASHA, manyBookings, pageOf, ROCK_CANCELLED, TALK_BOOKING } from '../../test/fixtures'
@@ -216,3 +217,35 @@ test('while a cancel runs, Cancel booking says "Cancelling…", both buttons wai
   expect(screen.getByRole('dialog', { name: 'Cancel booking' })).toBeInTheDocument()
   expect(cancelBooking).toHaveBeenCalledTimes(1)
 })
+
+test.each([
+  {
+    error: new ApiError(409, 'ALREADY_CANCELLED', 'This booking is already cancelled.'),
+    text: 'This booking was already cancelled.',
+  },
+  {
+    error: new ApiError(409, 'EVENT_STARTED', 'This event has already started.'),
+    text: 'This event has started, so the booking can no longer be cancelled.',
+  },
+  { error: new ApiError(404, 'NOT_FOUND', 'Not found.'), text: 'This booking could not be found.' },
+])(
+  'a cancel that answers $error.code closes the question, says "$text" above the table and reloads',
+  async ({ error, text }) => {
+    vi.mocked(myBookings).mockResolvedValue(pageOf([TALK_BOOKING]))
+    vi.mocked(cancelBooking).mockRejectedValue(error)
+    renderAppAt('/bookings', { user: ASHA })
+    await screen.findByRole('table', { name: 'My bookings' })
+    await userEvent.click(rowOf('Tech Talk').getByRole('button', { name: 'Cancel booking for Tech Talk' }))
+
+    await userEvent.click(
+      within(screen.getByRole('dialog', { name: 'Cancel booking' })).getByRole('button', { name: 'Cancel booking' }),
+    )
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(text)
+    // Focus is on the alert's frame, as the row's Cancel may go when the list reloads.
+    expect(document.activeElement).toContainElement(alert)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await waitFor(() => expect(myBookings).toHaveBeenCalledTimes(2))
+  },
+)
