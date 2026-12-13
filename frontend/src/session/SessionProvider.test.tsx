@@ -14,18 +14,21 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-// The test's own /auth/me answers 401 INVALID_TOKEN, as when the access token has expired. Any
-// other request, such as the page's own load, gets an empty page, so only the test ends the session.
+// The test's own /auth/me answers 401 INVALID_TOKEN, as when the access token has expired, and
+// refresh answers 401 INVALID_REFRESH_TOKEN, as when the refresh cookie has expired too, so the
+// session ends (FR-AUTH-08). Any other request, such as the page's own load, gets an empty page.
 function stubExpiredToken() {
   vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
-  const body = { error: { code: 'INVALID_TOKEN', message: 'The token has expired.' } }
+  const expired = { error: { code: 'INVALID_TOKEN', message: 'The token has expired.' } }
+  const noRefresh = { error: { code: 'INVALID_REFRESH_TOKEN', message: 'Please log in again.' } }
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (input: RequestInfo | URL) =>
-      String(input).endsWith('/auth/me')
-        ? Response.json(body, { status: 401 })
-        : Response.json({ items: [], total: 0, limit: 20, offset: 0 }),
-    ),
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.endsWith('/auth/me')) return Response.json(expired, { status: 401 })
+      if (url.endsWith('/auth/refresh')) return Response.json(noRefresh, { status: 401 })
+      return Response.json({ items: [], total: 0, limit: 20, offset: 0 })
+    }),
   )
 }
 

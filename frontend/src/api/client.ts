@@ -1,5 +1,6 @@
-import { expireSession, getToken, reportForbidden } from '../session/sessionStore'
+import { expireSession, getToken, reportForbidden, setToken } from '../session/sessionStore'
 import { ApiError } from './errors'
+import type { RefreshResponse } from './types'
 
 type QueryValue = string | number | null | undefined
 
@@ -29,11 +30,36 @@ function queryString(query: Record<string, QueryValue> = {}): string {
 // Every request goes through here. The base URL is read on each call, not when the module loads.
 // T is trusted, not checked at run time: the body's shape comes from api.md.
 export async function apiRequest<T = unknown>(path: string, options: RequestOptions = {}): Promise<T> {
+  const token = options.sendToken === false ? null : getToken()
+  try {
+    return await send<T>(path, options, token)
+  } catch (error) {
+    // Only INVALID_TOKEN for this session's own token starts a refresh: INVALID_CREDENTIALS is a
+    // wrong password at login, and a request sent without a token, or with one a new login has
+    // replaced, has no session to renew (F-90, design 5).
+    if (!(error instanceof ApiError) || error.code !== 'INVALID_TOKEN' || token === null || token !== getToken()) {
+      throw error
+    }
+    let fresh: string
+    try {
+      fresh = (await send<RefreshResponse>('/auth/refresh', { method: 'POST' }, null)).access_token
+    } catch {
+      // The refresh cookie is gone or expired: the session is over, as before Step 6 (FR-AUTH-08).
+      // The page still gets the first error, so it stops loading with no 401 code of its own.
+      expireSession(token)
+      throw error
+    }
+    setToken(fresh)
+    return send<T>(path, options, fresh)
+  }
+}
+
+// One request with the given token, or none.
+async function send<T>(path: string, options: RequestOptions, token: string | null): Promise<T> {
   // A trailing "/" would give "//events", since every path starts with "/".
   const baseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '')
   // Without it, requests would go to "undefined/..." or to the frontend's own address.
   if (!baseUrl) throw new Error('VITE_API_BASE_URL is not set. Copy .env.example to .env.')
-  const token = options.sendToken === false ? null : getToken()
   const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {}
   // Content-Type describes the body, so it is sent only with one: a GET or DELETE has nothing
   // to describe. It is added next to Authorization, never in place of it.
@@ -56,9 +82,6 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
   if (response.status === 204) return undefined as T
   if (!response.ok) {
     const error = await errorFrom(response)
-    // Only INVALID_TOKEN means the session is over; INVALID_CREDENTIALS is a wrong password at
-    // login. The page still gets the error, so it stops loading with no 401 code of its own.
-    if (error.code === 'INVALID_TOKEN') expireSession(token)
     // The role may have changed while the person was logged in (FR-ROLE-05). The page still
     // shows the error itself (F-117).
     if (error.code === 'FORBIDDEN') reportForbidden(token)
