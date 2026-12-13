@@ -389,8 +389,8 @@ These write to the database directly, to prove it protects the data even if the 
 
 | Test | Expected | Requirement | Status |
 |---|---|---|---|
-| `test_health_needs_no_token` | 200 with exactly `{"status": "ok"}`, without a token | NFR-OPS-01 | |
-| `test_health_runs_no_sql` | No SQL statement during the request, counted with `before_cursor_execute` on the `Engine` class (decision 126) | NFR-OPS-01 | |
+| `test_health_returns_ok_without_token` | 200 with exactly `{"status": "ok"}`, without a token | NFR-OPS-01 | |
+| `test_health_sends_no_database_query` | No SQL statement during the request, counted with `before_cursor_execute` on the `Engine` class (decision 126) | NFR-OPS-01 | |
 
 ## Step 5: Frontend
 
