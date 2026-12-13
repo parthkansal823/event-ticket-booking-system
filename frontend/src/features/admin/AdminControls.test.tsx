@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ApiError } from '../../api/errors'
-import { createEvent, deleteEvent, listEvents, updateEvent } from '../../api/events'
+import { addSeats, createEvent, deleteEvent, listEvents, updateEvent } from '../../api/events'
 import { ADMIN, ASHA, pageOf, ROCK_NIGHT, TECH_TALK } from '../../test/fixtures'
 import { fixDate } from '../../test/clock'
 import { renderAppAt } from '../../test/renderWithProviders'
@@ -274,4 +274,24 @@ test('an event with bookings cannot be deleted: the dialog says why and stays op
   )
   expect(screen.getByRole('dialog', { name: 'Delete event' })).toBeInTheDocument()
   expect(screen.getByRole('article', { name: 'Rock Night' })).toBeInTheDocument()
+})
+
+test('Add seats puts the new seats on the card at once, with no reload', async () => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT]))
+  vi.mocked(addSeats).mockResolvedValue({ ...ROCK_NIGHT, seats_available: 170 })
+  renderAppAt('/', { user: ADMIN })
+  await screen.findByRole('article', { name: 'Rock Night' })
+  expect(cardOf('Rock Night').getByText('120 seats left')).toBeInTheDocument()
+  vi.mocked(listEvents).mockClear()
+
+  await userEvent.click(screen.getByRole('button', { name: 'Add seats to Rock Night' }))
+  const dialog = within(screen.getByRole('dialog', { name: 'Add seats' }))
+  expect(dialog.getByText('Currently 120 seats left.')).toBeInTheDocument()
+  await userEvent.type(dialog.getByLabelText('Seats to add'), '50')
+  await userEvent.click(dialog.getByRole('button', { name: 'Add seats' }))
+
+  expect(addSeats).toHaveBeenCalledWith(7, 50)
+  expect(await cardOf('Rock Night').findByText('170 seats left')).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(listEvents).not.toHaveBeenCalled()
 })
