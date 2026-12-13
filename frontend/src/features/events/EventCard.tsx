@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import type { TicketEvent } from '../../api/types'
 import { Button } from '../../components/Button'
-import { formatDateTime } from '../../lib/dates'
+import { formatDateTime, hasStarted } from '../../lib/dates'
 import { formatEventPrice } from '../../lib/money'
 import { CATEGORY_COLOURS, CATEGORY_LABELS } from './categories'
 
@@ -12,12 +12,30 @@ export interface AdminActions {
   onEdit: (event: TicketEvent) => void
 }
 
-export function EventCard({ event, admin }: { event: TicketEvent; admin?: AdminActions }) {
+interface Props {
+  event: TicketEvent
+  // The page's clock, so every card agrees on what has started (decision 65).
+  now: Date
+  admin?: AdminActions
+}
+
+export function EventCard({ event, now, admin }: Props) {
   const headingId = useId()
+  const startedId = useId()
+  const started = hasStarted(event.starts_at, now)
+  // On a started card, a disabled button's reason is the Started badge, read out with it
+  // (frontend-design.md 7, Event card look). slate-100 on slate-50 needs the border (F-204).
+  const adminButton = {
+    variant: 'ghost' as const,
+    type: 'button' as const,
+    disabled: started,
+    'aria-describedby': started ? startedId : undefined,
+    className: started ? 'border border-slate-300' : '',
+  }
   return (
     <article
       aria-labelledby={headingId}
-      className="flex flex-1 flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+      className={`flex flex-1 flex-col gap-3 rounded-xl border border-slate-200 p-5 shadow-sm ${started ? 'bg-slate-50' : 'bg-white'}`}
     >
       <div className="flex items-center justify-between gap-2">
         <span
@@ -25,6 +43,14 @@ export function EventCard({ event, admin }: { event: TicketEvent; admin?: AdminA
         >
           {CATEGORY_LABELS[event.category]}
         </span>
+        {started && (
+          <span
+            id={startedId}
+            className="inline-flex shrink-0 rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-sm font-medium text-slate-700"
+          >
+            Started
+          </span>
+        )}
         {/* Codes can be 50 characters, such as the demo's "DEMO-CONFERENCE-01": cut, in full in the title. */}
         <span title={event.code} className="min-w-0 truncate text-xs text-slate-600">
           {event.code}
@@ -52,13 +78,13 @@ export function EventCard({ event, admin }: { event: TicketEvent; admin?: AdminA
       {admin && (
         // Admins only (FR-UI-08). Each name says which event, as every card has the same three.
         <div className="-mx-3 flex flex-wrap gap-1">
-          <Button variant="ghost" type="button" aria-label={`Edit ${event.name}`} onClick={() => admin.onEdit(event)}>
+          <Button {...adminButton} aria-label={`Edit ${event.name}`} onClick={() => admin.onEdit(event)}>
             Edit
           </Button>
-          <Button variant="ghost" type="button" aria-label={`Add seats to ${event.name}`}>
+          <Button {...adminButton} aria-label={`Add seats to ${event.name}`}>
             Add seats
           </Button>
-          <Button variant="ghost" type="button" aria-label={`Delete ${event.name}`}>
+          <Button {...adminButton} aria-label={`Delete ${event.name}`}>
             Delete
           </Button>
         </div>

@@ -1,15 +1,20 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ApiError } from '../../api/errors'
 import { listEvents, searchEvents } from '../../api/events'
 import type { Page, TicketEvent } from '../../api/types'
 import { ASHA, manyEvents, pageOf, ROCK_NIGHT, TECH_TALK } from '../../test/fixtures'
+import { fixDate } from '../../test/clock'
 import { renderAppAt } from '../../test/renderWithProviders'
 
 vi.mock('../../api/events')
 
+// The cards check what has started, so "now" is fixed before every fixture event (F-240).
+beforeEach(() => fixDate())
+
 afterEach(() => {
+  vi.useRealTimers()
   vi.resetAllMocks()
   vi.restoreAllMocks()
 })

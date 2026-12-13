@@ -10,6 +10,7 @@ import { Spinner } from '../../components/Spinner'
 import { Toast } from '../../components/Toast'
 import { formatCount } from '../../lib/numbers'
 import { usePageLoad } from '../../lib/usePageLoad'
+import { useNow } from '../../lib/useNow'
 import { useSession } from '../../session/useSession'
 import { EventCard } from './EventCard'
 import { FilterPanel } from './FilterPanel'
@@ -42,6 +43,7 @@ function resultLine({ items, total, offset }: Page<TicketEvent>): string {
 // frontend-design.md 4.3: the upcoming events, for users and admins.
 export function DashboardPage() {
   const { user } = useSession()
+  const now = useNow()
   // The filters of the last Search; none means the plain list.
   const [filters, setFilters] = useState<EventFilters>({})
   // Where the page starts; Previous and Next move it by 20 (frontend-design.md 6).
@@ -185,6 +187,7 @@ export function DashboardPage() {
             <li key={event.id} className="flex">
               <EventCard
                 event={event}
+                now={now}
                 admin={user?.role === 'admin' ? { onEdit: (chosen) => setForm({ event: chosen }) } : undefined}
               />
             </li>
