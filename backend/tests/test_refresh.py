@@ -1,6 +1,10 @@
+import hashlib
 from http.cookies import Morsel, SimpleCookie
 
+from sqlalchemy import text
+
 from app import config
+from app.database import SessionLocal
 from tests.helpers import login, register
 
 
@@ -12,6 +16,12 @@ def refresh_cookie(response) -> Morsel:
     cookies.load(header)
     assert "refresh_token" in cookies, header
     return cookies["refresh_token"]
+
+
+def stored_refresh_tokens() -> list[dict]:
+    """Every row of refresh_tokens, read with SQL so no model can hide a column."""
+    with SessionLocal() as db:
+        return [dict(row) for row in db.execute(text("SELECT * FROM refresh_tokens")).mappings()]
 
 
 def test_login_sets_refresh_cookie(client):
@@ -37,3 +47,16 @@ def test_refresh_cookie_is_secure_in_production(client, monkeypatch):
 
     assert response.status_code == 200, response.json()
     assert refresh_cookie(response)["secure"] is True
+
+
+def test_database_stores_only_hash_of_refresh_token(client):
+    assert register(client).status_code == 201
+
+    response = login(client)
+
+    assert response.status_code == 200, response.json()
+    token = refresh_cookie(response).value
+    rows = stored_refresh_tokens()
+    assert len(rows) == 1, rows
+    assert rows[0]["token_hash"] == hashlib.sha256(token.encode()).hexdigest()
+    assert token not in str(rows)
