@@ -1,9 +1,10 @@
 import type { ButtonHTMLAttributes, Ref } from 'react'
 
 // Shared by both: 44 px high, the brand focus ring, and a reason-keeping disabled look. aria-disabled
-// looks the same: it is for a button that must keep focus while it waits (F-192).
+// looks the same: it is for a button that must keep focus while it waits (F-192). Its hover is named
+// too, so the variants' hover colours never show on it, whatever order the CSS rules come in (F-204).
 const BASE =
-  'inline-flex min-h-11 items-center justify-center rounded-lg font-medium transition-colors duration-150 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600 aria-disabled:cursor-not-allowed aria-disabled:bg-slate-100 aria-disabled:text-slate-600'
+  'inline-flex min-h-11 items-center justify-center rounded-lg font-medium transition-colors duration-150 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600 aria-disabled:cursor-not-allowed aria-disabled:bg-slate-100 aria-disabled:text-slate-600 aria-disabled:hover:bg-slate-100'
 
 const VARIANTS = {
   // The main action (frontend-design.md 7). White text only on brand orange-700 or darker:

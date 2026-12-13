@@ -726,7 +726,7 @@ Inputs are always at least 16 px, so phones do not zoom in when a field gets foc
 - The card itself is not a link. Only its buttons act, so the keyboard order is clear.
 - Long names and venues wrap and stop after two lines (`line-clamp-2`), with the full text in a `title`.
 - Sold out: the seats badge and the Book button both say "Sold out"; Book is disabled.
-- Started: a "Started" badge and a `bg-slate-50` surface instead of white (F-192), with no opacity change. Only Book changes its text, to "Started", and is disabled. For admins, Edit, Add seats and Delete keep their labels and are disabled too (decision 64).
+- Started: a "Started" badge and a `bg-slate-50` surface instead of white (F-192). The Started badge and the disabled buttons on it get `border border-slate-300`, since `slate-100` on `slate-50` is only 1.05:1 as a shape (F-204), with no opacity change. Only Book changes its text, to "Started", and is disabled. For admins, Edit, Add seats and Delete keep their labels and are disabled too (decision 64).
 - Admin buttons have full names for screen readers, such as `aria-label="Edit Rock Night"`. When an admin button is disabled, `aria-describedby` points to the card's "Started" badge, so the reason is read out.
 
 ### Booking dialog look
