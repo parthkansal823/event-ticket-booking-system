@@ -1,0 +1,48 @@
+import { screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { myBookings } from '../../api/bookings'
+import { fixDate } from '../../test/clock'
+import { ASHA, pageOf, ROCK_CANCELLED, TALK_BOOKING } from '../../test/fixtures'
+import { renderAppAt } from '../../test/renderWithProviders'
+
+vi.mock('../../api/bookings')
+
+beforeEach(() => fixDate())
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.resetAllMocks()
+})
+
+// The row of the booking for this event, found by its heading.
+function rowOf(eventName: string) {
+  const row = screen.getByRole('heading', { name: eventName }).closest('[role="row"]')
+  if (!(row instanceof HTMLElement)) throw new Error(`No row for ${eventName}`)
+  return within(row)
+}
+
+test('lists my bookings newest first, as the API gives them, with each one’s details', async () => {
+  vi.mocked(myBookings).mockResolvedValue(pageOf([TALK_BOOKING, ROCK_CANCELLED]))
+  renderAppAt('/bookings', { user: ASHA })
+
+  const table = await screen.findByRole('table', { name: 'My bookings' })
+  expect(myBookings).toHaveBeenCalledWith(0)
+  expect(
+    within(table)
+      .getAllByRole('heading', { level: 2 })
+      .map((heading) => heading.textContent),
+  ).toStrictEqual(['Tech Talk', 'Rock Night'])
+  // The test setup's zone is Asia/Kolkata.
+  const talk = rowOf('Tech Talk')
+  expect(talk.getByText('TALK-01')).toBeInTheDocument()
+  expect(talk.getByText('Town Hall')).toBeInTheDocument()
+  expect(talk.getByText('Mon, 1 Feb, 2027, 10:00 am')).toBeInTheDocument()
+  expect(talk.getByRole('cell', { name: '1' })).toBeInTheDocument()
+  expect(talk.getByRole('cell', { name: '₹0.00' })).toBeInTheDocument()
+  expect(talk.getByRole('cell', { name: 'Sat, 12 Dec, 2026, 2:45 pm' })).toBeInTheDocument()
+  expect(talk.getByText('Confirmed')).toBeInTheDocument()
+  const rock = rowOf('Rock Night')
+  expect(rock.getByRole('cell', { name: '2' })).toBeInTheDocument()
+  expect(rock.getByRole('cell', { name: '₹9,000.00' })).toBeInTheDocument()
+  expect(rock.getByText('Cancelled')).toBeInTheDocument()
+})

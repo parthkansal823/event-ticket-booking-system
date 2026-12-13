@@ -1,4 +1,4 @@
-import type { LoginResponse, Page, TicketEvent, User } from '../api/types'
+import type { Booking, LoginResponse, Page, TicketEvent, User } from '../api/types'
 
 // The user from api.md's login example.
 export const ASHA: User = { id: 2, name: 'Asha', email: 'asha@example.com', role: 'user' }
@@ -35,7 +35,7 @@ export const TECH_TALK: TicketEvent = {
 }
 
 // One page of events as the API sends it.
-export function pageOf(items: TicketEvent[], total = items.length, offset = 0): Page<TicketEvent> {
+export function pageOf<T>(items: T[], total = items.length, offset = 0): Page<T> {
   return { items, total, limit: 20, offset }
 }
 
@@ -47,4 +47,23 @@ export function manyEvents(firstId: number, count: number): TicketEvent[] {
     code: `EV-${firstId + index}`,
     name: `Event ${firstId + index}`,
   }))
+}
+
+// The two bookings in api.md's My bookings example: the newer one confirmed, the older cancelled.
+export const TALK_BOOKING: Booking = {
+  id: 43,
+  event: { id: 9, code: 'TALK-01', name: 'Tech Talk', venue: 'Town Hall', starts_at: '2027-02-01T04:30:00Z' },
+  tickets: 1,
+  total_price: '0.00',
+  status: 'confirmed',
+  booked_at: '2026-12-12T09:15:00Z',
+}
+
+export const ROCK_CANCELLED: Booking = {
+  id: 42,
+  event: { id: 7, code: 'ROCK-01', name: 'Rock Night', venue: 'City Arena', starts_at: '2027-01-15T13:30:00Z' },
+  tickets: 2,
+  total_price: '9000.00',
+  status: 'cancelled',
+  booked_at: '2026-12-11T06:30:00Z',
 }
