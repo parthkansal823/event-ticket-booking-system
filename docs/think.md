@@ -1367,6 +1367,7 @@ What each step did:
 - 9. `count_search_upcoming_events` in the events repository is now `count_upcoming_events`.
 - 10. `seed_demo.py` names each demo account once, in `DEMO_USER` and `DEMO_ADMIN` (`DemoAccount`: name, email, password setting, role), instead of writing the name and email twice each.
 - 12. `read_setting` moved from `app/seed.py` to `app/config.py`, so `seed_demo.py` no longer imports one script from another. Both seeds already loaded `app.config` through `security.py`, so no new setting is needed.
+- 3. `app/vocab.py` holds `Role`, `Category` and `BookingStatus` as `StrEnum`s. Models, dependencies, services, repositories and the demo seed use the members instead of bare strings; the models build their CHECK constraints from them with `sql_list`. The schemas keep a `Literal` of the values: Claude checked that an enum field changes the error type from `literal_error` to `enum`, the role message (it would list root) and the OpenAPI schema. Checked before and after: the validation messages, the whole OpenAPI schema, the three CHECK constraints SQL, the root index and the server defaults are identical. Left as strings: the migrations (never changed), the demo seed event rows (checked by `EventCreateRequest` anyway) and the tests, which test the API contract.
 <!-- end of decision 136 -->
 
 ## Mistakes and corrections

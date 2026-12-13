@@ -1,5 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
+from enum import StrEnum
 
 from sqlalchemy import (
     BigInteger,
@@ -24,22 +25,30 @@ from app.limits import (
     EVENT_VENUE_MAX_LENGTH,
     USER_NAME_MAX_LENGTH,
 )
+from app.vocab import BookingStatus, Category, Role
+
+
+def sql_list(words: type[StrEnum]) -> str:
+    """The words as an SQL list, such as 'root', 'admin', 'user', for a CHECK constraint."""
+    return ", ".join(f"'{word}'" for word in words)
 
 
 class User(Base):
     __tablename__ = "users"
     __table_args__ = (
         CheckConstraint("email = lower(email)", name="email_lowercase"),
-        CheckConstraint("role IN ('root', 'admin', 'user')", name="role_valid"),
+        CheckConstraint(f"role IN ({sql_list(Role)})", name="role_valid"),
         # Only one root. Named by hand, because the index convention would call it ix_users_role.
-        Index("uq_users_one_root", "role", unique=True, postgresql_where=text("role = 'root'")),
+        Index(
+            "uq_users_one_root", "role", unique=True, postgresql_where=text(f"role = '{Role.ROOT}'")
+        ),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
     name: Mapped[str] = mapped_column(String(USER_NAME_MAX_LENGTH))
     email: Mapped[str] = mapped_column(String(EMAIL_MAX_LENGTH), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
-    role: Mapped[str] = mapped_column(String(10), server_default="user")
+    role: Mapped[str] = mapped_column(String(10), server_default=Role.USER.value)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -47,10 +56,7 @@ class Event(Base):
     __tablename__ = "events"
     __table_args__ = (
         CheckConstraint("code = upper(code)", name="code_uppercase"),
-        CheckConstraint(
-            "category IN ('concert', 'conference', 'sports', 'theatre', 'other')",
-            name="category_valid",
-        ),
+        CheckConstraint(f"category IN ({sql_list(Category)})", name="category_valid"),
         CheckConstraint("price >= 0", name="price_not_negative"),
         CheckConstraint("seats_available >= 0", name="seats_available_not_negative"),
         # id after starts_at gives events with the same start a fixed order across pages.
@@ -102,7 +108,7 @@ class Booking(Base):
     # The price when booked times tickets. Never recalculated, so later price changes do not
     # affect it.
     total_price: Mapped[Decimal] = mapped_column(Numeric(20, 2))
-    status: Mapped[str] = mapped_column(String(10), server_default="confirmed")
+    status: Mapped[str] = mapped_column(String(10), server_default=BookingStatus.CONFIRMED.value)
     booked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     event: Mapped[Event] = relationship()

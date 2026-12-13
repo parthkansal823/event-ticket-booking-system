@@ -4,9 +4,10 @@ from sqlalchemy.orm import Session
 
 from app.errors import EmailAlreadyRegistered
 from app.models import User
+from app.vocab import Role
 
 
-def add_user(db: Session, name: str, email: str, password_hash: str, role: str = "user") -> User:
+def add_user(db: Session, name: str, email: str, password_hash: str, role: str = Role.USER) -> User:
     user = User(name=name, email=email, password_hash=password_hash, role=role)
     db.add(user)
     try:
@@ -27,7 +28,7 @@ def get_user_by_id(db: Session, user_id: int) -> User | None:
 
 
 def root_exists(db: Session) -> bool:
-    return db.scalar(select(select(User).where(User.role == "root").exists()))
+    return db.scalar(select(select(User).where(User.role == Role.ROOT).exists()))
 
 
 def list_users(db: Session) -> list[User]:

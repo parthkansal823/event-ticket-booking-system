@@ -17,6 +17,7 @@ from app.errors import EmailAlreadyRegistered, EventCodeTaken
 from app.models import Event, User
 from app.schemas import BookingRequest, EventCreateRequest, RegisterRequest
 from app.services import auth, bookings, events, users
+from app.vocab import Role
 
 # India has no daylight saving, so a fixed offset is exact and needs no time-zone database.
 INDIA = timezone(timedelta(hours=5, minutes=30))
@@ -78,11 +79,11 @@ class DemoAccount(NamedTuple):
     name: str
     email: str
     password_setting: str  # The environment variable that holds the password.
-    role: str
+    role: Role
 
 
-DEMO_USER = DemoAccount("Demo User", "demo.user@example.com", "DEMO_USER_PASSWORD", "user")
-DEMO_ADMIN = DemoAccount("Demo Admin", "demo.admin@example.com", "DEMO_ADMIN_PASSWORD", "admin")
+DEMO_USER = DemoAccount("Demo User", "demo.user@example.com", "DEMO_USER_PASSWORD", Role.USER)
+DEMO_ADMIN = DemoAccount("Demo Admin", "demo.admin@example.com", "DEMO_ADMIN_PASSWORD", Role.ADMIN)
 
 
 # Booked for the demo user, so My Bookings has something to show. The last one is cancelled.
@@ -114,8 +115,8 @@ def add_account(db: Session, account: DemoAccount, password: str) -> User | None
         db.rollback()
         print(f"{account.email} already exists. Left unchanged.")
         return None
-    if account.role == "admin":
-        users.change_role(db, user.id, "admin")
+    if account.role == Role.ADMIN:
+        users.change_role(db, user.id, Role.ADMIN)
     return user
 
 

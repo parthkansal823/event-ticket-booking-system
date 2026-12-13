@@ -27,6 +27,7 @@ from app.limits import (
     TICKETS_MAX,
     USER_NAME_MAX_LENGTH,
 )
+from app.vocab import Category, Role
 
 # PostgreSQL returns times in the connection's time zone, so every response converts them to UTC.
 UtcDatetime = Annotated[
@@ -51,8 +52,9 @@ EventVenue = Annotated[
 
 # An event's price, and a price to search by.
 EventPrice = Annotated[Decimal, Field(ge=0, le=EVENT_PRICE_MAX, decimal_places=2)]
-# Lowercase only, the same five as the ck_events_category_valid check.
-EventCategory = Literal["concert", "conference", "sports", "theatre", "other"]
+# Lowercase only, the same five as the ck_events_category_valid check. A Literal of the values,
+# not the enum itself: an enum would change the error type and message, and the OpenAPI schema.
+EventCategory = Literal[tuple(category.value for category in Category)]
 
 
 class RegisterRequest(BaseModel):
@@ -82,7 +84,8 @@ class RoleChangeRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     # Root cannot be given by the API: there is only one, made by the seed.
-    role: Literal["admin", "user"]
+    # A Literal for the same reason as EventCategory. Root is never given: there is only one.
+    role: Literal[Role.ADMIN.value, Role.USER.value]
 
 
 class UserResponse(BaseModel):

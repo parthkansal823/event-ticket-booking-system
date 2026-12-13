@@ -5,6 +5,7 @@ from app.models import Booking, User
 from app.repositories import bookings, events
 from app.schemas import BookingPage, BookingRequest, PageQuery
 from app.services.events import ensure_not_started, get_event_to_change
+from app.vocab import BookingStatus
 
 
 def book_event(db: Session, user: User, event_id: int, request: BookingRequest) -> Booking:
@@ -47,10 +48,10 @@ def cancel_booking(db: Session, user: User, booking_id: int) -> Booking:
     booking = bookings.reread_booking(db, booking.id)
     # Checked on the re-read booking, so a cancel that just finished is seen; and before the
     # start, as api.md orders the errors.
-    if booking.status == "cancelled":
+    if booking.status == BookingStatus.CANCELLED:
         raise AlreadyCancelled
     ensure_not_started(event)
-    booking.status = "cancelled"
+    booking.status = BookingStatus.CANCELLED
     event.seats_available += booking.tickets
     db.commit()
     return booking
