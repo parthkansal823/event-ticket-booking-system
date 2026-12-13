@@ -1,5 +1,6 @@
 import { format } from 'node:util'
 import { afterEach, expect, test, vi } from 'vitest'
+import { refresh } from './auth'
 import { apiRequest } from './client'
 import { ApiError } from './errors'
 import { getToken, getUser, setOnExpired, setToken, setUser } from '../session/sessionStore'
@@ -392,4 +393,22 @@ test.each([
   await expect(request).rejects.toMatchObject({ status: 401, code: 'INVALID_TOKEN' })
   expect(getToken()).toBe(after)
   expect(fetchMock).toHaveBeenCalledTimes(2)
+})
+
+test.each([
+  {
+    id: "login's 401 INVALID_CREDENTIALS, even with a token held",
+    call: () => apiRequest('/auth/login', { method: 'POST', body: { email: 'asha@example.com', password: 'wrong' } }),
+    code: 'INVALID_CREDENTIALS',
+  },
+  { id: "refresh's own 401 INVALID_REFRESH_TOKEN", call: () => refresh(), code: 'INVALID_REFRESH_TOKEN' },
+])('$id starts no refresh', async ({ call, code }) => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  const fetchMock = stubFetch(Response.json({ error: { code, message: 'No.' } }, { status: 401 }))
+  setToken('abc.def.ghi')
+
+  await expect(call()).rejects.toMatchObject({ status: 401, code })
+
+  expect(fetchMock).toHaveBeenCalledTimes(1)
+  expect(getToken()).toBe('abc.def.ghi')
 })
