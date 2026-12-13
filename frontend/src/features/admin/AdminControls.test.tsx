@@ -386,3 +386,22 @@ test.each(DIALOGS)(
     expect(button).not.toHaveAttribute('aria-disabled')
   },
 )
+
+const STARTED_MESSAGES = {
+  'Edit event': 'This event has started, so it can no longer be changed.',
+  'Delete event': 'This event has started, so it can no longer be deleted.',
+  'Add seats': 'This event has started, so seats can no longer be added.',
+} as Record<string, string>
+
+test.each(DIALOGS.filter(({ id }) => id in STARTED_MESSAGES))(
+  "$id: an event that started meanwhile (409 EVENT_STARTED) gets the dialog's own message",
+  async ({ id, call, open }) => {
+    vi.mocked(call).mockRejectedValue(new ApiError(409, 'EVENT_STARTED', 'This event has already started.'))
+    const button = await open()
+
+    await userEvent.click(button)
+
+    const dialog = within(screen.getByRole('dialog'))
+    expect(await dialog.findByRole('alert')).toHaveTextContent(STARTED_MESSAGES[id])
+  },
+)
