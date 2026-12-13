@@ -20,6 +20,12 @@ interface Props {
   onStale: () => void
 }
 
+// This dialog's own words for these codes (frontend-design.md 4.4); other codes use errorMessages.
+const BOOK_MESSAGES = {
+  EVENT_STARTED: 'This event has already started, so it can no longer be booked.',
+  NOT_FOUND: 'This event no longer exists.',
+}
+
 // The step buttons beside the Tickets field: 44 px squares (frontend-design.md 7, Booking dialog look).
 const STEP = 'min-w-11 px-0 text-lg'
 
@@ -36,6 +42,9 @@ export function BookingDialog({ event, onClose, onBooked, onStale }: Props) {
   const [busy, setBusy] = useState(false)
   // While busy, closing is not allowed: the booking may still be made.
   const close = busy ? () => undefined : onClose
+  // The server said the event has started: booking it can never work now, so Confirm waits for good.
+  const started = serverError?.code === 'EVENT_STARTED'
+  const waiting = busy || started
   // No more than the seats left, and never past the API's own cap (FR-BOOK-02, FR-BOOK-03).
   const most = Math.min(event.seats_available, TICKETS_MAX)
 
@@ -48,7 +57,7 @@ export function BookingDialog({ event, onClose, onBooked, onStale }: Props) {
   async function submit(submitted: FormEvent<HTMLFormElement>) {
     submitted.preventDefault()
     // The button stays focusable while busy, so a second press reaches here and stops (F-247).
-    if (busy) return
+    if (waiting) return
     const found = validateTickets(tickets, event.seats_available)
     setError(found)
     if (found) {
@@ -64,8 +73,8 @@ export function BookingDialog({ event, onClose, onBooked, onStale }: Props) {
       setBusy(false)
       if (!(failure instanceof ApiError)) throw failure
       setServerError(failure)
-      // Someone else booked first: the card's number is old (frontend-design.md 4.4).
-      if (failure.code === 'NOT_ENOUGH_SEATS') onStale()
+      // Someone else booked first, or the event was deleted: the page is old (frontend-design.md 4.4).
+      if (failure.code === 'NOT_ENOUGH_SEATS' || failure.code === 'NOT_FOUND') onStale()
     }
   }
 
@@ -140,9 +149,9 @@ export function BookingDialog({ event, onClose, onBooked, onStale }: Props) {
             </p>
           </div>
         )}
-        {serverError && <ErrorAlert error={serverError} />}
+        {serverError && <ErrorAlert error={serverError} messages={BOOK_MESSAGES} />}
         <div className="flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row-reverse sm:justify-start">
-          <Button type="submit" aria-disabled={busy || undefined}>
+          <Button type="submit" aria-disabled={waiting || undefined}>
             {busy ? 'Booking…' : 'Confirm booking'}
           </Button>
           <Button variant="secondary" type="button" aria-disabled={busy || undefined} onClick={close}>
