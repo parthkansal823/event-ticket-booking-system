@@ -743,7 +743,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | On start a full-page spinner shows until refresh and `/auth/me` are done; if refresh fails, login opens with no message (design 5, F-315) | FR-UI-10, NFR-UX-03 | Done |
 | Log out first sends POST /auth/logout, and still logs out here if that fails (design 3, F-315) | FR-AUTH-09 | Done |
 
-### 17. Section-end fixes (Now, F-330)
+### 17. Section-end fixes (Done)
 
 | Test | Requirement | Status |
 |---|---|---|

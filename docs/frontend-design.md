@@ -113,7 +113,7 @@ From 768 px up, the header shows everything in one row: links, name, role badge 
 
 ### Log out
 
-Clicking **Log out** clears the token and user from memory, clears `endReason` (section 5, 401 `INVALID_TOKEN`), clears any loaded page data, and opens `/login` itself, replacing the current entry, so it works from the 404 page too and the next login lands on the home page, not on the page logged out from (FR-UI-02, F-172). react-router changes the address inside `startTransition`, so Log out clears the session inside the same transition: React renders both together and `ProtectedRoute` never sends the visitor on with a `from`. Outside it, the cleared session renders first, still on the old page (F-173). So after a session that a 401 ended, a new login and then a log out, the login page shows no "Your session has ended" text (F-110). Nothing is stored in `localStorage` or `sessionStorage`, so there is nothing else to clear (NFR-SEC-07). Since Step 6 it first calls `POST /auth/logout` and waits for the answer, so a reload cannot log the person back in; then it clears the session as above. If that call fails, the app still logs out locally, because the user asked to leave (F-329). A refresh that finishes after Log out keeps no token (F-324).
+Clicking **Log out** clears the token and user from memory, clears `endReason` (section 5, 401 `INVALID_TOKEN`), clears any loaded page data, and opens `/login` itself, replacing the current entry, so it works from the 404 page too and the next login lands on the home page, not on the page logged out from (FR-UI-02, F-172). react-router changes the address inside `startTransition`, so Log out clears the session inside the same transition: React renders both together and `ProtectedRoute` never sends the visitor on with a `from`. Outside it, the cleared session renders first, still on the old page (F-173). So after a session that a 401 ended, a new login and then a log out, the login page shows no "Your session has ended" text (F-110). Nothing is stored in `localStorage` or `sessionStorage`, so there is nothing else to clear (NFR-SEC-07). Since Step 6 it first calls `POST /auth/logout` and waits for the answer, so a reload cannot log the person back in; then it clears the session as above. If that call fails, the app still logs out locally, because the user asked to leave (F-329). The call gives up after 5 seconds (`AbortSignal.timeout`), so a server that does not answer cannot keep the person logged in (F-332). While it runs, the button says "Logging out…" with `aria-disabled`, keeps focus, and more clicks send nothing (F-192, F-331). A refresh that finishes after Log out keeps no token (F-324).
 
 ### Page frame
 
@@ -436,7 +436,7 @@ Add seats is disabled on a started event (FR-EVT-21) and when the event already 
 | Role | Badge: User, Admin or Root |
 | Action | A button: "Make admin" for a user, "Make user" for an admin. **No control on root's own row** (FR-ROLE-04) |
 
-A button is clearer than a select for a two-way choice, because it says what will happen. When root makes an admin a user, from their next request the API refuses their admin actions. Their screen drops the admin controls after the first refusal (FR-ROLE-05, see [403 handling](#403-forbidden)). **Decided (decision 61):** the "Make user" button opens a confirm dialog: "Remove admin rights from Asha? They can still book events." Making someone an admin has no confirm.
+A button is clearer than a select for a two-way choice, because it says what will happen. When root makes an admin a user, from their next request the API refuses their admin actions. Their screen drops the admin controls after the first refusal (FR-ROLE-05, see [403 handling](#403-forbidden)). **Decided (decision 61):** the "Make user" button opens a confirm dialog: "Remove admin rights from Asha? They can still book events." Making someone an admin has no confirm. The dialog closes on confirm and the row's "Saving…" shows the wait: a role change can be undone, so unlike Delete event and Cancel booking the question need not stay open (F-334).
 
 **API calls:**
 
@@ -711,7 +711,7 @@ Inputs are always at least 16 px, so phones do not zoom in when a field gets foc
 | **Badge** | `rounded-full px-2.5 py-0.5 text-sm font-medium`. Kinds: category, status (Confirmed, Cancelled, Started, Sold out, few seats) and role (Admin, Root). |
 | **Table / list** | A real `<table>` with `table-fixed` and `<th scope="col">` on wide screens. On narrow screens the same data as stacked cards with labels. |
 | **Dialog** | Native `<dialog>` opened with `showModal()`, titled with `aria-labelledby`. Full width less 16 px margins on phones, 480 px wide on larger screens. Dark backdrop (`bg-slate-900/50`). The component handles Escape itself (`onKeyDown` and `onCancel`, with `preventDefault` while a request runs), and moves focus back to the button that opened it itself, instead of trusting the browser. It also handles a `close` event that arrives while a request is running (in Chrome a second Escape closes the dialog anyway): it keeps the request going and still shows the result, such as a toast or an alert on the page. The focus trap comes from `showModal()` and is checked by hand, because jsdom does not have it. Focus rules are in [section 8](#8-responsive-and-accessible). |
-| **ConfirmDialog** | A Dialog with a message and two buttons. The safe button gets focus first. The risky button is red. |
+| **ConfirmDialog** | A Dialog with a message and two buttons. The safe button gets focus first. The risky button is red. While its request runs (`busy`), the risky button shows its busy text, and the safe button and Escape wait too, as the request may still succeed (`waitWhileBusy`, on by default, F-333) |
 | **Alert** | Inline, inside the page or form. Error alerts use `role="alert"`; success and info use `role="status"`. Icon, short title, optional detail and optional action. |
 | **ErrorAlert** | An error `Alert` for an `ApiError`: one paragraph per line from `errorLines(error)`, never the server's `message`. Children add to it, such as register's 409 link to log in (F-159). |
 | **Toast** | Success messages after a dialog closes. Bottom of the screen on phones, bottom right on desktop. `role="status"`, stays 5 seconds, can be closed, and stays while hovered or focused. Errors are never shown only in a toast. |
@@ -769,7 +769,7 @@ Inputs are always at least 16 px, so phones do not zoom in when a field gets foc
 ```
 
 - Focus starts in the Tickets field. Enter submits.
-- The − and + buttons are labelled "Fewer tickets" and "More tickets". The number can also be typed.
+- The − and + buttons are labelled "Fewer tickets" and "More tickets". The number can also be typed. Both ways clear the field's message (F-336).
 - On phones the buttons stack at full width, with Confirm on top.
 
 ## 8. Responsive and accessible
