@@ -1,0 +1,54 @@
+// @vitest-environment node
+// Node, not jsdom: these tests need no DOM, and under jsdom import.meta.url is not a file: URL,
+// so api.md could not be read.
+import { readFileSync } from 'node:fs'
+import { expect, test } from 'vitest'
+import { errorLines } from './errorMessages'
+
+// The text people see first for each code in api.md (frontend-design.md section 5).
+const API_CODE_TEXTS: Record<string, string> = {
+  INVALID_CREDENTIALS: 'The email or password is wrong.',
+  INVALID_TOKEN: 'Your session has ended. Please log in again.',
+  INVALID_REFRESH_TOKEN: 'Your session has ended. Please log in again.',
+  FORBIDDEN: 'You no longer have permission for this action.',
+  NOT_FOUND: 'We could not find this. It may have been deleted.',
+  METHOD_NOT_ALLOWED: 'Something went wrong. Please try again.',
+  EMAIL_ALREADY_REGISTERED: 'An account with this email already exists.',
+  EVENT_CODE_TAKEN: 'Another event already uses this code.',
+  NOT_ENOUGH_SEATS: 'There are not enough seats left for that many tickets.',
+  EVENT_STARTED: 'This event has already started, so this is no longer possible.',
+  SEATS_LIMIT_EXCEEDED: 'An event can have at most 1,00,000 seats, including booked ones.',
+  ALREADY_CANCELLED: 'This booking was already cancelled.',
+  EVENT_HAS_BOOKINGS: 'This event has bookings, so it cannot be deleted.',
+  ROOT_ROLE_LOCKED: "The root account's role cannot be changed.",
+  VALIDATION_ERROR: 'Some details are not valid:',
+  HTTP_ERROR: 'Something went wrong. Please try again.',
+  INTERNAL_ERROR: 'Something went wrong on our side. Please try again.',
+}
+
+// Reads the code column of the error table in docs/api.md. A cell that is not one `CODE` is kept
+// as it is, so a changed table format fails the set check below instead of being skipped.
+function apiErrorCodes(): string[] {
+  const apiMd = readFileSync(new URL('../../../docs/api.md', import.meta.url), 'utf8')
+  const lines = apiMd.split('\n')
+  const header = lines.findIndex((line) => line.startsWith('| Status | Code | When |'))
+  if (header === -1) return []
+  const codes: string[] = []
+  // header + 2 skips the |---| line. The table ends at the first line that is not a row.
+  for (const line of lines.slice(header + 2)) {
+    if (!line.startsWith('|')) break
+    const cell = line.split('|')[2].trim()
+    codes.push(/^`([A-Z_]+)`$/.exec(cell)?.[1] ?? cell)
+  }
+  return codes
+}
+
+test('every error code in api.md maps to its message', () => {
+  const codes = apiErrorCodes()
+
+  // Exactly the same codes: a new code in api.md, or a parse that finds nothing, fails here.
+  expect(new Set(codes)).toEqual(new Set(Object.keys(API_CODE_TEXTS)))
+  for (const code of codes) {
+    expect(errorLines({ code, message: 'Server text.' })[0], code).toBe(API_CODE_TEXTS[code])
+  }
+})
