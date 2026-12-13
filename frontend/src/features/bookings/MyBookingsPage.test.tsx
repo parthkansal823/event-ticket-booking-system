@@ -61,3 +61,12 @@ test('while the first page loads, the list is busy and says "Loading bookings" t
   expect(screen.queryByText('Loading bookings')).not.toBeInTheDocument()
   expect(document.querySelector('[aria-busy="true"]')).toBeNull()
 })
+
+test('a confirmed booking for an upcoming event has a Cancel button named for its event', async () => {
+  vi.mocked(myBookings).mockResolvedValue(pageOf([TALK_BOOKING]))
+  renderAppAt('/bookings', { user: ASHA })
+
+  await screen.findByRole('table', { name: 'My bookings' })
+
+  expect(rowOf('Tech Talk').getByRole('button', { name: 'Cancel booking for Tech Talk' })).toBeEnabled()
+})
