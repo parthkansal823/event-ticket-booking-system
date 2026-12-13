@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import type { ApiError } from '../../api/errors'
 import type { User } from '../../api/types'
-import { listUsers } from '../../api/users'
+import { changeRole, listUsers } from '../../api/users'
 import { Button } from '../../components/Button'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { RoleBadge } from '../../components/RoleBadge'
+import { Toast } from '../../components/Toast'
 
 // frontend-design.md 4.7: root makes users admins and back.
 export function UsersPage() {
@@ -12,6 +13,7 @@ export function UsersPage() {
   const [loadError, setLoadError] = useState<ApiError | null>(null)
   // Try again bumps it, and the effect loads the list once more.
   const [attempt, setAttempt] = useState(0)
+  const [toast, setToast] = useState<string | null>(null)
 
   useEffect(() => {
     // An answer that arrives after the page has gone, or after a newer try, is dropped.
@@ -27,6 +29,13 @@ export function UsersPage() {
       current = false
     }
   }, [attempt])
+
+  async function makeAdmin(user: User) {
+    const updated = await changeRole(user.id, 'admin')
+    // The API's answer replaces the row, so the page shows what the server saved.
+    setUsers((list) => list?.map((each) => (each.id === updated.id ? updated : each)) ?? null)
+    setToast(`${updated.name} is now an admin.`)
+  }
 
   function tryAgain() {
     setLoadError(null)
@@ -102,12 +111,24 @@ export function UsersPage() {
                 <td role="cell" className="block pt-2 md:table-cell md:px-4 md:py-4">
                   <RoleBadge role={user.role} />
                 </td>
-                <td role="cell" className="block pt-2 md:table-cell md:px-4 md:py-4 md:text-right" />
+                <td role="cell" className="block pt-2 md:table-cell md:px-4 md:py-4 md:text-right">
+                  {user.role === 'user' && (
+                    <Button variant="secondary" type="button" onClick={() => void makeAdmin(user)}>
+                      Make admin
+                    </Button>
+                  )}
+                  {user.role === 'admin' && (
+                    <Button variant="secondary" type="button">
+                      Make user
+                    </Button>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
+      <Toast message={toast} />
     </div>
   )
 }
