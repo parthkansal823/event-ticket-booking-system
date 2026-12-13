@@ -22,6 +22,9 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],
+      // Half the cores, on any machine or CI: with one worker per core, a busy host made the
+      // slowest tests pass Vitest's 5-second limit, which stays as it is (F-318).
+      maxWorkers: '50%',
     },
   }
 })
