@@ -31,11 +31,12 @@ class DemoEvent(NamedTuple):
 
 
 # Made-up names and places. 7 to 90 days ahead keeps the dashboard full for weeks.
+# Two have 0 seats, so the sold-out look can be seen.
 EVENTS = [
     DemoEvent("DEMO-CONCERT-01", "Monsoon Melodies Night", "Riverside Arena, Pune", "concert", 12, "1499.00", 800),
     DemoEvent("DEMO-CONCERT-02", "Indie Rock Evening", "Blue Door Club, Bengaluru", "concert", 19, "899.00", 250),
     DemoEvent("DEMO-CONCERT-03", "Classical Sitar Recital", "Heritage Hall, Varanasi", "concert", 26, "699.00", 300),
-    DemoEvent("DEMO-CONCERT-04", "Jazz by the Bay", "Seaside Amphitheatre, Mumbai", "concert", 33, "1999.00", 600),
+    DemoEvent("DEMO-CONCERT-04", "Jazz by the Bay", "Seaside Amphitheatre, Mumbai", "concert", 33, "1999.00", 0),
     DemoEvent("DEMO-CONCERT-05", "Sufi Night", "Old Fort Lawns, Delhi", "concert", 45, "1199.00", 1000),
     DemoEvent("DEMO-CONCERT-06", "Retro Film Songs Live", "City Grounds, Jaipur", "concert", 60, "999.00", 1500),
     DemoEvent("DEMO-CONCERT-07", "Electronic Beats Festival", "Lakeside Grounds, Hyderabad", "concert", 84, "2499.00", 3000),
@@ -62,7 +63,7 @@ EVENTS = [
     DemoEvent("DEMO-THEATRE-07", "Kathakali Evening", "Cultural Centre, Thiruvananthapuram", "theatre", 80, "450.00", 300),
     DemoEvent("DEMO-OTHER-01", "Food Truck Festival", "Riverfront, Ahmedabad", "other", 11, "199.00", 3000),
     DemoEvent("DEMO-OTHER-02", "Heritage Photo Walk", "Old City, Hyderabad", "other", 20, "299.00", 40),
-    DemoEvent("DEMO-OTHER-03", "Pottery Workshop", "Craft Studio, Goa", "other", 29, "1299.00", 25),
+    DemoEvent("DEMO-OTHER-03", "Pottery Workshop", "Craft Studio, Goa", "other", 29, "1299.00", 0),
     DemoEvent("DEMO-OTHER-04", "Book Fair", "Exhibition Grounds, Kolkata", "other", 40, "99.00", 5000),
     DemoEvent("DEMO-OTHER-05", "Kite Festival", "Riverside Grounds, Ahmedabad", "other", 55, "149.00", 2000),
     DemoEvent("DEMO-OTHER-06", "Yoga Retreat Day", "Riverside Ashram, Rishikesh", "other", 74, "999.00", 100),
