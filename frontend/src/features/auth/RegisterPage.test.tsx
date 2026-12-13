@@ -185,3 +185,20 @@ test.each([
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
   expect(input).toHaveAccessibleDescription(message)
 })
+
+test("the server's alert goes away when the form is sent again", async () => {
+  let fail!: () => void
+  vi.mocked(register)
+    .mockRejectedValueOnce(new ApiError(409, 'EMAIL_ALREADY_REGISTERED', 'Taken.'))
+    .mockReturnValueOnce(new Promise((_, reject) => (fail = () => reject(new ApiError(0, 'NETWORK_ERROR', 'Down.')))))
+  renderWithProviders(<App />, { path: '/register' })
+  await fillRegisterForm({})
+  await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+  expect(await screen.findByRole('alert')).toBeInTheDocument()
+
+  // While the second request runs, the first answer's alert no longer applies.
+  await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+  await act(async () => fail())
+})
