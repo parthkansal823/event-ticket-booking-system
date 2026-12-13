@@ -1,10 +1,12 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { cancelBooking, myBookings } from '../../api/bookings'
-import type { Booking } from '../../api/types'
+import type { Booking, Page } from '../../api/types'
 import { Button } from '../../components/Button'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { Pagination } from '../../components/Pagination'
 import { formatDateTime, hasStarted } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
+import { formatCount } from '../../lib/numbers'
 import { usePageLoad } from '../../lib/usePageLoad'
 import { useNow } from '../../lib/useNow'
 
@@ -25,7 +27,12 @@ export function MyBookingsPage() {
     setConfirming(null)
     setCancelledId(changed.id)
   }
-  const { data: page, error: loadError, update } = usePageLoad(() => myBookings(0), 'bookings')
+  // Where the shown page starts; Next and Previous change it (FR-UI-12).
+  const [offset, setOffset] = useState(0)
+  const { data: page, error: loadError, update } = usePageLoad(() => myBookings(offset), `bookings ${offset}`)
+  const resultLineRef = useRef<HTMLParagraphElement>(null)
+  // A disabled Previous or Next drops focus, so it goes to the result line (frontend-design.md 6).
+  const focusResultLine = useCallback(() => resultLineRef.current?.focus(), [])
 
   return (
     <div className="space-y-6">
@@ -46,6 +53,12 @@ export function MyBookingsPage() {
             />
           ))}
         </div>
+      )}
+      {page && (
+        // Read out when it changes, such as after Next (frontend-design.md 6).
+        <p ref={resultLineRef} tabIndex={-1} aria-live="polite" className="text-sm text-slate-600">
+          {resultLine(page)}
+        </p>
       )}
       {page && (
         // One table at every width: below 1280 px CSS shows each row as a card. The explicit roles
@@ -78,6 +91,16 @@ export function MyBookingsPage() {
           </tbody>
         </table>
       )}
+      {page && (
+        <Pagination
+          offset={page.offset}
+          count={page.items.length}
+          limit={page.limit}
+          total={page.total}
+          onPage={setOffset}
+          onEdge={focusResultLine}
+        />
+      )}
       {confirming && (
         // Focus starts on Keep booking and goes back to the row's Cancel when it closes.
         <ConfirmDialog
@@ -91,6 +114,12 @@ export function MyBookingsPage() {
       )}
     </div>
   )
+}
+
+// "Showing 21–40 of 45 bookings": which bookings are on screen (frontend-design.md 4.5 and 6).
+function resultLine({ items, total, offset }: Page<Booking>): string {
+  const noun = total === 1 ? 'booking' : 'bookings'
+  return `Showing ${formatCount(offset + 1)}–${formatCount(offset + items.length)} of ${formatCount(total)} ${noun}`
 }
 
 function ColumnHeader({ className = '', children }: { className?: string; children: ReactNode }) {

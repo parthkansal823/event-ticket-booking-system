@@ -707,7 +707,7 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Hides Cancel when the event has started | FR-UI-07 | Done |
 | Cancelling asks for confirmation first | FR-UI-07 | Done |
 | Cancelling shows the booking as cancelled | FR-UI-07, FR-CANC-01 | Done |
-| Next and Previous load the right page of bookings | FR-UI-12 | |
+| Next and Previous load the right page of bookings | FR-UI-12 | Done |
 | Previous is disabled on the first page of bookings and Next on the last | FR-UI-12 | |
 | An older page of bookings that answers after a newer one is ignored: the newer page stays on screen (F-72) | FR-UI-12 | |
 | The booking toast has a link to My Bookings (design 4.4, F-283) | FR-UI-05 | |
