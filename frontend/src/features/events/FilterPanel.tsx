@@ -60,6 +60,9 @@ function toFilters(fields: Fields): EventFilters {
 export function FilterPanel({ onSearch }: { onSearch: (filters: EventFilters) => void }) {
   const [fields, setFields] = useState<Fields>(EMPTY)
   const [errors, setErrors] = useState<Errors>({})
+  const [open, setOpen] = useState(false)
+  // Filters in use among the fields the phone button hides, as last searched.
+  const [inUse, setInUse] = useState(0)
 
   function set<K extends keyof Fields>(key: K, value: Fields[K]) {
     setFields((current) => ({ ...current, [key]: value }))
@@ -70,13 +73,16 @@ export function FilterPanel({ onSearch }: { onSearch: (filters: EventFilters) =>
     const found = check(fields)
     setErrors(found)
     if (Object.values(found).some(Boolean)) return
-    onSearch(toFilters(fields))
+    const filters = toFilters(fields)
+    setInUse(Object.keys(filters).filter((key) => key !== 'name').length)
+    onSearch(filters)
   }
 
   // Removes every filter at once and shows the plain list (frontend-design.md 6).
   function clear() {
     setFields(EMPTY)
     setErrors({})
+    setInUse(0)
     onSearch({})
   }
 
@@ -97,65 +103,79 @@ export function FilterPanel({ onSearch }: { onSearch: (filters: EventFilters) =>
           onChange={(event) => set('name', event.target.value)}
         />
       </div>
-      <div className="md:col-span-2">
+      {/* Phones show Name and this button; it opens the other fields in place (frontend-design.md 4.3). */}
+      <Button
+        variant="secondary"
+        type="button"
+        aria-expanded={open}
+        aria-controls="filter-more"
+        onClick={() => setOpen((isOpen) => !isOpen)}
+        className="md:hidden"
+      >
+        {inUse > 0 ? `Filters (${inUse})` : 'Filters'}
+      </Button>
+      {/* From 768 px, display: contents puts these fields straight into the panel's grid. */}
+      <div id="filter-more" className={`${open ? 'grid' : 'hidden'} gap-4 md:contents`}>
+        <div className="md:col-span-2">
+          <TextField
+            id="filter-venue"
+            label="Venue"
+            value={fields.venue}
+            maxLength={EVENT_TEXT_MAX}
+            placeholder="City or venue name"
+            onChange={(event) => set('venue', event.target.value)}
+          />
+        </div>
+        <div className="space-y-1 md:col-span-2">
+          <label htmlFor="filter-category" className="block text-sm font-medium text-slate-900">
+            Category
+          </label>
+          <select
+            id="filter-category"
+            value={fields.category}
+            onChange={(event) => set('category', event.target.value as Category | '')}
+            className="block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring"
+          >
+            <option value="">Any</option>
+            {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
         <TextField
-          id="filter-venue"
-          label="Venue"
-          value={fields.venue}
-          maxLength={EVENT_TEXT_MAX}
-          placeholder="City or venue name"
-          onChange={(event) => set('venue', event.target.value)}
+          id="filter-date-from"
+          label="From date"
+          type="date"
+          value={fields.dateFrom}
+          onChange={(event) => set('dateFrom', event.target.value)}
+        />
+        <TextField
+          id="filter-date-to"
+          label="To date"
+          type="date"
+          value={fields.dateTo}
+          error={errors.dateTo}
+          onChange={(event) => set('dateTo', event.target.value)}
+        />
+        <TextField
+          id="filter-price-min"
+          label="Min price"
+          inputMode="decimal"
+          value={fields.priceMin}
+          error={errors.priceMin}
+          onChange={(event) => set('priceMin', event.target.value)}
+        />
+        <TextField
+          id="filter-price-max"
+          label="Max price"
+          inputMode="decimal"
+          value={fields.priceMax}
+          error={errors.priceMax}
+          onChange={(event) => set('priceMax', event.target.value)}
         />
       </div>
-      <div className="space-y-1 md:col-span-2">
-        <label htmlFor="filter-category" className="block text-sm font-medium text-slate-900">
-          Category
-        </label>
-        <select
-          id="filter-category"
-          value={fields.category}
-          onChange={(event) => set('category', event.target.value as Category | '')}
-          className="block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ring"
-        >
-          <option value="">Any</option>
-          {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </div>
-      <TextField
-        id="filter-date-from"
-        label="From date"
-        type="date"
-        value={fields.dateFrom}
-        onChange={(event) => set('dateFrom', event.target.value)}
-      />
-      <TextField
-        id="filter-date-to"
-        label="To date"
-        type="date"
-        value={fields.dateTo}
-        error={errors.dateTo}
-        onChange={(event) => set('dateTo', event.target.value)}
-      />
-      <TextField
-        id="filter-price-min"
-        label="Min price"
-        inputMode="decimal"
-        value={fields.priceMin}
-        error={errors.priceMin}
-        onChange={(event) => set('priceMin', event.target.value)}
-      />
-      <TextField
-        id="filter-price-max"
-        label="Max price"
-        inputMode="decimal"
-        value={fields.priceMax}
-        error={errors.priceMax}
-        onChange={(event) => set('priceMax', event.target.value)}
-      />
       <div className="flex items-end justify-end gap-3 md:col-span-2">
         <Button variant="secondary" type="button" onClick={clear}>
           Clear filters
