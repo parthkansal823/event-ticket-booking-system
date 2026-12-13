@@ -314,7 +314,29 @@ Checked in December 2026; the plans change, so see the providers' pricing pages.
 
 ### Reflection
 
-_To be written._
+This was my first time building a full project with two AI agents working at the same time. It was faster than doing it alone, but only because I kept strict rules and checked everything.
+
+**What worked well**
+
+- **TDD with one test at a time.** Every change started with a failing test, and Claude had to show the failure before writing any code. When a test passed straight away, Claude broke a copy of the code to prove the test could actually fail. This caught a few tests that weren't really checking anything. This isn't how I usually work, but I found it interesting, and I think it's a good way to work with AI.
+- **Writing decisions down.** Every decision and the reason behind it is in `docs/think.md` (140 for the backend, over 300 for the frontend). When something looked strange later, I could go back and see why it was done that way.
+- **The agents asked instead of guessing.** Claude stopped on design questions and gave me options. Some real bugs came up this way, like two races in the token refresh: a refresh finishing after logout, and a late 401 after a refresh. We fixed both before they reached production.
+- **A second Claude as a reviewer.** I pasted the agents' reports into a separate chat and checked decisions there before replying. I did this mainly to learn and understand the reasons, not just accept the code. The decisions I was fully sure about, I took myself.
+
+**What was hard**
+
+- **Managing two sessions.** Sometimes I sent a prompt to the wrong agent, or asked for something that was already done. This mostly happened when I asked one agent about the other agent's work. Merging the frontend branch into `main` also needed care, so we merged only once, at the end, with a merge commit.
+- **AI was wrong too.** The agents made mistakes, like committing after a failed test run, or stubbing `fetch` in a component test against our own rule. All of these are recorded in the mistakes tables in `think.md`.
+- **Deployment was new to me.** Render, Neon, Vercel and UptimeRobot each had small problems: a missing `uvicorn`, a 405 on HEAD for the health check, a placeholder `FRONTEND_ORIGIN`. I also learned that deploy order matters. The 15-minute token couldn't go live before the frontend was able to refresh it.
+- **A slow machine.** With both agents running tests on one laptop, tests started timing out. We fixed the actual cause by limiting the number of workers, instead of just raising the timeout.
+
+**What I would do differently**
+
+- Put the main rules in `CLAUDE.md` from day one: commit only after tests pass in the same run, and read the code before suggesting a change.
+- Plan the deploy order and the merge plan at the start, not at the end.
+- Let only one agent work on `main` at a time.
+
+AI wrote most of the code, but I made the decisions, reviewed every step and the code, and I can explain why each part is built the way it is.
 
 ## Future work
 
