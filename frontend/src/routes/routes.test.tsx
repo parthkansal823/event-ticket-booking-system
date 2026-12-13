@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test } from 'vitest'
 import App from '../App'
 import { setToken } from '../session/sessionStore'
-import { CurrentAddress, LogInButton, renderWithProviders } from '../test/renderWithProviders'
+import { BackButton, CurrentAddress, LogInButton, renderWithProviders } from '../test/renderWithProviders'
 
 afterEach(() => {
   setToken(null)
@@ -51,3 +51,21 @@ test.each(['//evil.com', 'https://evil.com', 'evil.com', '/\\evil.com'])(
     expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/$/)
   },
 )
+
+test('after login, Back does not return to the login page', async () => {
+  renderWithProviders(
+    <>
+      <App />
+      <LogInButton />
+      <BackButton />
+      <CurrentAddress />
+    </>,
+    { before: ['/'], path: '/bookings?offset=20' },
+  )
+  await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+
+  await userEvent.click(screen.getByRole('button', { name: 'Back' }))
+
+  // The page before the protected one, not /login.
+  expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/$/)
+})
