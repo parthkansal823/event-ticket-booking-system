@@ -563,7 +563,7 @@ Added after section 7 (F-141), for both auth pages:
 | Login: the last answer's alert goes when the form is sent again (F-151) | NFR-UX-03 | Done |
 | Login: the "session ended" and "account is ready" notes go once the form is sent (F-151) | NFR-UX-03 | Done |
 
-### 9. Header and log out (Done)
+### 9. Header and log out (Now)
 
 | Test | Requirement | Status |
 |---|---|---|
@@ -575,8 +575,8 @@ Added after section 7 (F-141), for both auth pages:
 | The current page's link has `aria-current="page"` (F-162) | NFR-UX-04 | Done |
 | The Menu button: `aria-expanded` follows it, Escape closes it and focus returns to the button. What each screen width shows is CSS, checked by hand at 768 px (F-162) | NFR-UX-04 | Done |
 | "Skip to content" is the first focusable item and leads to `<main>` (F-162) | NFR-UX-04 | Done |
-
-When this section adds the first alert, the section 6 test "a user or admin who opens /users is sent to the dashboard" also checks that no alert is shown (`queryByRole('alert')` is `null`), so the Users page stays hidden (decision 19, F-105).
+| Log out opens /login itself: from the 404 page too, and a login after it lands on the home page, not on the page logged out from (F-172) | FR-UI-02 | |
+| Choosing a link in the Menu closes it (F-172) | NFR-UX-04 | |
 
 ### 10. Root users page (Now)
 
@@ -590,6 +590,8 @@ When this section adds the first alert, the section 6 test "a user or admin who 
 | "Make user" asks for confirmation first, then changes the role | FR-UI-09 | |
 | Root's own row has no role button | FR-ROLE-04 | |
 | The row's button is disabled and says "Saving…" while the request runs | NFR-UX-05 | |
+
+Section 9 added no alert, so this moved here (F-172): when this section adds the first alert, the section 6 test "a user or admin who opens /users is sent to the dashboard" also checks that no alert is shown (`queryByRole('alert')` is `null`), so the Users page stays hidden (decision 19, F-105).
 
 ### 11. Dashboard (Later: after the backend Step 3 sections)
 

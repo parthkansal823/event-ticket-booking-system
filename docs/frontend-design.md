@@ -105,13 +105,13 @@ The current page's link has `aria-current="page"` and a visible underline, not o
 
 ### Narrow screens
 
-Below 768 px, the links move into a menu opened by a button labelled "Menu" (`aria-expanded`, `aria-controls`). Escape closes it and focus returns to the button. The name, role badge and Log out move into the menu too, so the header stays on one line at 360 px.
+Below 768 px, the links move into a menu opened by a button labelled "Menu" (`aria-expanded`, `aria-controls`). Escape closes it and focus returns to the button. Choosing a link closes it too (F-172). The name, role badge and Log out move into the menu too, so the header stays on one line at 360 px.
 
 From 768 px up, the header shows everything in one row: links, name, role badge and **Log out**. A long name is cut with an ellipsis (`truncate`), with the full name in a `title`. Below 1024 px the name is at most 8rem wide (`max-w-32`); from 1024 px it is at most 12rem (`max-w-48`). Section 8 uses the same rule.
 
 ### Log out
 
-Clicking **Log out** clears the token and user from memory, clears `endReason` (section 5, 401 `INVALID_TOKEN`), clears any loaded page data, and opens `/login` (FR-UI-02). So after a session that a 401 ended, a new login and then a log out, the login page shows no "Your session has ended" text (F-110). Nothing is stored in `localStorage` or `sessionStorage`, so there is nothing else to clear (NFR-SEC-07). From Step 6 it first calls `POST /auth/logout`. If that call fails, the app still logs out locally, because the user asked to leave.
+Clicking **Log out** clears the token and user from memory, clears `endReason` (section 5, 401 `INVALID_TOKEN`), clears any loaded page data, and opens `/login` itself, replacing the current entry, so it works from the 404 page too and the next login lands on the home page, not on the page logged out from (FR-UI-02, F-172). Both changes happen in one click, so React renders them together and `ProtectedRoute` never sends the visitor on with a `from`. So after a session that a 401 ended, a new login and then a log out, the login page shows no "Your session has ended" text (F-110). Nothing is stored in `localStorage` or `sessionStorage`, so there is nothing else to clear (NFR-SEC-07). From Step 6 it first calls `POST /auth/logout`. If that call fails, the app still logs out locally, because the user asked to leave.
 
 ### Page frame
 
