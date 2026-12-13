@@ -1,4 +1,4 @@
-import type { LoginResponse, User } from '../api/types'
+import type { LoginResponse, Page, TicketEvent, User } from '../api/types'
 
 // The user from api.md's login example.
 export const ASHA: User = { id: 2, name: 'Asha', email: 'asha@example.com', role: 'user' }
@@ -10,3 +10,31 @@ export const ROOT: User = { id: 1, name: 'Root', email: 'root@example.com', role
 export const ASHA_LOGIN: LoginResponse = { access_token: 'abc.def.ghi', user: ASHA }
 
 export const ROOT_LOGIN: LoginResponse = { access_token: 'root.token.value', user: ROOT }
+
+// Events from api.md's examples. A test that asks whether one has started passes its own clock.
+export const ROCK_NIGHT: TicketEvent = {
+  id: 7,
+  code: 'ROCK-01',
+  name: 'Rock Night',
+  venue: 'City Arena',
+  category: 'concert',
+  starts_at: '2027-01-15T13:30:00Z',
+  price: '4500.00',
+  seats_available: 120,
+}
+
+export const TECH_TALK: TicketEvent = {
+  id: 8,
+  code: 'TECH-02',
+  name: 'Tech Talk 2027',
+  venue: 'Town Hall',
+  category: 'conference',
+  starts_at: '2027-01-23T04:30:00Z',
+  price: '0.00',
+  seats_available: 45,
+}
+
+// One page of events as the API sends it.
+export function pageOf(items: TicketEvent[], total = items.length, offset = 0): Page<TicketEvent> {
+  return { items, total, limit: 20, offset }
+}
