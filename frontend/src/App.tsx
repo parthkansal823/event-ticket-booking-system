@@ -22,12 +22,12 @@ export default function App() {
       <header className="border-b border-slate-200 bg-white">
         {/* Decorative only, with no text on it: its colours are too light for text. */}
         <div aria-hidden="true" className="h-[3px] bg-linear-to-r from-accent-start to-accent-end" />
-        <div className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 md:px-6">
           <span aria-hidden="true" className="size-6 rounded-md bg-linear-to-br from-accent-start to-accent-end" />
           <p className="text-lg font-semibold">Event Ticket Booking</p>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6">
+      <main className="mx-auto max-w-6xl px-4 py-6 md:px-6">
         <Routes>
           <Route
             path="/login"
