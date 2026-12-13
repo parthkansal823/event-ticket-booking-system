@@ -2,6 +2,19 @@
 
 A web app for browsing, searching and booking event tickets, built test-first as the Incubyte TDD kata. The backend is a FastAPI REST API on PostgreSQL; the frontend is a React single-page app.
 
+## Live demo
+
+| | |
+|---|---|
+| App | https://event-ticket-booking-system-fronten-six.vercel.app |
+| API | https://event-ticket-booking-system-n72x.onrender.com/api |
+| API docs | https://event-ticket-booking-system-n72x.onrender.com/docs |
+
+- Demo user: `demo.user@example.com`, password `HelloUser@123`. It can browse, search, book and cancel.
+- Demo admin: `demo.admin@example.com`, password `HelloAdmin@123`. It can also add, edit and delete events and add seats.
+
+The API is on Render's free plan. If the first page is slow, the API is waking up; it can take up to a minute.
+
 ## Project
 
 ### What it does
@@ -267,8 +280,7 @@ Set these in Render's dashboard, never in the repository. Render sets `PORT` its
 
 - **`true`** on the first deploy, or whenever the demo data should be added. Each start then adds whatever demo data is missing (see [Demo data](#demo-data)). `DEMO_USER_PASSWORD` and `DEMO_ADMIN_PASSWORD` must be set, or the start stops.
 - **`false`** once the demo data exists, or for a deploy without demo accounts. The data already added stays. Not setting it at all also means `false`.
-- Demo user: `demo.user@example.com`, password `HelloUser@123`. It can browse, search, book and cancel.
-- Demo admin: `demo.admin@example.com`, password `HelloAdmin@123`. It can also add, edit and delete events and add seats.
+- The demo logins are in [Live demo](#live-demo).
 
 ### Keep-alive with UptimeRobot
 
