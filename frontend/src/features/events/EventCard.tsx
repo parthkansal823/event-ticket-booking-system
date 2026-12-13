@@ -3,6 +3,7 @@ import type { TicketEvent } from '../../api/types'
 import { Button } from '../../components/Button'
 import { formatDateTime, hasStarted } from '../../lib/dates'
 import { formatEventPrice } from '../../lib/money'
+import { SEATS_MAX } from '../../lib/limits'
 import { formatCount } from '../../lib/numbers'
 import { CATEGORY_COLOURS, CATEGORY_LABELS } from './categories'
 
@@ -25,6 +26,9 @@ interface Props {
 export function EventCard({ event, now, admin }: Props) {
   const headingId = useId()
   const startedId = useId()
+  const seatsId = useId()
+  // At the cap no seat can be added, and the seats badge says why (frontend-design.md 4.6).
+  const full = event.seats_available >= SEATS_MAX
   const started = hasStarted(event.starts_at, now)
   // On a started card, a disabled button's reason is the Started badge, read out with it
   // (frontend-design.md 7, Event card look). slate-100 on slate-50 needs the border (F-204).
@@ -80,7 +84,10 @@ export function EventCard({ event, now, admin }: Props) {
           <p className="text-sm text-slate-600">per ticket</p>
         </div>
         {/* Seats left, beside the price (frontend-design.md 7, Event card look). */}
-        <span className="inline-flex shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-sm font-medium text-emerald-700">
+        <span
+          id={seatsId}
+          className="inline-flex shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-sm font-medium text-emerald-700"
+        >
           {formatCount(event.seats_available)} seats left
         </span>
       </div>
@@ -90,7 +97,13 @@ export function EventCard({ event, now, admin }: Props) {
           <Button {...adminButton} aria-label={`Edit ${event.name}`} onClick={() => admin.onEdit(event)}>
             Edit
           </Button>
-          <Button {...adminButton} aria-label={`Add seats to ${event.name}`} onClick={() => admin.onAddSeats(event)}>
+          <Button
+            {...adminButton}
+            disabled={started || full}
+            aria-describedby={started ? startedId : full ? seatsId : undefined}
+            aria-label={`Add seats to ${event.name}`}
+            onClick={() => admin.onAddSeats(event)}
+          >
             Add seats
           </Button>
           <Button {...adminButton} aria-label={`Delete ${event.name}`} onClick={() => admin.onDelete(event)}>
