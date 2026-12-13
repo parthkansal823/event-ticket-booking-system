@@ -8,6 +8,7 @@ vi.mock('../../api/events')
 
 afterEach(() => {
   vi.resetAllMocks()
+  vi.restoreAllMocks()
 })
 
 // The card of the event with this name.
@@ -25,4 +26,16 @@ test('shows the upcoming events, soonest first from the first page, with their â
   expect(cardOf('Rock Night').getByText('City Arena')).toBeInTheDocument()
   // A price of 0.00 is shown as Free (frontend-design.md 4.3).
   expect(cardOf('Tech Talk 2027').getByText('Free')).toBeInTheDocument()
+})
+
+test("shows when each event starts, in the user's own time zone and language", async () => {
+  // The test setup's zone is Asia/Kolkata; 13:30 UTC is 7:00 pm there.
+  vi.spyOn(navigator, 'language', 'get').mockReturnValue('en-IN')
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT]))
+  renderAppAt('/', { user: ASHA })
+  await screen.findByRole('article', { name: 'Rock Night' })
+
+  const time = cardOf('Rock Night').getByText('Fri, 15 Jan, 2027, 7:00 pm')
+  // The machine-readable time stays the API's own value.
+  expect(time.closest('time')).toHaveAttribute('dateTime', '2027-01-15T13:30:00Z')
 })
