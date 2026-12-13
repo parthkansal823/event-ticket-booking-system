@@ -425,3 +425,16 @@ test.each(DIALOGS.filter(({ id }) => id in GONE_MESSAGES))(
     expect(listEvents).toHaveBeenCalledTimes(1)
   },
 )
+
+test('the Add seats dialog shows the new total as the number changes', async () => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT]))
+  renderAppAt('/', { user: ADMIN })
+  await userEvent.click(await screen.findByRole('button', { name: 'Add seats to Rock Night' }))
+  const dialog = within(screen.getByRole('dialog', { name: 'Add seats' }))
+
+  await userEvent.type(dialog.getByLabelText('Seats to add'), '50')
+  expect(dialog.getByText('New total: 170 seats.')).toBeInTheDocument()
+
+  await userEvent.type(dialog.getByLabelText('Seats to add'), '0')
+  expect(dialog.getByText('New total: 620 seats.')).toBeInTheDocument()
+})
