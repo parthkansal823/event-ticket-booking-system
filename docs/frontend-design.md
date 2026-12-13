@@ -358,7 +358,7 @@ Opened by **Add event**.
 
 | Field | Input | Limit (api.md) | Client check |
 |---|---|---|---|
-| Code | text, shown in capitals | 1 to 50 characters | Trim, required, at most 50. Hint: "Saved in capitals. Must be unique." (FR-EVT-03) |
+| Code | text, shown in capitals | 1 to 50 characters | Trim, required, at most 50. Hint: "Saved in capitals. Must be unique." (FR-EVT-03). Add form only: until the admin types in Code, it is filled from Name and Starts at, such as "JAZZ-NIGHT-0201" (F-249) |
 | Name | text | 1 to 200 characters | Trim, required, at most 200 |
 | Venue | text | 1 to 200 characters | Trim, required, at most 200 |
 | Category | select | concert, conference, sports, theatre, other | Required, with no default, so the admin must choose |
