@@ -50,3 +50,16 @@ test('the user chooses the number of tickets and books', async () => {
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Book Rock Night' })).toHaveFocus()
 })
+
+test('the estimated total updates exactly as the tickets change, with no rounding error', async () => {
+  // 1234.10 × 3 in floating point is 3702.2999999999997.
+  const dialog = await openBooking({ ...ROCK_NIGHT, price: '1234.10' })
+  const box = screen.getByRole('dialog', { name: 'Book tickets' })
+  expect(dialog.getByLabelText('Tickets')).toHaveFocus()
+  expect(box).toHaveTextContent(/₹1,234\.10 × 1\s*Estimated total\s*₹1,234\.10/)
+
+  await userEvent.clear(dialog.getByLabelText('Tickets'))
+  await userEvent.type(dialog.getByLabelText('Tickets'), '3')
+
+  expect(box).toHaveTextContent(/₹1,234\.10 × 3\s*Estimated total\s*₹3,702\.30/)
+})
