@@ -5,19 +5,29 @@ import type { EventFilters, Page, TicketEvent } from '../../api/types'
 import { Button } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
 import { ErrorAlert } from '../../components/ErrorAlert'
+import { Spinner } from '../../components/Spinner'
 import { EventCard } from './EventCard'
 import { FilterPanel } from './FilterPanel'
+
+// One text per request the page can make, to tell whether the answer on screen is the current one.
+function requestKey(filters: EventFilters, attempt: number): string {
+  return `${JSON.stringify(filters)} ${attempt}`
+}
 
 // frontend-design.md 4.3: the upcoming events, for users and admins.
 export function DashboardPage() {
   // The last answer, with whether it came from a search: an empty answer says which it was, even
   // while a newer request is still on its way.
-  const [result, setResult] = useState<{ page: Page<TicketEvent>; searched: boolean } | null>(null)
+  const [result, setResult] = useState<{ page: Page<TicketEvent>; searched: boolean; key: string } | null>(null)
   const [loadError, setLoadError] = useState<ApiError | null>(null)
   // Try again bumps it, and the effect loads the page once more.
   const [attempt, setAttempt] = useState(0)
   // The filters of the last Search; none means the plain list.
   const [filters, setFilters] = useState<EventFilters>({})
+
+  // What the page asks for now. While the answer on screen is for an older key, a request is on
+  // its way, so the old cards stay, faded and busy (frontend-design.md 4.3).
+  const loading = result !== null && result.key !== requestKey(filters, attempt) && !loadError
 
   useEffect(() => {
     // An answer that arrives after the page has gone, or after a newer request, is dropped (F-72).
@@ -28,7 +38,7 @@ export function DashboardPage() {
     const request = searched ? searchEvents(filters, page) : listEvents(page)
     request
       .then((answer) => {
-        if (current) setResult({ page: answer, searched })
+        if (current) setResult({ page: answer, searched, key: requestKey(filters, attempt) })
       })
       .catch((error: ApiError) => {
         if (current) setLoadError(error)
@@ -68,12 +78,17 @@ export function DashboardPage() {
           ))}
         </div>
       )}
+      {loading && <Spinner />}
       {result?.page.total === 0 && (
         <EmptyState message={result.searched ? 'No events match your search.' : 'No upcoming events yet.'} />
       )}
       {result && result.page.items.length > 0 && (
         // 1 column on phones, 2 from 768 px, 3 from 1280 px (frontend-design.md 4.3).
-        <ul aria-label="Events" className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <ul
+          aria-label="Events"
+          aria-busy={loading || undefined}
+          className={`grid gap-6 transition-opacity md:grid-cols-2 xl:grid-cols-3 ${loading ? 'opacity-60' : ''}`}
+        >
           {result.page.items.map((event) => (
             <li key={event.id} className="flex">
               <EventCard event={event} />
