@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { MemoryRouter, parsePath, useLocation } from 'react-router-dom'
 import type { LoginResponse } from '../api/types'
 import { SessionProvider } from '../session/SessionProvider'
 import { useSession } from '../session/useSession'
@@ -9,9 +9,10 @@ import { ASHA_LOGIN } from './fixtures'
 // What main.tsx gives the app, with a MemoryRouter at the given address (F-95).
 // Only tests load this file, never the dev server, so fast refresh does not apply.
 // oxlint-disable-next-line react/only-export-components
-export function renderWithProviders(ui: ReactNode, { path = '/' }: { path?: string } = {}) {
+// state is the router's location.state, as another page would have set it (such as { from }).
+export function renderWithProviders(ui: ReactNode, { path = '/', state }: { path?: string; state?: unknown } = {}) {
   return render(
-    <MemoryRouter initialEntries={[path]}>
+    <MemoryRouter initialEntries={[{ ...parsePath(path), state }]}>
       <SessionProvider>{ui}</SessionProvider>
     </MemoryRouter>,
   )

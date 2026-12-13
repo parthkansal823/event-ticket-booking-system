@@ -32,3 +32,22 @@ test('after login the visitor returns to the page they were sent from, with its 
   // The whole address: a text match alone would also pass "/bookings?offset=20&x=1".
   expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/bookings\?offset=20$/)
 })
+
+// Browsers read "/\evil.com" like "//evil.com": another site.
+test.each(['//evil.com', 'https://evil.com', 'evil.com', '/\\evil.com'])(
+  'a return address of %s is ignored, and login opens the home page',
+  async (from) => {
+    renderWithProviders(
+      <>
+        <App />
+        <LogInButton />
+        <CurrentAddress />
+      </>,
+      { path: '/login', state: { from } },
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+
+    expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/$/)
+  },
+)
