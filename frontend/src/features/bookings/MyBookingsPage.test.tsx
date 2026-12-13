@@ -1,6 +1,7 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { myBookings } from '../../api/bookings'
+import type { Booking, Page } from '../../api/types'
 import { fixDate } from '../../test/clock'
 import { ASHA, pageOf, ROCK_CANCELLED, TALK_BOOKING } from '../../test/fixtures'
 import { renderAppAt } from '../../test/renderWithProviders'
@@ -47,4 +48,16 @@ test('lists my bookings newest first, as the API gives them, with each one’s d
   expect(rock.getByRole('cell', { name: '2' })).toBeInTheDocument()
   expect(rock.getByRole('cell', { name: '₹9,000.00' })).toBeInTheDocument()
   expect(rock.getByText('Cancelled')).toBeInTheDocument()
+})
+
+test('while the first page loads, the list is busy and says "Loading bookings" to screen readers', async () => {
+  let answer!: (page: Page<Booking>) => void
+  vi.mocked(myBookings).mockReturnValue(new Promise((resolve) => (answer = resolve)))
+  renderAppAt('/bookings', { user: ASHA })
+
+  expect(screen.getByText('Loading bookings').closest('[aria-busy="true"]')).not.toBeNull()
+
+  await act(async () => answer(pageOf([TALK_BOOKING])))
+  expect(screen.queryByText('Loading bookings')).not.toBeInTheDocument()
+  expect(document.querySelector('[aria-busy="true"]')).toBeNull()
 })
