@@ -320,3 +320,22 @@ test('Next keeps the filters and the sort order', async () => {
   expect(await screen.findByText('Showing 21–40 of 45 events')).toBeInTheDocument()
   expect(searchEvents).toHaveBeenLastCalledWith({ name: 'event' }, { sort: '-price', offset: 20 })
 })
+
+test('a page past the end, after events went away, loads the last page that has events', async () => {
+  // 45 events while Asha reads page 2; five are deleted before she presses Next.
+  let total = 45
+  vi.mocked(listEvents).mockImplementation(async ({ offset }) => {
+    if (offset === 40) total = 40
+    return pageOf(manyEvents(offset + 1, Math.max(0, Math.min(20, total - offset))), total, offset)
+  })
+  renderAppAt('/', { user: ASHA })
+  await screen.findByText('Showing 1–20 of 45 events')
+  await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+  await screen.findByText('Showing 21–40 of 45 events')
+
+  await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+
+  // Offset 40 came back empty with 40 in total, so the app asks for the last page, at 20.
+  expect(await screen.findByText('Showing 21–40 of 40 events')).toBeInTheDocument()
+  expect(listEvents).toHaveBeenLastCalledWith({ sort: 'starts_at', offset: 20 })
+})
