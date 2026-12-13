@@ -57,3 +57,20 @@ test('Log out clears the token and user and opens /login', async () => {
   expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument()
   expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/login$/)
 })
+
+test.each([
+  { who: 'a user', user: ASHA, path: '/bookings', home: '/' },
+  { who: 'an admin', user: ADMIN, path: '/bookings', home: '/' },
+  { who: 'root', user: ROOT, path: '/users', home: '/users' },
+  { who: 'a visitor', user: undefined, path: '/register', home: '/login' },
+])("the app name links to $who's home page, $home", ({ user, path, home }) => {
+  renderAppAt(path, { user })
+
+  const header = within(screen.getByRole('banner'))
+  expect(header.getByRole('link', { name: 'Event Ticket Booking' })).toHaveAttribute('href', home)
+  if (!user) {
+    // A visitor's header has the app name and nothing else.
+    expect(header.getAllByRole('link')).toHaveLength(1)
+    expect(header.queryByRole('button')).not.toBeInTheDocument()
+  }
+})
