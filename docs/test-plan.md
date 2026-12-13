@@ -629,7 +629,8 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Shows an error with Try again when events cannot load | NFR-UX-03 | Done |
 | Searching sends the chosen filters | FR-UI-04 | Done |
 | "No upcoming events yet." and "No events match your search." are different messages (moved after the search row, F-212) | NFR-UX-03 | Done |
-| A reversed date or price range shows an error and is not sent; a price that is not a price, such as "abc", gets the price message first and does not crash the page (F-60, F-212) | FR-SRCH-05 | |
+| A reversed date or price range shows an error and is not sent; a price that is not a price, such as "abc", gets the price message first and does not crash the page (F-60, F-212) | FR-SRCH-05 | Done |
+| Pressing Enter in a filter field searches, like the Search button (F-214) | FR-UI-04 | |
 | Clearing the filters shows all upcoming events | FR-UI-04 | |
 | Each card shows its category badge and event code (F-212) | FR-UI-03 | |
 | While a new page or new filters load, the old cards stay, faded and busy, with a small spinner by the result line (F-212) | NFR-UX-03 | |

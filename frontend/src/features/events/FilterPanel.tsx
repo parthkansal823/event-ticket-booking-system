@@ -4,6 +4,8 @@ import { Button } from '../../components/Button'
 import { TextField } from '../../components/TextField'
 import { endOfLocalDay, startOfLocalDay } from '../../lib/dates'
 import { EVENT_TEXT_MAX } from '../../lib/limits'
+import { isMinPriceAfterMax } from '../../lib/money'
+import { validateEventPrice } from '../../lib/validation'
 import { CATEGORY_LABELS } from './categories'
 
 interface Fields {
@@ -14,6 +16,24 @@ interface Fields {
   dateTo: string
   priceMin: string
   priceMax: string
+}
+
+type Errors = Partial<Record<'priceMin' | 'priceMax' | 'dateTo', string>>
+
+const RANGE_REVERSED = 'The start must not be after the end.'
+
+// FR-SRCH-05. Each price is checked before the range: comparing "abc" as money would throw (F-60).
+// A range message goes on the range's end field, next to the range.
+function check(fields: Fields): Errors {
+  const errors: Errors = {}
+  if (fields.priceMin) errors.priceMin = validateEventPrice(fields.priceMin)
+  if (fields.priceMax) errors.priceMax = validateEventPrice(fields.priceMax)
+  if (fields.priceMin && fields.priceMax && !errors.priceMin && !errors.priceMax) {
+    if (isMinPriceAfterMax(fields.priceMin, fields.priceMax)) errors.priceMax = RANGE_REVERSED
+  }
+  // Dates in YYYY-MM-DD compare correctly as text.
+  if (fields.dateFrom && fields.dateTo && fields.dateFrom > fields.dateTo) errors.dateTo = RANGE_REVERSED
+  return errors
 }
 
 const EMPTY: Fields = { name: '', venue: '', category: '', dateFrom: '', dateTo: '', priceMin: '', priceMax: '' }
@@ -39,6 +59,7 @@ function toFilters(fields: Fields): EventFilters {
 // frontend-design.md 4.3: filters apply when Search is pressed, not on each key.
 export function FilterPanel({ onSearch }: { onSearch: (filters: EventFilters) => void }) {
   const [fields, setFields] = useState<Fields>(EMPTY)
+  const [errors, setErrors] = useState<Errors>({})
 
   function set<K extends keyof Fields>(key: K, value: Fields[K]) {
     setFields((current) => ({ ...current, [key]: value }))
@@ -46,6 +67,9 @@ export function FilterPanel({ onSearch }: { onSearch: (filters: EventFilters) =>
 
   function submit(event: FormEvent) {
     event.preventDefault()
+    const found = check(fields)
+    setErrors(found)
+    if (Object.values(found).some(Boolean)) return
     onSearch(toFilters(fields))
   }
 
@@ -106,6 +130,7 @@ export function FilterPanel({ onSearch }: { onSearch: (filters: EventFilters) =>
         label="To date"
         type="date"
         value={fields.dateTo}
+        error={errors.dateTo}
         onChange={(event) => set('dateTo', event.target.value)}
       />
       <TextField
@@ -113,6 +138,7 @@ export function FilterPanel({ onSearch }: { onSearch: (filters: EventFilters) =>
         label="Min price"
         inputMode="decimal"
         value={fields.priceMin}
+        error={errors.priceMin}
         onChange={(event) => set('priceMin', event.target.value)}
       />
       <TextField
@@ -120,6 +146,7 @@ export function FilterPanel({ onSearch }: { onSearch: (filters: EventFilters) =>
         label="Max price"
         inputMode="decimal"
         value={fields.priceMax}
+        error={errors.priceMax}
         onChange={(event) => set('priceMax', event.target.value)}
       />
       <div className="flex items-end justify-end gap-3 md:col-span-2">
