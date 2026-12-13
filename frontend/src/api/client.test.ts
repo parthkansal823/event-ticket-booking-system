@@ -362,3 +362,34 @@ test('a 401 for the old token that comes after the refresh has finished is sent 
   expect(onExpired).not.toHaveBeenCalled()
   expect(getToken()).toBe('new.token')
 })
+
+test.each([
+  { id: 'Log out', after: null },
+  { id: 'a new login', after: 'login.token' },
+])('a refresh that finishes after $id keeps no token, and the request waiting on it fails', async ({ after }) => {
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api')
+  // The refresh answer waits until the test sends it.
+  let answerRefresh!: (response: Response) => void
+  let refreshSent!: () => void
+  const refreshOut = new Promise<void>((resolve) => (refreshSent = resolve))
+  const fetchMock = vi.fn<typeof fetch>(async (input) => {
+    if (String(input).endsWith('/auth/refresh')) {
+      refreshSent()
+      return new Promise<Response>((resolve) => (answerRefresh = resolve))
+    }
+    return Response.json({ error: { code: 'INVALID_TOKEN', message: 'The token has expired.' } }, { status: 401 })
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  setToken('old.token')
+  setUser(ASHA)
+
+  const request = apiRequest('/events')
+  await refreshOut
+  // The session changes while the refresh is out.
+  setToken(after)
+  answerRefresh(Response.json({ access_token: 'new.token' }))
+
+  await expect(request).rejects.toMatchObject({ status: 401, code: 'INVALID_TOKEN' })
+  expect(getToken()).toBe(after)
+  expect(fetchMock).toHaveBeenCalledTimes(2)
+})
