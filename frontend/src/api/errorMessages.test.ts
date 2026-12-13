@@ -74,3 +74,14 @@ test('INTERNAL_ERROR says the problem is on our side', () => {
     'Something went wrong on our side. Please try again.',
   ])
 })
+
+test('VALIDATION_ERROR shows the default text, then each server problem on its own line', () => {
+  // The joined message from api.md: the API joins several problems with "; ".
+  const message = 'name: String should have at least 1 character; password: String should have at least 8 characters'
+
+  expect(errorLines({ code: 'VALIDATION_ERROR', message })).toEqual([
+    'Some details are not valid:',
+    'name: String should have at least 1 character',
+    'password: String should have at least 8 characters',
+  ])
+})
