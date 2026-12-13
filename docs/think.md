@@ -1423,6 +1423,9 @@ What each step did:
 - `test_login_replaces_earlier_refresh_token`: passed at once, because the upsert of `a5f7940` (feat: store the hash of each refresh token, one per user) already replaces the row. Copy check below. Also marks the no-extension and no-store tests Done.
 - Copy check of `test_login_replaces_earlier_refresh_token`, on a clean tree after `dca9da2` (test: check that a new login replaces the earlier refresh token): with `on_conflict_do_nothing`, so the earlier row stays, it failed `assert 200 == 401`. Restored with `git checkout`.
 - `test_login_keeps_refresh_tokens_of_other_users`: passed at once, because the upsert touches only the row of the user who logs in. Copy check below.
+- Copy check of `test_login_keeps_refresh_tokens_of_other_users`, on a clean tree after `fd612d1` (test: check that a login keeps the refresh tokens of other users): with login deleting every row first, it failed `assert 401 == 200`. Restored with `git checkout`.
+- Refactor: `refresh_cookie` and `REFRESH_URL` moved from `test_refresh.py` to `tests/helpers.py`, for the logout tests.
+- Refactor in its own commit; the suite stays green.
 <!-- end of decision 139 -->
 
 ## Mistakes and corrections

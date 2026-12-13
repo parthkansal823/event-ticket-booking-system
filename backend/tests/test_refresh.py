@@ -1,6 +1,5 @@
 import hashlib
 from datetime import UTC, datetime, timedelta
-from http.cookies import Morsel, SimpleCookie
 
 import pytest
 from sqlalchemy import text, update
@@ -8,19 +7,7 @@ from sqlalchemy import text, update
 from app import config
 from app.database import SessionLocal
 from app.models import RefreshToken
-from tests.helpers import auth_header, login, register
-
-REFRESH_URL = "/api/auth/refresh"
-
-
-def refresh_cookie(response) -> Morsel:
-    """The refresh cookie the response sets, with its attributes."""
-    header = response.headers.get("set-cookie")
-    assert header is not None, dict(response.headers)
-    cookies = SimpleCookie()
-    cookies.load(header)
-    assert "refresh_token" in cookies, header
-    return cookies["refresh_token"]
+from tests.helpers import REFRESH_URL, auth_header, login, refresh_cookie, register
 
 
 def stored_refresh_tokens() -> list[dict]:
