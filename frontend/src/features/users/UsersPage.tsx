@@ -31,6 +31,20 @@ export function UsersPage() {
         <h1 className="text-2xl font-semibold md:text-3xl">Users</h1>
         <p className="text-sm text-slate-600">Make a user an admin, or change an admin back to a user.</p>
       </div>
+      {users === null && (
+        // Five grey rows in the table's shape; screen readers hear the hidden text instead
+        // (frontend-design.md 7, Skeleton).
+        <div aria-busy="true" className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+          <span className="sr-only">Loading users</span>
+          {[1, 2, 3, 4, 5].map((row) => (
+            <div
+              key={row}
+              aria-hidden="true"
+              className="h-6 animate-pulse rounded bg-slate-100 motion-reduce:animate-none"
+            />
+          ))}
+        </div>
+      )}
       {users && (
         // One table at every width: on phones CSS shows each row as a card. The explicit roles keep
         // it a table for screen readers when the display changes (F-178).
