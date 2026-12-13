@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import { ApiError } from '../../api/errors'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { bookEvent } from '../../api/bookings'
@@ -90,4 +91,20 @@ test('the seats shown go down after booking: the page loads again', async () => 
   await userEvent.click(dialog.getByRole('button', { name: 'Confirm booking' }))
 
   expect(await screen.findByText('118 seats left')).toBeInTheDocument()
+})
+
+test("shows the server's error in the dialog, such as not enough seats, and reloads the page behind it", async () => {
+  vi.mocked(bookEvent).mockRejectedValue(new ApiError(409, 'NOT_ENOUGH_SEATS', 'Only 3 seats are available.'))
+  const dialog = await openBooking()
+  vi.mocked(listEvents).mockClear()
+  vi.mocked(listEvents).mockResolvedValue(pageOf([{ ...ROCK_NIGHT, seats_available: 3 }]))
+
+  await userEvent.click(dialog.getByRole('button', { name: 'Confirm booking' }))
+
+  const alert = await dialog.findByRole('alert')
+  expect(alert).toHaveTextContent('There are not enough seats left for that many tickets.')
+  expect(alert).toHaveTextContent('Only 3 seats are available.')
+  expect(screen.getByRole('dialog', { name: 'Book tickets' })).toBeInTheDocument()
+  expect(await screen.findByText('3 seats left')).toBeInTheDocument()
+  expect(listEvents).toHaveBeenCalledTimes(1)
 })
