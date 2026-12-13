@@ -74,3 +74,15 @@ test('wrong details show "The email or password is wrong.", and clear and focus 
   expect(screen.getByLabelText('Email')).toHaveValue('asha@example.com')
   expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/login$/)
 })
+
+test.each([
+  { id: 'after a 401 ended the session', state: { reason: 'INVALID_TOKEN' }, shown: true },
+  { id: 'with no reason', state: undefined, shown: false },
+  { id: 'with any other reason', state: { reason: 'FORBIDDEN' }, shown: false },
+])('the "session ended" note shows only $id: $shown', ({ state, shown }) => {
+  renderWithProviders(<App />, { path: '/login', state })
+
+  // Otherwise no note at all: not this text, and not another reason's text either.
+  if (shown) expect(screen.getByRole('status')).toHaveTextContent(/^Your session has ended\. Please log in again\.$/)
+  else expect(screen.queryByRole('status')).not.toBeInTheDocument()
+})
