@@ -1,6 +1,8 @@
 import { act, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { User } from '../../api/types'
+import { ApiError } from '../../api/errors'
 import { listUsers } from '../../api/users'
 import { ADMIN, ASHA, ROOT } from '../../test/fixtures'
 import { renderAppAt } from '../../test/renderWithProviders'
@@ -56,4 +58,19 @@ test('with only root, says "No other users yet. People appear here after they re
   expect(await screen.findByText('No other users yet. People appear here after they register.')).toBeInTheDocument()
   // Root alone is no list to manage.
   expect(screen.queryByRole('table', { name: 'Users' })).not.toBeInTheDocument()
+})
+
+test('when the users cannot be loaded, an alert says why and Try again loads them again', async () => {
+  vi.mocked(listUsers)
+    .mockRejectedValueOnce(new ApiError(0, 'NETWORK_ERROR', 'The server could not be reached.'))
+    .mockResolvedValueOnce([ROOT, ASHA])
+  renderAppAt('/users', { user: ROOT })
+
+  const alert = await screen.findByRole('alert')
+  expect(alert).toHaveTextContent('We could not reach the server. Check your connection and try again.')
+  await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }))
+
+  expect(await screen.findByRole('cell', { name: 'asha@example.com' })).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  expect(listUsers).toHaveBeenCalledTimes(2)
 })
