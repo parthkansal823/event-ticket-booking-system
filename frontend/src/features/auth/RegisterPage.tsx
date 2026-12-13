@@ -30,6 +30,8 @@ export function RegisterPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    // The last answer's alert is about the last send, not this one.
+    setServerError(null)
     // The browser has checked required and the email format; these are the API's limits (api.md).
     const found: FieldErrors = {
       name: validateName(name),
