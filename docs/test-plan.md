@@ -618,7 +618,7 @@ Added after section 7 (F-141), for both auth pages:
 
 Done in this section (F-184). Section 9 added no alert, so this moved here (F-172): when this section adds the first alert, the section 6 test "a user or admin who opens /users is sent to the dashboard" also checks that no alert is shown (`queryByRole('alert')` is `null`), so the Users page stays hidden (decision 19, F-105).
 
-### 11. Dashboard (Done)
+### 11. Dashboard (Now: four follow-up rows, F-234)
 
 | Test | Requirement | Status |
 |---|---|---|
@@ -643,6 +643,10 @@ Done in this section (F-184). Section 9 added no alert, so this moved here (F-17
 | Moving to the next page keeps the filters and sort order | FR-UI-11, FR-SRCH-08 | Done |
 | A page past the end loads the last page with events | FR-EVT-18 | Done |
 | An older page that answers after a newer one is ignored: the newer page stays on screen (F-72) | FR-UI-04, FR-UI-11 | Done |
+| A load error goes away when a later load succeeds, such as a new search after a failure (F-234) | NFR-UX-03 | |
+| On phones, a message on a field inside the closed Filters panel opens the panel (F-234) | NFR-UX-01, FR-SRCH-05 | |
+| When the pressed Previous or Next becomes disabled, focus moves to the result line (design 6, F-234) | NFR-UX-04 | |
+| "No events match your search." has a Clear filters button that empties the fields and shows all upcoming events (design 4.3, F-234) | FR-UI-04 | |
 
 ### 12. Admin controls (Later: after the backend Step 3 sections)
 
