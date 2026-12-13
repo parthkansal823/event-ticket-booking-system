@@ -12,5 +12,7 @@ dist/
 dist-ssr/
 *.tsbuildinfo
 coverage/
+# Lighthouse CI reports (npm run lhci)
+.lighthouseci/
 *.log
 .DS_Store
