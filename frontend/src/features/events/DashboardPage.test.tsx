@@ -149,3 +149,14 @@ test.each([
   expect(searchEvents).not.toHaveBeenCalled()
   expect(listEvents).toHaveBeenCalledTimes(1)
 })
+
+test('pressing Enter in a filter field searches, like the Search button', async () => {
+  vi.mocked(listEvents).mockResolvedValue(pageOf([ROCK_NIGHT, TECH_TALK]))
+  vi.mocked(searchEvents).mockResolvedValue(pageOf([ROCK_NIGHT]))
+  renderAppAt('/', { user: ASHA })
+  await screen.findByRole('article', { name: 'Rock Night' })
+
+  await userEvent.type(screen.getByLabelText('Name'), 'rock{Enter}')
+
+  expect(searchEvents).toHaveBeenCalledWith({ name: 'rock' }, { sort: 'starts_at', offset: 0 })
+})
