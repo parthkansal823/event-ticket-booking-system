@@ -29,5 +29,6 @@ const MESSAGES: Record<string, string> = {
 
 // The lines people see for an error, one per element. Decided by code, never by message (F-80).
 export function errorLines(error: Pick<ApiError, 'code' | 'message'>): string[] {
-  return [MESSAGES[error.code]]
+  // A code the app does not know, such as a new one from the API, still gets a message.
+  return [MESSAGES[error.code] ?? GENERAL]
 }
