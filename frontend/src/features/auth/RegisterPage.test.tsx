@@ -100,3 +100,23 @@ test('on success opens /login with the email filled in and "Your account is read
   expect(screen.getByLabelText('Email')).toHaveValue('asha@example.com')
   expect(screen.getByText('Your account is ready. Please log in.')).toHaveAttribute('role', 'status')
 })
+
+test("the 409 alert's Log in link opens /login with the email filled in", async () => {
+  vi.mocked(register).mockRejectedValue(new ApiError(409, 'EMAIL_ALREADY_REGISTERED', 'This email is already registered.'))
+  renderWithProviders(
+    <>
+      <App />
+      <CurrentAddress />
+    </>,
+    { path: '/register' },
+  )
+
+  await fillRegisterForm({})
+  await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+  await userEvent.click(within(await screen.findByRole('alert')).getByRole('link', { name: 'Log in' }))
+
+  expect(screen.getByRole('status', { name: 'Current address' })).toHaveTextContent(/^\/login$/)
+  expect(screen.getByLabelText('Email')).toHaveValue('asha@example.com')
+  // No new account was made, so no "account is ready" note.
+  expect(screen.queryByText('Your account is ready. Please log in.')).not.toBeInTheDocument()
+})
