@@ -788,8 +788,10 @@ Tailwind is mobile-first. Every page is checked at three widths, and none scroll
 ```
 frontend/
   index.html
-  vite.config.ts              dev server on 0.0.0.0:5173; Vitest config (jsdom, setup file)
+  vite.config.ts              dev server on 0.0.0.0:5173, /api proxied to API_PROXY_TARGET (F-115);
+                              Vitest config (jsdom, setup file)
   .env.example                VITE_API_BASE_URL=http://localhost:8000/api
+                              API_PROXY_TARGET=http://localhost:8000 (sandbox: host.docker.internal)
   src/
     main.tsx                  mounts the app inside BrowserRouter and SessionProvider (F-95)
     App.tsx                   header and routes; no router or provider of its own
