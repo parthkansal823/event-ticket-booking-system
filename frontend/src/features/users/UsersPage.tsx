@@ -153,7 +153,8 @@ export function UsersPage() {
                     <Button
                       variant="secondary"
                       type="button"
-                      disabled={saving.has(user.id)}
+                      // aria-disabled, not disabled, so keyboard focus stays on it (F-192).
+                      aria-disabled={saving.has(user.id) || undefined}
                       onClick={() => (user.role === 'user' ? void setRole(user, 'admin') : setConfirming(user))}
                     >
                       {saving.has(user.id) ? 'Saving…' : user.role === 'user' ? 'Make admin' : 'Make user'}
