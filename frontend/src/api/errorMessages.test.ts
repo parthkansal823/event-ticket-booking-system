@@ -53,3 +53,7 @@ test('every error code in api.md maps to its message', () => {
     expect(errorLines({ code, message: 'Server text.' })[0], code).toBe(API_CODE_TEXTS[code])
   }
 })
+
+test.each(['SOMETHING_NEW', 'UNKNOWN_ERROR'])('%s gets only the general message', (code) => {
+  expect(errorLines({ code, message: 'Server text.' })).toEqual(['Something went wrong. Please try again.'])
+})
